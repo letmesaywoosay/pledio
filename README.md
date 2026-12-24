@@ -1,0 +1,15 @@
+# pledio — Wedding Film & Music Studio
+
+Luxury wedding film, custom wedding song, interactive stained-glass mobile invitation, and NFC archive web studio.
+
+## Pages
+- `/` (`index.html`) — Brand Homepage
+- `/pledio_collection.html` — 24-Theme Collection
+- `/pledio_objet.html` — 5 Curated Objets (Mobile Invitation, 300g Meal Tickets, Custom Wedding Song, NFC Mini CD, AI Upscale Studio)
+- `/pledio_premium.html` — Monthly 10-Team Limited ALL-IN-ONE Package
+- `/pledio_filmmaker.html` — Live 16:9 Studio & Virtual Wedding Hall Simulator
+- `/pledio_invitation_demo.html` — 3D Stained-Glass Interactive Mobile Invitation Demo
+- `/pledio_mypage.html` — My Studio (Unified Cart, Cross-Discount Checkout, RSVP Dashboard, NFC Archive)
+- `/pledio_brand.html` — Brand Story & Craftsmanship
+- `/pledio_support.html` — Customer Concierge, FAQ & Wedding Hall Guide
+- `/pledio_legal.html` — Terms of Service, Privacy Policy & Refund/AI Policy
