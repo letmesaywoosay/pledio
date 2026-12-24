@@ -6,8 +6,10 @@
 //   CREATE TABLE inquiries (
 //     id INTEGER PRIMARY KEY AUTOINCREMENT, created_at TEXT NOT NULL,
 //     status TEXT NOT NULL DEFAULT 'new', topic TEXT NOT NULL, name TEXT NOT NULL,
-//     contact TEXT NOT NULL, message TEXT NOT NULL, user_id TEXT);
+//     contact TEXT NOT NULL, message TEXT NOT NULL, user_id TEXT, notified_at TEXT);
 //   CREATE INDEX idx_inquiries_created ON inquiries(created_at);
+//   CREATE INDEX idx_inquiries_unnotified ON inquiries(id) WHERE notified_at IS NULL;
+// workers/inquiry-alert emails the rows whose notified_at is empty.
 
 const SESSION_COOKIE = "pledio_session";
 const STATE_COOKIE = "pledio_oauth_state";
