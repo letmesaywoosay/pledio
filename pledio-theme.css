@@ -1,0 +1,136 @@
+/* pledio Soft Luxury Editorial Theme
+ * Harmonizes card, button, input, media, and modal rounding across all pages
+ * while preserving full-bleed headers/footers/heroes, dividers, and custom radii.
+ */
+:root {
+  --pledio-r-card: 16px;
+  --pledio-r-modal: 20px;
+  --pledio-r-media: 12px;
+  --pledio-r-ctrl: 10px;
+  --pledio-r-pill: 9999px;
+}
+
+/* 1. Contained cards, panels, FAQ items, and bordered sections */
+main section.border:not([class*="rounded-"]),
+main article.border:not([class*="rounded-"]),
+main article.border-2:not([class*="rounded-"]),
+main details.border:not([class*="rounded-"]),
+section div.border:not([class*="rounded-"]),
+section div.border-2:not([class*="rounded-"]),
+main div.border:not([class*="rounded-"]),
+main div.border-2:not([class*="rounded-"]),
+#fm-stage-wrap:not([class*="rounded-"]) {
+  border-radius: var(--pledio-r-card);
+}
+
+/* Clip child images cleanly inside bordered showcase cards/sections */
+main section.border.grid:not([class*="rounded-"]),
+main article.border:not([class*="rounded-"]),
+main article.border-2:not([class*="rounded-"]),
+#fm-stage-wrap {
+  overflow: hidden;
+}
+
+/* Soften harsh gray borders on light cards and give subtle atelier elevation */
+main article.border.border-neutral-300,
+main article.border.border-neutral-200,
+main section.border.border-neutral-300,
+main section.border.border-neutral-200,
+main details.border.border-neutral-200,
+main details.border.border-neutral-300 {
+  border-color: rgba(24, 21, 17, 0.11);
+  box-shadow: 0 2px 14px rgba(17, 17, 17, 0.032);
+  transition: border-color 0.2s ease, box-shadow 0.25s ease;
+}
+
+main article.border.border-neutral-300:hover,
+main article.border.border-neutral-200:hover {
+  border-color: rgba(140, 106, 58, 0.34);
+  box-shadow: 0 8px 26px rgba(17, 17, 17, 0.06);
+}
+
+/* 2. Modals & floating toast notifications */
+#login-modal > div:not([class*="rounded-"]),
+#save-modal > div:not([class*="rounded-"]),
+#theme-modal > div:not([class*="rounded-"]),
+#pledio-upscale-modal > div:not([class*="rounded-"]),
+[id$="-modal"] > div:not([class*="rounded-"]) {
+  border-radius: var(--pledio-r-modal);
+  border-color: rgba(24, 21, 17, 0.10);
+  overflow: hidden;
+}
+
+#pledio-toast:not([class*="rounded-"]) {
+  border-radius: 14px;
+}
+
+/* 3. Media frames & thumbnails (excluding full-bleed hero slides) */
+main [class*="aspect-"]:not([class*="rounded-"]),
+section [class*="aspect-"]:not([class*="rounded-"]) {
+  border-radius: var(--pledio-r-media);
+  overflow: hidden;
+}
+
+/* Keep full-bleed modal header images flush with the modal's top corners */
+#theme-modal > div > [class*="aspect-"] {
+  border-radius: 0;
+}
+
+/* 4. Buttons, CTA links, label triggers, and interactive controls */
+button:not([class*="rounded-"]):not(.nav-active):not([class*="border-b"]),
+a[class*="px-"][class*="py-"]:not([class*="rounded-"]):not(.nav-active):not([class*="border-b"]),
+label[class*="px-"][class*="py-"]:not([class*="rounded-"]) {
+  border-radius: var(--pledio-r-ctrl);
+}
+
+/* Keep underline-style tab buttons crisp and flat */
+button[class*="border-b"],
+a[class*="border-b"] {
+  border-radius: 0;
+}
+
+/* Exclude plain text-only close/inline buttons that have no padding or border */
+button:not([class*="px-"]):not([class*="p-"]):not([class*="py-"]):not(.border) {
+  border-radius: 6px;
+}
+
+/* Nested option cards / timeline jump buttons inside grids */
+button.p-3:not([class*="rounded-"]),
+button.p-4:not([class*="rounded-"]),
+button.p-5:not([class*="rounded-"]),
+a.p-4:not([class*="rounded-"]),
+a.p-5:not([class*="rounded-"]) {
+  border-radius: 12px;
+}
+
+/* 5. Form inputs, selects, textareas, and search dropdowns */
+input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([class*="rounded-"]),
+select:not([class*="rounded-"]),
+textarea:not([class*="rounded-"]),
+#fm-hall-dropdown:not([class*="rounded-"]) {
+  border-radius: var(--pledio-r-ctrl);
+  border-color: rgba(24, 21, 17, 0.14);
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):focus,
+select:focus,
+textarea:focus {
+  box-shadow: 0 0 0 3px rgba(140, 106, 58, 0.12);
+}
+
+/* 6. Small editorial badges & tags -> soft pill shape */
+span[class*="px-2"][class*="py-0.5"]:not([class*="rounded-"]),
+span[class*="px-2.5"][class*="py-1"]:not([class*="rounded-"]),
+span[class*="px-3"][class*="py-1"]:not([class*="rounded-"]),
+div.inline-block[class*="px-3"][class*="py-1"]:not([class*="rounded-"]) {
+  border-radius: var(--pledio-r-pill);
+}
+
+/* 7. Preserve sharp full-bleed chrome (header, footer, hero, full-screen drawer) */
+header,
+footer,
+#hero,
+#mobile-drawer {
+  border-radius: 0 !important;
+}
