@@ -10,10 +10,12 @@
   --pledio-r-pill: 9999px;
 }
 
-/* 1. Contained cards, panels, FAQ items, and bordered sections */
+/* 1. Contained cards, panels, FAQ items, link cards, and bordered sections */
 main section.border:not([class*="rounded-"]),
 main article.border:not([class*="rounded-"]),
 main article.border-2:not([class*="rounded-"]),
+main a.border:not([class*="px-"][class*="py-"]):not([class*="rounded-"]),
+main a.border-2:not([class*="px-"][class*="py-"]):not([class*="rounded-"]),
 main details.border:not([class*="rounded-"]),
 section div.border:not([class*="rounded-"]),
 section div.border-2:not([class*="rounded-"]),
@@ -27,6 +29,8 @@ main div.border-2:not([class*="rounded-"]),
 main section.border.grid:not([class*="rounded-"]),
 main article.border:not([class*="rounded-"]),
 main article.border-2:not([class*="rounded-"]),
+main a.border:not([class*="px-"][class*="py-"]):not([class*="rounded-"]),
+main a.border-2:not([class*="px-"][class*="py-"]):not([class*="rounded-"]),
 #fm-stage-wrap {
   overflow: hidden;
 }
@@ -34,6 +38,8 @@ main article.border-2:not([class*="rounded-"]),
 /* Soften harsh gray borders on light cards and give subtle atelier elevation */
 main article.border.border-neutral-300,
 main article.border.border-neutral-200,
+main a.border.border-neutral-300:not([class*="px-"][class*="py-"]),
+main a.border.border-neutral-200:not([class*="px-"][class*="py-"]),
 main section.border.border-neutral-300,
 main section.border.border-neutral-200,
 main details.border.border-neutral-200,
@@ -44,7 +50,9 @@ main details.border.border-neutral-300 {
 }
 
 main article.border.border-neutral-300:hover,
-main article.border.border-neutral-200:hover {
+main article.border.border-neutral-200:hover,
+main a.border.border-neutral-300:not([class*="px-"][class*="py-"]):hover,
+main a.border.border-neutral-200:not([class*="px-"][class*="py-"]):hover {
   border-color: rgba(140, 106, 58, 0.34);
   box-shadow: 0 8px 26px rgba(17, 17, 17, 0.06);
 }
@@ -71,9 +79,16 @@ section [class*="aspect-"]:not([class*="rounded-"]) {
   overflow: hidden;
 }
 
-/* Keep full-bleed modal header images flush with the modal's top corners */
-#theme-modal > div > [class*="aspect-"] {
+/* Keep full-bleed card/modal header images flush with parent rounded corners */
+#theme-modal > div > [class*="aspect-"],
+main a.border > [class*="aspect-"],
+main article.border > [class*="aspect-"] {
   border-radius: 0;
+}
+
+/* Small duration / overlay badges on video thumbnails */
+span[class*="px-2"][class*="py-1"]:not([class*="rounded-"]) {
+  border-radius: 6px;
 }
 
 /* 4. Buttons, CTA links, label triggers, and interactive controls */
@@ -127,7 +142,35 @@ div.inline-block[class*="px-3"][class*="py-1"]:not([class*="rounded-"]) {
   border-radius: var(--pledio-r-pill);
 }
 
-/* 7. Preserve sharp full-bleed chrome (header, footer, hero, full-screen drawer) */
+/* 7. Sample product pages (samples/film.css overrides) */
+.film-screen {
+  border-radius: var(--pledio-r-card);
+}
+@media (max-width: 639px) {
+  .film-stage .film-screen {
+    border-radius: 0;
+  }
+}
+.film-btn {
+  border-radius: var(--pledio-r-ctrl);
+}
+.film-stills img {
+  border-radius: var(--pledio-r-media);
+}
+.film-others img {
+  border-radius: var(--pledio-r-ctrl);
+}
+.genres li:not(.g-fairy),
+.scenes li,
+.karaoke,
+.paths .meet {
+  border-radius: 14px;
+}
+.feed li {
+  border-radius: 10px;
+}
+
+/* 8. Preserve sharp full-bleed chrome (header, footer, hero, full-screen drawer) */
 header,
 footer,
 #hero,
