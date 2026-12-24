@@ -232,6 +232,27 @@
     </section>
   </main>
 
+  <!-- 1:1 INQUIRY COMPLETE MODAL -->
+  <div id="inquiry-done-modal" role="dialog" aria-modal="true" aria-labelledby="inquiry-done-title" class="fixed inset-0 z-50 bg-black/60 backdrop-blur-xs hidden items-center justify-center p-4" onclick="if(event.target===this) closeInquiryModal()">
+    <div class="bg-white max-w-md w-full p-7 sm:p-8 border border-neutral-300 shadow-2xl space-y-5 text-center">
+      <div class="mx-auto w-12 h-12 rounded-full bg-[#F7F5F2] border border-[#8C6A3A]/30 flex items-center justify-center text-[#8C6A3A]">
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-6 h-6" aria-hidden="true">
+          <polyline points="20 6 9 17 4 12" />
+        </svg>
+      </div>
+      <div class="space-y-2">
+        <div class="text-xs font-bold tracking-[0.2em] uppercase text-[#8C6A3A]">INQUIRY RECEIVED</div>
+        <h3 id="inquiry-done-title" class="font-serif-lux text-xl sm:text-2xl font-bold text-neutral-950">문의가 정상 접수되었습니다</h3>
+        <p class="text-sm text-neutral-700 leading-relaxed pt-1">
+          1:1 문의가 접수되었습니다. 평일 기준 24시간 이내 답변드립니다.
+        </p>
+      </div>
+      <button type="button" id="inquiry-done-ok" onclick="closeInquiryModal()" class="w-full py-3.5 bg-neutral-950 text-white text-sm font-bold hover:bg-[#8C6A3A] transition cursor-pointer">
+        확인
+      </button>
+    </div>
+  </div>
+
   <script>
     // 샘플 영상 페이지의 "이 콘셉트로 문의하기"로 들어오면(?sample=) 샘플 이름을 미리 적어 둔다.
     const SAMPLE_NAMES = {
@@ -262,6 +283,24 @@
       }
     });
 
+    function openInquiryModal() {
+      const modal = document.getElementById('inquiry-done-modal');
+      if (!modal) return;
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+      const okBtn = document.getElementById('inquiry-done-ok');
+      if (okBtn) okBtn.focus();
+    }
+    function closeInquiryModal() {
+      const modal = document.getElementById('inquiry-done-modal');
+      if (!modal) return;
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') closeInquiryModal();
+    });
+
     async function submitInquiry(event) {
       event.preventDefault();
       const form = event.target;
@@ -286,6 +325,7 @@
         if (res.ok) {
           form.reset();
           say('1:1 문의가 접수되었습니다. 평일 기준 24시간 이내 답변드립니다.', true);
+          openInquiryModal();
         } else if (res.status === 429) {
           say('짧은 시간에 문의가 많이 접수되었습니다. 잠시 후 다시 시도해 주세요.', false);
         } else {
