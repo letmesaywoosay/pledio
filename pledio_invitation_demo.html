@@ -453,9 +453,10 @@
       </div>
 
       <form id="rsvp-form" onsubmit="submitRsvp(event)" class="space-y-4 text-xs">
+        <input id="rsvp-website" type="text" tabindex="-1" autocomplete="off" class="hidden" aria-hidden="true" />
         <div>
           <label class="block mb-1 text-[#E2C78E] font-semibold">성함 *</label>
-          <input id="rsvp-name" required type="text" placeholder="하객 성함을 입력해 주세요" class="w-full px-3.5 py-2.5 bg-white/10 border border-white/30 text-white placeholder-white/50 focus:outline-none focus:border-[#E2C78E]" />
+          <input id="rsvp-name" required maxlength="50" type="text" placeholder="하객 성함을 입력해 주세요" class="w-full px-3.5 py-2.5 bg-white/10 border border-white/30 text-white placeholder-white/50 focus:outline-none focus:border-[#E2C78E]" />
         </div>
         <div class="grid grid-cols-2 gap-2.5">
           <label class="flex items-center justify-center gap-2 py-2.5 border border-white/40 cursor-pointer bg-white/10">
@@ -468,40 +469,41 @@
           </label>
         </div>
 
-        <div id="attend-extra" class="space-y-3 pt-1">
-          <div class="grid grid-cols-2 gap-2.5">
-            <div>
-              <label class="block mb-1 text-[#E2C78E]">구분</label>
-              <select id="rsvp-side" class="w-full px-3 py-2.5 bg-[#4F5840] border border-white/30 text-white">
-                <option>신랑측 하객</option>
-                <option>신부측 하객</option>
-              </select>
-            </div>
-            <div>
-              <label class="block mb-1 text-[#E2C78E]">동행 인원</label>
-              <div class="flex items-center border border-white/30 bg-[#4F5840]">
-                <button type="button" onclick="stepGuest(-1)" class="px-3 py-2 cursor-pointer">-</button>
-                <span id="guest-cnt" class="flex-1 text-center font-bold">1명</span>
-                <button type="button" onclick="stepGuest(1)" class="px-3 py-2 cursor-pointer">+</button>
-              </div>
+        <div class="grid grid-cols-2 gap-2.5">
+          <div>
+            <label class="block mb-1 text-[#E2C78E]">구분</label>
+            <select id="rsvp-side" class="w-full px-3 py-2.5 bg-[#4F5840] border border-white/30 text-white">
+              <option value="groom">신랑측 하객</option>
+              <option value="bride">신부측 하객</option>
+            </select>
+          </div>
+          <div id="attend-party-wrap">
+            <label class="block mb-1 text-[#E2C78E]">동행 인원</label>
+            <div class="flex items-center border border-white/30 bg-[#4F5840]">
+              <button type="button" onclick="stepGuest(-1)" class="px-3 py-2 cursor-pointer">-</button>
+              <span id="guest-cnt" class="flex-1 text-center font-bold">1명</span>
+              <button type="button" onclick="stepGuest(1)" class="px-3 py-2 cursor-pointer">+</button>
             </div>
           </div>
+        </div>
+
+        <div id="attend-extra" class="space-y-3 pt-1">
           <div class="grid grid-cols-2 gap-2.5">
             <label class="flex items-center gap-2 p-2.5 border border-white/25 bg-white/5 cursor-pointer">
-              <input type="checkbox" checked class="accent-[#E2C78E]" /> <span>식사 예정</span>
+              <input id="rsvp-meal" type="checkbox" checked class="accent-[#E2C78E]" /> <span>식사 예정</span>
             </label>
             <label class="flex items-center gap-2 p-2.5 border border-white/25 bg-white/5 cursor-pointer">
-              <input type="checkbox" class="accent-[#E2C78E]" /> <span>대절버스 탑승</span>
+              <input id="rsvp-bus" type="checkbox" class="accent-[#E2C78E]" /> <span>대절버스 탑승</span>
             </label>
           </div>
         </div>
 
         <div>
           <label class="block mb-1 text-[#E2C78E]">축하 메시지 (NFC 영구 앨범 방명록 보존)</label>
-          <textarea rows="2" placeholder="두 사람에게 따뜻한 축하를 남겨주세요." class="w-full px-3.5 py-2.5 bg-white/10 border border-white/30 text-white placeholder-white/50 focus:outline-none focus:border-[#E2C78E]"></textarea>
+          <textarea id="rsvp-message" rows="2" maxlength="500" placeholder="두 사람에게 따뜻한 축하를 남겨주세요." class="w-full px-3.5 py-2.5 bg-white/10 border border-white/30 text-white placeholder-white/50 focus:outline-none focus:border-[#E2C78E]"></textarea>
         </div>
 
-        <button type="submit" class="w-full py-3.5 bg-[#FAF7F0] text-[#272D20] font-bold tracking-[0.2em] uppercase hover:bg-[#E2C78E] transition cursor-pointer">
+        <button id="rsvp-submit-btn" type="submit" class="w-full py-3.5 bg-[#FAF7F0] text-[#272D20] font-bold tracking-[0.2em] uppercase hover:bg-[#E2C78E] transition cursor-pointer disabled:opacity-60">
           SEND RSVP · 참석 의사 전달
         </button>
       </form>
@@ -806,17 +808,69 @@
 
     function toggleAttendFields(show) {
       document.getElementById('attend-extra').classList.toggle('hidden', !show);
+      const pw = document.getElementById('attend-party-wrap');
+      if (pw) pw.classList.toggle('opacity-40', !show);
+      if (pw) pw.classList.toggle('pointer-events-none', !show);
     }
 
-    function submitRsvp(e) {
+    async function submitRsvp(e) {
       e.preventDefault();
       const name = document.getElementById('rsvp-name').value.trim();
-      const side = document.getElementById('rsvp-side').value;
-      document.getElementById('rsvp-form').classList.add('hidden');
-      document.getElementById('ticket-guest-name').textContent = name + ' 님 (' + side + ' · ' + guestCount + '명)';
-      document.getElementById('rsvp-ticket').classList.remove('hidden');
-      launchConfetti();
-      showInvToast('참석 의사가 전달되었습니다!');
+      if (!name) return;
+      const sideEl = document.getElementById('rsvp-side');
+      const side = sideEl.value;
+      const sideLabel = side === 'bride' ? '신부측 하객' : '신랑측 하객';
+      const attendRadio = document.querySelector('input[name="attend"]:checked');
+      const attending = !attendRadio || attendRadio.value === 'yes';
+      const meal = attending && document.getElementById('rsvp-meal').checked;
+      const bus = attending && document.getElementById('rsvp-bus').checked;
+      const message = document.getElementById('rsvp-message').value.trim();
+      const website = document.getElementById('rsvp-website').value;
+      const invitationId = new URLSearchParams(location.search).get('inv') || 'demo';
+      const btn = document.getElementById('rsvp-submit-btn');
+
+      btn.disabled = true;
+      btn.textContent = '전송 중...';
+
+      try {
+        const res = await fetch('/api/rsvp', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            invitationId,
+            name,
+            side,
+            attending,
+            partySize: attending ? guestCount : 0,
+            meal,
+            bus,
+            message,
+            website
+          })
+        });
+        if (!res.ok) {
+          const data = await res.json().catch(() => ({}));
+          if (res.status === 429) {
+            showInvToast('잠시 후 다시 시도해 주세요.');
+          } else {
+            showInvToast(data.error ? '응답 저장에 실패했습니다. 다시 시도해 주세요.' : '서버 연결을 확인해 주세요.');
+          }
+          btn.disabled = false;
+          btn.textContent = 'SEND RSVP · 참석 의사 전달';
+          return;
+        }
+        document.getElementById('rsvp-form').classList.add('hidden');
+        document.getElementById('ticket-guest-name').textContent = attending
+          ? `${name} 님 (${sideLabel} · ${guestCount}명)`
+          : `${name} 님 (${sideLabel} · 마음으로 축하)`;
+        document.getElementById('rsvp-ticket').classList.remove('hidden');
+        launchConfetti();
+        showInvToast('참석 의사가 실시간으로 기록되었습니다!');
+      } catch (err) {
+        showInvToast('네트워크 오류로 전송하지 못했습니다. 잠시 후 다시 시도해 주세요.');
+        btn.disabled = false;
+        btn.textContent = 'SEND RSVP · 참석 의사 전달';
+      }
     }
 
     let invToastTimer = null;

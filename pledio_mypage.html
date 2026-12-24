@@ -169,32 +169,70 @@
     </section>
 
     <!-- TAB 2: RSVP DASHBOARD -->
-    <section id="tab-rsvp" class="my-panel hidden space-y-8">
+    <section id="tab-rsvp" class="my-panel hidden space-y-6">
       <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 border-b border-neutral-200 pb-5">
         <div>
-          <div class="text-xs font-bold tracking-[0.2em] uppercase text-[#8C6A3A]">SMART RSVP · REALTIME</div>
+          <div class="text-xs font-bold tracking-[0.2em] uppercase text-[#8C6A3A]">SMART RSVP · REALTIME D1</div>
           <h2 class="font-serif-lux text-2xl sm:text-3xl font-bold mt-1">모바일 청첩장 참석 집계 대시보드</h2>
         </div>
-        <div class="flex gap-2">
-          <button type="button" onclick="showToast('가족 공유용 읽기 전용 링크가 복사되었습니다.')" class="px-4 py-2.5 border border-neutral-300 text-xs font-bold hover:border-neutral-950 cursor-pointer">가족 공유 링크 복사</button>
-          <button type="button" onclick="showToast('하객 RSVP 명단(Excel CSV) 다운로드를 시작합니다.')" class="px-4 py-2.5 bg-neutral-950 text-white text-xs font-bold hover:bg-[#8C6A3A] cursor-pointer">엑셀 다운로드</button>
+        <div class="flex flex-wrap gap-2">
+          <button type="button" onclick="loadRsvpDashboard(true)" class="px-4 py-2.5 border border-neutral-300 text-xs font-bold hover:border-neutral-950 cursor-pointer">새로고침</button>
+          <button type="button" id="rsvp-copy-guest-btn" onclick="copyRsvpLink('guest')" class="px-4 py-2.5 border border-neutral-300 text-xs font-bold hover:border-neutral-950 cursor-pointer">청첩장 링크 복사</button>
+          <button type="button" id="rsvp-copy-family-btn" onclick="copyRsvpLink('family')" class="hidden px-4 py-2.5 border border-neutral-300 text-xs font-bold hover:border-neutral-950 cursor-pointer">가족 공유 링크 복사</button>
+          <button type="button" onclick="downloadRsvpCsv()" class="px-4 py-2.5 bg-neutral-950 text-white text-xs font-bold hover:bg-[#8C6A3A] cursor-pointer">엑셀(CSV) 다운로드</button>
         </div>
       </div>
+
+      <div id="rsvp-mode-banner" class="hidden p-4 bg-[#FAF7F2] border border-[#8C6A3A]/35 text-xs sm:text-sm text-neutral-800 flex flex-col sm:flex-row sm:items-center justify-between gap-3"></div>
+
       <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
-        <div class="border border-neutral-200 p-6"><div class="text-xs text-neutral-500">전체 응답</div><div class="font-serif-lux text-3xl font-bold mt-1">128건</div></div>
-        <div class="border border-neutral-200 p-6 bg-[#F7F5F2]"><div class="text-xs text-neutral-600">참석 확정</div><div class="font-serif-lux text-3xl font-bold text-neutral-950 mt-1">96명</div></div>
-        <div class="border border-neutral-200 p-6"><div class="text-xs text-neutral-500">식사 예정</div><div class="font-serif-lux text-3xl font-bold text-[#8C6A3A] mt-1">88명</div></div>
-        <div class="border border-neutral-200 p-6"><div class="text-xs text-neutral-500">대절버스 탑승</div><div class="font-serif-lux text-3xl font-bold mt-1">24명</div></div>
+        <div class="border border-neutral-200 p-6">
+          <div class="text-xs text-neutral-500">전체 응답</div>
+          <div id="rsvp-stat-total" class="font-serif-lux text-3xl font-bold mt-1">0건</div>
+        </div>
+        <div class="border border-neutral-200 p-6 bg-[#F7F5F2]">
+          <div class="text-xs text-neutral-600">참석 확정</div>
+          <div id="rsvp-stat-attending" class="font-serif-lux text-3xl font-bold text-neutral-950 mt-1">0명</div>
+          <div id="rsvp-stat-sides" class="text-[11px] text-neutral-500 mt-1">신랑측 0명 · 신부측 0명</div>
+        </div>
+        <div class="border border-neutral-200 p-6">
+          <div class="text-xs text-neutral-500">식사 예정</div>
+          <div id="rsvp-stat-meal" class="font-serif-lux text-3xl font-bold text-[#8C6A3A] mt-1">0명</div>
+        </div>
+        <div class="border border-neutral-200 p-6">
+          <div class="text-xs text-neutral-500">대절버스 탑승</div>
+          <div id="rsvp-stat-bus" class="font-serif-lux text-3xl font-bold mt-1">0명</div>
+        </div>
       </div>
-      <div class="border border-neutral-200 overflow-x-auto">
+
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <div class="flex flex-wrap gap-2 text-xs">
+          <button type="button" onclick="setRsvpFilter('all')" data-rf="all" class="rsvp-flt px-3.5 py-1.5 font-bold bg-neutral-950 text-white cursor-pointer">전체</button>
+          <button type="button" onclick="setRsvpFilter('groom')" data-rf="groom" class="rsvp-flt px-3.5 py-1.5 font-bold bg-white border border-neutral-300 text-neutral-700 hover:border-neutral-950 cursor-pointer">신랑측</button>
+          <button type="button" onclick="setRsvpFilter('bride')" data-rf="bride" class="rsvp-flt px-3.5 py-1.5 font-bold bg-white border border-neutral-300 text-neutral-700 hover:border-neutral-950 cursor-pointer">신부측</button>
+          <button type="button" onclick="setRsvpFilter('yes')" data-rf="yes" class="rsvp-flt px-3.5 py-1.5 font-bold bg-white border border-neutral-300 text-neutral-700 hover:border-neutral-950 cursor-pointer">참석</button>
+          <button type="button" onclick="setRsvpFilter('no')" data-rf="no" class="rsvp-flt px-3.5 py-1.5 font-bold bg-white border border-neutral-300 text-neutral-700 hover:border-neutral-950 cursor-pointer">불참</button>
+        </div>
+        <div id="rsvp-updated-at" class="text-[11px] text-neutral-500"></div>
+      </div>
+
+      <div class="border border-neutral-200 overflow-x-auto bg-white">
         <table class="w-full text-left text-xs sm:text-sm">
           <thead class="bg-[#F7F5F2] border-b border-neutral-200 text-neutral-600">
-            <tr><th class="p-4">구분</th><th class="p-4">성함</th><th class="p-4">참석</th><th class="p-4">동행 인원</th><th class="p-4">식사</th><th class="p-4">축하 메시지</th></tr>
+            <tr>
+              <th class="p-4">구분</th>
+              <th class="p-4">성함</th>
+              <th class="p-4">참석</th>
+              <th class="p-4">동행 인원</th>
+              <th class="p-4">식사</th>
+              <th class="p-4">버스</th>
+              <th class="p-4">축하 메시지</th>
+              <th class="p-4">응답 시각</th>
+              <th id="rsvp-action-col" class="p-4 hidden">관리</th>
+            </tr>
           </thead>
-          <tbody class="divide-y divide-neutral-200">
-            <tr><td class="p-4 font-bold text-neutral-800">신랑측</td><td class="p-4">김민준</td><td class="p-4 text-[#8C6A3A] font-bold">참석</td><td class="p-4">2명</td><td class="p-4">식사함</td><td class="p-4 text-neutral-600">결혼 진심으로 축하해!</td></tr>
-            <tr><td class="p-4 font-bold text-neutral-800">신부측</td><td class="p-4">이지은</td><td class="p-4 text-[#8C6A3A] font-bold">참석</td><td class="p-4">1명</td><td class="p-4">식사함</td><td class="p-4 text-neutral-600">식전영상 너무 기대돼요</td></tr>
-            <tr><td class="p-4 font-bold text-neutral-800">신부측</td><td class="p-4">박서현</td><td class="p-4 text-neutral-400">불참</td><td class="p-4">0명</td><td class="p-4">-</td><td class="p-4 text-neutral-600">마음으로 축하 보냅니다!</td></tr>
+          <tbody id="rsvp-tbody" class="divide-y divide-neutral-200">
+            <tr><td colspan="9" class="p-10 text-center text-neutral-500">응답 내역을 불러오는 중입니다...</td></tr>
           </tbody>
         </table>
       </div>
@@ -253,6 +291,7 @@
           ? 'my-tab px-5 py-2.5 text-xs font-bold bg-neutral-950 text-white cursor-pointer'
           : 'my-tab px-5 py-2.5 text-xs font-bold bg-white border border-neutral-300 text-neutral-800 cursor-pointer hover:border-neutral-950';
       });
+      if (key === 'rsvp') loadRsvpDashboard(false);
     }
 
     function escapeHtml(text) {
@@ -367,10 +406,214 @@
       location.href = './pledio_checkout.html';
     }
 
+    // ---- REALTIME RSVP DASHBOARD (Cloudflare D1) ----
+    let rsvpState = { mode: 'demo', canDelete: false, invitation: null, summary: null, items: [], filter: 'all', loaded: false };
+
+    function setRsvpFilter(flt) {
+      rsvpState.filter = flt;
+      document.querySelectorAll('.rsvp-flt').forEach(b => {
+        const active = b.dataset.rf === flt;
+        b.className = active
+          ? 'rsvp-flt px-3.5 py-1.5 font-bold bg-neutral-950 text-white cursor-pointer'
+          : 'rsvp-flt px-3.5 py-1.5 font-bold bg-white border border-neutral-300 text-neutral-700 hover:border-neutral-950 cursor-pointer';
+      });
+      renderRsvpTable();
+    }
+
+    function formatRsvpTime(iso) {
+      if (!iso) return '-';
+      const d = new Date(iso);
+      if (Number.isNaN(d.getTime())) return iso;
+      const mm = String(d.getMonth() + 1).padStart(2, '0');
+      const dd = String(d.getDate()).padStart(2, '0');
+      const hh = String(d.getHours()).padStart(2, '0');
+      const mi = String(d.getMinutes()).padStart(2, '0');
+      return `${mm}.${dd} ${hh}:${mi}`;
+    }
+
+    function renderRsvpTable() {
+      const tbody = document.getElementById('rsvp-tbody');
+      const colAction = document.getElementById('rsvp-action-col');
+      const canDel = Boolean(rsvpState.canDelete);
+      if (colAction) colAction.classList.toggle('hidden', !canDel);
+
+      const list = (rsvpState.items || []).filter(item => {
+        if (rsvpState.filter === 'groom') return item.side !== 'bride';
+        if (rsvpState.filter === 'bride') return item.side === 'bride';
+        if (rsvpState.filter === 'yes') return item.attending;
+        if (rsvpState.filter === 'no') return !item.attending;
+        return true;
+      });
+
+      const cols = canDel ? 9 : 8;
+      if (!list.length) {
+        const guestHref = (rsvpState.invitation && rsvpState.invitation.guestUrl) || './pledio_invitation_demo.html';
+        tbody.innerHTML = `<tr><td colspan="${cols}" class="p-10 text-center text-neutral-500">아직 접수된 응답이 없습니다. <a href="${escapeHtml(guestHref)}" target="_blank" class="underline font-bold text-neutral-950">모바일 청첩장 열어서 테스트해 보기 →</a></td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = list.map(it => {
+        const sideTxt = it.side === 'bride' ? '신부측' : '신랑측';
+        const attHtml = it.attending
+          ? '<span class="text-[#8C6A3A] font-bold">참석</span>'
+          : '<span class="text-neutral-400">불참</span>';
+        const partyTxt = it.attending ? `${it.partySize}명` : '0명';
+        const mealTxt = it.attending ? (it.meal ? '식사함' : '안 함') : '-';
+        const busTxt = it.attending ? (it.bus ? '탑승' : '-') : '-';
+        const delCell = canDel
+          ? `<td class="p-4"><button type="button" onclick="deleteRsvpRow(${it.id})" class="text-[11px] text-neutral-400 hover:text-red-600 cursor-pointer">삭제</button></td>`
+          : '';
+        return `<tr>
+          <td class="p-4 font-bold text-neutral-800 whitespace-nowrap">${sideTxt}</td>
+          <td class="p-4 font-semibold text-neutral-950 whitespace-nowrap">${escapeHtml(it.name)}</td>
+          <td class="p-4 whitespace-nowrap">${attHtml}</td>
+          <td class="p-4 whitespace-nowrap">${partyTxt}</td>
+          <td class="p-4 whitespace-nowrap">${mealTxt}</td>
+          <td class="p-4 whitespace-nowrap">${busTxt}</td>
+          <td class="p-4 text-neutral-600 max-w-xs">${escapeHtml(it.message || '-')}</td>
+          <td class="p-4 text-neutral-500 text-xs whitespace-nowrap">${formatRsvpTime(it.createdAt)}</td>
+          ${delCell}
+        </tr>`;
+      }).join('');
+    }
+
+    async function loadRsvpDashboard(showNotice) {
+      const qs = new URLSearchParams(location.search);
+      const inv = qs.get('inv');
+      const token = qs.get('token');
+      const apiUrl = (inv && token)
+        ? `/api/rsvp?inv=${encodeURIComponent(inv)}&token=${encodeURIComponent(token)}`
+        : '/api/rsvp';
+
+      try {
+        const res = await fetch(apiUrl, { credentials: 'same-origin' });
+        const data = await res.json().catch(() => null);
+        if (!res.ok || !data || !data.ok) {
+          document.getElementById('rsvp-tbody').innerHTML =
+            '<tr><td colspan="9" class="p-10 text-center text-neutral-500">실시간 RSVP 서버에 연결할 수 없습니다. 잠시 후 새로고침해 주세요.</td></tr>';
+          return;
+        }
+        rsvpState = { ...rsvpState, ...data, loaded: true };
+        const s = data.summary || {};
+        document.getElementById('rsvp-stat-total').textContent = `${s.totalResponses || 0}건`;
+        document.getElementById('rsvp-stat-attending').textContent = `${s.attendingGuests || 0}명`;
+        document.getElementById('rsvp-stat-sides').textContent = `신랑측 ${s.groomGuests || 0}명 · 신부측 ${s.brideGuests || 0}명`;
+        document.getElementById('rsvp-stat-meal').textContent = `${s.mealGuests || 0}명`;
+        document.getElementById('rsvp-stat-bus').textContent = `${s.busGuests || 0}명`;
+
+        const famBtn = document.getElementById('rsvp-copy-family-btn');
+        if (famBtn) famBtn.classList.toggle('hidden', !data.invitation || !data.invitation.familyUrl);
+
+        const banner = document.getElementById('rsvp-mode-banner');
+        if (data.mode === 'owner') {
+          banner.innerHTML = `
+            <div><strong class="text-[#8C6A3A]">내 전용 RSVP DB 연결됨</strong> · 상단의 <strong>청첩장 링크 복사</strong>로 하객에게 전달하면 응답이 이 화면에 실시간 집계됩니다.</div>
+            <a href="${escapeHtml(data.invitation.guestUrl)}" target="_blank" class="font-bold underline underline-offset-4 text-neutral-950 whitespace-nowrap">내 청첩장 열기 →</a>`;
+          banner.classList.remove('hidden');
+        } else if (data.mode === 'family') {
+          banner.innerHTML = '<div><strong class="text-[#8C6A3A]">가족 공유용 실시간 보기 모드</strong> · 로그인 없이 최신 하객 참석 현황과 식사 인원을 확인하실 수 있습니다.</div>';
+          banner.classList.remove('hidden');
+        } else {
+          banner.innerHTML = `
+            <div><strong class="text-[#8C6A3A]">체험용 실시간 RSVP 보드</strong> · 로그인하시면 신랑·신부 전용 청첩장 링크와 가족 공유 링크가 자동 발급됩니다.</div>
+            <button type="button" onclick="openLoginModal()" class="px-3.5 py-1.5 bg-neutral-950 text-white text-xs font-bold whitespace-nowrap cursor-pointer hover:bg-[#8C6A3A]">로그인하고 내 링크 받기</button>`;
+          banner.classList.remove('hidden');
+        }
+
+        const now = new Date();
+        document.getElementById('rsvp-updated-at').textContent =
+          `마지막 동기화: ${String(now.getHours()).padStart(2,'0')}:${String(now.getMinutes()).padStart(2,'0')}:${String(now.getSeconds()).padStart(2,'0')}`;
+
+        renderRsvpTable();
+        if (showNotice) showToast('최신 RSVP 응답을 불러왔습니다.');
+      } catch (err) {
+        document.getElementById('rsvp-tbody').innerHTML =
+          '<tr><td colspan="9" class="p-10 text-center text-neutral-500">실시간 RSVP 데이터를 불러오지 못했습니다.</td></tr>';
+      }
+    }
+
+    function copyRsvpLink(kind) {
+      const inv = rsvpState.invitation;
+      if (!inv) {
+        showToast('먼저 RSVP 데이터를 불러오는 중입니다.');
+        return;
+      }
+      const url = kind === 'family' ? inv.familyUrl : inv.guestUrl;
+      if (!url) {
+        showToast('로그인하시면 가족 공유용 링크가 자동 발급됩니다.');
+        return;
+      }
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(url).then(() => {
+          showToast(kind === 'family' ? '가족 공유용 읽기 전용 링크가 복사되었습니다.' : '하객 전달용 모바일 청첩장 링크가 복사되었습니다.');
+        }).catch(() => {
+          window.prompt('아래 링크를 복사해 주세요:', url);
+        });
+      } else {
+        window.prompt('아래 링크를 복사해 주세요:', url);
+      }
+    }
+
+    async function deleteRsvpRow(id) {
+      if (!confirm('이 응답 내역을 삭제하시겠습니까?')) return;
+      try {
+        const res = await fetch(`/api/rsvp/${id}`, { method: 'DELETE', credentials: 'same-origin' });
+        if (!res.ok) {
+          showToast('삭제에 실패했습니다.');
+          return;
+        }
+        showToast('응답 내역이 삭제되었습니다.');
+        loadRsvpDashboard(false);
+      } catch {
+        showToast('네트워크 오류로 삭제하지 못했습니다.');
+      }
+    }
+
+    function csvCell(val) {
+      const s = String(val == null ? '' : val).replace(/"/g, '""');
+      return `"${s}"`;
+    }
+
+    function downloadRsvpCsv() {
+      const items = rsvpState.items || [];
+      if (!items.length) {
+        showToast('다운로드할 RSVP 응답이 아직 없습니다.');
+        return;
+      }
+      const header = ['구분', '성함', '참석여부', '동행인원', '식사여부', '대절버스', '축하메시지', '응답시각'];
+      const rows = items.map(it => [
+        it.side === 'bride' ? '신부측' : '신랑측',
+        it.name,
+        it.attending ? '참석' : '불참',
+        it.attending ? it.partySize : 0,
+        it.attending ? (it.meal ? '식사함' : '안 함') : '-',
+        it.attending ? (it.bus ? '탑승' : '미탑승') : '-',
+        it.message || '',
+        formatRsvpTime(it.createdAt)
+      ]);
+      const csv = '\uFEFF' + [header, ...rows].map(r => r.map(csvCell).join(',')).join('\r\n');
+      const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      const d = new Date().toISOString().slice(0, 10);
+      a.href = url;
+      a.download = `pledio-rsvp-${d}.csv`;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(url);
+      showToast(`하객 RSVP 명단(${items.length}건) 엑셀 CSV를 다운로드했습니다.`);
+    }
+
     document.addEventListener('DOMContentLoaded', () => {
       renderBag();
+      const qs = new URLSearchParams(location.search);
       const h = (location.hash || '').replace('#','');
-      if (['bag','rsvp','archive'].includes(h)) showMyTab(h);
+      if ((qs.get('inv') && qs.get('token')) || h === 'rsvp') {
+        showMyTab('rsvp');
+      } else if (['bag','archive'].includes(h)) {
+        showMyTab(h);
+      }
     });
   </script>  <!-- UNIFIED KOREAN E-COMMERCE LUXURY FOOTER -->
   <footer class="bg-[#F7F5F2] border-t border-neutral-200 mt-20">

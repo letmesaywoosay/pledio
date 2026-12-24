@@ -13,6 +13,322 @@
 
 import { payConfig, quoteOrder, createOrder, confirmPayment, unlinkOrders } from "./_orders.js";
 
+// ---- Real-time Mobile Invitation RSVP (Cloudflare D1) ----
+const CREATE_RSVP_INVITATIONS = `CREATE TABLE IF NOT EXISTS rsvp_invitations (
+  id TEXT PRIMARY KEY,
+  owner_user_id TEXT NOT NULL UNIQUE,
+  share_token TEXT NOT NULL,
+  couple_title TEXT NOT NULL DEFAULT '',
+  created_at TEXT NOT NULL
+)`;
+
+const CREATE_RSVP_RESPONSES = `CREATE TABLE IF NOT EXISTS rsvp_responses (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  invitation_id TEXT NOT NULL,
+  created_at TEXT NOT NULL,
+  side TEXT NOT NULL,
+  guest_name TEXT NOT NULL,
+  attending INTEGER NOT NULL,
+  party_size INTEGER NOT NULL,
+  meal INTEGER NOT NULL,
+  bus INTEGER NOT NULL,
+  message TEXT NOT NULL DEFAULT ''
+)`;
+
+const CREATE_RSVP_RESPONSES_IDX = `CREATE INDEX IF NOT EXISTS idx_rsvp_inv_created
+  ON rsvp_responses(invitation_id, created_at DESC)`;
+
+const MAX_RSVP_PER_INV_HOUR = 60;
+const MAX_RSVP_TOTAL_HOUR = 400;
+
+async function ensureRsvpTables(db) {
+  await db.batch([
+    db.prepare(CREATE_RSVP_INVITATIONS),
+    db.prepare(CREATE_RSVP_RESPONSES),
+    db.prepare(CREATE_RSVP_RESPONSES_IDX)
+  ]);
+}
+
+function normalizeInvitationId(raw) {
+  if (typeof raw !== "string") return "demo";
+  const cleaned = raw.trim();
+  if (!cleaned) return "demo";
+  if (/^[a-zA-Z0-9_-]{2,40}$/.test(cleaned)) return cleaned;
+  return null;
+}
+
+function normalizeRsvpSide(raw) {
+  if (typeof raw !== "string") return "groom";
+  const s = raw.trim().toLowerCase();
+  if (s === "bride" || s.includes("신부")) return "bride";
+  return "groom";
+}
+
+async function getOrCreateInvitation(db, userId, fallbackTitle = "") {
+  await ensureRsvpTables(db);
+  let row = await db.prepare(
+    "SELECT id, owner_user_id, share_token, couple_title, created_at FROM rsvp_invitations WHERE owner_user_id = ?1"
+  ).bind(userId).first();
+  if (row) return row;
+
+  const id = `inv_${randomHex(5)}`;
+  const shareToken = randomHex(12);
+  const now = new Date().toISOString();
+  await db.prepare(
+    "INSERT OR IGNORE INTO rsvp_invitations (id, owner_user_id, share_token, couple_title, created_at) VALUES (?1, ?2, ?3, ?4, ?5)"
+  ).bind(id, userId, shareToken, fallbackTitle || "", now).run();
+
+  row = await db.prepare(
+    "SELECT id, owner_user_id, share_token, couple_title, created_at FROM rsvp_invitations WHERE owner_user_id = ?1"
+  ).bind(userId).first();
+  return row || { id, owner_user_id: userId, share_token: shareToken, couple_title: fallbackTitle, created_at: now };
+}
+
+function computeRsvpSummary(rows) {
+  let attendingResponses = 0;
+  let declinedResponses = 0;
+  let attendingGuests = 0;
+  let mealGuests = 0;
+  let busGuests = 0;
+  let groomGuests = 0;
+  let brideGuests = 0;
+
+  for (const r of rows) {
+    const attending = Number(r.attending) === 1;
+    const size = attending ? Math.max(1, Number(r.party_size) || 1) : 0;
+    if (attending) {
+      attendingResponses += 1;
+      attendingGuests += size;
+      if (Number(r.meal) === 1) mealGuests += size;
+      if (Number(r.bus) === 1) busGuests += size;
+      if (r.side === "bride") brideGuests += size;
+      else groomGuests += size;
+    } else {
+      declinedResponses += 1;
+    }
+  }
+
+  return {
+    totalResponses: rows.length,
+    attendingResponses,
+    declinedResponses,
+    attendingGuests,
+    mealGuests,
+    busGuests,
+    groomGuests,
+    brideGuests
+  };
+}
+
+async function submitRsvp(request, env, origin) {
+  if (request.headers.get("Origin") !== origin) {
+    return Response.json({ error: "forbidden" }, { status: 403 });
+  }
+  if (!env.DB) {
+    return Response.json({ error: "unavailable" }, { status: 503 });
+  }
+
+  const text = await request.text();
+  if (text.length > 10000) {
+    return Response.json({ error: "payload_too_large" }, { status: 413 });
+  }
+
+  let body;
+  try {
+    body = JSON.parse(text);
+  } catch {
+    body = null;
+  }
+  if (!body || typeof body !== "object") {
+    return Response.json({ error: "invalid_json" }, { status: 400 });
+  }
+
+  if (body.website) {
+    return Response.json({ ok: true }, { status: 201 });
+  }
+
+  const invitationId = normalizeInvitationId(body.invitationId);
+  if (!invitationId) {
+    return Response.json({ error: "invalid_field", field: "invitationId" }, { status: 400 });
+  }
+
+  const guestName = typeof body.name === "string" ? body.name.trim() : "";
+  if (!guestName || guestName.length > 50) {
+    return Response.json({ error: "invalid_field", field: "name" }, { status: 400 });
+  }
+
+  const side = normalizeRsvpSide(body.side);
+  const attending = body.attending !== false && body.attending !== "no" && body.attending !== 0;
+  let partySize = 0;
+  if (attending) {
+    const n = Number(body.partySize);
+    partySize = Number.isFinite(n) ? Math.max(1, Math.min(10, Math.round(n))) : 1;
+  }
+  const meal = attending && Boolean(body.meal) ? 1 : 0;
+  const bus = attending && Boolean(body.bus) ? 1 : 0;
+  const message = typeof body.message === "string" ? body.message.trim().slice(0, 500) : "";
+
+  try {
+    await ensureRsvpTables(env.DB);
+
+    const hourAgo = new Date(Date.now() - 3600 * 1000).toISOString();
+    const recent = await env.DB.prepare(
+      "SELECT COUNT(*) AS total, COALESCE(SUM(invitation_id = ?1), 0) AS mine FROM rsvp_responses WHERE created_at > ?2"
+    ).bind(invitationId, hourAgo).first();
+
+    if (recent && (recent.mine >= MAX_RSVP_PER_INV_HOUR || recent.total >= MAX_RSVP_TOTAL_HOUR)) {
+      return Response.json({ error: "too_many" }, { status: 429 });
+    }
+
+    const now = new Date().toISOString();
+    const res = await env.DB.prepare(
+      `INSERT INTO rsvp_responses
+        (invitation_id, created_at, side, guest_name, attending, party_size, meal, bus, message)
+       VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9)`
+    ).bind(invitationId, now, side, guestName, attending ? 1 : 0, partySize, meal, bus, message).run();
+
+    return Response.json({
+      ok: true,
+      id: res?.meta?.last_row_id || null,
+      invitationId,
+      createdAt: now
+    }, { status: 201 });
+  } catch (err) {
+    console.error(JSON.stringify({ event: "rsvp_submit_error", message: String(err) }));
+    return Response.json({ error: "save_failed" }, { status: 500 });
+  }
+}
+
+async function listRsvp(request, env, origin, sess) {
+  if (!env.DB) {
+    return Response.json({ error: "unavailable" }, { status: 503 });
+  }
+
+  const url = new URL(request.url);
+  const invParam = url.searchParams.get("inv");
+  const tokenParam = url.searchParams.get("token");
+
+  try {
+    await ensureRsvpTables(env.DB);
+
+    let invitationId = null;
+    let mode = "demo";
+    let canDelete = false;
+    let shareToken = null;
+
+    if (invParam && tokenParam) {
+      const inv = await env.DB.prepare(
+        "SELECT id, share_token FROM rsvp_invitations WHERE id = ?1 AND share_token = ?2"
+      ).bind(invParam, tokenParam).first();
+      if (!inv) {
+        return Response.json({ error: "invalid_share_link" }, { status: 403 });
+      }
+      invitationId = inv.id;
+      shareToken = inv.share_token;
+      mode = "family";
+      canDelete = false;
+    } else if (invParam === "demo") {
+      invitationId = "demo";
+      mode = "demo";
+      canDelete = false;
+    } else if (sess) {
+      const inv = await getOrCreateInvitation(env.DB, sess.sub, sess.name || "");
+      invitationId = inv.id;
+      shareToken = inv.share_token;
+      mode = "owner";
+      canDelete = true;
+    } else {
+      invitationId = "demo";
+      mode = "demo";
+      canDelete = false;
+    }
+
+    const result = await env.DB.prepare(
+      `SELECT id, invitation_id, created_at, side, guest_name, attending, party_size, meal, bus, message
+       FROM rsvp_responses
+       WHERE invitation_id = ?1
+       ORDER BY id DESC
+       LIMIT 500`
+    ).bind(invitationId).all();
+
+    const rows = result?.results || [];
+    const items = rows.map(r => ({
+      id: r.id,
+      createdAt: r.created_at,
+      side: r.side,
+      name: r.guest_name,
+      attending: Number(r.attending) === 1,
+      partySize: Number(r.party_size) || 0,
+      meal: Number(r.meal) === 1,
+      bus: Number(r.bus) === 1,
+      message: r.message || ""
+    }));
+
+    const guestUrl = invitationId === "demo"
+      ? `${origin}/pledio_invitation_demo.html`
+      : `${origin}/pledio_invitation_demo.html?inv=${encodeURIComponent(invitationId)}`;
+    const familyUrl = shareToken
+      ? `${origin}/pledio_mypage.html?inv=${encodeURIComponent(invitationId)}&token=${encodeURIComponent(shareToken)}#rsvp`
+      : null;
+
+    return Response.json({
+      ok: true,
+      mode,
+      canDelete,
+      invitation: {
+        id: invitationId,
+        guestUrl,
+        familyUrl
+      },
+      summary: computeRsvpSummary(rows),
+      items
+    });
+  } catch (err) {
+    console.error(JSON.stringify({ event: "rsvp_list_error", message: String(err) }));
+    return Response.json({ error: "load_failed" }, { status: 500 });
+  }
+}
+
+async function deleteRsvp(request, env, origin, sess, idStr) {
+  if (request.headers.get("Origin") !== origin) {
+    return Response.json({ error: "forbidden" }, { status: 403 });
+  }
+  if (!sess) {
+    return Response.json({ error: "unauthorized" }, { status: 401 });
+  }
+  if (!env.DB) {
+    return Response.json({ error: "unavailable" }, { status: 503 });
+  }
+  const rowId = Number(idStr);
+  if (!Number.isInteger(rowId) || rowId <= 0) {
+    return Response.json({ error: "invalid_id" }, { status: 400 });
+  }
+
+  try {
+    await ensureRsvpTables(env.DB);
+    const inv = await env.DB.prepare(
+      "SELECT id FROM rsvp_invitations WHERE owner_user_id = ?1"
+    ).bind(sess.sub).first();
+    if (!inv) {
+      return Response.json({ error: "not_found" }, { status: 404 });
+    }
+    const res = await env.DB.prepare(
+      "DELETE FROM rsvp_responses WHERE id = ?1 AND invitation_id = ?2"
+    ).bind(rowId, inv.id).run();
+    return Response.json({ ok: true, deleted: res?.meta?.changes || 0 });
+  } catch (err) {
+    console.error(JSON.stringify({ event: "rsvp_delete_error", message: String(err) }));
+    return Response.json({ error: "delete_failed" }, { status: 500 });
+  }
+}
+
+function unlinkRsvp(db, userId) {
+  return [
+    db.prepare(CREATE_RSVP_INVITATIONS),
+    db.prepare("DELETE FROM rsvp_invitations WHERE owner_user_id = ?1").bind(userId)
+  ];
+}
+
 const SESSION_COOKIE = "pledio_session";
 const STATE_COOKIE = "pledio_oauth_state";
 const SESSION_TTL_SEC = 60 * 60 * 24 * 30; // 30 days
@@ -283,6 +599,7 @@ export async function onRequest(context) {
       await env.DB.batch([
         env.DB.prepare("UPDATE inquiries SET user_id = NULL WHERE user_id = ?1").bind(sess.sub),
         ...unlinkOrders(env.DB, sess.sub),
+        ...unlinkRsvp(env.DB, sess.sub),
         env.DB.prepare("DELETE FROM users WHERE id = ?1").bind(sess.sub)
       ]);
     } catch (err) {
@@ -519,6 +836,18 @@ export async function onRequest(context) {
     return createOrder(request, env, origin, sess);
   }
   if (path === "/api/pay/confirm" && method === "POST") return confirmPayment(request, env, origin);
+
+  // 10. Real-time Mobile Invitation RSVP (D1)
+  if (path === "/api/rsvp" && method === "POST") return submitRsvp(request, env, origin);
+  if (path === "/api/rsvp" && method === "GET") {
+    const sess = await verifyToken(cookies[SESSION_COOKIE], secret);
+    return listRsvp(request, env, origin, sess);
+  }
+  const rsvpDel = path.match(/^\/api\/rsvp\/(\d+)$/);
+  if (rsvpDel && method === "DELETE") {
+    const sess = await verifyToken(cookies[SESSION_COOKIE], secret);
+    return deleteRsvp(request, env, origin, sess, rsvpDel[1]);
+  }
 
   return Response.json({ error: "not_found", path }, { status: 404 });
 }
