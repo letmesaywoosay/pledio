@@ -495,9 +495,10 @@
     }
   }
 
-  if (document.readyState === "loading") {
-    document.addEventListener("DOMContentLoaded", initAuth);
-  } else {
-    initAuth();
-  }
+  // Resolves once the member's saved studio items have been merged into this browser.
+  window.pledioAuthReady = new Promise(resolve => {
+    const start = () => initAuth().finally(resolve);
+    if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", start);
+    else start();
+  });
 })();

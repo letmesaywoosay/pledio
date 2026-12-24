@@ -1,0 +1,276 @@
+// Orders and Toss Payments (payment widget v2). Used by [[route]].js; this file is not a route itself.
+//
+// The browser only says which items it wants. Prices always come from CATALOG below, so when a price
+// changes on a page, change it here too.
+//
+// Payments stay off until TOSS_CLIENT_KEY and TOSS_SECRET_KEY (the "payment widget" key pair) are set
+// in Cloudflare. Keys that start with "test_" never charge anyone; such orders are saved with is_test = 1.
+
+const film = (price, title) => ({ kind: "film", grade: "basic", prices: [price], title });
+const theme = title => ({ kind: "film", grade: "signature", prices: [149000], title });
+
+const CATALOG = {
+  "draft-studio-basic": film(19000, "BASIC 식전영상 (내 시안)"),
+  "draft-studio-signature": theme("SIGNATURE 식전영상 (내 시안)"),
+  "col-b1": film(19000, "미니멀 화이트 · 아이보리"),
+  "col-b2": film(19000, "미니멀 화이트 · 웜 베이지"),
+  "col-b3": film(24000, "미니멀 모노 · 느와르"),
+  "col-b4": film(24000, "클래식 타이포 · 세리프 골드"),
+  "col-b5": film(24000, "클래식 타이포 · 샴페인"),
+  "col-b6": film(19000, "클래식 카운트다운 오프닝"),
+  "col-b7": film(29000, "필름 아날로그 · 코닥 35mm"),
+  "col-b8": film(29000, "필름 아날로그 · 폴라로이드"),
+  "col-b9": film(24000, "필름 스트립 오프닝"),
+  "col-b10": film(29000, "에디토리얼 매거진 · 화이트"),
+  "col-b11": film(29000, "에디토리얼 매거진 · 샌드"),
+  "col-b12": film(29000, "부모님 감사 인사 (식중)"),
+  "col-s1": theme("로열 무도회"),
+  "col-s2": theme("시네마 티켓"),
+  "col-s3": theme("런웨이 흑백"),
+  "col-s4": theme("보딩패스"),
+  "col-s5": theme("아너 에디션"),
+  "col-s6": theme("볼파크"),
+  "obj-invitation": { kind: "objet", prices: [29000], title: "모바일 청첩장" },
+  "obj-ticket": {
+    kind: "objet", ships: true, prices: [29000, 45000, 59000], title: "실물 식권",
+    options: { 29000: "100매", 45000: "200매", 59000: "300매" }
+  },
+  "obj-music": { kind: "objet", prices: [69000], title: "커스텀 웨딩송 제작" },
+  "obj-nfc": { kind: "objet", ships: true, prices: [39000], title: "커플 NFC 미니 CD (2개 세트)" },
+  "obj-upscale": {
+    kind: "objet", prices: [3000, 5000, 9900], title: "AI 화질 복원",
+    options: { 3000: "3장", 5000: "5장", 9900: "10장 이상" }
+  }
+};
+// PREMIUM is paid only after the schedule is agreed, so it cannot be ordered here.
+const PREMIUM_IDS = /^(draft-studio-premium|prem-allinone|col-p\d+)$/;
+
+const CREATE_ORDERS = `CREATE TABLE IF NOT EXISTS orders (
+  id TEXT PRIMARY KEY, created_at TEXT NOT NULL, status TEXT NOT NULL DEFAULT 'pending',
+  is_test INTEGER NOT NULL, user_id TEXT, name TEXT NOT NULL, phone TEXT NOT NULL, email TEXT NOT NULL,
+  wedding_date TEXT NOT NULL, address TEXT, note TEXT, items_json TEXT NOT NULL,
+  order_name TEXT NOT NULL, amount INTEGER NOT NULL, payment_key TEXT, method TEXT, paid_at TEXT,
+  receipt_url TEXT, fail_code TEXT, notified_at TEXT,
+  stage TEXT NOT NULL DEFAULT 'new', memo TEXT)`; // stage and memo are edited in workers/admin
+
+const MAX_ORDERS_PER_PHONE_HOUR = 10;
+const MAX_ORDERS_TOTAL_HOUR = 200;
+
+const fail = (status, error, extra) => Response.json({ error, ...extra }, { status });
+
+function payKeys(env) {
+  const client = env.TOSS_CLIENT_KEY || "";
+  const secret = env.TOSS_SECRET_KEY || "";
+  for (const mode of ["test", "live"]) {
+    if (client.startsWith(`${mode}_gck_`) && secret.startsWith(`${mode}_gsk_`)) {
+      return { client, secret, test: mode === "test" };
+    }
+  }
+  return null;
+}
+
+export function payConfig(env) {
+  const keys = payKeys(env);
+  return Response.json(keys && env.DB ? { ready: true, test: keys.test, clientKey: keys.client } : { ready: false });
+}
+
+// The same discounts as renderBag() in pledio_mypage.html.
+export function priceItems(requested) {
+  if (!Array.isArray(requested) || !requested.length) return { error: "empty" };
+  if (requested.length > 30) return { error: "too_many_items" };
+  const lines = [];
+  for (const item of requested) {
+    const id = String(item?.id ?? "");
+    if (PREMIUM_IDS.test(id)) return { error: "premium_consult" };
+    const product = Object.hasOwn(CATALOG, id) ? CATALOG[id] : null;
+    if (!product || lines.some(l => l.id === id)) return { error: "unknown_item", id };
+    const price = product.prices.length === 1 ? product.prices[0] : Number(item.price);
+    if (!product.prices.includes(price)) return { error: "unknown_item", id };
+    const option = product.options?.[price];
+    lines.push({
+      id, price, kind: product.kind, grade: product.grade, ships: Boolean(product.ships),
+      title: option ? `${product.title} ${option}` : product.title,
+      // What the customer picked or typed on the page (song mood, couple names). Only for reading.
+      detail: [item.title, item.meta].filter(x => typeof x === "string").join(" / ").slice(0, 300)
+    });
+  }
+
+  const hasSignature = lines.some(l => l.grade === "signature");
+  const hasBasic = lines.some(l => l.grade === "basic");
+  if (lines.some(l => l.id === "obj-nfc") && !hasSignature) return { error: "nfc_needs_signature" };
+
+  const subtotal = lines.reduce((sum, l) => sum + l.price, 0);
+  let discount = 0;
+  if (hasSignature) {
+    discount = lines.filter(l => l.id === "obj-invitation" || l.id === "obj-ticket").reduce((sum, l) => sum + l.price, 0);
+  } else if (hasBasic && lines.some(l => l.id === "obj-invitation")) {
+    discount = 10000;
+  }
+  const first = lines[0].title;
+  return {
+    lines, subtotal, discount, amount: subtotal - discount,
+    orderName: lines.length > 1 ? `${first} 외 ${lines.length - 1}건` : first,
+    // SIGNATURE includes printed tickets, so the address is asked for but may be given later.
+    address: lines.some(l => l.ships) ? "required" : hasSignature ? "optional" : "none"
+  };
+}
+
+async function readJson(request) {
+  const text = await request.text();
+  if (text.length > 30000) return null;
+  try {
+    const body = JSON.parse(text);
+    return body && typeof body === "object" ? body : null;
+  } catch {
+    return null;
+  }
+}
+
+export async function quoteOrder(request) {
+  const priced = priceItems((await readJson(request))?.items);
+  return priced.error ? fail(400, priced.error) : Response.json(priced);
+}
+
+function readCustomer(body, addressRule) {
+  const text = (key, max) => {
+    const value = typeof body[key] === "string" ? body[key].trim() : "";
+    return value.length <= max ? value : null;
+  };
+  const c = {
+    name: text("name", 50),
+    phone: (text("phone", 30) || "").replace(/[\s-]/g, ""),
+    email: text("email", 100),
+    weddingDate: text("weddingDate", 10),
+    address: addressRule === "none" ? "" : text("address", 200),
+    note: text("note", 1000)
+  };
+  if (!c.name) return { field: "name" };
+  if (!/^0\d{8,10}$/.test(c.phone)) return { field: "phone" };
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(c.email || "")) return { field: "email" };
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(c.weddingDate || "") || Number.isNaN(Date.parse(c.weddingDate))) return { field: "weddingDate" };
+  if (c.address === null || (addressRule === "required" && !c.address)) return { field: "address" };
+  if (c.note === null) return { field: "note" };
+  if (body.agree !== true) return { field: "agree" };
+  return { customer: c };
+}
+
+export async function createOrder(request, env, origin, sess) {
+  if (request.headers.get("Origin") !== origin) return fail(403, "forbidden");
+  const keys = payKeys(env);
+  if (!keys || !env.DB) return fail(503, "unavailable");
+  const body = await readJson(request);
+  if (!body) return fail(400, "invalid_json");
+  const priced = priceItems(body.items);
+  if (priced.error) return fail(400, priced.error);
+  // The customer must never pay an amount other than the one on their screen.
+  if (body.amount !== priced.amount) return fail(409, "price_changed", { amount: priced.amount });
+  const { customer: c, field } = readCustomer(body, priced.address);
+  if (field) return fail(400, "invalid_field", { field });
+
+  try {
+    await env.DB.prepare(CREATE_ORDERS).run();
+    const hourAgo = new Date(Date.now() - 3600 * 1000).toISOString();
+    const recent = await env.DB.prepare(
+      "SELECT COUNT(*) AS total, COALESCE(SUM(phone = ?1), 0) AS mine FROM orders WHERE created_at > ?2"
+    ).bind(c.phone, hourAgo).first();
+    if (recent.mine >= MAX_ORDERS_PER_PHONE_HOUR || recent.total >= MAX_ORDERS_TOTAL_HOUR) return fail(429, "too_many");
+
+    const id = `pledio-${crypto.randomUUID()}`;
+    await env.DB.prepare(`
+      INSERT INTO orders (id, created_at, is_test, user_id, name, phone, email, wedding_date, address, note,
+        items_json, order_name, amount)
+      VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11, ?12, ?13)
+    `).bind(id, new Date().toISOString(), keys.test ? 1 : 0, sess?.sub || null, c.name, c.phone, c.email,
+      c.weddingDate, c.address || null, c.note || null, JSON.stringify(priced.lines), priced.orderName, priced.amount).run();
+    return Response.json({ orderId: id, orderName: priced.orderName, amount: priced.amount });
+  } catch (err) {
+    console.error(JSON.stringify({ event: "order_create_error", message: String(err) }));
+    return fail(500, "failed");
+  }
+}
+
+const receipt = order => Response.json({
+  ok: true, status: order.status, orderId: order.id, orderName: order.order_name, amount: order.amount,
+  method: order.method, receiptUrl: order.receipt_url, test: order.is_test === 1,
+  itemIds: JSON.parse(order.items_json).map(l => l.id)
+});
+
+// Called when Toss sends the customer back. Nothing is charged until Toss accepts this confirmation.
+export async function confirmPayment(request, env, origin) {
+  if (request.headers.get("Origin") !== origin) return fail(403, "forbidden");
+  const keys = payKeys(env);
+  if (!keys || !env.DB) return fail(503, "unavailable");
+  const body = await readJson(request);
+  const { paymentKey, orderId } = body || {};
+  const amount = Number(body?.amount);
+  if (typeof paymentKey !== "string" || !paymentKey || paymentKey.length > 200 || typeof orderId !== "string") {
+    return fail(400, "invalid_request");
+  }
+
+  let order;
+  try {
+    order = await env.DB.prepare("SELECT * FROM orders WHERE id = ?1").bind(orderId).first();
+  } catch (err) {
+    console.error(JSON.stringify({ event: "order_read_error", message: String(err) }));
+    return fail(500, "retry");
+  }
+  if (!order) return fail(404, "order_not_found");
+  if (order.amount !== amount || (order.is_test === 1) !== keys.test) return fail(400, "amount_mismatch");
+  // Reloading the finished page must not confirm twice.
+  if (order.payment_key) return order.payment_key === paymentKey ? receipt(order) : fail(409, "already_paid");
+
+  let res, payment;
+  try {
+    res = await fetch("https://api.tosspayments.com/v1/payments/confirm", {
+      method: "POST",
+      headers: {
+        Authorization: `Basic ${btoa(`${keys.secret}:`)}`,
+        "Content-Type": "application/json",
+        // The same key returns the same answer, so a retry after a lost reply cannot charge twice.
+        "Idempotency-Key": paymentKey
+      },
+      body: JSON.stringify({ paymentKey, orderId, amount })
+    });
+    payment = await res.json();
+  } catch (err) {
+    console.error(JSON.stringify({ event: "toss_unreachable", orderId, message: String(err) }));
+    return fail(502, "retry");
+  }
+
+  if (!res.ok) {
+    const code = String(payment?.code || res.status);
+    console.error(JSON.stringify({ event: "toss_refused", orderId, code }));
+    if (res.status >= 500 || res.status === 409) return fail(502, "retry");
+    await env.DB.prepare("UPDATE orders SET status = 'failed', fail_code = ?1 WHERE id = ?2 AND payment_key IS NULL")
+      .bind(code, orderId).run().catch(() => {});
+    return fail(400, "payment_refused", { code, message: String(payment?.message || "").slice(0, 200) });
+  }
+
+  const status = { DONE: "paid", WAITING_FOR_DEPOSIT: "waiting_deposit" }[payment.status];
+  if (!status || payment.orderId !== orderId || payment.totalAmount !== amount) {
+    console.error(JSON.stringify({ event: "toss_unexpected", orderId, status: payment.status }));
+    return fail(502, "check_needed");
+  }
+  const done = {
+    ...order, status, payment_key: paymentKey,
+    method: [payment.method, payment.easyPay?.provider].filter(Boolean).join(" · ") || null,
+    paid_at: payment.approvedAt || null, receipt_url: payment.receipt?.url || null
+  };
+  try {
+    await env.DB.prepare(`
+      UPDATE orders SET status = ?1, payment_key = ?2, method = ?3, paid_at = ?4, receipt_url = ?5, fail_code = NULL
+      WHERE id = ?6 AND payment_key IS NULL
+    `).bind(status, paymentKey, done.method, done.paid_at, done.receipt_url, orderId).run();
+  } catch (err) {
+    // Charged but not saved. The page retries, and the idempotency key makes that safe.
+    console.error(JSON.stringify({ event: "order_save_error", orderId, message: String(err) }));
+    return fail(500, "retry");
+  }
+  return receipt(done);
+}
+
+// Statements that detach a withdrawing member from their orders (kept as sales records).
+export const unlinkOrders = (db, userId) => [
+  db.prepare(CREATE_ORDERS),
+  db.prepare("UPDATE orders SET user_id = NULL WHERE user_id = ?1").bind(userId)
+];

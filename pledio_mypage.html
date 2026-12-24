@@ -161,14 +161,8 @@
           <span class="text-sm font-bold text-neutral-900">최종 결제 예상 금액</span>
           <span id="sum-total" class="font-serif-lux text-2xl font-bold text-neutral-950">0원</span>
         </div>
-        <div class="space-y-2 text-xs text-neutral-600">
-          <label class="flex items-start gap-2 cursor-pointer">
-            <input id="agree-terms" type="checkbox" checked class="mt-0.5 accent-neutral-950" />
-            <span><a href="./pledio_legal.html#refund" class="underline font-semibold text-neutral-900">취소·환불 및 AI 화질 복원 면책 정책</a>을 확인하였으며 결제에 동의합니다.</span>
-          </label>
-        </div>
-        <button type="button" onclick="doMockCheckout()" class="w-full py-4 bg-neutral-950 text-white text-xs sm:text-sm font-bold tracking-wider uppercase hover:bg-[#8C6A3A] transition cursor-pointer">
-          선택 항목 최종 결제하기 →
+        <button type="button" onclick="goCheckout()" class="w-full py-4 bg-neutral-950 text-white text-xs sm:text-sm font-bold tracking-wider uppercase hover:bg-[#8C6A3A] transition cursor-pointer">
+          선택 항목 주문하기 →
         </button>
       </aside>
     </section>
@@ -364,12 +358,12 @@
       saveStudioBag([]);
       renderBag();
     }
-    function doMockCheckout() {
-      if (!document.getElementById('agree-terms').checked) {
-        showToast('취소·환불 및 AI 보정 정책 동의에 체크해 주세요.');
+    function goCheckout() {
+      if (!getStudioBag().some(x => x.checked)) {
+        showToast('주문할 상품을 선택해 주세요.');
         return;
       }
-      showToast('선택하신 구성으로 결제가 접수되었습니다. (시연용 모의 결제)');
+      location.href = './pledio_checkout.html';
     }
 
     document.addEventListener('DOMContentLoaded', () => {
@@ -519,5 +513,5 @@
     }
 
     document.addEventListener('DOMContentLoaded', updateBagBadge);
-  </script>  <script src="./pledio-auth.js?v=4" defer></script>
+  </script>  <script src="./pledio-auth.js?v=5" defer></script>
 </body></html>

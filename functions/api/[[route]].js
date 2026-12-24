@@ -1,6 +1,6 @@
 // Cloudflare Pages Function: /api/*
 // Handles Google OAuth 2.0, Kakao OAuth 2.0, HMAC-SHA256 HttpOnly sessions, D1 Studio Bag sync,
-// and 1:1 inquiries.
+// 1:1 inquiries, and orders (see _orders.js).
 //
 // D1 table used by inquiries (already created in pledio-db):
 //   CREATE TABLE inquiries (
@@ -10,6 +10,8 @@
 //   CREATE INDEX idx_inquiries_created ON inquiries(created_at);
 //   CREATE INDEX idx_inquiries_unnotified ON inquiries(id) WHERE notified_at IS NULL;
 // workers/inquiry-alert emails the rows whose notified_at is empty.
+
+import { payConfig, quoteOrder, createOrder, confirmPayment, unlinkOrders } from "./_orders.js";
 
 const SESSION_COOKIE = "pledio_session";
 const STATE_COOKIE = "pledio_oauth_state";
@@ -280,6 +282,7 @@ export async function onRequest(context) {
     try {
       await env.DB.batch([
         env.DB.prepare("UPDATE inquiries SET user_id = NULL WHERE user_id = ?1").bind(sess.sub),
+        ...unlinkOrders(env.DB, sess.sub),
         env.DB.prepare("DELETE FROM users WHERE id = ?1").bind(sess.sub)
       ]);
     } catch (err) {
@@ -507,6 +510,15 @@ export async function onRequest(context) {
     const sess = await verifyToken(cookies[SESSION_COOKIE], secret);
     return saveInquiry(request, env, origin, sess);
   }
+
+  // 9. Orders and payment
+  if (path === "/api/pay/config" && method === "GET") return payConfig(env);
+  if (path === "/api/orders/quote" && method === "POST") return quoteOrder(request);
+  if (path === "/api/orders" && method === "POST") {
+    const sess = await verifyToken(cookies[SESSION_COOKIE], secret);
+    return createOrder(request, env, origin, sess);
+  }
+  if (path === "/api/pay/confirm" && method === "POST") return confirmPayment(request, env, origin);
 
   return Response.json({ error: "not_found", path }, { status: 404 });
 }
