@@ -1,0 +1,12 @@
+{
+  "name": "pledio-admin",
+  "main": "index.js",
+  "compatibility_date": "2026-12-24",
+  "workers_dev": false,
+  "preview_urls": false,
+  "routes": [{ "pattern": "admin.pledio.studio", "custom_domain": true }],
+  "d1_databases": [
+    { "binding": "DB", "database_name": "pledio-db", "database_id": "ebd4e99d-ce65-47f4-a9c1-3fbb31b9ad1f" }
+  ],
+  "observability": { "enabled": true }
+}

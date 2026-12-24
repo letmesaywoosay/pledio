@@ -16,3 +16,6 @@ Luxury wedding film, custom wedding song, interactive stained-glass mobile invit
 
 ## Inquiry alerts
 - `workers/inquiry-alert/` — Cloudflare Worker that emails new 1:1 inquiries to the owner. It is separate from the site: pushing to `main` does not deploy it.
+
+## Admin
+- `workers/admin/` — Cloudflare Worker for admin.pledio.studio (orders and inquiries), behind Cloudflare Access. It is also deployed separately; see the comment in `index.js`.
