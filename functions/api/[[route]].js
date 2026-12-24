@@ -112,25 +112,38 @@ function makeCookie(name, value, maxAgeSec, isSecure) {
   return parts.join("; ");
 }
 
-async function upsertUser(db, { provider, providerId, email, name, avatarUrl }) {
+async function kakaoAuthorize(env, origin, secret, state, isSecure, scope) {
+  const nonce = randomHex(16);
+  const stateTok = await signToken({ ...state, nonce, exp: Math.floor(Date.now() / 1000) + 600 }, secret);
+  const authUrl = new URL("https://kauth.kakao.com/oauth/authorize");
+  authUrl.searchParams.set("client_id", env.KAKAO_CLIENT_ID);
+  authUrl.searchParams.set("redirect_uri", `${origin}/api/auth/kakao/callback`);
+  authUrl.searchParams.set("response_type", "code");
+  authUrl.searchParams.set("state", nonce);
+  if (scope) authUrl.searchParams.set("scope", scope);
+  return { location: authUrl.toString(), cookie: makeCookie(STATE_COOKIE, stateTok, 600, isSecure) };
+}
+
+// name may be null (Kakao members who have not agreed to share it): keep the stored name then.
+async function upsertUser(db, { provider, providerId, email, name, fallbackName = "회원", avatarUrl }) {
   const now = new Date().toISOString();
   const userId = `${provider}_${providerId}`;
   if (!db) {
-    return { id: userId, provider, email, name, avatar_url: avatarUrl, studio_bag_json: null };
+    return { id: userId, provider, email, name: name || fallbackName, avatar_url: avatarUrl, studio_bag_json: null };
   }
   await db.prepare(`
     INSERT INTO users (id, provider, provider_id, email, name, avatar_url, created_at, last_login_at)
-    VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?7)
+    VALUES (?1, ?2, ?3, ?4, COALESCE(?5, ?8), ?6, ?7, ?7)
     ON CONFLICT(provider, provider_id) DO UPDATE SET
       email = COALESCE(?4, users.email),
       name = COALESCE(?5, users.name),
       avatar_url = COALESCE(?6, users.avatar_url),
       last_login_at = ?7
-  `).bind(userId, provider, String(providerId), email || null, name || "회원", avatarUrl || null, now).run();
+  `).bind(userId, provider, String(providerId), email || null, name || null, avatarUrl || null, now, fallbackName).run();
 
   const row = await db.prepare("SELECT id, provider, email, name, avatar_url, studio_bag_json FROM users WHERE id = ?1")
     .bind(userId).first();
-  return row || { id: userId, provider, email, name, avatar_url: avatarUrl, studio_bag_json: null };
+  return row || { id: userId, provider, email, name: name || fallbackName, avatar_url: avatarUrl, studio_bag_json: null };
 }
 
 function appendQuery(path, key, val) {
@@ -362,16 +375,9 @@ export async function onRequest(context) {
     if (!kakaoReady) {
       return Response.redirect(`${origin}${appendQuery(next, "auth_setup", "kakao")}`, 302);
     }
-    const nonce = randomHex(16);
-    const stateTok = await signToken({ nonce, next, exp: Math.floor(Date.now() / 1000) + 600 }, secret);
-    const authUrl = new URL("https://kauth.kakao.com/oauth/authorize");
-    authUrl.searchParams.set("client_id", env.KAKAO_CLIENT_ID);
-    authUrl.searchParams.set("redirect_uri", `${origin}/api/auth/kakao/callback`);
-    authUrl.searchParams.set("response_type", "code");
-    authUrl.searchParams.set("state", nonce);
-
-    const headers = new Headers({ Location: authUrl.toString() });
-    headers.append("Set-Cookie", makeCookie(STATE_COOKIE, stateTok, 600, isSecure));
+    const { location, cookie } = await kakaoAuthorize(env, origin, secret, { next }, isSecure);
+    const headers = new Headers({ Location: location });
+    headers.append("Set-Cookie", cookie);
     return new Response(null, { status: 302, headers });
   }
 
@@ -381,6 +387,13 @@ export async function onRequest(context) {
     const stateParam = url.searchParams.get("state");
     const savedState = await verifyToken(cookies[STATE_COOKIE], secret);
     const next = sanitizeNext(savedState?.next);
+
+    // Declined the extra nickname request below: they are already logged in, just without a name.
+    if (!code && savedState?.askedName) {
+      const headers = new Headers({ Location: `${origin}${appendQuery(next, "login", "kakao")}` });
+      headers.append("Set-Cookie", makeCookie(STATE_COOKIE, "", 0, isSecure));
+      return new Response(null, { status: 302, headers });
+    }
 
     if (!code || !savedState || savedState.nonce !== stateParam) {
       return Response.redirect(`${origin}${appendQuery(next, "auth_error", "state_mismatch")}`, 302);
@@ -420,7 +433,7 @@ export async function onRequest(context) {
 
       const kakaoAcc = prof.kakao_account || {};
       const kakaoProf = kakaoAcc.profile || prof.properties || {};
-      const nickname = kakaoProf.nickname || "카카오 회원";
+      const nickname = (!kakaoProf.is_default_nickname && kakaoProf.nickname) || null;
       const avatarUrl = kakaoProf.thumbnail_image_url || kakaoProf.profile_image_url || null;
       const email = kakaoAcc.email || null;
 
@@ -429,6 +442,7 @@ export async function onRequest(context) {
         providerId: String(prof.id),
         email,
         name: nickname,
+        fallbackName: "카카오 회원",
         avatarUrl
       });
 
@@ -440,6 +454,16 @@ export async function onRequest(context) {
         pic: user.avatar_url,
         exp: Math.floor(Date.now() / 1000) + SESSION_TTL_SEC
       }, secret);
+
+      // Members who joined before the nickname consent item was turned on are not asked by Kakao again,
+      // so ask once per login. The flag is only true when the item is enabled in the Kakao app.
+      if (!nickname && kakaoAcc.profile_nickname_needs_agreement === true && !savedState.askedName) {
+        const ask = await kakaoAuthorize(env, origin, secret, { next, askedName: true }, isSecure, "profile_nickname");
+        const headers = new Headers({ Location: ask.location });
+        headers.append("Set-Cookie", makeCookie(SESSION_COOKIE, sessTok, SESSION_TTL_SEC, isSecure));
+        headers.append("Set-Cookie", ask.cookie);
+        return new Response(null, { status: 302, headers });
+      }
 
       const headers = new Headers({ Location: `${origin}${appendQuery(next, "login", "kakao")}` });
       headers.append("Set-Cookie", makeCookie(SESSION_COOKIE, sessTok, SESSION_TTL_SEC, isSecure));
