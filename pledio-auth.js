@@ -14,6 +14,22 @@
     }
   };
 
+  const BAG_KEY = "pledio_studio_bag_v1";
+
+  // Read a bag without "draft-royal-1", a sample that older versions put in every bag.
+  function cleanBag(items) {
+    return Array.isArray(items) ? items.filter(x => x && x.id !== "draft-royal-1") : [];
+  }
+
+  function readLocalBag() {
+    try { return cleanBag(JSON.parse(localStorage.getItem(BAG_KEY) || "[]")); } catch (e) { return []; }
+  }
+
+  function refreshBagBadge() {
+    const el = document.getElementById("studio-bag-count");
+    if (el) el.textContent = String(readLocalBag().length);
+  }
+
   function currentNextPath() {
     const u = new URL(location.href);
     u.searchParams.delete("login");
@@ -22,33 +38,34 @@
     return u.pathname + u.search + u.hash;
   }
 
-  function saveFilmmakerDraftBeforeOAuth() {
-    if (typeof window.fm !== "undefined" && typeof window.addToStudioBag === "function") {
+  function saveFilmmakerDraft() {
+    // `fm` is the Filmmaker page's top-level const, so it is not a property of window.
+    if (typeof fm !== "undefined") {
       try {
-        const g = window.fm.grade || "basic";
+        const g = fm.grade || "basic";
         const price = g === "premium" ? 350000 : (g === "signature" ? 149000 : 19000);
-        const title = `${window.fm.groom || "도현"} & ${window.fm.bride || "서윤"} · ${g.toUpperCase()} 식전영상 시안`;
-        const bagKey = "pledio_studio_bag_v1";
-        const items = JSON.parse(localStorage.getItem(bagKey) || "[]");
+        const title = `${fm.groom || "신랑"} & ${fm.bride || "신부"} · ${g.toUpperCase()} 식전영상 시안`;
+        const items = readLocalBag();
         const draft = {
           id: "draft-studio-" + g,
           type: "film",
           grade: g,
           title,
-          meta: `${window.fm.date || "예식일 미정"} · ${window.fm.venue || "예식장"}`,
+          meta: `${fm.date || "예식일 미정"} · ${fm.venue || "예식장"}`,
           price,
           checked: true,
           editUrl: "./pledio_filmmaker.html?grade=" + g
         };
         const idx = items.findIndex(x => x.id === draft.id);
         if (idx >= 0) items[idx] = draft; else items.unshift(draft);
-        localStorage.setItem(bagKey, JSON.stringify(items));
+        localStorage.setItem(BAG_KEY, JSON.stringify(items));
       } catch (e) {}
     }
   }
 
   window.pledioStartOAuth = function (provider, overrideNext) {
-    saveFilmmakerDraftBeforeOAuth();
+    // Only the "save my draft" buttons pass overrideNext; a plain login must not add anything.
+    if (overrideNext) saveFilmmakerDraft();
     const next = overrideNext || currentNextPath();
     location.href = `/api/auth/${provider}?next=${encodeURIComponent(next)}`;
   };
@@ -239,7 +256,7 @@
     const origOpenSave = window.openSaveModal;
     window.openSaveModal = function (customTitle) {
       if (authState.authenticated) {
-        saveFilmmakerDraftBeforeOAuth();
+        saveFilmmakerDraft();
         syncBagToCloud();
         location.href = "./pledio_mypage.html";
         return;
@@ -288,9 +305,7 @@
   async function syncBagToCloud() {
     if (!authState.authenticated) return;
     try {
-      const raw = localStorage.getItem("pledio_studio_bag_v1");
-      if (!raw) return;
-      const items = JSON.parse(raw);
+      const items = readLocalBag();
       await fetch("/api/studio/bag", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -341,6 +356,7 @@
     renderLoginModalContent();
     upgradeFilmmakerSaveModal();
     hookStudioBagSync();
+    refreshBagBadge();
 
     // Check URL feedback params (?login=kakao|google, ?auth_setup=kakao|google, ?auth_error=...)
     const params = new URLSearchParams(location.search);
@@ -362,23 +378,12 @@
           try { localStorage.setItem("pledio_logged_in", "true"); } catch (e) {}
 
           // Merge/restore Studio Bag from Cloudflare D1
-          const bagKey = "pledio_studio_bag_v1";
-          const localRaw = localStorage.getItem(bagKey);
-          const localItems = localRaw ? JSON.parse(localRaw) : [];
-          if (Array.isArray(data.studioBag) && data.studioBag.length > 0) {
-            if (!localRaw || (localItems.length === 1 && localItems[0].id === "draft-royal-1")) {
-              localStorage.setItem(bagKey, JSON.stringify(data.studioBag));
-            } else {
-              // Merge unique items
-              const merged = [...localItems];
-              for (const cItem of data.studioBag) {
-                if (!merged.some(x => x.id === cItem.id)) merged.push(cItem);
-              }
-              localStorage.setItem(bagKey, JSON.stringify(merged));
-            }
-            if (typeof window.updateBagBadge === "function") window.updateBagBadge();
-            if (typeof window.renderBag === "function") window.renderBag();
+          const merged = readLocalBag();
+          for (const cItem of cleanBag(data.studioBag)) {
+            if (!merged.some(x => x.id === cItem.id)) merged.push(cItem);
           }
+          localStorage.setItem(BAG_KEY, JSON.stringify(merged));
+          if (typeof window.renderBag === "function") window.renderBag();
           // Push latest merged bag back to D1
           syncBagToCloud();
         }
@@ -387,6 +392,7 @@
       // Offline / local file:/// preview fallback
     }
 
+    refreshBagBadge();
     updateHeaderUserUI();
     renderLoginModalContent();
 

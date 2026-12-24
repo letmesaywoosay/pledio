@@ -255,6 +255,12 @@
       });
     }
 
+    function escapeHtml(text) {
+      const el = document.createElement('div');
+      el.textContent = text || '';
+      return el.innerHTML;
+    }
+
     function renderBag() {
       const items = getStudioBag();
       const list = document.getElementById('bag-list');
@@ -276,9 +282,9 @@
             <div class="space-y-1">
               <div class="flex flex-wrap items-center gap-2">
                 <span class="px-2 py-0.5 text-[10px] font-bold uppercase ${it.type==='film' ? 'bg-neutral-950 text-white' : 'bg-[#F7F5F2] text-[#8C6A3A]'}">${it.type==='film' ? '영상 시안' : '오브제'}</span>
-                <span class="font-bold text-sm sm:text-base text-neutral-950">${it.title}</span>
+                <span class="font-bold text-sm sm:text-base text-neutral-950">${escapeHtml(it.title)}</span>
               </div>
-              <div class="text-xs text-neutral-600">${it.meta || ''}</div>
+              <div class="text-xs text-neutral-600">${escapeHtml(it.meta)}</div>
               ${it.editUrl ? `<a href="${it.editUrl}" class="inline-block text-[11px] font-bold text-[#8C6A3A] underline underline-offset-4 pt-1">상세 / 수정하기 →</a>` : ''}
             </div>
           </label>
@@ -350,8 +356,7 @@
       renderBag();
     }
     function resetDemoBag() {
-      localStorage.removeItem(BAG_KEY);
-      updateBagBadge();
+      saveStudioBag([]);
       renderBag();
     }
     function doMockCheckout() {
@@ -433,20 +438,14 @@
     <a href="./pledio_mypage.html" class="py-1.5 text-neutral-800">내 작업실</a>
   </div>  <script>
     const BAG_KEY = 'pledio_studio_bag_v1';
-    const DEFAULT_BAG = [
-      { id: 'draft-royal-1', type: 'film', grade: 'signature', title: '로열 무도회 · 식전영상 시안', meta: 'SIGNATURE 테마 디자인 · 모청+300g 식권 100매 포함', price: 149000, checked: true, editUrl: './pledio_filmmaker.html?grade=signature' }
-    ];
 
     function getStudioBag() {
       try {
-        const raw = localStorage.getItem(BAG_KEY);
-        if (!raw) {
-          localStorage.setItem(BAG_KEY, JSON.stringify(DEFAULT_BAG));
-          return [...DEFAULT_BAG];
-        }
-        return JSON.parse(raw);
+        const items = JSON.parse(localStorage.getItem(BAG_KEY) || '[]');
+        // 'draft-royal-1' is a sample that older versions put in every bag.
+        return items.filter(x => x.id !== 'draft-royal-1');
       } catch (e) {
-        return [...DEFAULT_BAG];
+        return [];
       }
     }
 

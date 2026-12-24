@@ -224,20 +224,14 @@
     <a href="./pledio_mypage.html" class="py-1.5 text-neutral-800">내 작업실</a>
   </div>  <script>
     const BAG_KEY = 'pledio_studio_bag_v1';
-    const DEFAULT_BAG = [
-      { id: 'draft-royal-1', type: 'film', grade: 'signature', title: '로열 무도회 · 식전영상 시안', meta: 'SIGNATURE 테마 디자인 · 모청+300g 식권 100매 포함', price: 149000, checked: true, editUrl: './pledio_filmmaker.html?grade=signature' }
-    ];
 
     function getStudioBag() {
       try {
-        const raw = localStorage.getItem(BAG_KEY);
-        if (!raw) {
-          localStorage.setItem(BAG_KEY, JSON.stringify(DEFAULT_BAG));
-          return [...DEFAULT_BAG];
-        }
-        return JSON.parse(raw);
+        const items = JSON.parse(localStorage.getItem(BAG_KEY) || '[]');
+        // 'draft-royal-1' is a sample that older versions put in every bag.
+        return items.filter(x => x.id !== 'draft-royal-1');
       } catch (e) {
-        return [...DEFAULT_BAG];
+        return [];
       }
     }
 
