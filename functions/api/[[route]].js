@@ -1,0 +1,396 @@
+// Cloudflare Pages Function: /api/*
+// Handles Google OAuth 2.0, Kakao OAuth 2.0, HMAC-SHA256 HttpOnly sessions, and D1 Studio Bag sync.
+
+const SESSION_COOKIE = "pledio_session";
+const STATE_COOKIE = "pledio_oauth_state";
+const SESSION_TTL_SEC = 60 * 60 * 24 * 30; // 30 days
+
+function b64urlEncodeBytes(bytes) {
+  let bin = "";
+  for (let i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
+  return btoa(bin).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+}
+
+function b64urlEncodeStr(str) {
+  return b64urlEncodeBytes(new TextEncoder().encode(str));
+}
+
+function b64urlDecodeStr(b64url) {
+  const pad = "=".repeat((4 - (b64url.length % 4)) % 4);
+  const b64 = (b64url + pad).replace(/-/g, "+").replace(/_/g, "/");
+  const bin = atob(b64);
+  const bytes = new Uint8Array(bin.length);
+  for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+  return new TextDecoder().decode(bytes);
+}
+
+async function getHmacKey(secret) {
+  return crypto.subtle.importKey(
+    "raw",
+    new TextEncoder().encode(secret),
+    { name: "HMAC", hash: "SHA-256" },
+    false,
+    ["sign", "verify"]
+  );
+}
+
+async function signToken(payloadObj, secret) {
+  const body = b64urlEncodeStr(JSON.stringify(payloadObj));
+  const key = await getHmacKey(secret);
+  const sigBuf = await crypto.subtle.sign("HMAC", key, new TextEncoder().encode(body));
+  const sig = b64urlEncodeBytes(new Uint8Array(sigBuf));
+  return `${body}.${sig}`;
+}
+
+async function verifyToken(token, secret) {
+  if (!token || !secret || !token.includes(".")) return null;
+  const [body, sig] = token.split(".");
+  if (!body || !sig) return null;
+  try {
+    const key = await getHmacKey(secret);
+    const pad = "=".repeat((4 - (sig.length % 4)) % 4);
+    const b64 = (sig + pad).replace(/-/g, "+").replace(/_/g, "/");
+    const bin = atob(b64);
+    const sigBytes = new Uint8Array(bin.length);
+    for (let i = 0; i < bin.length; i++) sigBytes[i] = bin.charCodeAt(i);
+
+    const valid = await crypto.subtle.verify("HMAC", key, sigBytes, new TextEncoder().encode(body));
+    if (!valid) return null;
+    const payload = JSON.parse(b64urlDecodeStr(body));
+    if (payload.exp && Math.floor(Date.now() / 1000) > payload.exp) return null;
+    return payload;
+  } catch {
+    return null;
+  }
+}
+
+function parseCookies(cookieHeader) {
+  const out = {};
+  if (!cookieHeader) return out;
+  for (const part of cookieHeader.split(";")) {
+    const idx = part.indexOf("=");
+    if (idx > 0) {
+      const k = part.slice(0, idx).trim();
+      const v = part.slice(idx + 1).trim();
+      out[k] = decodeURIComponent(v);
+    }
+  }
+  return out;
+}
+
+function sanitizeNext(nextParam) {
+  if (!nextParam || typeof nextParam !== "string") return "/";
+  if (!nextParam.startsWith("/") || nextParam.startsWith("//")) return "/";
+  return nextParam;
+}
+
+function randomHex(byteLen = 16) {
+  const arr = new Uint8Array(byteLen);
+  crypto.getRandomValues(arr);
+  return Array.from(arr).map(b => b.toString(16).padStart(2, "0")).join("");
+}
+
+function makeCookie(name, value, maxAgeSec, isSecure) {
+  const parts = [
+    `${name}=${encodeURIComponent(value)}`,
+    "Path=/",
+    "HttpOnly",
+    "SameSite=Lax",
+    `Max-Age=${maxAgeSec}`
+  ];
+  if (isSecure) parts.push("Secure");
+  return parts.join("; ");
+}
+
+async function upsertUser(db, { provider, providerId, email, name, avatarUrl }) {
+  const now = new Date().toISOString();
+  const userId = `${provider}_${providerId}`;
+  if (!db) {
+    return { id: userId, provider, email, name, avatar_url: avatarUrl, studio_bag_json: null };
+  }
+  await db.prepare(`
+    INSERT INTO users (id, provider, provider_id, email, name, avatar_url, created_at, last_login_at)
+    VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?7)
+    ON CONFLICT(provider, provider_id) DO UPDATE SET
+      email = COALESCE(?4, users.email),
+      name = COALESCE(?5, users.name),
+      avatar_url = COALESCE(?6, users.avatar_url),
+      last_login_at = ?7
+  `).bind(userId, provider, String(providerId), email || null, name || "회원", avatarUrl || null, now).run();
+
+  const row = await db.prepare("SELECT id, provider, email, name, avatar_url, studio_bag_json FROM users WHERE id = ?1")
+    .bind(userId).first();
+  return row || { id: userId, provider, email, name, avatar_url: avatarUrl, studio_bag_json: null };
+}
+
+function appendQuery(path, key, val) {
+  const hashIdx = path.indexOf("#");
+  const base = hashIdx >= 0 ? path.slice(0, hashIdx) : path;
+  const hash = hashIdx >= 0 ? path.slice(hashIdx) : "";
+  const sep = base.includes("?") ? "&" : "?";
+  return `${base}${sep}${encodeURIComponent(key)}=${encodeURIComponent(val)}${hash}`;
+}
+
+export async function onRequest(context) {
+  const { request, env } = context;
+  const url = new URL(request.url);
+  const origin = url.origin;
+  const isSecure = url.protocol === "https:";
+  const path = url.pathname.replace(/\/+$/, "");
+  const method = request.method.toUpperCase();
+  const secret = env.SESSION_SECRET || "pledio-fallback-dev-secret-change-me";
+  const cookies = parseCookies(request.headers.get("Cookie"));
+
+  const googleReady = Boolean(env.GOOGLE_CLIENT_ID && env.GOOGLE_CLIENT_SECRET);
+  const kakaoReady = Boolean(env.KAKAO_CLIENT_ID);
+
+  // 1. GET /api/auth/me
+  if (path === "/api/auth/me" && method === "GET") {
+    const sess = await verifyToken(cookies[SESSION_COOKIE], secret);
+    if (!sess) {
+      return Response.json({
+        authenticated: false,
+        user: null,
+        providers: { google: googleReady, kakao: kakaoReady },
+        callbacks: {
+          google: `${origin}/api/auth/google/callback`,
+          kakao: `${origin}/api/auth/kakao/callback`
+        }
+      });
+    }
+
+    let studioBag = null;
+    if (env.DB) {
+      try {
+        const row = await env.DB.prepare("SELECT studio_bag_json FROM users WHERE id = ?1").bind(sess.sub).first();
+        if (row && row.studio_bag_json) studioBag = JSON.parse(row.studio_bag_json);
+      } catch {}
+    }
+
+    return Response.json({
+      authenticated: true,
+      user: {
+        id: sess.sub,
+        provider: sess.prv,
+        name: sess.name,
+        email: sess.email,
+        avatarUrl: sess.pic
+      },
+      studioBag,
+      providers: { google: googleReady, kakao: kakaoReady },
+      callbacks: {
+        google: `${origin}/api/auth/google/callback`,
+        kakao: `${origin}/api/auth/kakao/callback`
+      }
+    });
+  }
+
+  // 2. POST /api/auth/logout
+  if (path === "/api/auth/logout" && method === "POST") {
+    const headers = new Headers({ "Content-Type": "application/json" });
+    headers.append("Set-Cookie", makeCookie(SESSION_COOKIE, "", 0, isSecure));
+    return new Response(JSON.stringify({ ok: true }), { status: 200, headers });
+  }
+
+  // 3. POST /api/studio/bag (Cloud sync for logged-in user's My Studio items)
+  if (path === "/api/studio/bag" && method === "POST") {
+    const sess = await verifyToken(cookies[SESSION_COOKIE], secret);
+    if (!sess) return Response.json({ error: "unauthorized" }, { status: 401 });
+    if (!env.DB) return Response.json({ ok: false, reason: "no_db" });
+
+    const text = await request.text();
+    if (text.length > 120000) return Response.json({ error: "payload_too_large" }, { status: 413 });
+    let parsed;
+    try {
+      parsed = JSON.parse(text);
+      if (!Array.isArray(parsed.items)) throw new Error("invalid");
+    } catch {
+      return Response.json({ error: "invalid_json" }, { status: 400 });
+    }
+
+    await env.DB.prepare("UPDATE users SET studio_bag_json = ?1 WHERE id = ?2")
+      .bind(JSON.stringify(parsed.items), sess.sub).run();
+    return Response.json({ ok: true });
+  }
+
+  // 4. GET /api/auth/google (Start Google OAuth 2.0)
+  if (path === "/api/auth/google" && method === "GET") {
+    const next = sanitizeNext(url.searchParams.get("next"));
+    if (!googleReady) {
+      return Response.redirect(`${origin}${appendQuery(next, "auth_setup", "google")}`, 302);
+    }
+    const nonce = randomHex(16);
+    const stateTok = await signToken({ nonce, next, exp: Math.floor(Date.now() / 1000) + 600 }, secret);
+    const authUrl = new URL("https://accounts.google.com/o/oauth2/v2/auth");
+    authUrl.searchParams.set("client_id", env.GOOGLE_CLIENT_ID);
+    authUrl.searchParams.set("redirect_uri", `${origin}/api/auth/google/callback`);
+    authUrl.searchParams.set("response_type", "code");
+    authUrl.searchParams.set("scope", "openid email profile");
+    authUrl.searchParams.set("state", nonce);
+    authUrl.searchParams.set("prompt", "select_account");
+
+    const headers = new Headers({ Location: authUrl.toString() });
+    headers.append("Set-Cookie", makeCookie(STATE_COOKIE, stateTok, 600, isSecure));
+    return new Response(null, { status: 302, headers });
+  }
+
+  // 5. GET /api/auth/google/callback
+  if (path === "/api/auth/google/callback" && method === "GET") {
+    const code = url.searchParams.get("code");
+    const stateParam = url.searchParams.get("state");
+    const savedState = await verifyToken(cookies[STATE_COOKIE], secret);
+    const next = sanitizeNext(savedState?.next);
+
+    if (!code || !savedState || savedState.nonce !== stateParam) {
+      return Response.redirect(`${origin}${appendQuery(next, "auth_error", "state_mismatch")}`, 302);
+    }
+
+    try {
+      const tokenRes = await fetch("https://oauth2.googleapis.com/token", {
+        method: "POST",
+        headers: { "Content-Type": "application/x-www-form-urlencoded" },
+        body: new URLSearchParams({
+          code,
+          client_id: env.GOOGLE_CLIENT_ID,
+          client_secret: env.GOOGLE_CLIENT_SECRET,
+          redirect_uri: `${origin}/api/auth/google/callback`,
+          grant_type: "authorization_code"
+        })
+      });
+      const tokenData = await tokenRes.json();
+      if (!tokenRes.ok || !tokenData.access_token) {
+        return Response.redirect(`${origin}${appendQuery(next, "auth_error", "google_token")}`, 302);
+      }
+
+      const profRes = await fetch("https://openidconnect.googleapis.com/v1/userinfo", {
+        headers: { Authorization: `Bearer ${tokenData.access_token}` }
+      });
+      const prof = await profRes.json();
+      if (!profRes.ok || !prof.sub) {
+        return Response.redirect(`${origin}${appendQuery(next, "auth_error", "google_profile")}`, 302);
+      }
+
+      const user = await upsertUser(env.DB, {
+        provider: "google",
+        providerId: prof.sub,
+        email: prof.email || null,
+        name: prof.name || (prof.email ? prof.email.split("@")[0] : "Google 회원"),
+        avatarUrl: prof.picture || null
+      });
+
+      const sessTok = await signToken({
+        sub: user.id,
+        prv: "google",
+        name: user.name,
+        email: user.email,
+        pic: user.avatar_url,
+        exp: Math.floor(Date.now() / 1000) + SESSION_TTL_SEC
+      }, secret);
+
+      const headers = new Headers({ Location: `${origin}${appendQuery(next, "login", "google")}` });
+      headers.append("Set-Cookie", makeCookie(SESSION_COOKIE, sessTok, SESSION_TTL_SEC, isSecure));
+      headers.append("Set-Cookie", makeCookie(STATE_COOKIE, "", 0, isSecure));
+      return new Response(null, { status: 302, headers });
+    } catch (err) {
+      console.error(JSON.stringify({ event: "google_oauth_error", message: String(err) }));
+      return Response.redirect(`${origin}${appendQuery(next, "auth_error", "google_exception")}`, 302);
+    }
+  }
+
+  // 6. GET /api/auth/kakao (Start KakaoTalk OAuth 2.0)
+  if (path === "/api/auth/kakao" && method === "GET") {
+    const next = sanitizeNext(url.searchParams.get("next"));
+    if (!kakaoReady) {
+      return Response.redirect(`${origin}${appendQuery(next, "auth_setup", "kakao")}`, 302);
+    }
+    const nonce = randomHex(16);
+    const stateTok = await signToken({ nonce, next, exp: Math.floor(Date.now() / 1000) + 600 }, secret);
+    const authUrl = new URL("https://kauth.kakao.com/oauth/authorize");
+    authUrl.searchParams.set("client_id", env.KAKAO_CLIENT_ID);
+    authUrl.searchParams.set("redirect_uri", `${origin}/api/auth/kakao/callback`);
+    authUrl.searchParams.set("response_type", "code");
+    authUrl.searchParams.set("state", nonce);
+
+    const headers = new Headers({ Location: authUrl.toString() });
+    headers.append("Set-Cookie", makeCookie(STATE_COOKIE, stateTok, 600, isSecure));
+    return new Response(null, { status: 302, headers });
+  }
+
+  // 7. GET /api/auth/kakao/callback
+  if (path === "/api/auth/kakao/callback" && method === "GET") {
+    const code = url.searchParams.get("code");
+    const stateParam = url.searchParams.get("state");
+    const savedState = await verifyToken(cookies[STATE_COOKIE], secret);
+    const next = sanitizeNext(savedState?.next);
+
+    if (!code || !savedState || savedState.nonce !== stateParam) {
+      return Response.redirect(`${origin}${appendQuery(next, "auth_error", "state_mismatch")}`, 302);
+    }
+
+    try {
+      const bodyParams = new URLSearchParams({
+        grant_type: "authorization_code",
+        client_id: env.KAKAO_CLIENT_ID,
+        redirect_uri: `${origin}/api/auth/kakao/callback`,
+        code
+      });
+      if (env.KAKAO_CLIENT_SECRET) {
+        bodyParams.set("client_secret", env.KAKAO_CLIENT_SECRET);
+      }
+
+      const tokenRes = await fetch("https://kauth.kakao.com/oauth/token", {
+        method: "POST",
+        headers: { "Content-Type": "application/x-www-form-urlencoded;charset=utf-8" },
+        body: bodyParams
+      });
+      const tokenData = await tokenRes.json();
+      if (!tokenRes.ok || !tokenData.access_token) {
+        return Response.redirect(`${origin}${appendQuery(next, "auth_error", "kakao_token")}`, 302);
+      }
+
+      const profRes = await fetch("https://kapi.kakao.com/v2/user/me", {
+        headers: {
+          Authorization: `Bearer ${tokenData.access_token}`,
+          "Content-Type": "application/x-www-form-urlencoded;charset=utf-8"
+        }
+      });
+      const prof = await profRes.json();
+      if (!profRes.ok || !prof.id) {
+        return Response.redirect(`${origin}${appendQuery(next, "auth_error", "kakao_profile")}`, 302);
+      }
+
+      const kakaoAcc = prof.kakao_account || {};
+      const kakaoProf = kakaoAcc.profile || prof.properties || {};
+      const nickname = kakaoProf.nickname || "카카오 회원";
+      const avatarUrl = kakaoProf.thumbnail_image_url || kakaoProf.profile_image_url || null;
+      const email = kakaoAcc.email || null;
+
+      const user = await upsertUser(env.DB, {
+        provider: "kakao",
+        providerId: String(prof.id),
+        email,
+        name: nickname,
+        avatarUrl
+      });
+
+      const sessTok = await signToken({
+        sub: user.id,
+        prv: "kakao",
+        name: user.name,
+        email: user.email,
+        pic: user.avatar_url,
+        exp: Math.floor(Date.now() / 1000) + SESSION_TTL_SEC
+      }, secret);
+
+      const headers = new Headers({ Location: `${origin}${appendQuery(next, "login", "kakao")}` });
+      headers.append("Set-Cookie", makeCookie(SESSION_COOKIE, sessTok, SESSION_TTL_SEC, isSecure));
+      headers.append("Set-Cookie", makeCookie(STATE_COOKIE, "", 0, isSecure));
+      return new Response(null, { status: 302, headers });
+    } catch (err) {
+      console.error(JSON.stringify({ event: "kakao_oauth_error", message: String(err) }));
+      return Response.redirect(`${origin}${appendQuery(next, "auth_error", "kakao_exception")}`, 302);
+    }
+  }
+
+  return Response.json({ error: "not_found", path }, { status: 404 });
+}

@@ -1,0 +1,421 @@
+// pledio Unified Auth Client (Google OAuth 2.0 + KakaoTalk OAuth 2.0 + Cloudflare D1 Studio Sync)
+(function () {
+  const KAKAO_SVG = `<svg width="18" height="18" viewBox="0 0 24 24" fill="#191919" aria-hidden="true"><path d="M12 4C6.925 4 2.8 7.255 2.8 11.27c0 2.59 1.718 4.864 4.31 6.15-.14.513-.902 3.303-.933 3.524 0 0-.019.156.083.216.102.06.222.014.222.014.293-.04 3.394-2.222 3.93-2.6.515.073 1.045.112 1.588.112 5.075 0 9.2-3.255 9.2-7.416C21.2 7.255 17.075 4 12 4z"/></svg>`;
+  const GOOGLE_SVG = `<svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"/><path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"/><path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l3.66-2.84z"/><path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z"/></svg>`;
+
+  let authState = {
+    loaded: false,
+    authenticated: false,
+    user: null,
+    providers: { google: false, kakao: false },
+    callbacks: {
+      google: location.origin + "/api/auth/google/callback",
+      kakao: location.origin + "/api/auth/kakao/callback"
+    }
+  };
+
+  function currentNextPath() {
+    const u = new URL(location.href);
+    u.searchParams.delete("login");
+    u.searchParams.delete("auth_error");
+    u.searchParams.delete("auth_setup");
+    return u.pathname + u.search + u.hash;
+  }
+
+  function saveFilmmakerDraftBeforeOAuth() {
+    if (typeof window.fm !== "undefined" && typeof window.addToStudioBag === "function") {
+      try {
+        const g = window.fm.grade || "basic";
+        const price = g === "premium" ? 350000 : (g === "signature" ? 149000 : 19000);
+        const title = `${window.fm.groom || "도현"} & ${window.fm.bride || "서윤"} · ${g.toUpperCase()} 식전영상 시안`;
+        const bagKey = "pledio_studio_bag_v1";
+        const items = JSON.parse(localStorage.getItem(bagKey) || "[]");
+        const draft = {
+          id: "draft-studio-" + g,
+          type: "film",
+          grade: g,
+          title,
+          meta: `${window.fm.date || "예식일 미정"} · ${window.fm.venue || "예식장"}`,
+          price,
+          checked: true,
+          editUrl: "./pledio_filmmaker.html?grade=" + g
+        };
+        const idx = items.findIndex(x => x.id === draft.id);
+        if (idx >= 0) items[idx] = draft; else items.unshift(draft);
+        localStorage.setItem(bagKey, JSON.stringify(items));
+      } catch (e) {}
+    }
+  }
+
+  window.pledioStartOAuth = function (provider, overrideNext) {
+    saveFilmmakerDraftBeforeOAuth();
+    const next = overrideNext || currentNextPath();
+    location.href = `/api/auth/${provider}?next=${encodeURIComponent(next)}`;
+  };
+
+  window.pledioLogout = async function () {
+    try {
+      await fetch("/api/auth/logout", { method: "POST", credentials: "same-origin" });
+    } catch (e) {}
+    try { localStorage.setItem("pledio_logged_in", "false"); } catch (e) {}
+    authState.authenticated = false;
+    authState.user = null;
+    renderLoginModalContent();
+    updateHeaderUserUI();
+    if (typeof window.closeLoginModal === "function") window.closeLoginModal();
+    if (typeof window.showToast === "function") window.showToast("로그아웃되었습니다.");
+  };
+
+  function ensureLoginModalExists() {
+    let modal = document.getElementById("login-modal");
+    if (!modal) {
+      modal = document.createElement("div");
+      modal.id = "login-modal";
+      modal.className = "fixed inset-0 z-50 bg-black/60 backdrop-blur-xs hidden items-center justify-center p-4";
+      modal.addEventListener("click", (e) => { if (e.target === modal) window.closeLoginModal(); });
+      document.body.appendChild(modal);
+    }
+    window.openLoginModal = function () {
+      renderLoginModalContent();
+      modal.classList.remove("hidden");
+      modal.classList.add("flex");
+    };
+    window.closeLoginModal = function () {
+      modal.classList.add("hidden");
+      modal.classList.remove("flex");
+    };
+    return modal;
+  }
+
+  function socialButtonsHtml(nextPath, actionLabel) {
+    const labelKakao = actionLabel ? `카카오로 1초 시작하고 ${actionLabel}` : "카카오로 1초 시작하기";
+    const labelGoogle = actionLabel ? `Google로 시작하고 ${actionLabel}` : "Google로 계속하기";
+    const nextArg = nextPath ? `'${nextPath.replace(/'/g, "\\'")}'` : "null";
+    return `
+      <div class="space-y-3">
+        <button type="button" onclick="pledioStartOAuth('kakao', ${nextArg})"
+          class="w-full py-3.5 px-4 bg-[#FEE500] text-[#191919] text-sm font-bold flex items-center justify-center gap-2.5 cursor-pointer hover:brightness-95 transition">
+          ${KAKAO_SVG}
+          <span>${labelKakao}</span>
+        </button>
+        <button type="button" onclick="pledioStartOAuth('google', ${nextArg})"
+          class="w-full py-3.5 px-4 bg-white border border-neutral-300 text-neutral-900 text-sm font-bold flex items-center justify-center gap-2.5 cursor-pointer hover:bg-neutral-50 hover:border-neutral-950 transition">
+          ${GOOGLE_SVG}
+          <span>${labelGoogle}</span>
+        </button>
+      </div>
+    `;
+  }
+
+  function renderLoginModalContent(setupProvider) {
+    const modal = ensureLoginModalExists();
+
+    if (setupProvider) {
+      const isKakao = setupProvider === "kakao";
+      const cbUrl = isKakao ? authState.callbacks.kakao : authState.callbacks.google;
+      modal.innerHTML = `
+        <div class="bg-white max-w-lg w-full p-7 sm:p-8 border border-neutral-300 shadow-2xl space-y-5 text-left">
+          <div class="flex items-start justify-between gap-4">
+            <div>
+              <div class="text-xs font-bold tracking-[0.2em] uppercase text-[#8C6A3A]">OAUTH KEY SETUP REQUIRED</div>
+              <h3 class="font-serif-lux text-2xl font-bold text-neutral-950 mt-1">${isKakao ? "카카오 로그인" : "Google 로그인"} API 키 연동 안내</h3>
+            </div>
+            <button type="button" onclick="closeLoginModal()" class="text-xs font-bold text-neutral-500 hover:text-neutral-950 cursor-pointer">닫기</button>
+          </div>
+          <p class="text-xs sm:text-sm text-neutral-700 leading-relaxed">
+            백엔드 OAuth 시스템과 Cloudflare D1 회원 DB 구축은 완료되었습니다.
+            ${isKakao ? "Kakao Developers에서 발급받은 <strong>REST API 키</strong>" : "Google Cloud Console에서 발급받은 <strong>Client ID / Secret</strong>"}를 등록하면 즉시 실제 로그인이 활성화됩니다.
+          </p>
+          <div class="bg-[#F7F5F2] border border-neutral-200 p-4 space-y-2.5 text-xs">
+            <div class="font-bold text-neutral-900">1. 콘솔에 등록할 Redirect URI (승인된 리디렉션 URI)</div>
+            <div class="flex items-center gap-2">
+              <code class="flex-1 px-3 py-2 bg-white border border-neutral-300 text-[11px] text-neutral-900 select-all overflow-x-auto">${cbUrl}</code>
+              <button type="button" onclick="navigator.clipboard.writeText('${cbUrl}'); if(window.showToast) showToast('Redirect URI가 복사되었습니다.');" class="px-3 py-2 bg-neutral-950 text-white font-bold cursor-pointer shrink-0">복사</button>
+            </div>
+            <div class="font-bold text-neutral-900 pt-2">2. Cloudflare Pages 환경변수 이름</div>
+            <div class="text-neutral-700 leading-relaxed">
+              ${isKakao
+                ? "<code>KAKAO_CLIENT_ID</code> (필수 · REST API 키), <code>KAKAO_CLIENT_SECRET</code> (선택)"
+                : "<code>GOOGLE_CLIENT_ID</code> (필수), <code>GOOGLE_CLIENT_SECRET</code> (필수)"}
+            </div>
+          </div>
+          <div class="flex justify-end">
+            <button type="button" onclick="renderDefaultLoginModal()" class="px-5 py-2.5 bg-neutral-950 text-white text-xs font-bold cursor-pointer">확인</button>
+          </div>
+        </div>
+      `;
+      return;
+    }
+
+    if (authState.authenticated && authState.user) {
+      const u = authState.user;
+      const initial = (u.name || "P").trim().charAt(0).toUpperCase();
+      const badgeText = u.provider === "kakao" ? "KAKAO 계정 연동됨" : "GOOGLE 계정 연동됨";
+      modal.innerHTML = `
+        <div class="bg-white max-w-md w-full p-7 sm:p-8 border border-neutral-300 shadow-2xl space-y-6 text-left">
+          <div class="flex items-start justify-between gap-4">
+            <div>
+              <div class="text-xs font-bold tracking-[0.2em] uppercase text-[#8C6A3A]">MY PLEDIO ACCOUNT</div>
+              <h3 class="font-serif-lux text-2xl font-bold text-neutral-950 mt-1">내 계정 · 작업실</h3>
+            </div>
+            <button type="button" onclick="closeLoginModal()" class="text-xs font-bold text-neutral-500 hover:text-neutral-950 cursor-pointer">닫기</button>
+          </div>
+
+          <div class="flex items-center gap-4 p-4 bg-[#F7F5F2] border border-neutral-200">
+            ${u.avatarUrl
+              ? `<img src="${u.avatarUrl}" alt="" class="w-12 h-12 rounded-full object-cover border border-neutral-300 shrink-0" />`
+              : `<div class="w-12 h-12 rounded-full bg-neutral-950 text-[#E6C78E] font-bold flex items-center justify-center text-base shrink-0">${initial}</div>`}
+            <div class="min-w-0 flex-1">
+              <div class="inline-block px-2 py-0.5 bg-white border border-neutral-300 text-[10px] font-bold text-[#8C6A3A] mb-1">${badgeText}</div>
+              <div class="font-bold text-sm text-neutral-950 truncate">${u.name || "플레디오 회원"} 님</div>
+              ${u.email ? `<div class="text-xs text-neutral-600 truncate">${u.email}</div>` : ""}
+            </div>
+          </div>
+
+          <div class="space-y-2.5">
+            <a href="./pledio_mypage.html" class="block w-full py-3.5 bg-neutral-950 text-white text-center text-xs sm:text-sm font-bold tracking-wider uppercase hover:bg-[#8C6A3A] transition">
+              내 작업실 · 통합 장바구니 열기 →
+            </a>
+            <a href="./pledio_mypage.html#rsvp" class="block w-full py-3 border border-neutral-300 text-neutral-900 text-center text-xs font-bold hover:border-neutral-950 transition">
+              모바일 청첩장 RSVP 대시보드
+            </a>
+          </div>
+
+          <div class="pt-3 border-t border-neutral-200 flex items-center justify-between text-xs">
+            <span class="text-neutral-500">작업물이 클라우드에 자동 동기화됩니다</span>
+            <button type="button" onclick="pledioLogout()" class="font-bold text-neutral-700 underline underline-offset-4 hover:text-neutral-950 cursor-pointer">로그아웃</button>
+          </div>
+        </div>
+      `;
+      return;
+    }
+
+    modal.innerHTML = `
+      <div class="bg-white max-w-md w-full p-7 sm:p-8 border border-neutral-300 shadow-2xl space-y-6 text-left">
+        <div class="flex items-start justify-between gap-4">
+          <div class="space-y-1">
+            <div class="text-xs font-bold tracking-[0.2em] uppercase text-[#8C6A3A]">PLEDIO ACCOUNT</div>
+            <h3 class="font-serif-lux text-2xl font-bold text-neutral-950">로그인 · 내 작업실</h3>
+          </div>
+          <button type="button" onclick="closeLoginModal()" class="text-xs font-bold text-neutral-500 hover:text-neutral-950 cursor-pointer">닫기</button>
+        </div>
+        <p class="text-sm text-neutral-700 leading-relaxed">
+          카카오톡 또는 Google 계정으로 1초 만에 시작하세요. 저장한 식전영상 시안과 담아둔 오브제가 PC·모바일 어디서나 자동 연동됩니다.
+        </p>
+        ${socialButtonsHtml(null, "")}
+        <div class="flex items-center justify-between text-xs text-neutral-500 pt-1 border-t border-neutral-100">
+          <span>최초 로그인 시 내 작업실 자동 생성</span>
+          <a href="./pledio_legal.html#privacy" class="underline hover:text-neutral-900">개인정보처리방침</a>
+        </div>
+      </div>
+    `;
+  }
+
+  window.renderDefaultLoginModal = function () {
+    renderLoginModalContent(null);
+  };
+
+  function upgradeFilmmakerSaveModal() {
+    const saveModal = document.getElementById("save-modal");
+    if (!saveModal) return;
+    saveModal.innerHTML = `
+      <div class="bg-white max-w-md w-full p-7 sm:p-8 border border-neutral-300 shadow-2xl space-y-6 text-left">
+        <div class="flex items-start justify-between gap-4">
+          <div class="space-y-1">
+            <div class="text-xs font-bold tracking-[0.2em] uppercase text-[#8C6A3A]">SAVE YOUR DRAFT</div>
+            <h3 id="save-modal-title" class="font-serif-lux text-2xl font-bold text-neutral-950">저장하고 원할 때 이어서 수정하세요</h3>
+          </div>
+          <button type="button" onclick="closeSaveModal()" class="text-xs font-bold text-neutral-500 hover:text-neutral-950 cursor-pointer">닫기</button>
+        </div>
+        <p class="text-sm text-neutral-700 leading-relaxed">
+          지금 바로 결제하지 않으셔도 됩니다. 카카오톡 또는 Google로 간편 로그인하시면 <strong class="text-neutral-950">내 작업실에 시안이 안전하게 저장</strong>되어 모바일·PC 어디서든 이어서 수정하실 수 있습니다.
+        </p>
+        ${socialButtonsHtml("/pledio_mypage.html", "시안 저장하기")}
+        <div class="text-xs text-neutral-500 text-center">저장된 시안과 사진은 외부에 절대 공개되지 않습니다.</div>
+      </div>
+    `;
+
+    // If user is already logged in on Filmmaker, clicking save can directly save to My Studio without forcing re-login!
+    const origOpenSave = window.openSaveModal;
+    window.openSaveModal = function (customTitle) {
+      if (authState.authenticated) {
+        saveFilmmakerDraftBeforeOAuth();
+        syncBagToCloud();
+        location.href = "./pledio_mypage.html";
+        return;
+      }
+      if (typeof origOpenSave === "function") origOpenSave(customTitle);
+      else {
+        saveModal.classList.remove("hidden");
+        saveModal.classList.add("flex");
+      }
+    };
+  }
+
+  function updateHeaderUserUI() {
+    const loginBtns = document.querySelectorAll('button[onclick*="openLoginModal"]');
+    loginBtns.forEach(btn => {
+      if (authState.authenticated && authState.user) {
+        const u = authState.user;
+        const initial = (u.name || "P").trim().charAt(0).toUpperCase();
+        btn.className = "inline-flex items-center gap-2 px-2.5 py-1 border border-neutral-300 hover:border-neutral-950 bg-[#F7F5F2] text-neutral-950 text-xs font-bold transition cursor-pointer";
+        btn.innerHTML = u.avatarUrl
+          ? `<img src="${u.avatarUrl}" alt="" class="w-5 h-5 rounded-full object-cover" /><span class="hidden sm:inline max-w-[84px] truncate">${u.name}</span>`
+          : `<span class="w-5 h-5 rounded-full bg-neutral-950 text-[#E6C78E] text-[10px] font-bold inline-flex items-center justify-center">${initial}</span><span class="hidden sm:inline max-w-[84px] truncate">${u.name}</span>`;
+      } else {
+        btn.className = "inline-flex items-center gap-1.5 text-neutral-800 hover:text-[#8C6A3A] transition cursor-pointer p-1.5 text-xs font-bold";
+        btn.innerHTML = `
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" class="w-5 h-5">
+            <circle cx="12" cy="8" r="4" />
+            <path d="M4 20c0-3.8 3.6-6.5 8-6.5s8 2.7 8 6.5" />
+          </svg>
+          <span class="hidden md:inline">로그인</span>
+        `;
+      }
+    });
+
+    // Ensure Filmmaker header also shows login/account button next to 내 작업실
+    const fmMyStudioLink = document.querySelector('header a[href="./pledio_mypage.html"]');
+    if (fmMyStudioLink && !document.querySelector('button[onclick*="openLoginModal"]')) {
+      const b = document.createElement("button");
+      b.type = "button";
+      b.setAttribute("onclick", "openLoginModal()");
+      fmMyStudioLink.parentElement.appendChild(b);
+      updateHeaderUserUI();
+    }
+  }
+
+  async function syncBagToCloud() {
+    if (!authState.authenticated) return;
+    try {
+      const raw = localStorage.getItem("pledio_studio_bag_v1");
+      if (!raw) return;
+      const items = JSON.parse(raw);
+      await fetch("/api/studio/bag", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        credentials: "same-origin",
+        body: JSON.stringify({ items })
+      });
+    } catch (e) {}
+  }
+
+  function hookStudioBagSync() {
+    if (typeof window.saveStudioBag === "function" && !window.__pledioBagHooked) {
+      const orig = window.saveStudioBag;
+      window.saveStudioBag = function (items) {
+        orig(items);
+        syncBagToCloud();
+      };
+      window.__pledioBagHooked = true;
+    }
+  }
+
+  function ensureToastHelper() {
+    if (typeof window.showToast === "function") return;
+    let box = document.getElementById("pledio-toast");
+    if (!box) {
+      box = document.createElement("div");
+      box.id = "pledio-toast";
+      box.className = "fixed bottom-24 md:bottom-8 right-5 z-50 bg-neutral-950 text-white px-5 py-3.5 text-xs sm:text-sm shadow-2xl border border-neutral-700 hidden items-center gap-4";
+      box.innerHTML = `<span id="pledio-toast-msg"></span><a href="./pledio_mypage.html" class="text-[#E6C78E] font-bold underline underline-offset-4 whitespace-nowrap">내 작업실 →</a>`;
+      document.body.appendChild(box);
+    }
+    let timer = null;
+    window.showToast = function (msg) {
+      const txt = document.getElementById("pledio-toast-msg");
+      if (txt) txt.textContent = msg;
+      box.classList.remove("hidden");
+      box.classList.add("flex");
+      clearTimeout(timer);
+      timer = setTimeout(() => {
+        box.classList.add("hidden");
+        box.classList.remove("flex");
+      }, 3600);
+    };
+  }
+
+  async function initAuth() {
+    ensureToastHelper();
+    ensureLoginModalExists();
+    renderLoginModalContent();
+    upgradeFilmmakerSaveModal();
+    hookStudioBagSync();
+
+    // Check URL feedback params (?login=kakao|google, ?auth_setup=kakao|google, ?auth_error=...)
+    const params = new URLSearchParams(location.search);
+    const loginPrv = params.get("login");
+    const setupPrv = params.get("auth_setup");
+    const authErr = params.get("auth_error");
+
+    try {
+      const res = await fetch("/api/auth/me", { credentials: "same-origin" });
+      if (res.ok) {
+        const data = await res.json();
+        authState.loaded = true;
+        authState.authenticated = Boolean(data.authenticated);
+        authState.user = data.user || null;
+        if (data.providers) authState.providers = data.providers;
+        if (data.callbacks) authState.callbacks = data.callbacks;
+
+        if (authState.authenticated) {
+          try { localStorage.setItem("pledio_logged_in", "true"); } catch (e) {}
+
+          // Merge/restore Studio Bag from Cloudflare D1
+          const bagKey = "pledio_studio_bag_v1";
+          const localRaw = localStorage.getItem(bagKey);
+          const localItems = localRaw ? JSON.parse(localRaw) : [];
+          if (Array.isArray(data.studioBag) && data.studioBag.length > 0) {
+            if (!localRaw || (localItems.length === 1 && localItems[0].id === "draft-royal-1")) {
+              localStorage.setItem(bagKey, JSON.stringify(data.studioBag));
+            } else {
+              // Merge unique items
+              const merged = [...localItems];
+              for (const cItem of data.studioBag) {
+                if (!merged.some(x => x.id === cItem.id)) merged.push(cItem);
+              }
+              localStorage.setItem(bagKey, JSON.stringify(merged));
+            }
+            if (typeof window.updateBagBadge === "function") window.updateBagBadge();
+            if (typeof window.renderBag === "function") window.renderBag();
+          }
+          // Push latest merged bag back to D1
+          syncBagToCloud();
+        }
+      }
+    } catch (e) {
+      // Offline / local file:/// preview fallback
+    }
+
+    updateHeaderUserUI();
+    renderLoginModalContent();
+
+    if (setupPrv === "kakao" || setupPrv === "google") {
+      renderLoginModalContent(setupPrv);
+      const modal = document.getElementById("login-modal");
+      modal.classList.remove("hidden");
+      modal.classList.add("flex");
+    } else if (loginPrv && authState.authenticated) {
+      const pName = loginPrv === "kakao" ? "카카오" : "Google";
+      if (typeof window.showToast === "function") {
+        window.showToast(`${pName} 로그인 완료 · ${authState.user?.name || ""}님 환영합니다!`);
+      }
+    } else if (authErr && typeof window.showToast === "function") {
+      window.showToast("로그인 인증 중 오류가 발생했습니다. 다시 시도해 주세요.");
+    }
+
+    if (loginPrv || setupPrv || authErr) {
+      const cleanUrl = new URL(location.href);
+      cleanUrl.searchParams.delete("login");
+      cleanUrl.searchParams.delete("auth_setup");
+      cleanUrl.searchParams.delete("auth_error");
+      history.replaceState({}, "", cleanUrl.pathname + cleanUrl.search + cleanUrl.hash);
+    }
+  }
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", initAuth);
+  } else {
+    initAuth();
+  }
+})();
