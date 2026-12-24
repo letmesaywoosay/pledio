@@ -177,3 +177,69 @@ footer,
 #mobile-drawer {
   border-radius: 0 !important;
 }
+
+/* 9. Refined Korean Editorial Typography & Comfortable Line-Height */
+body {
+  word-break: keep-all;
+  overflow-wrap: break-word;
+}
+
+#hero-title {
+  line-height: 1.4 !important;
+}
+
+h1.font-serif-lux,
+.film-head h1 {
+  line-height: 1.38 !important;
+}
+
+h2.font-serif-lux,
+.film-part h2,
+.film-ask h2 {
+  line-height: 1.44 !important;
+}
+
+h3.font-serif-lux,
+h4.font-serif-lux {
+  line-height: 1.48 !important;
+}
+
+#hero-sub {
+  line-height: 1.85 !important;
+}
+
+p.leading-relaxed,
+p.leading-snug,
+p.leading-normal,
+ul.leading-relaxed,
+ol.leading-relaxed,
+ul.leading-relaxed li,
+ol.leading-relaxed li {
+  line-height: 1.82 !important;
+}
+
+main p:not([class*="text-[10px]"]):not([class*="truncate"]),
+section p:not([class*="text-[10px]"]):not([class*="truncate"]),
+details p {
+  line-height: 1.8;
+}
+
+.film-lead,
+.film-ask p,
+.film-note,
+.show-lead,
+.asks p,
+.steps li {
+  line-height: 1.82;
+}
+
+.film-story p {
+  line-height: 1.95;
+}
+
+.film-stills figcaption,
+.film-yours div,
+.scenes p,
+.paths li {
+  line-height: 1.72;
+}
