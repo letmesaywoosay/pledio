@@ -249,12 +249,15 @@
     };
     document.addEventListener('DOMContentLoaded', () => {
       const slug = new URLSearchParams(location.search).get('sample');
-      if (!Object.hasOwn(SAMPLE_NAMES, slug)) return;
+      const photos = slug === 'instaphotos'; // 인스타 사진 보내는 방법 페이지에서 온 경우
+      if (!photos && !Object.hasOwn(SAMPLE_NAMES, slug)) return;
       const form = document.getElementById('inquiry-form');
       form.elements.topic.value = 'PREMIUM 월 10팀 예약 · 일정 문의';
       if (!form.elements.message.value) {
         form.elements.message.rows = 6;
-        form.elements.message.value = `〈${SAMPLE_NAMES[slug]}〉 같은 영상을 만들고 싶습니다.\n\n예식 날짜: \n담고 싶은 이야기: `;
+        form.elements.message.value = photos
+          ? '인스타 사진 파일을 보냅니다.\n\n구글 드라이브 링크: \n예식 날짜: \n빼고 싶은 사진(날짜): '
+          : `〈${SAMPLE_NAMES[slug]}〉 같은 영상을 만들고 싶습니다.\n\n예식 날짜: \n담고 싶은 이야기: `;
       }
     });
 
