@@ -219,24 +219,31 @@ export async function onRequest(context) {
   // 1. GET /api/auth/me
   if (path === "/api/auth/me" && method === "GET") {
     const sess = await verifyToken(cookies[SESSION_COOKIE], secret);
-    if (!sess) {
-      return Response.json({
-        authenticated: false,
-        user: null,
-        providers: { google: googleReady, kakao: kakaoReady },
-        callbacks: {
-          google: `${origin}/api/auth/google/callback`,
-          kakao: `${origin}/api/auth/kakao/callback`
-        }
-      });
-    }
+    const signedOut = () => ({
+      authenticated: false,
+      user: null,
+      providers: { google: googleReady, kakao: kakaoReady },
+      callbacks: {
+        google: `${origin}/api/auth/google/callback`,
+        kakao: `${origin}/api/auth/kakao/callback`
+      }
+    });
+    if (!sess) return Response.json(signedOut());
 
     let studioBag = null;
     if (env.DB) {
+      let row;
       try {
-        const row = await env.DB.prepare("SELECT studio_bag_json FROM users WHERE id = ?1").bind(sess.sub).first();
+        row = await env.DB.prepare("SELECT studio_bag_json FROM users WHERE id = ?1").bind(sess.sub).first();
         if (row && row.studio_bag_json) studioBag = JSON.parse(row.studio_bag_json);
       } catch {}
+      // The member withdrew (perhaps on another device): sign this browser out too.
+      // A failed query leaves row undefined, which must not sign anyone out.
+      if (row === null) {
+        return Response.json(signedOut(), {
+          headers: { "Set-Cookie": makeCookie(SESSION_COOKIE, "", 0, isSecure) }
+        });
+      }
     }
 
     return Response.json({
@@ -262,6 +269,26 @@ export async function onRequest(context) {
     const headers = new Headers({ "Content-Type": "application/json" });
     headers.append("Set-Cookie", makeCookie(SESSION_COOKIE, "", 0, isSecure));
     return new Response(JSON.stringify({ ok: true }), { status: 200, headers });
+  }
+
+  // 2-1. POST /api/auth/withdraw (delete the member; their inquiries stay, no longer linked to the member)
+  if (path === "/api/auth/withdraw" && method === "POST") {
+    if (request.headers.get("Origin") !== origin) return Response.json({ error: "forbidden" }, { status: 403 });
+    const sess = await verifyToken(cookies[SESSION_COOKIE], secret);
+    if (!sess) return Response.json({ error: "unauthorized" }, { status: 401 });
+    if (!env.DB) return Response.json({ error: "unavailable" }, { status: 503 });
+    try {
+      await env.DB.batch([
+        env.DB.prepare("UPDATE inquiries SET user_id = NULL WHERE user_id = ?1").bind(sess.sub),
+        env.DB.prepare("DELETE FROM users WHERE id = ?1").bind(sess.sub)
+      ]);
+    } catch (err) {
+      console.error(JSON.stringify({ event: "withdraw_error", message: String(err) }));
+      return Response.json({ error: "failed" }, { status: 500 });
+    }
+    return Response.json({ ok: true }, {
+      headers: { "Set-Cookie": makeCookie(SESSION_COOKIE, "", 0, isSecure) }
+    });
   }
 
   // 3. POST /api/studio/bag (Cloud sync for logged-in user's My Studio items)

@@ -84,6 +84,71 @@
     if (typeof window.showToast === "function") window.showToast("로그아웃되었습니다.");
   };
 
+  window.pledioAskWithdraw = function () {
+    const modal = document.getElementById("login-modal");
+    if (!modal || !authState.authenticated) return;
+    modal.innerHTML = `
+      <div class="bg-white max-w-md w-full p-7 sm:p-8 border border-neutral-300 shadow-2xl space-y-6 text-left">
+        <h3 class="font-serif-lux text-2xl font-bold text-neutral-950">탈퇴하시겠습니까?</h3>
+        <div class="space-y-4 text-sm text-neutral-700 leading-relaxed">
+          <div>
+            <p class="font-bold text-neutral-950">바로 삭제되며 되돌릴 수 없습니다</p>
+            <ul class="mt-1.5 list-disc pl-5 space-y-1">
+              <li>로그인할 때 받은 회원 정보</li>
+              <li>내 작업실에 담은 시안과 상품 (이 기기에 저장된 것 포함)</li>
+            </ul>
+          </div>
+          <div>
+            <p class="font-bold text-neutral-950">남는 정보</p>
+            <p class="mt-1.5">보내 주신 1:1 문의는 상담 기록으로 3년간 보관합니다. 더 일찍 삭제하기를 원하시면 고객센터로 알려 주세요.</p>
+          </div>
+        </div>
+        <p id="withdraw-error" role="alert" class="hidden text-sm font-bold text-red-700"></p>
+        <div class="grid grid-cols-2 gap-2.5">
+          <button type="button" id="withdraw-cancel" onclick="closeLoginModal()" class="py-3.5 bg-neutral-950 text-white text-sm font-bold cursor-pointer hover:bg-[#8C6A3A] transition">계속 이용하기</button>
+          <button type="button" id="withdraw-confirm" onclick="pledioWithdraw()" class="py-3.5 border border-neutral-300 text-neutral-900 text-sm font-bold cursor-pointer hover:border-neutral-950 transition disabled:opacity-50">탈퇴하기</button>
+        </div>
+      </div>
+    `;
+    modal.classList.remove("hidden");
+    modal.classList.add("flex");
+    document.getElementById("withdraw-cancel").focus();
+  };
+
+  window.pledioWithdraw = async function () {
+    const btn = document.getElementById("withdraw-confirm");
+    const errorBox = document.getElementById("withdraw-error");
+    if (!btn || btn.disabled) return;
+    btn.disabled = true;
+    btn.textContent = "처리 중";
+    errorBox.classList.add("hidden");
+    let status = 0;
+    try {
+      status = (await fetch("/api/auth/withdraw", { method: "POST", credentials: "same-origin" })).status;
+    } catch (e) {}
+    if (status !== 200) {
+      btn.disabled = false;
+      btn.textContent = "탈퇴하기";
+      errorBox.textContent = status === 401
+        ? "로그인이 만료되었습니다. 새로고침한 뒤 다시 로그인해 주세요."
+        : "탈퇴를 처리하지 못했습니다. 잠시 후 다시 시도해 주세요.";
+      errorBox.classList.remove("hidden");
+      return;
+    }
+    authState.authenticated = false;
+    authState.user = null;
+    try {
+      localStorage.removeItem(BAG_KEY);
+      localStorage.setItem("pledio_logged_in", "false");
+    } catch (e) {}
+    if (typeof window.renderBag === "function") window.renderBag();
+    refreshBagBadge();
+    updateHeaderUserUI();
+    renderLoginModalContent();
+    window.closeLoginModal();
+    if (typeof window.showToast === "function") window.showToast("탈퇴가 완료되었습니다. 그동안 이용해 주셔서 감사합니다.");
+  };
+
   function ensureLoginModalExists() {
     let modal = document.getElementById("login-modal");
     if (!modal) {
@@ -277,6 +342,10 @@
   }
 
   function updateHeaderUserUI() {
+    // The withdraw link at the bottom of My Studio is for signed-in members only.
+    const withdrawRow = document.getElementById("member-withdraw");
+    if (withdrawRow) withdrawRow.classList.toggle("hidden", !authState.authenticated);
+
     const loginBtns = document.querySelectorAll('button[onclick*="openLoginModal"]');
     loginBtns.forEach(btn => {
       if (authState.authenticated && authState.user) {
