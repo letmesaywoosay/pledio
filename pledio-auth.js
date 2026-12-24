@@ -167,8 +167,7 @@
 
     if (authState.authenticated && authState.user) {
       const u = authState.user;
-      const initial = (u.name || "P").trim().charAt(0).toUpperCase();
-      const badgeText = u.provider === "kakao" ? "KAKAO 계정 연동됨" : "GOOGLE 계정 연동됨";
+      const badgeText = u.provider === "kakao" ? "카카오 계정으로 로그인됨" : "Google 계정으로 로그인됨";
       modal.innerHTML = `
         <div class="bg-white max-w-md w-full p-7 sm:p-8 border border-neutral-300 shadow-2xl space-y-6 text-left">
           <div class="flex items-start justify-between gap-4">
@@ -180,12 +179,9 @@
           </div>
 
           <div class="flex items-center gap-4 p-4 bg-[#F7F5F2] border border-neutral-200">
-            ${u.avatarUrl
-              ? `<img src="${u.avatarUrl}" alt="" class="w-12 h-12 rounded-full object-cover border border-neutral-300 shrink-0" />`
-              : `<div class="w-12 h-12 rounded-full bg-neutral-950 text-[#E6C78E] font-bold flex items-center justify-center text-base shrink-0">${initial}</div>`}
+            ${memberIcon("w-12 h-12")}
             <div class="min-w-0 flex-1">
-              <div class="inline-block px-2 py-0.5 bg-white border border-neutral-300 text-[10px] font-bold text-[#8C6A3A] mb-1">${badgeText}</div>
-              <div class="font-bold text-sm text-neutral-950 truncate">${u.name || "플레디오 회원"} 님</div>
+              <div class="font-bold text-sm text-neutral-950">${badgeText}</div>
               ${u.email ? `<div class="text-xs text-neutral-600 truncate">${u.email}</div>` : ""}
             </div>
           </div>
@@ -270,17 +266,27 @@
     };
   }
 
+  // Signed-in mark: the diamond ring from the "o" of the pledio logo, the same for every member.
+  function memberIcon(sizeClass) {
+    return `<span class="${sizeClass} rounded-full bg-[#1F1B17] text-[#E6C78E] ring-1 ring-inset ring-[#C9A56A] inline-flex items-center justify-center shrink-0">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" class="w-[66%] h-[66%]" aria-hidden="true">
+        <circle cx="12" cy="15.4" r="5.9" stroke="currentColor" stroke-width="1.5" />
+        <path d="M9.7 2.6h4.6l1.9 2.3L12 9.3 7.8 4.9z" fill="currentColor" />
+      </svg>
+    </span>`;
+  }
+
   function updateHeaderUserUI() {
     const loginBtns = document.querySelectorAll('button[onclick*="openLoginModal"]');
     loginBtns.forEach(btn => {
       if (authState.authenticated && authState.user) {
-        const u = authState.user;
-        const initial = (u.name || "P").trim().charAt(0).toUpperCase();
-        btn.className = "inline-flex items-center gap-2 px-2.5 py-1 border border-neutral-300 hover:border-neutral-950 bg-[#F7F5F2] text-neutral-950 text-xs font-bold transition cursor-pointer";
-        btn.innerHTML = u.avatarUrl
-          ? `<img src="${u.avatarUrl}" alt="" class="w-5 h-5 rounded-full object-cover" /><span class="hidden sm:inline max-w-[84px] truncate">${u.name}</span>`
-          : `<span class="w-5 h-5 rounded-full bg-neutral-950 text-[#E6C78E] text-[10px] font-bold inline-flex items-center justify-center">${initial}</span><span class="hidden sm:inline max-w-[84px] truncate">${u.name}</span>`;
+        btn.className = "inline-flex items-center justify-center p-1 rounded-full transition cursor-pointer hover:opacity-80";
+        btn.setAttribute("aria-label", "내 계정 열기");
+        btn.title = "내 계정";
+        btn.innerHTML = memberIcon("w-8 h-8");
       } else {
+        btn.removeAttribute("aria-label");
+        btn.removeAttribute("title");
         btn.className = "inline-flex items-center gap-1.5 text-neutral-800 hover:text-[#8C6A3A] transition cursor-pointer p-1.5 text-xs font-bold";
         btn.innerHTML = `
           <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" class="w-5 h-5">
@@ -405,7 +411,7 @@
     } else if (loginPrv && authState.authenticated) {
       const pName = loginPrv === "kakao" ? "카카오" : "Google";
       if (typeof window.showToast === "function") {
-        window.showToast(`${pName} 로그인 완료 · ${authState.user?.name || ""}님 환영합니다!`);
+        window.showToast(`${pName} 로그인 완료 · 환영합니다!`);
       }
     } else if (authErr && typeof window.showToast === "function") {
       window.showToast("로그인 인증 중 오류가 발생했습니다. 다시 시도해 주세요.");
