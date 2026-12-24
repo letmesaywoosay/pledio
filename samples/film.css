@@ -1,0 +1,170 @@
+/* 샘플 영상 페이지 공통 모양. 영상마다 다른 색은 각 페이지의 <body style="--stage:…"> 에 있습니다. */
+.film { --line: color-mix(in srgb, var(--stage-ink) 24%, transparent); word-break: keep-all; overflow-wrap: break-word; }
+.film h1, .film h2, .film p, .film figure, .film dl, .film dd, .film ol, .film ul { margin: 0; padding: 0; }
+.film ol, .film ul { list-style: none; }
+.film a:focus-visible, .film button:focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }
+.film-wrap { max-width: 1120px; margin: 0 auto; padding: 0 20px; }
+.film-stage { background: var(--stage); color: var(--stage-ink); padding: 20px 0 44px; }
+.film-back { display: inline-block; padding: 8px 0; margin-bottom: 12px; font-size: 14px; color: inherit; text-underline-offset: 5px; }
+.film-screen { position: relative; aspect-ratio: 16 / 9; background: #000; overflow: hidden; box-shadow: 0 24px 60px rgba(0,0,0,.28); }
+.film-screen img, .film-screen iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; object-fit: cover; }
+.film-play { position: absolute; inset: 0; display: grid; place-items: center; cursor: pointer; background: transparent; border: 0; }
+.film-play span { display: grid; place-items: center; width: 84px; height: 84px; border-radius: 50%; background: rgba(0,0,0,.66); border: 2px solid #fff; transition: background .2s; }
+.film-play:hover span { background: #000; }
+.film-play svg { width: 32px; height: 32px; margin-left: 5px; fill: #fff; }
+.film-play:focus-visible { outline-offset: -6px !important; }
+.film-soon { padding-top: 14px !important; font-size: 15px; }
+.film-head { display: grid; gap: 28px; padding-top: 32px; }
+.film-head h1 { font-size: clamp(34px, 5.4vw, 60px); line-height: 1.15; font-weight: 700; letter-spacing: -.02em; }
+.film-lead { margin-top: 16px !important; font-size: clamp(16px, 1.7vw, 19px); line-height: 1.7; max-width: 34em; }
+.film-facts { display: grid; gap: 10px; font-size: 15px; }
+.film-facts div { display: grid; grid-template-columns: 5em 1fr; }
+.film-facts dt { opacity: .78; }
+.film-facts dd { font-weight: 700; }
+.film-btn { display: inline-block; padding: 16px 26px; background: var(--accent); color: var(--accent-ink); font-size: 16px; font-weight: 700; text-align: center; transition: filter .2s; }
+.film-btn:hover { filter: brightness(1.1); }
+.film-head .film-btn { margin-top: 22px; }
+
+/* 예식 순서에서 이 영상이 나오는 자리 */
+.film-order { margin-top: 44px !important; display: grid; grid-template-columns: repeat(4, 1fr); }
+.film-order li { position: relative; padding-top: 26px; font-size: 15px; line-height: 1.5; }
+.film-order li::before { content: ""; position: absolute; top: 7px; left: 0; right: 0; height: 2px; background: var(--line); }
+.film-order li:last-child::before { right: auto; width: 14px; }
+.film-order li::after { content: ""; position: absolute; top: 1px; left: 0; width: 14px; height: 14px; border-radius: 50%; background: var(--stage); border: 2px solid var(--stage-ink); }
+.film-order li[aria-current]::after { background: var(--mark); border-color: var(--mark); box-shadow: 0 0 0 5px color-mix(in srgb, var(--mark) 30%, transparent); }
+.film-order li[aria-current] b { color: var(--mark); }
+.film-order b { display: block; }
+.film-order span { display: block; padding-right: 14px; font-size: 14px; opacity: .85; }
+
+.film-part { padding: 72px 0 0; }
+.film-part h2 { font-size: clamp(24px, 3vw, 34px); line-height: 1.3; font-weight: 700; color: #111; }
+.film-story { display: grid; gap: 20px; }
+.film-story p { font-size: 17px; line-height: 1.85; color: #333; }
+.film-story p + p { margin-top: 1em; }
+.film-stills { display: grid; grid-template-columns: repeat(2, 1fr); gap: 24px 12px; margin-top: 28px !important; }
+.film-stills li:nth-child(3n+1) { grid-column: 1 / -1; }
+.film-stills img { width: 100%; height: auto; display: block; background: #eee; }
+.film-stills button { display: block; width: 100%; padding: 0; border: 0; background: none; cursor: pointer; }
+.film-stills figcaption { padding-top: 10px; font-size: 14px; line-height: 1.55; color: #333; }
+.film-stills time { display: inline-block; margin-right: 8px; font-weight: 700; color: #111; font-variant-numeric: tabular-nums; }
+.film-yours { margin-top: 28px !important; border-top: 2px solid #111; }
+.film-yours div { display: grid; gap: 4px; padding: 18px 0; border-bottom: 1px solid #ddd; line-height: 1.6; }
+.film-yours dt { font-size: 14px; color: #666; }
+.film-yours dd { font-size: 17px; font-weight: 700; color: #111; }
+.film-ask { margin-top: 72px; background: var(--stage); color: var(--stage-ink); padding: 48px 0; }
+.film-ask h2 { font-size: clamp(22px, 2.8vw, 32px); font-weight: 700; line-height: 1.35; }
+.film-ask p { margin: 12px 0 24px; font-size: 16px; line-height: 1.7; }
+.film-ask .film-more { display: inline-block; padding: 14px 4px; margin-left: 16px; color: inherit; font-size: 15px; text-decoration: underline; text-underline-offset: 5px; }
+.film-others { display: grid; grid-template-columns: repeat(2, 1fr); gap: 24px 12px; margin-top: 24px !important; }
+.film-others img { width: 100%; aspect-ratio: 16 / 9; object-fit: cover; display: block; }
+.film-others b { display: block; margin-top: 10px; font-size: 16px; color: #111; }
+.film-others a:hover b { text-decoration: underline; text-underline-offset: 4px; }
+.film-others span { font-size: 14px; color: #555; }
+.film-note { padding-top: 40px !important; font-size: 14px; line-height: 1.7; color: #666; }
+
+@media (max-width: 639px) {
+  .film-stage { padding-top: 8px; }
+  .film-stage .film-screen { margin: 0 -20px; }
+  .film-head .film-btn, .film-ask .film-btn { display: block; }
+  .film-ask .film-more { display: block; margin: 8px 0 0; text-align: center; }
+  .film-order { grid-template-columns: 1fr; }
+  .film-order li { padding: 0 0 20px 32px; }
+  .film-order li:last-child { padding-bottom: 0; }
+  .film-order li::before { top: 8px; bottom: -8px; left: 6px; right: auto; width: 2px; height: auto; }
+  .film-order li:last-child::before { display: none; }
+  .film-order li::after { top: 4px; }
+  .film-play span { width: 66px; height: 66px; }
+}
+@media (min-width: 640px) {
+  .film-yours div { grid-template-columns: 2fr 3fr; align-items: baseline; gap: 24px; }
+  .film-others { grid-template-columns: repeat(3, 1fr); gap: 28px 20px; }
+}
+@media (min-width: 900px) {
+  .film-wrap { padding: 0 32px; }
+  .film-head { grid-template-columns: 1fr 300px; gap: 64px; }
+  .film-story { grid-template-columns: 1fr 2fr; gap: 48px; }
+  .film-stills { grid-template-columns: repeat(12, 1fr); gap: 32px 20px; }
+  .film-stills li, .film-stills li:nth-child(3n+1) { grid-column: span 4; }
+  .film-stills li:nth-child(1), .film-stills li:nth-child(2) { grid-column: span 6; }
+  .film-stills li:nth-child(6) { grid-column: 3 / span 8; }
+  .film-others { grid-template-columns: repeat(5, 1fr); }
+}
+
+/* ---- 맞춤 제작 라인업: 콘셉트마다 하나씩 있는 보기 구역 ---- */
+.show { margin-top: 28px !important; }
+.show-lead { margin-top: 12px !important; font-size: 16px; line-height: 1.7; color: #444; }
+
+/* 두 번째 삶: 같은 장면, 다섯 장르 */
+.genres { display: grid; gap: 12px; }
+.genres li { display: flex; flex-direction: column; justify-content: space-between; gap: 28px; min-height: 190px; padding: 22px; }
+.genres b { font-size: 15px; }
+.genres p { font-size: 22px; line-height: 1.5; font-weight: 700; }
+.g-toon { background: #fff; color: #15131a; border: 4px solid #15131a; }
+.g-toon p { font-weight: 900; }
+.g-fairy { background: #ffd9e4; color: #6b1f3c; border-radius: 28px; }
+.g-joseon { background: #e9dfc7; color: #2a2118; border-top: 10px solid #7d2a22; border-bottom: 10px solid #24443e; }
+.g-roman { background: #2b1b45; color: #f0dcae; outline: 1px solid #f0dcae; outline-offset: -10px; }
+.g-retro { background: #e8602c; color: #fff6da; }
+.g-joseon p, .g-roman p { font-family: Georgia, 'Batang', serif; }
+
+/* 각자의 계절: 두 길이 하나로 */
+.paths { position: relative; display: grid; grid-template-columns: 1fr 1fr; }
+.paths li { padding: 0 16px 34px; line-height: 1.6; font-size: 16px; color: #333; }
+.paths li:nth-child(odd):not(.meet) { text-align: right; border-right: 2px solid #5f7d8c; margin-right: -1px; padding-left: 0; }
+.paths li:nth-child(even):not(.meet) { border-left: 2px solid #c98a2b; margin-left: -1px; padding-right: 0; }
+.paths li b { display: block; font-size: 18px; color: #111; }
+.paths .who { padding-bottom: 20px; font-weight: 700; }
+.paths .who:nth-child(1) { color: #426272; }
+.paths .who:nth-child(2) { color: #8f5c0c; }
+.paths .meet { grid-column: 1 / -1; text-align: center; padding: 26px 20px; background: #3b2412; color: #fff1da; }
+.paths .meet b { color: inherit; font-size: 22px; }
+.paths .meet + .meet { background: #f5ead9; color: #3b2412; }
+
+/* 우리의 인터뷰: 질문 여섯 개 */
+.asks { display: grid; gap: 0; border-top: 2px solid #111; }
+.asks li { padding: 24px 0; border-bottom: 1px solid #ddd; display: grid; gap: 10px; }
+.asks b { font-size: 20px; line-height: 1.45; color: #111; }
+.asks p { font-size: 16px; line-height: 1.7; color: #444; }
+
+/* 최종 선택: 방송 화면 자막 */
+.scenes { display: grid; gap: 14px; }
+.scenes li { background: #2a0c1b; color: #fff; padding: 22px; display: grid; gap: 14px; align-content: start; }
+.scenes b { font-size: 19px; line-height: 1.4; }
+.scenes p { font-size: 15px; line-height: 1.65; }
+.scenes q { quotes: none; justify-self: start; padding: 9px 16px; border-radius: 22px; background: #fff; color: #1c2f57; font-size: 15px; font-weight: 700; line-height: 1.45; }
+.scenes q + q { justify-self: end; background: #ffe14a; color: #3a2100; }
+.scenes li:last-child { background: #c2184f; }
+
+/* 인스타 아카이브: 피드 9칸 */
+.feed { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; }
+.feed li { aspect-ratio: 1; padding: 10px; display: flex; flex-direction: column; justify-content: flex-end; font-size: 13px; line-height: 1.4; background: #ece6dc; color: #2c241b; overflow: hidden; }
+.feed b { font-size: 16px; line-height: 1.3; }
+.feed li:nth-child(4n+1) { background: #3f4b3b; color: #fff; }
+.feed li:nth-child(4n+3) { background: #b9543a; color: #fff; }
+.feed .pic { padding: 0; background: #ddd; }
+.feed .pic img { width: 100%; height: 100%; object-fit: cover; }
+
+/* 셀프 축가: 가사 자막 */
+.karaoke { background: #0b0908; color: #fff; padding: 40px 22px; text-align: center; }
+.karaoke p { font-size: clamp(22px, 4vw, 40px); line-height: 1.6; font-weight: 700; }
+.karaoke p + p { opacity: .62; }
+.karaoke mark { background: none; color: #f1c879; }
+.steps { display: grid; gap: 24px; }
+.steps li { border-top: 2px solid #111; padding-top: 16px; font-size: 16px; line-height: 1.7; color: #444; }
+.steps b { display: block; margin-bottom: 4px; font-size: 19px; color: #111; }
+
+@media (min-width: 640px) {
+  .genres { grid-template-columns: repeat(6, 1fr); }
+  .genres li { grid-column: span 2; min-height: 230px; }
+  .genres li:nth-child(-n+2) { grid-column: span 3; }
+  .paths li { padding-left: 36px; padding-right: 36px; }
+  .paths li:nth-child(odd):not(.meet) { padding-right: 36px; }
+  .asks li { grid-template-columns: 2fr 3fr; gap: 24px; align-items: baseline; }
+  .scenes { grid-template-columns: repeat(2, 1fr); }
+  .scenes li { padding: 28px; }
+  .feed { gap: 8px; max-width: 760px; }
+  .feed li { padding: 18px; font-size: 15px; }
+  .feed b { font-size: 21px; }
+  .steps { grid-template-columns: repeat(4, 1fr); gap: 20px; }
+  .karaoke { padding: 72px 32px; }
+}

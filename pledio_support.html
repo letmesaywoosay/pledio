@@ -232,6 +232,32 @@
   </main>
 
   <script>
+    // 샘플 영상 페이지의 "이 콘셉트로 문의하기"로 들어오면(?sample=) 샘플 이름을 미리 적어 둔다.
+    const SAMPLE_NAMES = {
+      yunanhido: '유난히도',
+      exhibition: '두 사람의 사진전',
+      credits: '본편은 잠시 후',
+      interview: '이 사람이랑이라면',
+      contract: '종신계약',
+      heist: '일생일대',
+      secondlife: '두 번째 삶',
+      seasons: '각자의 계절',
+      ourinterview: '우리의 인터뷰',
+      finalchoice: '최종 선택',
+      instaarchive: '인스타 아카이브',
+      selfsong: '셀프 축가 뮤직비디오'
+    };
+    document.addEventListener('DOMContentLoaded', () => {
+      const slug = new URLSearchParams(location.search).get('sample');
+      if (!Object.hasOwn(SAMPLE_NAMES, slug)) return;
+      const form = document.getElementById('inquiry-form');
+      form.elements.topic.value = 'PREMIUM 월 10팀 예약 · 일정 문의';
+      if (!form.elements.message.value) {
+        form.elements.message.rows = 6;
+        form.elements.message.value = `〈${SAMPLE_NAMES[slug]}〉 같은 영상을 만들고 싶습니다.\n\n예식 날짜: \n담고 싶은 이야기: `;
+      }
+    });
+
     async function submitInquiry(event) {
       event.preventDefault();
       const form = event.target;

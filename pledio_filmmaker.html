@@ -279,17 +279,107 @@
     </section>
 
     <main class="max-w-7xl mx-auto px-5 sm:px-8 py-14 space-y-14">
-      <!-- 6 Premium Samples -->
-      <div class="space-y-6">
+      <!-- Premium Samples: 영상 샘플 6편 (각 pledio_sample_*.html) + 맞춤 제작 라인업 -->
+      <div id="samples" class="space-y-10 scroll-mt-24" style="word-break:keep-all">
         <div class="flex items-end justify-between border-b border-neutral-300 pb-4">
           <div>
             <div class="text-xs font-bold tracking-[0.22em] uppercase text-[#8C6A3A]">PREMIUM SAMPLES</div>
-            <h2 class="font-serif-lux text-2xl sm:text-3xl font-bold text-neutral-950 mt-1">6대 오리지널 스토리 샘플</h2>
+            <h2 class="font-serif-lux text-2xl sm:text-3xl font-bold text-neutral-950 mt-1">오리지널 스토리 샘플</h2>
           </div>
           <span class="text-xs font-bold text-neutral-700">커스텀 웨딩송 · NFC 키링 2개 · USB 기본 포함</span>
         </div>
 
-        <div id="prem-sample-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6"></div>
+        <section class="space-y-4">
+          <div class="sm:flex sm:items-baseline sm:gap-4">
+            <h3 class="font-serif-lux text-xl font-bold text-neutral-950">식전영상</h3>
+            <p class="text-sm text-neutral-700">식이 시작되기 전, 하객이 자리를 찾는 동안 틀어 두는 영상입니다.</p>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+            <a href="./pledio_sample_yunanhido.html" class="group bg-white border border-neutral-300 flex flex-col hover:border-neutral-950 transition">
+              <div class="aspect-video bg-neutral-100 relative overflow-hidden">
+                <img src="./samples/yunanhido/card.jpg" alt="" width="800" height="450" loading="lazy" class="w-full h-full object-cover" />
+                <span class="absolute bottom-2 right-2 text-xs font-bold px-2 py-1 bg-black/80 text-white">1:13</span>
+              </div>
+              <div class="p-5 space-y-1.5">
+                <div class="text-xs font-bold text-[#8C6A3A]">뮤직비디오형</div>
+                <h4 class="font-serif-lux text-lg font-bold text-neutral-950 group-hover:underline underline-offset-4">유난히도</h4>
+                <p class="text-sm text-neutral-700 leading-relaxed">새로 만든 노래 한 곡에 맞춰, 스쳐 지나던 두 사람이 만나 결혼하기까지</p>
+              </div>
+            </a>
+            <a href="./pledio_sample_exhibition.html" class="group bg-white border border-neutral-300 flex flex-col hover:border-neutral-950 transition">
+              <div class="aspect-video bg-neutral-100 relative overflow-hidden">
+                <img src="./samples/exhibition/card.jpg" alt="" width="800" height="450" loading="lazy" class="w-full h-full object-cover" />
+                <span class="absolute bottom-2 right-2 text-xs font-bold px-2 py-1 bg-black/80 text-white">2:35</span>
+              </div>
+              <div class="p-5 space-y-1.5">
+                <div class="text-xs font-bold text-[#8C6A3A]">스토리형</div>
+                <h4 class="font-serif-lux text-lg font-bold text-neutral-950 group-hover:underline underline-offset-4">두 사람의 사진전</h4>
+                <p class="text-sm text-neutral-700 leading-relaxed">네 개의 전시실을 따라 걸으며 보는, 사진 30장의 연애 이야기</p>
+              </div>
+            </a>
+            <a href="./pledio_sample_credits.html" class="group bg-white border border-neutral-300 flex flex-col hover:border-neutral-950 transition">
+              <div class="aspect-video bg-neutral-100 relative overflow-hidden">
+                <img src="./samples/credits/card.jpg" alt="" width="800" height="450" loading="lazy" class="w-full h-full object-cover" />
+                <span class="absolute bottom-2 right-2 text-xs font-bold px-2 py-1 bg-black/80 text-white">2:00</span>
+              </div>
+              <div class="p-5 space-y-1.5">
+                <div class="text-xs font-bold text-[#8C6A3A]">영화 엔딩 크레딧형</div>
+                <h4 class="font-serif-lux text-lg font-bold text-neutral-950 group-hover:underline underline-offset-4">본편은 잠시 후</h4>
+                <p class="text-sm text-neutral-700 leading-relaxed">편의점 의자는 장소 협찬, 하객은 특별 출연. 식보다 먼저 올라가는 엔딩 크레딧</p>
+              </div>
+            </a>
+          </div>
+        </section>
+
+        <section class="space-y-4">
+          <div class="sm:flex sm:items-baseline sm:gap-4">
+            <h3 class="font-serif-lux text-xl font-bold text-neutral-950">오프닝영상</h3>
+            <p class="text-sm text-neutral-700">신랑 신부가 입장하기 직전에 트는 영상입니다.</p>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+            <a href="./pledio_sample_interview.html" class="group bg-white border border-neutral-300 flex flex-col hover:border-neutral-950 transition">
+              <div class="aspect-video bg-neutral-100 relative overflow-hidden">
+                <img src="./samples/interview/card.jpg" alt="" width="800" height="450" loading="lazy" class="w-full h-full object-cover" />
+                <span class="absolute bottom-2 right-2 text-xs font-bold px-2 py-1 bg-black/80 text-white">2:32</span>
+              </div>
+              <div class="p-5 space-y-1.5">
+                <div class="text-xs font-bold text-[#8C6A3A]">시네마 다큐형</div>
+                <h4 class="font-serif-lux text-lg font-bold text-neutral-950 group-hover:underline underline-offset-4">이 사람이랑이라면</h4>
+                <p class="text-sm text-neutral-700 leading-relaxed">3D 애니메이션이 된 두 사람이 소파에 앉아 들려주는 속마음 인터뷰</p>
+              </div>
+            </a>
+            <a href="./pledio_sample_contract.html" class="group bg-white border border-neutral-300 flex flex-col hover:border-neutral-950 transition">
+              <div class="aspect-video bg-neutral-100 relative overflow-hidden">
+                <img src="./samples/contract/card.jpg" alt="" width="800" height="450" loading="lazy" class="w-full h-full object-cover" />
+                <span class="absolute bottom-2 right-2 text-xs font-bold px-2 py-1 bg-black/80 text-white">1:35</span>
+              </div>
+              <div class="p-5 space-y-1.5">
+                <div class="text-xs font-bold text-[#8C6A3A]">영화 예고편형</div>
+                <h4 class="font-serif-lux text-lg font-bold text-neutral-950 group-hover:underline underline-offset-4">종신계약</h4>
+                <p class="text-sm text-neutral-700 leading-relaxed">서로를 잡으라는 명령을 받은 두 요원, 첩보영화 예고편으로 보는 연애</p>
+              </div>
+            </a>
+            <a href="./pledio_sample_heist.html" class="group bg-white border border-neutral-300 flex flex-col hover:border-neutral-950 transition">
+              <div class="aspect-video bg-neutral-100 relative overflow-hidden">
+                <img src="./samples/heist/card.jpg" alt="" width="800" height="450" loading="lazy" class="w-full h-full object-cover" />
+                <span class="absolute bottom-2 right-2 text-xs font-bold px-2 py-1 bg-black/80 text-white">1:36</span>
+              </div>
+              <div class="p-5 space-y-1.5">
+                <div class="text-xs font-bold text-[#8C6A3A]">영화 오프닝형</div>
+                <h4 class="font-serif-lux text-lg font-bold text-neutral-950 group-hover:underline underline-offset-4">일생일대</h4>
+                <p class="text-sm text-neutral-700 leading-relaxed">신랑은 설계자, 신부는 해결사. 훔칠 것은 단 하나, 서로의 남은 평생</p>
+              </div>
+            </a>
+          </div>
+        </section>
+
+        <section class="space-y-4">
+          <div class="sm:flex sm:items-baseline sm:gap-4">
+            <h3 class="font-serif-lux text-xl font-bold text-neutral-950">맞춤 제작 라인업</h3>
+            <p class="text-sm text-neutral-700">이런 이야기로도 만들 수 있습니다.</p>
+          </div>
+          <div id="prem-sample-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6"></div>
+        </section>
       </div>
 
       <!-- 3-Step Craft Process -->
@@ -426,6 +516,7 @@
       const params = new URLSearchParams(window.location.search);
       const initG = params.get('grade');
       setGrade(['basic', 'signature', 'premium'].includes(initG) ? initG : 'basic');
+      if (location.hash === '#samples') document.getElementById('samples').scrollIntoView();
       requestAnimationFrame(fmLoop);
     }
 
@@ -491,25 +582,25 @@
 
     function renderPremSamples() {
       const items = [
-        { name: '두 번째 삶 (5장르 스킨)', sub: '현대 웹툰 · 3D 동화 애니 · 조선 사극 · 유럽 로판 · 레트로', img: PREM_IMGS.webtoon, tag: '5장르 스킨' },
-        { name: '각자의 계절 (성장 · 교차점)', sub: 'AI 어린 시절 복원·모션 + 분할 성장 · 부모님 감사 서사', img: PREM_IMGS.growth, tag: '성장·감동' },
-        { name: '우리의 인터뷰 (시네마 다큐)', sub: '6개 질문 답변 + AI 화보 모션 시네마 다큐멘터리', img: PREM_IMGS.interview, tag: '감성 다큐' },
-        { name: '최종 선택 (연애 예능)', sub: 'AI 상황 연출 컷·속마음 자막 + 스튜디오 방청권 식권', img: PREM_IMGS.reality, tag: '연애 예능' },
-        { name: '인스타 아카이브 (피드 시네마)', sub: '인스타 연동 → AI 베스트 컷 선별 릴스 시네마', img: PREM_IMGS.insta, tag: '인스타 연동' },
-        { name: '셀프 축가 뮤직비디오', sub: 'Ableton Live 12 보컬 마스터링 + 가사 자막 시네마 MV', img: PREM_IMGS.mv, tag: '식중 이벤트' }
+        { name: '두 번째 삶 (5장르 스킨)', sub: '현대 웹툰 · 3D 동화 애니 · 조선 사극 · 유럽 로판 · 레트로', slug: 'secondlife', img: PREM_IMGS.webtoon, tag: '5장르 스킨' },
+        { name: '각자의 계절 (성장 · 교차점)', sub: 'AI 어린 시절 복원·모션 + 분할 성장 · 부모님 감사 서사', slug: 'seasons', img: PREM_IMGS.growth, tag: '성장·감동' },
+        { name: '우리의 인터뷰 (시네마 다큐)', sub: '6개 질문 답변 + AI 화보 모션 시네마 다큐멘터리', slug: 'ourinterview', img: PREM_IMGS.interview, tag: '감성 다큐' },
+        { name: '최종 선택 (연애 예능)', sub: 'AI 상황 연출 컷·속마음 자막 + 스튜디오 방청권 식권', slug: 'finalchoice', img: PREM_IMGS.reality, tag: '연애 예능' },
+        { name: '인스타 아카이브 (피드 시네마)', sub: '인스타 연동 → AI 베스트 컷 선별 릴스 시네마', slug: 'instaarchive', img: PREM_IMGS.insta, tag: '인스타 연동' },
+        { name: '셀프 축가 뮤직비디오', sub: 'Ableton Live 12 보컬 마스터링 + 가사 자막 시네마 MV', slug: 'selfsong', img: PREM_IMGS.mv, tag: '식중 이벤트' }
       ];
       document.getElementById('prem-sample-grid').innerHTML = items.map(it => `
-        <article class="bg-white border border-neutral-300 overflow-hidden flex flex-col">
+        <a href="./pledio_sample_${it.slug}.html" class="group bg-white border border-neutral-300 overflow-hidden flex flex-col hover:border-neutral-950 transition">
           <div class="aspect-[16/10] bg-neutral-100 relative overflow-hidden">
-            <img src="${it.img}" alt="${it.name}" class="w-full h-full object-cover" />
+            <img src="${it.img}" alt="" class="w-full h-full object-cover" />
             <span class="absolute top-3 left-3 text-xs font-bold px-2.5 py-1 bg-neutral-950 text-[#E6C78E]">AI 활용</span>
             <span class="absolute top-3 right-3 text-xs font-bold px-2.5 py-1 bg-white text-neutral-950">${it.tag}</span>
           </div>
           <div class="p-5 space-y-1.5">
-            <div class="font-serif-lux text-base font-bold text-neutral-950">${it.name}</div>
+            <h4 class="font-serif-lux text-base font-bold text-neutral-950 group-hover:underline underline-offset-4">${it.name}</h4>
             <p class="text-xs sm:text-sm text-neutral-700 leading-snug">${it.sub}</p>
           </div>
-        </article>
+        </a>
       `).join('');
     }
 
