@@ -138,11 +138,12 @@ export async function onRequest(context) {
   const isSecure = url.protocol === "https:";
   const path = url.pathname.replace(/\/+$/, "");
   const method = request.method.toUpperCase();
-  const secret = env.SESSION_SECRET || "pledio-fallback-dev-secret-change-me";
+  // Never fall back to a value in this (public) repo: without the secret, login stays off.
+  const secret = env.SESSION_SECRET || "";
   const cookies = parseCookies(request.headers.get("Cookie"));
 
-  const googleReady = Boolean(env.GOOGLE_CLIENT_ID && env.GOOGLE_CLIENT_SECRET);
-  const kakaoReady = Boolean(env.KAKAO_CLIENT_ID);
+  const googleReady = Boolean(secret && env.GOOGLE_CLIENT_ID && env.GOOGLE_CLIENT_SECRET);
+  const kakaoReady = Boolean(secret && env.KAKAO_CLIENT_ID);
 
   // 1. GET /api/auth/me
   if (path === "/api/auth/me" && method === "GET") {
