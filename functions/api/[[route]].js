@@ -1,5 +1,13 @@
 // Cloudflare Pages Function: /api/*
-// Handles Google OAuth 2.0, Kakao OAuth 2.0, HMAC-SHA256 HttpOnly sessions, and D1 Studio Bag sync.
+// Handles Google OAuth 2.0, Kakao OAuth 2.0, HMAC-SHA256 HttpOnly sessions, D1 Studio Bag sync,
+// and 1:1 inquiries.
+//
+// D1 table used by inquiries (already created in pledio-db):
+//   CREATE TABLE inquiries (
+//     id INTEGER PRIMARY KEY AUTOINCREMENT, created_at TEXT NOT NULL,
+//     status TEXT NOT NULL DEFAULT 'new', topic TEXT NOT NULL, name TEXT NOT NULL,
+//     contact TEXT NOT NULL, message TEXT NOT NULL, user_id TEXT);
+//   CREATE INDEX idx_inquiries_created ON inquiries(created_at);
 
 const SESSION_COOKIE = "pledio_session";
 const STATE_COOKIE = "pledio_oauth_state";
@@ -129,6 +137,54 @@ function appendQuery(path, key, val) {
   const hash = hashIdx >= 0 ? path.slice(hashIdx) : "";
   const sep = base.includes("?") ? "&" : "?";
   return `${base}${sep}${encodeURIComponent(key)}=${encodeURIComponent(val)}${hash}`;
+}
+
+const INQUIRY_LIMITS = { topic: 80, name: 50, contact: 100, message: 3000 };
+const INQUIRY_MAX_PER_CONTACT_HOUR = 5;
+const INQUIRY_MAX_TOTAL_HOUR = 200;
+
+async function saveInquiry(request, env, origin, sess) {
+  // Browsers always send Origin on POST, so this blocks forms hosted on other sites.
+  if (request.headers.get("Origin") !== origin) return Response.json({ error: "forbidden" }, { status: 403 });
+  if (!env.DB) return Response.json({ error: "unavailable" }, { status: 503 });
+
+  const text = await request.text();
+  if (text.length > 20000) return Response.json({ error: "payload_too_large" }, { status: 413 });
+  let body;
+  try {
+    body = JSON.parse(text);
+  } catch {
+    body = null;
+  }
+  if (!body || typeof body !== "object") return Response.json({ error: "invalid_json" }, { status: 400 });
+
+  // Hidden field that people never see: only bots fill it in. Answer as if it worked.
+  if (body.website) return Response.json({ ok: true });
+
+  const data = {};
+  for (const [key, max] of Object.entries(INQUIRY_LIMITS)) {
+    const value = typeof body[key] === "string" ? body[key].trim() : "";
+    if (!value || value.length > max) return Response.json({ error: "invalid_field", field: key }, { status: 400 });
+    data[key] = value;
+  }
+
+  try {
+    const hourAgo = new Date(Date.now() - 3600 * 1000).toISOString();
+    const recent = await env.DB.prepare(
+      "SELECT COUNT(*) AS total, COALESCE(SUM(contact = ?1), 0) AS mine FROM inquiries WHERE created_at > ?2"
+    ).bind(data.contact, hourAgo).first();
+    if (recent.mine >= INQUIRY_MAX_PER_CONTACT_HOUR || recent.total >= INQUIRY_MAX_TOTAL_HOUR) {
+      return Response.json({ error: "too_many" }, { status: 429 });
+    }
+
+    await env.DB.prepare(
+      "INSERT INTO inquiries (created_at, topic, name, contact, message, user_id) VALUES (?1, ?2, ?3, ?4, ?5, ?6)"
+    ).bind(new Date().toISOString(), data.topic, data.name, data.contact, data.message, sess?.sub || null).run();
+  } catch (err) {
+    console.error(JSON.stringify({ event: "inquiry_error", message: String(err) }));
+    return Response.json({ error: "save_failed" }, { status: 500 });
+  }
+  return Response.json({ ok: true }, { status: 201 });
 }
 
 export async function onRequest(context) {
@@ -391,6 +447,12 @@ export async function onRequest(context) {
       console.error(JSON.stringify({ event: "kakao_oauth_error", message: String(err) }));
       return Response.redirect(`${origin}${appendQuery(next, "auth_error", "kakao_exception")}`, 302);
     }
+  }
+
+  // 8. POST /api/inquiry (1:1 inquiry form on the support page, login not required)
+  if (path === "/api/inquiry" && method === "POST") {
+    const sess = await verifyToken(cookies[SESSION_COOKIE], secret);
+    return saveInquiry(request, env, origin, sess);
   }
 
   return Response.json({ error: "not_found", path }, { status: 404 });
