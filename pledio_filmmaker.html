@@ -4,6 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>pledio — Live Wedding Studio &amp; My Workspace</title>
+  <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
   <script src="https://www.gstatic.com/antigravity/web/dev/tailwindcss.min.js"></script>
   <style>
     body {
@@ -28,7 +29,7 @@
       .g-tab .g-sub { font-size: 9px; }
     }
   </style>
-  <link rel="stylesheet" href="./pledio-theme.css?v=4" />
+  <link rel="stylesheet" href="./pledio-theme.css?v=5" />
 </head>
 <body class="antialiased m-0 p-0">
 
@@ -1011,7 +1012,7 @@
 
     fmInit();
   </script>
-  <script src="./pledio-auth.js?v=5" defer></script>
+  <script src="./pledio-auth.js?v=6" defer></script>
   <script>
     function pledioBagCount() {
       try { return JSON.parse(localStorage.getItem('pledio_studio_bag_v1') || '[]').filter(x => x.id !== 'draft-royal-1').length; } catch (e) { return 0; }

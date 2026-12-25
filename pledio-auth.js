@@ -426,8 +426,102 @@
     };
   }
 
+  function setupInvitationPreviewModal() {
+    if (window.__pledioInvPreviewReady) return;
+    window.__pledioInvPreviewReady = true;
+
+    const DEMOS = {
+      doree: { label: "아틀리에 도레", url: "./pledio_invitation_demo.html" },
+      najeon: { label: "나전 아틀리에", url: "./pledio_invitation_najeon.html" }
+    };
+
+    function ensureModal() {
+      let modal = document.getElementById("inv-preview-modal");
+      if (modal) return modal;
+      modal = document.createElement("div");
+      modal.id = "inv-preview-modal";
+      modal.className = "fixed inset-0 z-[80] bg-black/65 backdrop-blur-sm hidden items-center justify-center p-3 sm:p-6";
+      modal.innerHTML = `
+        <div style="border-radius:28px;" class="relative w-full max-w-[430px] h-[min(88vh,820px)] bg-[#FAF8F4] border border-[#C9A56A]/50 shadow-2xl overflow-hidden flex flex-col">
+          <div class="px-4 py-3 bg-white/95 border-b border-neutral-200/80 flex items-center justify-between gap-2 shrink-0">
+            <div class="flex items-center gap-1.5">
+              <button type="button" data-inv-tab="doree" style="border-radius:9999px;" class="px-3 py-1.5 text-xs font-bold transition cursor-pointer">아틀리에 도레</button>
+              <button type="button" data-inv-tab="najeon" style="border-radius:9999px;" class="px-3 py-1.5 text-xs font-bold transition cursor-pointer">나전 아틀리에</button>
+            </div>
+            <div class="flex items-center gap-1.5">
+              <a id="inv-preview-external" href="./pledio_invitation_demo.html" target="_blank" rel="noopener" data-no-modal="1" style="border-radius:9999px;" class="px-2.5 py-1 text-[11px] font-semibold text-neutral-600 hover:text-neutral-950 hover:bg-neutral-100 transition">새 창 ↗</a>
+              <button type="button" id="inv-preview-close" aria-label="미리보기 닫기" style="border-radius:9999px;" class="w-8 h-8 inline-flex items-center justify-center text-neutral-700 hover:bg-neutral-100 hover:text-neutral-950 transition cursor-pointer text-sm font-bold">✕</button>
+            </div>
+          </div>
+          <iframe id="inv-preview-frame" title="모바일 청첩장 미리보기" class="w-full flex-1 border-0 bg-[#F4F1EA]" allow="autoplay; fullscreen"></iframe>
+        </div>
+      `;
+      modal.addEventListener("click", (e) => {
+        if (e.target === modal) window.closeInvitationPreview();
+      });
+      modal.querySelector("#inv-preview-close").addEventListener("click", () => window.closeInvitationPreview());
+      modal.querySelectorAll("[data-inv-tab]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const key = btn.getAttribute("data-inv-tab");
+          if (DEMOS[key]) window.openInvitationPreview(DEMOS[key].url);
+        });
+      });
+      document.body.appendChild(modal);
+      return modal;
+    }
+
+    function updateTabs(modal, activeKey) {
+      modal.querySelectorAll("[data-inv-tab]").forEach((btn) => {
+        const isActive = btn.getAttribute("data-inv-tab") === activeKey;
+        btn.className = isActive
+          ? "px-3 py-1.5 text-xs font-bold bg-neutral-950 text-[#E6C78E] transition cursor-pointer"
+          : "px-3 py-1.5 text-xs font-bold bg-[#F3EFE8] text-neutral-700 hover:bg-neutral-200 transition cursor-pointer";
+      });
+    }
+
+    window.openInvitationPreview = function (url) {
+      const modal = ensureModal();
+      const targetUrl = url || DEMOS.doree.url;
+      const key = /najeon/i.test(targetUrl) ? "najeon" : "doree";
+      const frame = modal.querySelector("#inv-preview-frame");
+      const ext = modal.querySelector("#inv-preview-external");
+      updateTabs(modal, key);
+      if (ext) ext.href = targetUrl;
+      if (frame) frame.src = targetUrl;
+      modal.classList.remove("hidden");
+      modal.classList.add("flex");
+      document.body.style.overflow = "hidden";
+    };
+
+    window.closeInvitationPreview = function () {
+      const modal = document.getElementById("inv-preview-modal");
+      if (!modal || modal.classList.contains("hidden")) return;
+      modal.classList.add("hidden");
+      modal.classList.remove("flex");
+      const frame = modal.querySelector("#inv-preview-frame");
+      if (frame) frame.src = "about:blank";
+      document.body.style.overflow = "";
+    };
+
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape") window.closeInvitationPreview();
+    });
+
+    document.addEventListener("click", (e) => {
+      if (e.defaultPrevented || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
+      const a = e.target && e.target.closest ? e.target.closest("a[href]") : null;
+      if (!a) return;
+      if (a.getAttribute("data-no-modal") === "1" || a.target === "_blank") return;
+      const href = a.getAttribute("href") || "";
+      if (!/(pledio_invitation_demo\.html|pledio_invitation_najeon\.html)/i.test(href)) return;
+      e.preventDefault();
+      window.openInvitationPreview(href);
+    });
+  }
+
   async function initAuth() {
     ensureToastHelper();
+    setupInvitationPreviewModal();
     ensureLoginModalExists();
     renderLoginModalContent();
     upgradeFilmmakerSaveModal();
