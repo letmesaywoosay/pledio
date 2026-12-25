@@ -1,0 +1,8 @@
+User-agent: *
+Allow: /
+Disallow: /pledio_checkout.html
+Disallow: /pledio_mypage.html
+Disallow: /pledio_invitation_editor.html
+Disallow: /api/
+
+Sitemap: https://pledio.studio/sitemap.xml
