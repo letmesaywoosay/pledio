@@ -6,6 +6,9 @@
   <meta name="theme-color" content="#F7F3EC" />
   <title>서연 &amp; 지훈 — Atelier Dorée Couture Wedding Invitation</title>
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><circle cx='16' cy='16' r='14' fill='%231c2b24'/><text x='16' y='21' text-anchor='middle' fill='%23d7be8a' font-size='15' font-family='Georgia,serif'>S</text></svg>" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400;1,600&family=Jost:wght@400;500;600&family=Noto+Sans+KR:wght@400;500;600&family=Noto+Serif+KR:wght@400;500;600;700&display=swap" />
   <style>
     :root {
       --paper: #f7f3ec;
@@ -22,9 +25,9 @@
       --gold-line: rgba(181, 146, 84, 0.34);
       --gold-hairline: rgba(181, 146, 84, 0.22);
       --shadow-card: 0 28px 80px rgba(28, 34, 29, 0.18), 0 6px 20px rgba(28, 34, 29, 0.08);
-      --font-display: "Cormorant Garamond", "Didot", "AppleMyungjo", "Batang", "Noto Serif KR", Georgia, serif;
-      --font-serif: "Gowun Batang", "AppleMyungjo", "Batang", "Noto Serif KR", Georgia, serif;
-      --font-sans: "Jost", -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
+      --font-display: "Cormorant Garamond", "Noto Serif KR", Georgia, serif;
+      --font-serif: "Noto Serif KR", "Cormorant Garamond", Georgia, serif;
+      --font-sans: "Jost", "Noto Sans KR", -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
       --preview-width: 420px;
       --sat: env(safe-area-inset-top, 0px);
       --sab: env(safe-area-inset-bottom, 0px);
@@ -377,18 +380,19 @@
 
     .couple-names {
       font-family: var(--font-display);
-      font-weight: 500;
+      font-weight: 700;
       color: var(--obsidian);
-      line-height: 1.08;
+      line-height: 1.12;
       display: flex;
       flex-direction: column;
       align-items: center;
-      gap: 1.4cqw;
+      gap: 1.6cqw;
     }
 
     .couple-names__line {
       font-size: clamp(32px, 10.5cqw, 46px);
-      letter-spacing: 0.08em;
+      font-weight: 700;
+      letter-spacing: 0.1em;
     }
 
     .couple-names__amp {
@@ -471,9 +475,9 @@
     .editorial-heading {
       margin-top: 8px;
       font-family: var(--font-display);
-      font-weight: 500;
+      font-weight: 600;
       font-size: clamp(25px, 7.6cqw, 34px);
-      line-height: 1.2;
+      line-height: 1.24;
       color: var(--obsidian);
       letter-spacing: 0.02em;
     }
@@ -568,7 +572,7 @@
     .cd-num {
       font-family: var(--font-display);
       font-size: clamp(25px, 7.8cqw, 34px);
-      font-weight: 400;
+      font-weight: 500;
       line-height: 1;
       color: var(--obsidian);
       font-variant-numeric: tabular-nums;
@@ -584,6 +588,7 @@
     .poetic-quote {
       margin-top: 32px;
       font-size: clamp(14.5px, 4cqw, 16.5px);
+      font-weight: 500;
       color: var(--obsidian);
       line-height: 1.9;
     }
@@ -683,7 +688,7 @@
     .venue-title {
       font-family: var(--font-display);
       font-size: clamp(22px, 6.4cqw, 28px);
-      font-weight: 500;
+      font-weight: 600;
       color: var(--obsidian);
       margin-top: 6px;
     }
@@ -942,7 +947,7 @@
       filter: drop-shadow(0 6px 12px rgba(46, 36, 20, 0.2));
     }
 
-    .rsvp-done__title { font-size: 17px; color: var(--obsidian); font-weight: 500; }
+    .rsvp-done__title { font-size: 17px; color: var(--obsidian); font-weight: 600; }
     .rsvp-done__desc { font-size: 13px; color: var(--ink-muted); }
 
     /* ========================================================================
@@ -1399,7 +1404,7 @@
     .folio-cover__title {
       font-family: var(--font-display);
       font-size: clamp(22px, 6.4cqw, 28px);
-      font-weight: 500;
+      font-weight: 600;
       color: var(--obsidian);
       line-height: 1.2;
     }
@@ -1516,7 +1521,6 @@
           </div>
 
           <div class="envelope-bottom-cue">
-            <p class="envelope-bottom-cue__title" data-i18n="envNames">서연 &amp; 지훈</p>
             <p class="envelope-bottom-cue__cta" data-i18n="envCta">실링 왁스를 터치해 열어주세요</p>
           </div>
         </div>
