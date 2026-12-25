@@ -433,11 +433,15 @@
       renderBag();
     }
     let pendingDeleteFn = null;
-    function openDeleteConfirm(desc, onConfirm) {
+    function openDeleteConfirm(desc, onConfirm, title, okText) {
       pendingDeleteFn = onConfirm;
       const modal = document.getElementById('delete-confirm-modal');
+      const titleEl = document.getElementById('delete-confirm-title');
       const descEl = document.getElementById('delete-confirm-desc');
+      const okEl = document.getElementById('delete-confirm-ok');
+      if (titleEl) titleEl.textContent = title || '정말 삭제하시겠습니까?';
       if (descEl) descEl.textContent = desc || '선택하신 항목을 내 작업실에서 삭제합니다.';
+      if (okEl) okEl.textContent = okText || '삭제하기';
       if (modal) {
         modal.classList.remove('hidden');
         modal.classList.add('flex');
@@ -473,8 +477,21 @@
       });
     }
     function resetDemoBag() {
-      saveStudioBag([]);
-      renderBag();
+      const items = getStudioBag();
+      if (!items.length) {
+        showToast('이미 내 작업실이 비어 있습니다.');
+        return;
+      }
+      openDeleteConfirm(
+        '담아두신 모든 시안과 오브제(' + items.length + '건)가 한 번에 삭제됩니다.',
+        () => {
+          saveStudioBag([]);
+          renderBag();
+          showToast('내 작업실이 초기화되었습니다.');
+        },
+        '내 작업실을 초기화하시겠습니까?',
+        '초기화하기'
+      );
     }
     function goCheckout() {
       if (!getStudioBag().some(x => x.checked)) {
