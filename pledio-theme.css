@@ -1,36 +1,62 @@
-/* pledio Soft Luxury Editorial Theme
- * Harmonizes card, button, input, media, and modal rounding across all pages
- * while preserving full-bleed headers/footers/heroes, dividers, and custom radii.
+/* pledio Soft Luxury Editorial Theme (v4)
+ * Harmonizes card, button, input, media, and modal rounding across all pages,
+ * and adds a subtle champagne-gold atelier background pattern.
  */
 :root {
-  --pledio-r-card: 16px;
-  --pledio-r-modal: 20px;
-  --pledio-r-media: 12px;
-  --pledio-r-ctrl: 10px;
+  --pledio-r-card: 20px;
+  --pledio-r-panel: 18px;
+  --pledio-r-modal: 24px;
+  --pledio-r-media: 14px;
+  --pledio-r-ctrl: 12px;
   --pledio-r-pill: 9999px;
+}
+
+/* 0. Luxury Atelier Subtle Background Pattern */
+body {
+  background-color: #FAF8F4 !important;
+  background-image:
+    radial-gradient(circle at 50% 0%, rgba(230, 199, 142, 0.14) 0%, rgba(250, 248, 244, 0) 58%),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='72' height='72' viewBox='0 0 72 72'%3E%3Cg fill='none' stroke='%238C6A3A' stroke-opacity='0.075' stroke-width='0.75'%3E%3Cpath d='M36 0L72 36L36 72L0 36Z'/%3E%3Cpath d='M36 12L60 36L36 60L12 36Z' stroke-opacity='0.045'/%3E%3Ccircle cx='36' cy='36' r='1.6' fill='%238C6A3A' fill-opacity='0.09' stroke='none'/%3E%3Ccircle cx='0' cy='0' r='1.2' fill='%238C6A3A' fill-opacity='0.07' stroke='none'/%3E%3Ccircle cx='72' cy='0' r='1.2' fill='%238C6A3A' fill-opacity='0.07' stroke='none'/%3E%3Ccircle cx='0' cy='72' r='1.2' fill='%238C6A3A' fill-opacity='0.07' stroke='none'/%3E%3Ccircle cx='72' cy='72' r='1.2' fill='%238C6A3A' fill-opacity='0.07' stroke='none'/%3E%3C/g%3E%3C/svg%3E") !important;
+  background-repeat: no-repeat, repeat;
+  background-size: 100% 720px, 72px 72px;
+  background-attachment: scroll, fixed;
+}
+
+/* Keep sticky header translucent ivory over patterned background */
+header {
+  background-color: rgba(255, 255, 255, 0.92) !important;
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
 }
 
 /* 1. Contained cards, panels, FAQ items, link cards, and bordered sections */
 main section.border:not([class*="rounded-"]),
+main section.border-2:not([class*="rounded-"]),
 main article.border:not([class*="rounded-"]),
 main article.border-2:not([class*="rounded-"]),
-main a.border:not([class*="px-"][class*="py-"]):not([class*="rounded-"]),
-main a.border-2:not([class*="px-"][class*="py-"]):not([class*="rounded-"]),
+main article[class*="bg-"]:not([class*="rounded-"]),
+main a.border:not([class*="py-"]):not([class*="rounded-"]),
+main a.border-2:not([class*="py-"]):not([class*="rounded-"]),
 main details.border:not([class*="rounded-"]),
+main aside.border:not([class*="rounded-"]),
+main form.border:not([class*="rounded-"]),
 section div.border:not([class*="rounded-"]),
 section div.border-2:not([class*="rounded-"]),
 main div.border:not([class*="rounded-"]),
 main div.border-2:not([class*="rounded-"]),
+main div[class*="bg-[#F7F5F2]"]:not([class*="rounded-"]),
+main div[class*="bg-neutral-950"]:not([class*="rounded-"]),
 #fm-stage-wrap:not([class*="rounded-"]) {
-  border-radius: var(--pledio-r-card);
+  border-radius: var(--pledio-r-card) !important;
 }
 
 /* Clip child images cleanly inside bordered showcase cards/sections */
 main section.border.grid:not([class*="rounded-"]),
 main article.border:not([class*="rounded-"]),
 main article.border-2:not([class*="rounded-"]),
-main a.border:not([class*="px-"][class*="py-"]):not([class*="rounded-"]),
-main a.border-2:not([class*="px-"][class*="py-"]):not([class*="rounded-"]),
+main article[class*="bg-"]:not([class*="rounded-"]),
+main a.border:not([class*="py-"]):not([class*="rounded-"]),
+main a.border-2:not([class*="py-"]):not([class*="rounded-"]),
 #fm-stage-wrap {
   overflow: hidden;
 }
@@ -38,23 +64,24 @@ main a.border-2:not([class*="px-"][class*="py-"]):not([class*="rounded-"]),
 /* Soften harsh gray borders on light cards and give subtle atelier elevation */
 main article.border.border-neutral-300,
 main article.border.border-neutral-200,
-main a.border.border-neutral-300:not([class*="px-"][class*="py-"]),
-main a.border.border-neutral-200:not([class*="px-"][class*="py-"]),
+main a.border.border-neutral-300:not([class*="py-"]),
+main a.border.border-neutral-200:not([class*="py-"]),
 main section.border.border-neutral-300,
 main section.border.border-neutral-200,
 main details.border.border-neutral-200,
-main details.border.border-neutral-300 {
-  border-color: rgba(24, 21, 17, 0.11);
-  box-shadow: 0 2px 14px rgba(17, 17, 17, 0.032);
-  transition: border-color 0.2s ease, box-shadow 0.25s ease;
+main details.border.border-neutral-300,
+main div.bg-white.border {
+  border-color: rgba(140, 106, 58, 0.16);
+  box-shadow: 0 4px 20px rgba(24, 21, 17, 0.045);
+  transition: border-color 0.22s ease, box-shadow 0.25s ease, transform 0.22s ease;
 }
 
 main article.border.border-neutral-300:hover,
 main article.border.border-neutral-200:hover,
-main a.border.border-neutral-300:not([class*="px-"][class*="py-"]):hover,
-main a.border.border-neutral-200:not([class*="px-"][class*="py-"]):hover {
-  border-color: rgba(140, 106, 58, 0.34);
-  box-shadow: 0 8px 26px rgba(17, 17, 17, 0.06);
+main a.border.border-neutral-300:not([class*="py-"]):hover,
+main a.border.border-neutral-200:not([class*="py-"]):hover {
+  border-color: rgba(140, 106, 58, 0.42);
+  box-shadow: 0 10px 30px rgba(24, 21, 17, 0.08);
 }
 
 /* 2. Modals & floating toast notifications */
@@ -62,51 +89,55 @@ main a.border.border-neutral-200:not([class*="px-"][class*="py-"]):hover {
 #save-modal > div:not([class*="rounded-"]),
 #theme-modal > div:not([class*="rounded-"]),
 #pledio-upscale-modal > div:not([class*="rounded-"]),
+#bag-added-modal > div:not([class*="rounded-"]),
+#delete-confirm-modal > div:not([class*="rounded-"]),
 [id$="-modal"] > div:not([class*="rounded-"]) {
-  border-radius: var(--pledio-r-modal);
-  border-color: rgba(24, 21, 17, 0.10);
+  border-radius: var(--pledio-r-modal) !important;
+  border-color: rgba(140, 106, 58, 0.18);
   overflow: hidden;
 }
 
 #pledio-toast:not([class*="rounded-"]) {
-  border-radius: 14px;
+  border-radius: 16px !important;
 }
 
 /* 3. Media frames & thumbnails (excluding full-bleed hero slides) */
 main [class*="aspect-"]:not([class*="rounded-"]),
 section [class*="aspect-"]:not([class*="rounded-"]) {
-  border-radius: var(--pledio-r-media);
+  border-radius: var(--pledio-r-media) !important;
   overflow: hidden;
 }
 
 /* Keep full-bleed card/modal header images flush with parent rounded corners */
 #theme-modal > div > [class*="aspect-"],
 main a.border > [class*="aspect-"],
-main article.border > [class*="aspect-"] {
-  border-radius: 0;
+main article.border > [class*="aspect-"],
+main article.border > div > [class*="aspect-"] {
+  border-radius: 0 !important;
 }
 
 /* Small duration / overlay badges on video thumbnails */
 span[class*="px-2"][class*="py-1"]:not([class*="rounded-"]) {
-  border-radius: 6px;
+  border-radius: var(--pledio-r-pill) !important;
 }
 
-/* 4. Buttons, CTA links, label triggers, and interactive controls */
+/* 4. Buttons, CTA links (including full-width py-* links), label triggers, and controls */
 button:not([class*="rounded-"]):not(.nav-active):not([class*="border-b"]),
+a[class*="py-"]:not([class*="rounded-"]):not(.nav-active):not([class*="border-b"]),
 a[class*="px-"][class*="py-"]:not([class*="rounded-"]):not(.nav-active):not([class*="border-b"]),
 label[class*="px-"][class*="py-"]:not([class*="rounded-"]) {
-  border-radius: var(--pledio-r-ctrl);
+  border-radius: var(--pledio-r-ctrl) !important;
 }
 
 /* Keep underline-style tab buttons crisp and flat */
 button[class*="border-b"],
 a[class*="border-b"] {
-  border-radius: 0;
+  border-radius: 0 !important;
 }
 
 /* Exclude plain text-only close/inline buttons that have no padding or border */
 button:not([class*="px-"]):not([class*="p-"]):not([class*="py-"]):not(.border) {
-  border-radius: 6px;
+  border-radius: 8px !important;
 }
 
 /* Nested option cards / timeline jump buttons inside grids */
@@ -115,7 +146,7 @@ button.p-4:not([class*="rounded-"]),
 button.p-5:not([class*="rounded-"]),
 a.p-4:not([class*="rounded-"]),
 a.p-5:not([class*="rounded-"]) {
-  border-radius: 12px;
+  border-radius: 14px !important;
 }
 
 /* 5. Form inputs, selects, textareas, and search dropdowns */
@@ -123,7 +154,7 @@ input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([class*
 select:not([class*="rounded-"]),
 textarea:not([class*="rounded-"]),
 #fm-hall-dropdown:not([class*="rounded-"]) {
-  border-radius: var(--pledio-r-ctrl);
+  border-radius: var(--pledio-r-ctrl) !important;
   border-color: rgba(24, 21, 17, 0.14);
   transition: border-color 0.2s ease, box-shadow 0.2s ease;
 }
@@ -131,50 +162,53 @@ textarea:not([class*="rounded-"]),
 input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):focus,
 select:focus,
 textarea:focus {
-  box-shadow: 0 0 0 3px rgba(140, 106, 58, 0.12);
+  box-shadow: 0 0 0 3px rgba(140, 106, 58, 0.14);
 }
 
 /* 6. Small editorial badges & tags -> soft pill shape */
 span[class*="px-2"][class*="py-0.5"]:not([class*="rounded-"]),
+span[class*="px-2.5"][class*="py-0.5"]:not([class*="rounded-"]),
 span[class*="px-2.5"][class*="py-1"]:not([class*="rounded-"]),
 span[class*="px-3"][class*="py-1"]:not([class*="rounded-"]),
-div.inline-block[class*="px-3"][class*="py-1"]:not([class*="rounded-"]) {
-  border-radius: var(--pledio-r-pill);
+div.inline-block[class*="px-3"][class*="py-1"]:not([class*="rounded-"]),
+div.inline-flex[class*="px-3"][class*="py-1"]:not([class*="rounded-"]) {
+  border-radius: var(--pledio-r-pill) !important;
 }
 
 /* 7. Sample product pages (samples/film.css overrides) */
 .film-screen {
-  border-radius: var(--pledio-r-card);
+  border-radius: var(--pledio-r-card) !important;
 }
 @media (max-width: 639px) {
   .film-stage .film-screen {
-    border-radius: 0;
+    border-radius: 0 !important;
   }
 }
 .film-btn {
-  border-radius: var(--pledio-r-ctrl);
+  border-radius: var(--pledio-r-ctrl) !important;
 }
 .film-stills img {
-  border-radius: var(--pledio-r-media);
+  border-radius: var(--pledio-r-media) !important;
 }
 .film-others img {
-  border-radius: var(--pledio-r-ctrl);
+  border-radius: var(--pledio-r-ctrl) !important;
 }
 .genres li:not(.g-fairy),
 .scenes li,
 .karaoke,
 .paths .meet {
-  border-radius: 14px;
+  border-radius: 16px !important;
 }
 .feed li {
-  border-radius: 10px;
+  border-radius: 12px !important;
 }
 
 /* 8. Preserve sharp full-bleed chrome (header, footer, hero, full-screen drawer) */
 header,
 footer,
 #hero,
-#mobile-drawer {
+#mobile-drawer,
+body > section.w-full {
   border-radius: 0 !important;
 }
 

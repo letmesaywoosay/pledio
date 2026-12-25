@@ -18,7 +18,7 @@
     .nav-active { border-bottom: 1.5px solid #111111; color: #111111; padding-bottom: 4px; }
     
   </style>
-  <link rel="stylesheet" href="./pledio-theme.css?v=3" />
+  <link rel="stylesheet" href="./pledio-theme.css?v=4" />
 </head>
 <body class="antialiased m-0 p-0 pb-20 md:pb-0">  <!-- MOBILE FULL-SCREEN MENU -->
   <div id="mobile-drawer" class="fixed inset-0 z-50 bg-white hidden flex-col justify-between p-7">
@@ -314,10 +314,7 @@
             </div>
             <div class="px-6 pb-6 pt-2 flex items-center justify-between gap-2">
               <div class="text-sm font-bold text-neutral-950">${it.price.toLocaleString()}원${isPrem ? '~' : ''}</div>
-              <div class="flex items-center gap-2">
-                <button type="button" onclick='addToStudioBag({id:"col-${it.id}", type:"film", grade:"${it.grade}", title:"${it.title}", meta:"${it.specs}", price:${it.price}, editUrl:"${ctaHref}"})' class="px-3 py-2 border border-neutral-300 text-xs font-bold text-neutral-800 hover:border-neutral-950 cursor-pointer">담기</button>
-                <a href="${ctaHref}" class="px-3.5 py-2 bg-neutral-950 text-white text-xs font-bold hover:bg-[#8C6A3A] transition">${ctaText}</a>
-              </div>
+              <a href="${ctaHref}" class="px-4 py-2 bg-neutral-950 text-white text-xs font-bold hover:bg-[#8C6A3A] transition">${ctaText}</a>
             </div>
           </article>
         `;
