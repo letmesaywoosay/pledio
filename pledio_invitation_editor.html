@@ -1,0 +1,641 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>pledio — 내 모바일 청첩장 편집기 (Atelier Dorée)</title>
+  <script src="https://www.gstatic.com/antigravity/web/dev/tailwindcss.min.js"></script>
+  <style>
+    body { background-color: #F7F5F2; color: #111111; font-family: -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif; }
+    .font-serif-lux { font-family: Georgia, 'Times New Roman', 'Batang', serif; }
+    .nav-active { border-bottom: 1.5px solid #111111; color: #111111; padding-bottom: 4px; }
+    .preview-frame-shell { width: 100%; max-width: 420px; height: 780px; border-radius: 26px; overflow: hidden; border: 1px solid rgba(140,106,58,0.28); box-shadow: 0 22px 54px rgba(17,17,17,0.12); background: #FAF8F5; }
+    .preview-frame-shell iframe { width: 100%; height: 100%; border: 0; display: block; }
+  </style>
+  <link rel="stylesheet" href="./pledio-theme.css?v=3" />
+</head>
+<body class="antialiased m-0 p-0 pb-20 md:pb-10">
+
+  <!-- MOBILE FULL-SCREEN DRAWER -->
+  <div id="mobile-drawer" class="fixed inset-0 z-50 bg-white hidden flex-col justify-between p-7">
+    <div class="flex items-center justify-between border-b border-neutral-200 pb-5">
+      <a href="./pledio_official_web.html"><img src="./pledio-logo.png" alt="pledio" class="h-8 w-auto" /></a>
+      <button type="button" onclick="toggleMobileMenu(false)" class="text-sm font-bold tracking-widest uppercase text-neutral-900 cursor-pointer">닫기</button>
+    </div>
+    <nav class="flex flex-col gap-5 text-center font-serif-lux text-2xl text-neutral-900">
+      <a href="./pledio_official_web.html" class="hover:text-[#8C6A3A] transition">PLEDIO 홈</a>
+      <a href="./pledio_collection.html" class="hover:text-[#8C6A3A] transition">컬렉션 (24)</a>
+      <a href="./pledio_objet.html" class="hover:text-[#8C6A3A] transition">오브제 (5종)</a>
+      <a href="./pledio_premium.html" class="text-[#8C6A3A] font-bold">PREMIUM · 월 10팀</a>
+      <a href="./pledio_filmmaker.html" class="hover:text-[#8C6A3A] transition">스튜디오 (직접 만들기)</a>
+      <a href="./pledio_mypage.html" class="hover:text-[#8C6A3A] transition">내 작업실</a>
+      <a href="./pledio_support.html" class="hover:text-[#8C6A3A] transition">고객센터</a>
+    </nav>
+    <a href="./pledio_mypage.html#rsvp" class="block w-full py-4 bg-neutral-950 text-white text-center text-sm font-bold tracking-widest uppercase">
+      내 작업실 RSVP 보기 →
+    </a>
+  </div>
+
+  <!-- LOGIN MODAL -->
+  <div id="login-modal" class="fixed inset-0 z-50 bg-black/60 backdrop-blur-xs hidden items-center justify-center p-4" onclick="if(event.target===this) closeLoginModal()">
+    <div class="bg-white max-w-md w-full p-7 sm:p-8 border border-neutral-300 shadow-2xl space-y-6">
+      <div class="flex items-start justify-between gap-4">
+        <div class="space-y-1">
+          <div class="text-xs font-bold tracking-[0.2em] uppercase text-[#8C6A3A]">PLEDIO ACCOUNT</div>
+          <h3 class="font-serif-lux text-2xl font-bold text-neutral-950">로그인 · 내 작업실</h3>
+        </div>
+        <button type="button" onclick="closeLoginModal()" class="text-xs font-bold text-neutral-500 hover:text-neutral-950 cursor-pointer">닫기</button>
+      </div>
+      <p class="text-sm text-neutral-700 leading-relaxed">로그인하시면 나만의 모바일 청첩장 고유 링크를 저장하고 하객 답장(RSVP)을 실시간으로 모아볼 수 있습니다.</p>
+    </div>
+  </div>
+
+  <!-- TOAST -->
+  <div id="pledio-toast" class="fixed bottom-24 md:bottom-8 right-5 z-50 bg-neutral-950 text-white px-5 py-3.5 text-xs sm:text-sm shadow-2xl border border-neutral-700 hidden items-center gap-4">
+    <span id="pledio-toast-msg">저장되었습니다.</span>
+  </div>
+
+  <!-- UNIFIED CENTERED-LOGO HEADER -->
+  <header class="sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b border-neutral-200">
+    <div class="max-w-7xl mx-auto px-5 sm:px-8 h-16 sm:h-20 grid grid-cols-3 items-center">
+      <nav class="hidden md:flex items-center gap-6 text-xs font-bold tracking-[0.14em] uppercase">
+        <a href="./pledio_collection.html" class="text-neutral-700 hover:text-[#8C6A3A] pb-1 transition">컬렉션</a>
+        <a href="./pledio_objet.html" class="text-neutral-700 hover:text-[#8C6A3A] pb-1 transition">오브제</a>
+        <a href="./pledio_premium.html" class="text-[#8C6A3A] hover:text-neutral-950 pb-1 transition">PREMIUM</a>
+        <a href="./pledio_filmmaker.html" class="text-neutral-700 hover:text-[#8C6A3A] pb-1 transition">스튜디오</a>
+      </nav>
+      <button type="button" onclick="toggleMobileMenu(true)" class="md:hidden text-left text-xs font-bold tracking-[0.18em] uppercase text-neutral-950 cursor-pointer">MENU</button>
+
+      <div class="flex justify-center py-2">
+        <a href="./pledio_official_web.html" class="no-underline" title="pledio 홈">
+          <img src="./pledio-logo.png" alt="pledio" class="h-10 sm:h-11 w-auto object-contain" />
+        </a>
+      </div>
+
+      <div class="flex justify-end items-center gap-3.5 sm:gap-5">
+        <a href="./pledio_brand.html" class="hidden xl:inline text-xs font-bold tracking-[0.12em] uppercase text-neutral-700 hover:text-[#8C6A3A] pb-1 transition">브랜드</a>
+        <a href="./pledio_support.html" class="hidden lg:inline text-xs font-bold tracking-[0.12em] uppercase text-neutral-700 hover:text-[#8C6A3A] pb-1 transition">고객센터</a>
+        <a href="./pledio_mypage.html" class="relative inline-flex items-center gap-1.5 text-xs font-bold tracking-[0.1em] text-neutral-950 nav-active transition" title="내 작업실">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" class="w-4 h-4">
+            <path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z" /><path d="M3 6h18" /><path d="M16 10a4 4 0 0 1-8 0" />
+          </svg>
+          <span class="hidden sm:inline">내 작업실</span>
+          <span id="studio-bag-count" class="inline-flex items-center justify-center min-w-[18px] h-[18px] px-1 text-[10px] font-bold bg-neutral-950 text-white rounded-full">0</span>
+        </a>
+        <button type="button" onclick="openLoginModal()" aria-label="로그인" title="로그인" class="inline-flex items-center justify-center w-8 h-8 text-neutral-800 hover:text-[#8C6A3A] transition cursor-pointer">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" class="w-5 h-5">
+            <circle cx="12" cy="8" r="4" /><path d="M4 20c0-3.8 3.6-6.5 8-6.5s8 2.7 8 6.5" />
+          </svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- EDITOR TOP BAR -->
+  <section class="bg-white border-b border-neutral-200 py-5 px-5 sm:px-8">
+    <div class="max-w-7xl mx-auto flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+      <div>
+        <div class="text-[11px] font-bold tracking-[0.22em] uppercase text-[#8C6A3A]">ATELIER DORÉE · CUSTOM INVITATION STUDIO</div>
+        <h1 class="font-serif-lux text-2xl sm:text-3xl font-bold text-neutral-950 mt-0.5">내 모바일 청첩장 편집기</h1>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-2.5">
+        <div class="flex items-center bg-[#F7F5F2] border border-neutral-300 px-3 py-2 text-xs">
+          <span class="text-neutral-500 select-none">pledio.studio/i/</span>
+          <input id="ed-slug" type="text" maxlength="40" placeholder="seoyeon-jihoon" class="bg-transparent border-0 text-neutral-950 font-bold w-32 sm:w-40 focus:outline-none focus:shadow-none px-1" />
+        </div>
+        <button type="button" id="btn-save" onclick="saveInvitation(false)" class="px-4 py-2.5 border border-neutral-950 text-neutral-950 text-xs font-bold hover:bg-neutral-100 cursor-pointer">저장하기</button>
+        <button type="button" id="btn-save-copy" onclick="saveInvitation(true)" class="px-5 py-2.5 bg-neutral-950 text-white text-xs font-bold hover:bg-[#8C6A3A] cursor-pointer">저장 및 링크 복사</button>
+        <a id="btn-open-live" href="./pledio_invitation_demo.html" target="_blank" class="px-3.5 py-2.5 border border-neutral-300 text-neutral-700 text-xs font-bold hover:border-neutral-950">공유 페이지 열기 ↗</a>
+        <a href="./pledio_mypage.html#rsvp" class="px-3.5 py-2.5 border border-neutral-300 text-[#8C6A3A] text-xs font-bold hover:border-[#8C6A3A]">답장(RSVP) 집계 →</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- LOGIN NOTICE (Shown when guest is not signed in) -->
+  <div id="ed-auth-banner" class="hidden max-w-7xl mx-auto px-5 sm:px-8 pt-5">
+    <div class="p-4 bg-[#FAF7F2] border border-[#8C6A3A]/40 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs sm:text-sm">
+      <div><strong class="text-[#8C6A3A]">미리보기 체험 중</strong> · 지금 바로 편집해 보실 수 있으며, 고유 링크 저장 및 하객 답장 집계는 로그인 후 이용하실 수 있습니다.</div>
+      <button type="button" onclick="openLoginModal()" class="px-4 py-2 bg-neutral-950 text-white text-xs font-bold whitespace-nowrap cursor-pointer hover:bg-[#8C6A3A]">로그인하기</button>
+    </div>
+  </div>
+
+  <!-- MOBILE VIEW SWITCHER -->
+  <div class="lg:hidden sticky top-16 z-30 bg-white/95 backdrop-blur-md border-b border-neutral-200 px-5 py-2.5 grid grid-cols-2 gap-2">
+    <button type="button" id="mob-btn-edit" onclick="setMobileView('edit')" class="py-2 text-xs font-bold bg-neutral-950 text-white cursor-pointer">편집하기</button>
+    <button type="button" id="mob-btn-prev" onclick="setMobileView('preview')" class="py-2 text-xs font-bold bg-white border border-neutral-300 text-neutral-800 cursor-pointer">실시간 미리보기</button>
+  </div>
+
+  <!-- MAIN 2-COLUMN WORKSPACE -->
+  <main class="max-w-7xl mx-auto px-5 sm:px-8 py-8 grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+
+    <!-- LEFT: 4-TAB CUSTOMIZER FORM -->
+    <section id="pane-edit" class="lg:col-span-7 space-y-5">
+      <div class="flex flex-wrap gap-2">
+        <button type="button" onclick="setEdTab('basic')" data-et="basic" class="ed-tab px-4 py-2.5 text-xs font-bold bg-neutral-950 text-white cursor-pointer">01 기본 정보</button>
+        <button type="button" onclick="setEdTab('venue')" data-et="venue" class="ed-tab px-4 py-2.5 text-xs font-bold bg-white border border-neutral-300 text-neutral-700 cursor-pointer">02 식장 정보</button>
+        <button type="button" onclick="setEdTab('accounts')" data-et="accounts" class="ed-tab px-4 py-2.5 text-xs font-bold bg-white border border-neutral-300 text-neutral-700 cursor-pointer">03 계좌 안내</button>
+        <button type="button" onclick="setEdTab('rsvp')" data-et="rsvp" class="ed-tab px-4 py-2.5 text-xs font-bold bg-white border border-neutral-300 text-neutral-700 cursor-pointer">04 답장(RSVP) 설정</button>
+      </div>
+
+      <!-- TAB 1: BASIC & COUPLE -->
+      <div id="et-basic" class="ed-panel bg-white border border-neutral-200 p-6 sm:p-7 space-y-6">
+        <h2 class="font-serif-lux text-xl font-bold border-b border-neutral-200 pb-3">기본 · 커플 정보</h2>
+        <div class="grid grid-cols-2 gap-4 text-xs">
+          <div><label class="block font-bold text-neutral-600 mb-1">신부 성함 (한글)</label><input id="f-brideKo" oninput="syncFromForm()" type="text" class="w-full px-3.5 py-2.5 border border-neutral-300 text-sm" /></div>
+          <div><label class="block font-bold text-neutral-600 mb-1">신랑 성함 (한글)</label><input id="f-groomKo" oninput="syncFromForm()" type="text" class="w-full px-3.5 py-2.5 border border-neutral-300 text-sm" /></div>
+          <div><label class="block font-bold text-neutral-600 mb-1">신부 영문명</label><input id="f-brideEn" oninput="syncFromForm()" type="text" class="w-full px-3.5 py-2.5 border border-neutral-300 text-sm" /></div>
+          <div><label class="block font-bold text-neutral-600 mb-1">신랑 영문명</label><input id="f-groomEn" oninput="syncFromForm()" type="text" class="w-full px-3.5 py-2.5 border border-neutral-300 text-sm" /></div>
+          <div><label class="block font-bold text-neutral-600 mb-1">예식 일시 (카운트다운·캘린더 자동 연동)</label><input id="f-weddingDate" oninput="syncFromForm()" type="datetime-local" class="w-full px-3.5 py-2.5 border border-neutral-300 text-sm" /></div>
+          <div><label class="block font-bold text-neutral-600 mb-1">답장(RSVP) 마감일</label><input id="f-rsvpDeadline" oninput="syncFromForm()" type="date" class="w-full px-3.5 py-2.5 border border-neutral-300 text-sm" /></div>
+        </div>
+
+        <div class="space-y-3 text-xs">
+          <div><label class="block font-bold text-neutral-600 mb-1">초대 인용 문구</label><textarea id="f-greetingQuote" oninput="syncFromForm()" rows="2" class="w-full px-3.5 py-2.5 border border-neutral-300 text-sm"></textarea></div>
+          <div><label class="block font-bold text-neutral-600 mb-1">초대 본문 문구</label><textarea id="f-greetingBody" oninput="syncFromForm()" rows="3" class="w-full px-3.5 py-2.5 border border-neutral-300 text-sm"></textarea></div>
+        </div>
+
+        <div class="border-t border-neutral-200 pt-5 space-y-4 text-xs">
+          <div class="font-bold text-neutral-800">양가 혼주 성함 · 연락처</div>
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+            <div><label class="block text-neutral-500 mb-1">신부 아버지</label><input id="f-brideFather" oninput="syncFromForm()" type="text" class="w-full px-3 py-2 border border-neutral-300 text-sm" /></div>
+            <div><label class="block text-neutral-500 mb-1">신부 어머니</label><input id="f-brideMother" oninput="syncFromForm()" type="text" class="w-full px-3 py-2 border border-neutral-300 text-sm" /></div>
+            <div><label class="block text-neutral-500 mb-1">관계 (예: 장녀)</label><input id="f-brideRole" oninput="syncFromForm()" type="text" class="w-full px-3 py-2 border border-neutral-300 text-sm" /></div>
+            <div><label class="block text-neutral-500 mb-1">신부측 연락처</label><input id="f-brideFatherPhone" oninput="syncFromForm()" type="tel" class="w-full px-3 py-2 border border-neutral-300 text-sm" /></div>
+            <div><label class="block text-neutral-500 mb-1">신랑 아버지</label><input id="f-groomFather" oninput="syncFromForm()" type="text" class="w-full px-3 py-2 border border-neutral-300 text-sm" /></div>
+            <div><label class="block text-neutral-500 mb-1">신랑 어머니</label><input id="f-groomMother" oninput="syncFromForm()" type="text" class="w-full px-3 py-2 border border-neutral-300 text-sm" /></div>
+            <div><label class="block text-neutral-500 mb-1">관계 (예: 장남)</label><input id="f-groomRole" oninput="syncFromForm()" type="text" class="w-full px-3 py-2 border border-neutral-300 text-sm" /></div>
+            <div><label class="block text-neutral-500 mb-1">신랑측 연락처</label><input id="f-groomFatherPhone" oninput="syncFromForm()" type="tel" class="w-full px-3 py-2 border border-neutral-300 text-sm" /></div>
+          </div>
+          <label class="inline-flex items-center gap-2.5 pt-2 cursor-pointer text-sm">
+            <input id="f-bilingual" onchange="syncFromForm()" type="checkbox" class="w-4 h-4 accent-neutral-950" />
+            <span>다국어 전환 버튼(KR / EN) 표시</span>
+          </label>
+        </div>
+      </div>
+
+      <!-- TAB 2: VENUE & TIMELINE & DRESS CODE -->
+      <div id="et-venue" class="ed-panel hidden bg-white border border-neutral-200 p-6 sm:p-7 space-y-6">
+        <h2 class="font-serif-lux text-xl font-bold border-b border-neutral-200 pb-3">식장 · 타임라인 · 교통 안내</h2>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs">
+          <div><label class="block font-bold text-neutral-600 mb-1">예식장명 (한글)</label><input id="f-venueKo" oninput="syncFromForm()" type="text" class="w-full px-3.5 py-2.5 border border-neutral-300 text-sm" /></div>
+          <div><label class="block font-bold text-neutral-600 mb-1">예식장명 (영문)</label><input id="f-venueEn" oninput="syncFromForm()" type="text" class="w-full px-3.5 py-2.5 border border-neutral-300 text-sm" /></div>
+          <div><label class="block font-bold text-neutral-600 mb-1">홀명</label><input id="f-hallName" oninput="syncFromForm()" type="text" class="w-full px-3.5 py-2.5 border border-neutral-300 text-sm" /></div>
+          <div><label class="block font-bold text-neutral-600 mb-1">주소</label><input id="f-address" oninput="syncFromForm()" type="text" class="w-full px-3.5 py-2.5 border border-neutral-300 text-sm" /></div>
+          <div><label class="block font-bold text-neutral-600 mb-1">네이버 지도 링크</label><input id="f-naverMapUrl" oninput="syncFromForm()" type="url" placeholder="https://map.naver.com/..." class="w-full px-3.5 py-2.5 border border-neutral-300 text-sm" /></div>
+          <div><label class="block font-bold text-neutral-600 mb-1">카카오맵 링크</label><input id="f-kakaoMapUrl" oninput="syncFromForm()" type="url" placeholder="https://map.kakao.com/..." class="w-full px-3.5 py-2.5 border border-neutral-300 text-sm" /></div>
+        </div>
+
+        <div class="border-t border-neutral-200 pt-5 space-y-3">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-bold text-neutral-800">예식 타임라인</span>
+            <button type="button" onclick="addTimelineRow()" class="px-3 py-1.5 border border-neutral-300 text-xs font-bold hover:border-neutral-950 cursor-pointer">+ 항목 추가</button>
+          </div>
+          <div id="timeline-editor" class="space-y-2"></div>
+        </div>
+
+        <div class="border-t border-neutral-200 pt-5 space-y-3 text-xs">
+          <div><label class="block font-bold text-neutral-600 mb-1">드레스코드 문구</label><input id="f-dressCodeLabel" oninput="syncFromForm()" type="text" class="w-full px-3.5 py-2.5 border border-neutral-300 text-sm" /></div>
+          <div>
+            <div class="flex items-center justify-between mb-1.5">
+              <span class="font-bold text-neutral-600">드레스코드 컬러 스와치</span>
+              <button type="button" onclick="addSwatch()" class="px-2.5 py-1 border border-neutral-300 text-[11px] font-bold hover:border-neutral-950 cursor-pointer">+ 컬러 추가</button>
+            </div>
+            <div id="swatch-editor" class="flex flex-wrap gap-2"></div>
+          </div>
+        </div>
+
+        <div class="border-t border-neutral-200 pt-5 space-y-3 text-xs">
+          <div><label class="block font-bold text-neutral-600 mb-1">지하철 안내</label><input id="f-subwayInfo" oninput="syncFromForm()" type="text" class="w-full px-3.5 py-2.5 border border-neutral-300 text-sm" /></div>
+          <div><label class="block font-bold text-neutral-600 mb-1">주차 · 발렛 안내</label><input id="f-parkingInfo" oninput="syncFromForm()" type="text" class="w-full px-3.5 py-2.5 border border-neutral-300 text-sm" /></div>
+          <div><label class="block font-bold text-neutral-600 mb-1">셔틀 · 대절버스 안내</label><input id="f-shuttleInfo" oninput="syncFromForm()" type="text" class="w-full px-3.5 py-2.5 border border-neutral-300 text-sm" /></div>
+        </div>
+      </div>
+
+      <!-- TAB 3: ACCOUNTS -->
+      <div id="et-accounts" class="ed-panel hidden bg-white border border-neutral-200 p-6 sm:p-7 space-y-6">
+        <h2 class="font-serif-lux text-xl font-bold border-b border-neutral-200 pb-3">마음 전하실 곳 (계좌번호)</h2>
+        <div class="space-y-3">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-bold text-neutral-800">신부측 계좌</span>
+            <button type="button" onclick="addAccountRow('bride')" class="px-3 py-1.5 border border-neutral-300 text-xs font-bold hover:border-neutral-950 cursor-pointer">+ 계좌 추가</button>
+          </div>
+          <div id="acc-bride-editor" class="space-y-2"></div>
+        </div>
+        <div class="border-t border-neutral-200 pt-5 space-y-3">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-bold text-neutral-800">신랑측 계좌</span>
+            <button type="button" onclick="addAccountRow('groom')" class="px-3 py-1.5 border border-neutral-300 text-xs font-bold hover:border-neutral-950 cursor-pointer">+ 계좌 추가</button>
+          </div>
+          <div id="acc-groom-editor" class="space-y-2"></div>
+        </div>
+      </div>
+
+      <!-- TAB 4: RSVP CUSTOMIZER -->
+      <div id="et-rsvp" class="ed-panel hidden bg-white border border-neutral-200 p-6 sm:p-7 space-y-6">
+        <div class="flex items-center justify-between border-b border-neutral-200 pb-3">
+          <h2 class="font-serif-lux text-xl font-bold">답장 (RSVP) 항목 설정</h2>
+          <button type="button" onclick="sendPreviewAction('scrollRsvp')" class="text-xs font-bold text-[#8C6A3A] underline underline-offset-4 cursor-pointer">미리보기에서 답장 섹션 보기</button>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-sm">
+          <label class="flex items-center justify-between p-3.5 border border-neutral-200 bg-[#FAF7F2] cursor-pointer">
+            <span class="font-bold">답장(RSVP) 섹션 사용</span>
+            <input id="r-enabled" onchange="syncFromForm()" type="checkbox" class="w-4 h-4 accent-neutral-950" />
+          </label>
+          <label class="flex items-center justify-between p-3.5 border border-neutral-200 cursor-pointer">
+            <span>하객 구분 (신랑측/신부측)</span>
+            <input id="r-showSide" onchange="syncFromForm()" type="checkbox" class="w-4 h-4 accent-neutral-950" />
+          </label>
+          <label class="flex items-center justify-between p-3.5 border border-neutral-200 cursor-pointer">
+            <span>동반 인원 선택 허용</span>
+            <input id="r-allowCompanions" onchange="syncFromForm()" type="checkbox" class="w-4 h-4 accent-neutral-950" />
+          </label>
+          <div class="flex items-center justify-between p-3.5 border border-neutral-200">
+            <span>최대 동반 인원</span>
+            <select id="r-maxCompanions" onchange="syncFromForm()" class="px-2.5 py-1 border border-neutral-300 text-xs font-bold">
+              <option value="2">2명</option><option value="3">3명</option><option value="4">4명</option><option value="6">6명</option><option value="10">10명</option>
+            </select>
+          </div>
+          <label class="flex items-center justify-between p-3.5 border border-neutral-200 cursor-pointer">
+            <span>식사 코스 선택 표시</span>
+            <input id="r-showMeal" onchange="syncFromForm()" type="checkbox" class="w-4 h-4 accent-neutral-950" />
+          </label>
+          <label class="flex items-center justify-between p-3.5 border border-neutral-200 cursor-pointer">
+            <span>알레르기 · 특이사항 입력칸</span>
+            <input id="r-showAllergy" onchange="syncFromForm()" type="checkbox" class="w-4 h-4 accent-neutral-950" />
+          </label>
+          <label class="flex items-center justify-between p-3.5 border border-neutral-200 cursor-pointer">
+            <span>셔틀 · 대절버스 탑승 여부</span>
+            <input id="r-showShuttle" onchange="syncFromForm()" type="checkbox" class="w-4 h-4 accent-neutral-950" />
+          </label>
+          <label class="flex items-center justify-between p-3.5 border border-neutral-200 cursor-pointer">
+            <span>축하 메시지 입력칸</span>
+            <input id="r-showMessage" onchange="syncFromForm()" type="checkbox" class="w-4 h-4 accent-neutral-950" />
+          </label>
+        </div>
+
+        <div class="border-t border-neutral-200 pt-5 space-y-3">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-bold text-neutral-800">식사 코스 선택지 편집</span>
+            <button type="button" onclick="addMealOption()" class="px-3 py-1.5 border border-neutral-300 text-xs font-bold hover:border-neutral-950 cursor-pointer">+ 선택지 추가</button>
+          </div>
+          <div id="meal-editor" class="space-y-2"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- RIGHT: LIVE ATELIER DORÉE PREVIEW -->
+    <aside id="pane-preview" class="hidden lg:flex lg:col-span-5 flex-col items-center lg:sticky lg:top-24 space-y-3">
+      <div class="w-full max-w-[420px] flex items-center justify-between text-xs">
+        <span class="font-bold tracking-wider uppercase text-neutral-500">LIVE PREVIEW · 420PX</span>
+        <div class="flex gap-2">
+          <button type="button" onclick="sendPreviewAction('replay')" class="px-2.5 py-1 border border-neutral-300 bg-white text-[11px] font-bold hover:border-neutral-950 cursor-pointer">봉투 오픈 보기</button>
+          <button type="button" onclick="sendPreviewAction('scrollRsvp')" class="px-2.5 py-1 border border-neutral-300 bg-white text-[11px] font-bold hover:border-neutral-950 cursor-pointer">답장 보기</button>
+        </div>
+      </div>
+      <div class="preview-frame-shell">
+        <iframe id="preview-iframe" src="./pledio_invitation_demo.html?preview=1" title="Atelier Dorée 실시간 미리보기"></iframe>
+      </div>
+    </aside>
+  </main>
+
+  <script>
+    const DEFAULT_CFG = {
+      basic: {
+        brideKo: "서연", groomKo: "지훈", brideEn: "Seoyeon", groomEn: "Jihoon",
+        weddingDate: "2027-05-22T17:00", rsvpDeadline: "2027-04-30",
+        greetingQuote: "서로 다른 두 계절이 만나\n오월의 빛 속에서 하나의 이름으로 피어납니다.",
+        greetingBody: "가장 찬란한 계절, 두 사람이 평생을 약속하는 자리에\n소중한 분들을 정중히 모시고자 합니다.\n따뜻한 축복으로 자리를 빛내주시면 감사하겠습니다.",
+        parents: {
+          brideFather: "김현수", brideMother: "박은정", brideFatherPhone: "010-1234-5678", brideRole: "장녀",
+          groomFather: "이정민", groomMother: "최수진", groomFatherPhone: "010-9876-5432", groomRole: "장남"
+        },
+        accounts: {
+          bride: [
+            { label: "신부 김서연", bank: "우리은행", number: "1002-123-456789", holder: "김서연" },
+            { label: "혼주 김현수", bank: "국민은행", number: "010-1234-5678-01", holder: "김현수" }
+          ],
+          groom: [
+            { label: "신랑 이지훈", bank: "신한은행", number: "110-987-654321", holder: "이지훈" },
+            { label: "혼주 이정민", bank: "하나은행", number: "220-555-888999", holder: "이정민" }
+          ]
+        },
+        bilingual: true
+      },
+      venue: {
+        nameKo: "더 글래스 컨서버토리", nameEn: "The Glass Conservatory", hallName: "글래스 하우스 홀",
+        address: "서울특별시 성북구 성북로 128",
+        naverMapUrl: "https://map.naver.com/p/search/%EC%84%9C%EC%9A%B8%ED%8A%B9%EB%B3%84%EC%8B%9C%20%EC%84%B1%EB%B6%81%EA%B5%AC%20%EC%84%B1%EB%B6%81%EB%A1%9C%20128",
+        kakaoMapUrl: "https://map.kakao.com/link/search/%EC%84%9C%EC%9A%B8%ED%8A%B9%EB%B3%84%EC%8B%9C%20%EC%84%B1%EB%B6%81%EA%B5%AC%20%EC%84%B1%EB%B6%81%EB%A1%9C%20128",
+        timeline: [
+          { time: "17:00", title: "글래스 하우스 본식 · Ceremony" },
+          { time: "17:45", title: "샴페인 리셉션 · Champagne Aperitivo" },
+          { time: "18:30", title: "캔들라이트 코스 디너 · Tasting Dinner" }
+        ],
+        dressCodeLabel: "DRESS CODE · GARDEN FORMAL",
+        dressSwatches: ["#F5EFE6", "#D4C1A8", "#9AA389", "#4A5240", "#1C1C1B"],
+        subwayInfo: "4호선 한성대입구역 6번 출구 전용 셔틀 10분 간격",
+        parkingInfo: "본관 정문 무료 발렛 파킹 및 지하 주차 3시간 지원",
+        shuttleInfo: "예식 1시간 전부터 10분 간격 순환 운행"
+      },
+      rsvp: {
+        enabled: true, showSide: true, allowCompanions: true, maxCompanions: 4,
+        showMeal: true, mealOptions: ["이탈리안 양식 코스", "프리미엄 한식 코스", "비건 / 알레르기 맞춤", "식사 안 함"],
+        showAllergy: true, showShuttle: true, showMessage: true
+      }
+    };
+
+    let cfg = JSON.parse(JSON.stringify(DEFAULT_CFG));
+    let isLoggedIn = false;
+    let currentShareUrl = location.origin + "/pledio_invitation_demo.html";
+
+    function toggleMobileMenu(show) {
+      const el = document.getElementById("mobile-drawer");
+      if (!el) return;
+      el.classList.toggle("hidden", !show);
+      el.classList.toggle("flex", show);
+    }
+    function openLoginModal() {
+      const el = document.getElementById("login-modal");
+      if (!el) return;
+      el.classList.remove("hidden"); el.classList.add("flex");
+    }
+    function closeLoginModal() {
+      const el = document.getElementById("login-modal");
+      if (!el) return;
+      el.classList.add("hidden"); el.classList.remove("flex");
+    }
+
+    let toastTimer = null;
+    function showToast(msg) {
+      const box = document.getElementById("pledio-toast");
+      const txt = document.getElementById("pledio-toast-msg");
+      if (!box || !txt) return;
+      txt.textContent = msg;
+      box.classList.remove("hidden"); box.classList.add("flex");
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => { box.classList.add("hidden"); box.classList.remove("flex"); }, 3200);
+    }
+
+    function setEdTab(key) {
+      document.querySelectorAll(".ed-panel").forEach(p => p.classList.add("hidden"));
+      document.getElementById("et-" + key).classList.remove("hidden");
+      document.querySelectorAll(".ed-tab").forEach(b => {
+        const a = b.dataset.et === key;
+        b.className = a
+          ? "ed-tab px-4 py-2.5 text-xs font-bold bg-neutral-950 text-white cursor-pointer"
+          : "ed-tab px-4 py-2.5 text-xs font-bold bg-white border border-neutral-300 text-neutral-700 cursor-pointer";
+      });
+    }
+
+    function setMobileView(view) {
+      const pe = document.getElementById("pane-edit");
+      const pp = document.getElementById("pane-preview");
+      const be = document.getElementById("mob-btn-edit");
+      const bp = document.getElementById("mob-btn-prev");
+      if (view === "preview") {
+        pe.classList.add("hidden", "lg:block");
+        pp.classList.remove("hidden"); pp.classList.add("flex");
+        be.className = "py-2 text-xs font-bold bg-white border border-neutral-300 text-neutral-800 cursor-pointer";
+        bp.className = "py-2 text-xs font-bold bg-neutral-950 text-white cursor-pointer";
+        pushPreview();
+      } else {
+        pe.classList.remove("hidden");
+        pp.classList.add("hidden"); pp.classList.remove("flex");
+        be.className = "py-2 text-xs font-bold bg-neutral-950 text-white cursor-pointer";
+        bp.className = "py-2 text-xs font-bold bg-white border border-neutral-300 text-neutral-800 cursor-pointer";
+      }
+    }
+
+    function esc(s) { return String(s == null ? "" : s).replace(/"/g, "&quot;"); }
+
+    function renderDynamicLists() {
+      // Timeline
+      document.getElementById("timeline-editor").innerHTML = (cfg.venue.timeline || []).map((it, i) => `
+        <div class="flex gap-2 items-center">
+          <input type="text" value="${esc(it.time)}" oninput="cfg.venue.timeline[${i}].time=this.value;pushPreview()" placeholder="17:00" class="w-24 px-2.5 py-2 border border-neutral-300 text-xs" />
+          <input type="text" value="${esc(it.title)}" oninput="cfg.venue.timeline[${i}].title=this.value;pushPreview()" placeholder="순서 제목" class="flex-1 px-2.5 py-2 border border-neutral-300 text-xs" />
+          <button type="button" onclick="cfg.venue.timeline.splice(${i},1);renderDynamicLists();pushPreview()" class="px-2.5 py-2 text-xs text-neutral-400 hover:text-red-600 cursor-pointer">삭제</button>
+        </div>`).join("");
+
+      // Swatches
+      document.getElementById("swatch-editor").innerHTML = (cfg.venue.dressSwatches || []).map((hex, i) => `
+        <div class="flex items-center gap-1.5 border border-neutral-200 px-2 py-1 bg-[#FAF7F2]">
+          <input type="color" value="${esc(hex)}" oninput="cfg.venue.dressSwatches[${i}]=this.value.toUpperCase();pushPreview()" class="w-6 h-6 border-0 bg-transparent cursor-pointer" />
+          <button type="button" onclick="cfg.venue.dressSwatches.splice(${i},1);renderDynamicLists();pushPreview()" class="text-[11px] text-neutral-400 hover:text-red-600 cursor-pointer">×</button>
+        </div>`).join("");
+
+      // Accounts
+      ["bride", "groom"].forEach(side => {
+        const list = cfg.basic.accounts[side] || [];
+        document.getElementById(`acc-${side}-editor`).innerHTML = list.map((a, i) => `
+          <div class="grid grid-cols-12 gap-2 items-center">
+            <input type="text" value="${esc(a.label)}" oninput="cfg.basic.accounts.${side}[${i}].label=this.value;pushPreview()" placeholder="예: 신부 김서연" class="col-span-3 px-2.5 py-2 border border-neutral-300 text-xs" />
+            <input type="text" value="${esc(a.bank)}" oninput="cfg.basic.accounts.${side}[${i}].bank=this.value;pushPreview()" placeholder="은행명" class="col-span-3 px-2.5 py-2 border border-neutral-300 text-xs" />
+            <input type="text" value="${esc(a.number)}" oninput="cfg.basic.accounts.${side}[${i}].number=this.value;pushPreview()" placeholder="계좌번호" class="col-span-5 px-2.5 py-2 border border-neutral-300 text-xs" />
+            <button type="button" onclick="cfg.basic.accounts.${side}.splice(${i},1);renderDynamicLists();pushPreview()" class="col-span-1 text-xs text-neutral-400 hover:text-red-600 cursor-pointer">삭제</button>
+          </div>`).join("");
+      });
+
+      // Meal options
+      document.getElementById("meal-editor").innerHTML = (cfg.rsvp.mealOptions || []).map((opt, i) => `
+        <div class="flex gap-2 items-center">
+          <input type="text" value="${esc(opt)}" oninput="cfg.rsvp.mealOptions[${i}]=this.value;pushPreview()" placeholder="식사 선택지" class="flex-1 px-3 py-2 border border-neutral-300 text-xs" />
+          <button type="button" onclick="cfg.rsvp.mealOptions.splice(${i},1);renderDynamicLists();pushPreview()" class="px-2.5 py-2 text-xs text-neutral-400 hover:text-red-600 cursor-pointer">삭제</button>
+        </div>`).join("");
+    }
+
+    function addTimelineRow() { cfg.venue.timeline.push({ time: "19:00", title: "애프터 파티" }); renderDynamicLists(); pushPreview(); }
+    function addSwatch() { if (cfg.venue.dressSwatches.length < 6) { cfg.venue.dressSwatches.push("#B59254"); renderDynamicLists(); pushPreview(); } }
+    function addAccountRow(side) { cfg.basic.accounts[side].push({ label: "", bank: "", number: "", holder: "" }); renderDynamicLists(); pushPreview(); }
+    function addMealOption() { cfg.rsvp.mealOptions.push("새 식사 코스"); renderDynamicLists(); pushPreview(); }
+
+    function populateForm() {
+      const b = cfg.basic, p = b.parents, v = cfg.venue, r = cfg.rsvp;
+      document.getElementById("f-brideKo").value = b.brideKo || "";
+      document.getElementById("f-groomKo").value = b.groomKo || "";
+      document.getElementById("f-brideEn").value = b.brideEn || "";
+      document.getElementById("f-groomEn").value = b.groomEn || "";
+      document.getElementById("f-weddingDate").value = b.weddingDate || "2027-05-22T17:00";
+      document.getElementById("f-rsvpDeadline").value = b.rsvpDeadline || "2027-04-30";
+      document.getElementById("f-greetingQuote").value = b.greetingQuote || "";
+      document.getElementById("f-greetingBody").value = b.greetingBody || "";
+      document.getElementById("f-brideFather").value = p.brideFather || "";
+      document.getElementById("f-brideMother").value = p.brideMother || "";
+      document.getElementById("f-brideRole").value = p.brideRole || "";
+      document.getElementById("f-brideFatherPhone").value = p.brideFatherPhone || "";
+      document.getElementById("f-groomFather").value = p.groomFather || "";
+      document.getElementById("f-groomMother").value = p.groomMother || "";
+      document.getElementById("f-groomRole").value = p.groomRole || "";
+      document.getElementById("f-groomFatherPhone").value = p.groomFatherPhone || "";
+      document.getElementById("f-bilingual").checked = b.bilingual !== false;
+
+      document.getElementById("f-venueKo").value = v.nameKo || "";
+      document.getElementById("f-venueEn").value = v.nameEn || "";
+      document.getElementById("f-hallName").value = v.hallName || "";
+      document.getElementById("f-address").value = v.address || "";
+      document.getElementById("f-naverMapUrl").value = v.naverMapUrl || "";
+      document.getElementById("f-kakaoMapUrl").value = v.kakaoMapUrl || "";
+      document.getElementById("f-dressCodeLabel").value = v.dressCodeLabel || "";
+      document.getElementById("f-subwayInfo").value = v.subwayInfo || "";
+      document.getElementById("f-parkingInfo").value = v.parkingInfo || "";
+      document.getElementById("f-shuttleInfo").value = v.shuttleInfo || "";
+
+      document.getElementById("r-enabled").checked = r.enabled !== false;
+      document.getElementById("r-showSide").checked = r.showSide !== false;
+      document.getElementById("r-allowCompanions").checked = r.allowCompanions !== false;
+      document.getElementById("r-maxCompanions").value = String(r.maxCompanions || 4);
+      document.getElementById("r-showMeal").checked = r.showMeal !== false;
+      document.getElementById("r-showAllergy").checked = r.showAllergy === true;
+      document.getElementById("r-showShuttle").checked = r.showShuttle === true;
+      document.getElementById("r-showMessage").checked = r.showMessage !== false;
+
+      renderDynamicLists();
+      pushPreview();
+    }
+
+    function syncFromForm() {
+      cfg.basic.brideKo = document.getElementById("f-brideKo").value;
+      cfg.basic.groomKo = document.getElementById("f-groomKo").value;
+      cfg.basic.brideEn = document.getElementById("f-brideEn").value;
+      cfg.basic.groomEn = document.getElementById("f-groomEn").value;
+      cfg.basic.weddingDate = document.getElementById("f-weddingDate").value;
+      cfg.basic.rsvpDeadline = document.getElementById("f-rsvpDeadline").value;
+      cfg.basic.greetingQuote = document.getElementById("f-greetingQuote").value;
+      cfg.basic.greetingBody = document.getElementById("f-greetingBody").value;
+      cfg.basic.parents.brideFather = document.getElementById("f-brideFather").value;
+      cfg.basic.parents.brideMother = document.getElementById("f-brideMother").value;
+      cfg.basic.parents.brideRole = document.getElementById("f-brideRole").value;
+      cfg.basic.parents.brideFatherPhone = document.getElementById("f-brideFatherPhone").value;
+      cfg.basic.parents.groomFather = document.getElementById("f-groomFather").value;
+      cfg.basic.parents.groomMother = document.getElementById("f-groomMother").value;
+      cfg.basic.parents.groomRole = document.getElementById("f-groomRole").value;
+      cfg.basic.parents.groomFatherPhone = document.getElementById("f-groomFatherPhone").value;
+      cfg.basic.bilingual = document.getElementById("f-bilingual").checked;
+
+      cfg.venue.nameKo = document.getElementById("f-venueKo").value;
+      cfg.venue.nameEn = document.getElementById("f-venueEn").value;
+      cfg.venue.hallName = document.getElementById("f-hallName").value;
+      cfg.venue.address = document.getElementById("f-address").value;
+      cfg.venue.naverMapUrl = document.getElementById("f-naverMapUrl").value;
+      cfg.venue.kakaoMapUrl = document.getElementById("f-kakaoMapUrl").value;
+      cfg.venue.dressCodeLabel = document.getElementById("f-dressCodeLabel").value;
+      cfg.venue.subwayInfo = document.getElementById("f-subwayInfo").value;
+      cfg.venue.parkingInfo = document.getElementById("f-parkingInfo").value;
+      cfg.venue.shuttleInfo = document.getElementById("f-shuttleInfo").value;
+
+      cfg.rsvp.enabled = document.getElementById("r-enabled").checked;
+      cfg.rsvp.showSide = document.getElementById("r-showSide").checked;
+      cfg.rsvp.allowCompanions = document.getElementById("r-allowCompanions").checked;
+      cfg.rsvp.maxCompanions = Number(document.getElementById("r-maxCompanions").value) || 4;
+      cfg.rsvp.showMeal = document.getElementById("r-showMeal").checked;
+      cfg.rsvp.showAllergy = document.getElementById("r-showAllergy").checked;
+      cfg.rsvp.showShuttle = document.getElementById("r-showShuttle").checked;
+      cfg.rsvp.showMessage = document.getElementById("r-showMessage").checked;
+
+      pushPreview();
+    }
+
+    function pushPreview() {
+      const iframe = document.getElementById("preview-iframe");
+      if (iframe && iframe.contentWindow) {
+        iframe.contentWindow.postMessage({ type: "pledio_invitation_preview", config: cfg }, window.location.origin);
+      }
+    }
+
+    function sendPreviewAction(action) {
+      const iframe = document.getElementById("preview-iframe");
+      if (iframe && iframe.contentWindow) {
+        iframe.contentWindow.postMessage({ type: "pledio_invitation_action", action }, window.location.origin);
+      }
+    }
+
+    window.addEventListener("message", (ev) => {
+      if (ev.origin === window.location.origin && ev.data && ev.data.type === "pledio_invitation_ready") {
+        pushPreview();
+      }
+    });
+
+    async function loadMyInvitation() {
+      try {
+        const res = await fetch("/api/invitations/me", { credentials: "same-origin" });
+        if (res.status === 401) {
+          isLoggedIn = false;
+          document.getElementById("ed-auth-banner").classList.remove("hidden");
+          populateForm();
+          return;
+        }
+        const data = await res.json().catch(() => null);
+        if (res.ok && data && data.ok) {
+          isLoggedIn = true;
+          document.getElementById("ed-auth-banner").classList.add("hidden");
+          if (data.config) cfg = data.config;
+          if (data.slug) document.getElementById("ed-slug").value = data.slug;
+          if (data.shareUrl) {
+            currentShareUrl = data.shareUrl;
+            document.getElementById("btn-open-live").href = data.shareUrl;
+          }
+          populateForm();
+          return;
+        }
+      } catch {}
+      populateForm();
+    }
+
+    async function saveInvitation(copyAfter) {
+      syncFromForm();
+      if (!isLoggedIn) {
+        openLoginModal();
+        showToast("저장 및 고유 링크 발급은 로그인 후 이용하실 수 있습니다.");
+        return;
+      }
+      const slug = document.getElementById("ed-slug").value.trim();
+      const btn = document.getElementById(copyAfter ? "btn-save-copy" : "btn-save");
+      btn.disabled = true;
+      try {
+        const res = await fetch("/api/invitations/me", {
+          method: "PUT",
+          credentials: "same-origin",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ slug, config: cfg })
+        });
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok) {
+          if (data.error === "slug_taken") showToast("이미 사용 중인 주소입니다. 다른 영문 주소를 입력해 주세요.");
+          else if (data.error === "invalid_slug") showToast("주소는 영문 소문자·숫자·하이픈 3~40자로 입력해 주세요.");
+          else showToast("저장에 실패했습니다. 잠시 후 다시 시도해 주세요.");
+          return;
+        }
+        if (data.slug) document.getElementById("ed-slug").value = data.slug;
+        if (data.shareUrl) {
+          currentShareUrl = data.shareUrl;
+          document.getElementById("btn-open-live").href = data.shareUrl;
+        }
+        if (copyAfter) {
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(currentShareUrl).catch(() => {});
+          }
+          showToast("저장 완료! 고유 청첩장 링크가 복사되었습니다.");
+        } else {
+          showToast("청첩장 설정이 안전하게 저장되었습니다.");
+        }
+      } catch {
+        showToast("네트워크 오류로 저장하지 못했습니다.");
+      } finally {
+        btn.disabled = false;
+      }
+    }
+
+    document.addEventListener("DOMContentLoaded", () => {
+      try {
+        const items = JSON.parse(localStorage.getItem("pledio_studio_bag_v1") || "[]").filter(x => x.id !== "draft-royal-1");
+        const el = document.getElementById("studio-bag-count");
+        if (el) el.textContent = String(items.length);
+      } catch {}
+      loadMyInvitation();
+    });
+  </script>
+  <script src="./pledio-auth.js?v=5" defer></script>
+</body>
+</html>

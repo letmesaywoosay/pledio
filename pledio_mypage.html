@@ -130,6 +130,7 @@
         <button type="button" onclick="showMyTab('bag')" data-t="bag" class="my-tab px-5 py-2.5 text-xs font-bold bg-neutral-950 text-white cursor-pointer">01 · 내 작업물 &amp; 통합 장바구니</button>
         <button type="button" onclick="showMyTab('rsvp')" data-t="rsvp" class="my-tab px-5 py-2.5 text-xs font-bold bg-white border border-neutral-300 text-neutral-800 cursor-pointer hover:border-neutral-950">02 · 모바일 청첩장 RSVP 대시보드</button>
         <button type="button" onclick="showMyTab('archive')" data-t="archive" class="my-tab px-5 py-2.5 text-xs font-bold bg-white border border-neutral-300 text-neutral-800 cursor-pointer hover:border-neutral-950">03 · NFC 커플 영구 앨범</button>
+        <a href="./pledio_invitation_editor.html" class="px-5 py-2.5 text-xs font-bold bg-[#FAF7F2] border border-[#8C6A3A]/50 text-[#8C6A3A] hover:bg-neutral-950 hover:text-white transition">✦ 내 청첩장 편집기 →</a>
       </div>
     </div>
   </section>
@@ -176,6 +177,7 @@
           <h2 class="font-serif-lux text-2xl sm:text-3xl font-bold mt-1">모바일 청첩장 참석 집계 대시보드</h2>
         </div>
         <div class="flex flex-wrap gap-2">
+          <a href="./pledio_invitation_editor.html" class="px-4 py-2.5 border border-[#8C6A3A] text-[#8C6A3A] text-xs font-bold hover:bg-[#8C6A3A] hover:text-white transition">내 청첩장 편집기</a>
           <button type="button" onclick="loadRsvpDashboard(true)" class="px-4 py-2.5 border border-neutral-300 text-xs font-bold hover:border-neutral-950 cursor-pointer">새로고침</button>
           <button type="button" id="rsvp-copy-guest-btn" onclick="copyRsvpLink('guest')" class="px-4 py-2.5 border border-neutral-300 text-xs font-bold hover:border-neutral-950 cursor-pointer">청첩장 링크 복사</button>
           <button type="button" id="rsvp-copy-family-btn" onclick="copyRsvpLink('family')" class="hidden px-4 py-2.5 border border-neutral-300 text-xs font-bold hover:border-neutral-950 cursor-pointer">가족 공유 링크 복사</button>

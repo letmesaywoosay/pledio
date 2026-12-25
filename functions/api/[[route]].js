@@ -38,6 +38,18 @@ const CREATE_RSVP_RESPONSES = `CREATE TABLE IF NOT EXISTS rsvp_responses (
 const CREATE_RSVP_RESPONSES_IDX = `CREATE INDEX IF NOT EXISTS idx_rsvp_inv_created
   ON rsvp_responses(invitation_id, created_at DESC)`;
 
+const CREATE_INVITATIONS = `CREATE TABLE IF NOT EXISTS invitations (
+  id TEXT PRIMARY KEY,
+  slug TEXT NOT NULL UNIQUE,
+  owner_user_id TEXT NOT NULL UNIQUE,
+  config_json TEXT NOT NULL,
+  created_at TEXT NOT NULL,
+  updated_at TEXT NOT NULL
+)`;
+
+const CREATE_INVITATIONS_SLUG_IDX = `CREATE INDEX IF NOT EXISTS idx_invitations_slug
+  ON invitations(slug)`;
+
 const MAX_RSVP_PER_INV_HOUR = 60;
 const MAX_RSVP_TOTAL_HOUR = 400;
 
@@ -45,8 +57,325 @@ async function ensureRsvpTables(db) {
   await db.batch([
     db.prepare(CREATE_RSVP_INVITATIONS),
     db.prepare(CREATE_RSVP_RESPONSES),
-    db.prepare(CREATE_RSVP_RESPONSES_IDX)
+    db.prepare(CREATE_RSVP_RESPONSES_IDX),
+    db.prepare(CREATE_INVITATIONS),
+    db.prepare(CREATE_INVITATIONS_SLUG_IDX)
   ]);
+}
+
+const DEFAULT_INVITATION_CONFIG = {
+  basic: {
+    brideKo: "서연",
+    groomKo: "지훈",
+    brideEn: "Seoyeon",
+    groomEn: "Jihoon",
+    weddingDate: "2027-05-22T17:00",
+    rsvpDeadline: "2027-04-30",
+    greetingQuote: "서로 다른 두 계절이 만나\n오월의 빛 속에서 하나의 이름으로 피어납니다.",
+    greetingBody: "가장 찬란한 계절, 두 사람이 평생을 약속하는 자리에\n소중한 분들을 정중히 모시고자 합니다.\n따뜻한 축복으로 자리를 빛내주시면 감사하겠습니다.",
+    parents: {
+      brideFather: "김현수",
+      brideMother: "박은정",
+      brideFatherPhone: "010-1234-5678",
+      brideRole: "장녀",
+      groomFather: "이정민",
+      groomMother: "최수진",
+      groomFatherPhone: "010-9876-5432",
+      groomRole: "장남"
+    },
+    accounts: {
+      bride: [
+        { label: "신부 김서연", bank: "우리은행", number: "1002-123-456789", holder: "김서연" },
+        { label: "혼주 김현수", bank: "국민은행", number: "010-1234-5678-01", holder: "김현수" }
+      ],
+      groom: [
+        { label: "신랑 이지훈", bank: "신한은행", number: "110-987-654321", holder: "이지훈" },
+        { label: "혼주 이정민", bank: "하나은행", number: "220-555-888999", holder: "이정민" }
+      ]
+    },
+    bilingual: true
+  },
+  venue: {
+    nameKo: "더 글래스 컨서버토리",
+    nameEn: "The Glass Conservatory",
+    hallName: "글래스 하우스 홀",
+    address: "서울특별시 성북구 성북로 128",
+    naverMapUrl: "https://map.naver.com/p/search/%EC%84%9C%EC%9A%B8%ED%8A%B9%EB%B3%84%EC%8B%9C%20%EC%84%B1%EB%B6%81%EA%B5%AC%20%EC%84%B1%EB%B6%81%EB%A1%9C%20128",
+    kakaoMapUrl: "https://map.kakao.com/link/search/%EC%84%9C%EC%9A%B8%ED%8A%B9%EB%B3%84%EC%8B%9C%20%EC%84%B1%EB%B6%81%EA%B5%AC%20%EC%84%B1%EB%B6%81%EB%A1%9C%20128",
+    timeline: [
+      { time: "17:00", title: "글래스 하우스 본식 · Ceremony" },
+      { time: "17:45", title: "샴페인 리셉션 · Champagne Aperitivo" },
+      { time: "18:30", title: "캔들라이트 코스 디너 · Tasting Dinner" }
+    ],
+    dressCodeLabel: "DRESS CODE · GARDEN FORMAL",
+    dressSwatches: ["#F5EFE6", "#D4C1A8", "#9AA389", "#4A5240", "#1C1C1B"],
+    subwayInfo: "4호선 한성대입구역 6번 출구 전용 셔틀 10분 간격",
+    parkingInfo: "본관 정문 무료 발렛 파킹 및 지하 주차 3시간 지원",
+    shuttleInfo: "예식 1시간 전부터 10분 간격 순환 운행"
+  },
+  rsvp: {
+    enabled: true,
+    showSide: true,
+    allowCompanions: true,
+    maxCompanions: 4,
+    showMeal: true,
+    mealOptions: ["이탈리안 양식 코스", "프리미엄 한식 코스", "비건 / 알레르기 맞춤", "식사 안 함"],
+    showAllergy: true,
+    showShuttle: true,
+    showMessage: true
+  }
+};
+
+function cleanStr(val, max, fallback = "") {
+  if (typeof val !== "string") return fallback;
+  return val.trim().slice(0, max);
+}
+
+function cleanUrl(val, fallback = "") {
+  const s = cleanStr(val, 400, fallback);
+  if (!s) return "";
+  if (/^https?:\/\//i.test(s)) return s;
+  return fallback;
+}
+
+function cleanHex(val) {
+  if (typeof val !== "string") return null;
+  const s = val.trim();
+  return /^#[0-9a-fA-F]{6}$/.test(s) ? s.toUpperCase() : null;
+}
+
+function sanitizeSlug(raw) {
+  if (typeof raw !== "string") return null;
+  const s = raw.trim().toLowerCase().replace(/[^a-z0-9_-]/g, "");
+  if (s.length < 3 || s.length > 40) return null;
+  if (s === "demo" || s === "me" || s === "public" || s === "api") return null;
+  return s;
+}
+
+function sanitizeInvitationConfig(input) {
+  const src = input && typeof input === "object" ? input : {};
+  const b = src.basic && typeof src.basic === "object" ? src.basic : {};
+  const p = b.parents && typeof b.parents === "object" ? b.parents : {};
+  const acc = b.accounts && typeof b.accounts === "object" ? b.accounts : {};
+  const v = src.venue && typeof src.venue === "object" ? src.venue : {};
+  const r = src.rsvp && typeof src.rsvp === "object" ? src.rsvp : {};
+  const def = DEFAULT_INVITATION_CONFIG;
+
+  const cleanAccList = (list, fallbackList) => {
+    if (!Array.isArray(list)) return fallbackList;
+    return list.slice(0, 6).map(item => ({
+      label: cleanStr(item?.label, 40),
+      bank: cleanStr(item?.bank, 30),
+      number: cleanStr(item?.number, 50),
+      holder: cleanStr(item?.holder, 30)
+    })).filter(x => x.bank || x.number || x.holder);
+  };
+
+  const cleanTimeline = Array.isArray(v.timeline)
+    ? v.timeline.slice(0, 8).map(item => ({
+        time: cleanStr(item?.time, 20),
+        title: cleanStr(item?.title, 100)
+      })).filter(x => x.time || x.title)
+    : def.venue.timeline;
+
+  const cleanSwatches = Array.isArray(v.dressSwatches)
+    ? v.dressSwatches.slice(0, 6).map(cleanHex).filter(Boolean)
+    : def.venue.dressSwatches;
+
+  const cleanMeals = Array.isArray(r.mealOptions)
+    ? r.mealOptions.slice(0, 8).map(x => cleanStr(x, 60)).filter(Boolean)
+    : def.rsvp.mealOptions;
+
+  const maxCompNum = Number(r.maxCompanions);
+
+  return {
+    basic: {
+      brideKo: cleanStr(b.brideKo, 30, def.basic.brideKo) || def.basic.brideKo,
+      groomKo: cleanStr(b.groomKo, 30, def.basic.groomKo) || def.basic.groomKo,
+      brideEn: cleanStr(b.brideEn, 40, def.basic.brideEn),
+      groomEn: cleanStr(b.groomEn, 40, def.basic.groomEn),
+      weddingDate: /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}/.test(String(b.weddingDate || ""))
+        ? String(b.weddingDate).slice(0, 16)
+        : def.basic.weddingDate,
+      rsvpDeadline: /^\d{4}-\d{2}-\d{2}$/.test(String(b.rsvpDeadline || ""))
+        ? String(b.rsvpDeadline)
+        : def.basic.rsvpDeadline,
+      greetingQuote: cleanStr(b.greetingQuote, 300, def.basic.greetingQuote),
+      greetingBody: cleanStr(b.greetingBody, 800, def.basic.greetingBody),
+      parents: {
+        brideFather: cleanStr(p.brideFather, 30, def.basic.parents.brideFather),
+        brideMother: cleanStr(p.brideMother, 30, def.basic.parents.brideMother),
+        brideFatherPhone: cleanStr(p.brideFatherPhone, 30, def.basic.parents.brideFatherPhone),
+        brideRole: cleanStr(p.brideRole, 20, def.basic.parents.brideRole),
+        groomFather: cleanStr(p.groomFather, 30, def.basic.parents.groomFather),
+        groomMother: cleanStr(p.groomMother, 30, def.basic.parents.groomMother),
+        groomFatherPhone: cleanStr(p.groomFatherPhone, 30, def.basic.parents.groomFatherPhone),
+        groomRole: cleanStr(p.groomRole, 20, def.basic.parents.groomRole)
+      },
+      accounts: {
+        bride: cleanAccList(acc.bride, def.basic.accounts.bride),
+        groom: cleanAccList(acc.groom, def.basic.accounts.groom)
+      },
+      bilingual: b.bilingual !== false
+    },
+    venue: {
+      nameKo: cleanStr(v.nameKo, 80, def.venue.nameKo) || def.venue.nameKo,
+      nameEn: cleanStr(v.nameEn, 100, def.venue.nameEn),
+      hallName: cleanStr(v.hallName, 80, def.venue.hallName),
+      address: cleanStr(v.address, 200, def.venue.address),
+      naverMapUrl: cleanUrl(v.naverMapUrl, def.venue.naverMapUrl),
+      kakaoMapUrl: cleanUrl(v.kakaoMapUrl, def.venue.kakaoMapUrl),
+      timeline: cleanTimeline.length ? cleanTimeline : def.venue.timeline,
+      dressCodeLabel: cleanStr(v.dressCodeLabel, 100, def.venue.dressCodeLabel),
+      dressSwatches: cleanSwatches.length ? cleanSwatches : def.venue.dressSwatches,
+      subwayInfo: cleanStr(v.subwayInfo, 200, def.venue.subwayInfo),
+      parkingInfo: cleanStr(v.parkingInfo, 200, def.venue.parkingInfo),
+      shuttleInfo: cleanStr(v.shuttleInfo, 200, def.venue.shuttleInfo)
+    },
+    rsvp: {
+      enabled: r.enabled !== false,
+      showSide: r.showSide !== false,
+      allowCompanions: r.allowCompanions !== false,
+      maxCompanions: Number.isFinite(maxCompNum) ? Math.max(1, Math.min(10, Math.round(maxCompNum))) : 4,
+      showMeal: r.showMeal !== false,
+      mealOptions: cleanMeals.length ? cleanMeals : def.rsvp.mealOptions,
+      showAllergy: r.showAllergy !== false,
+      showShuttle: r.showShuttle !== false,
+      showMessage: r.showMessage !== false
+    }
+  };
+}
+
+async function resolveCanonicalInvitationId(db, rawIdOrSlug) {
+  if (!rawIdOrSlug || rawIdOrSlug === "demo") return "demo";
+  const row = await db.prepare(
+    "SELECT id FROM invitations WHERE slug = ?1 OR id = ?1"
+  ).bind(rawIdOrSlug).first();
+  return row ? row.id : rawIdOrSlug;
+}
+
+async function getMyInvitation(env, origin, sess) {
+  if (!sess) return Response.json({ error: "unauthorized" }, { status: 401 });
+  if (!env.DB) return Response.json({ error: "unavailable" }, { status: 503 });
+
+  try {
+    const rsvpInv = await getOrCreateInvitation(env.DB, sess.sub, sess.name || "");
+    const row = await env.DB.prepare(
+      "SELECT id, slug, config_json, updated_at FROM invitations WHERE owner_user_id = ?1"
+    ).bind(sess.sub).first();
+
+    let config = DEFAULT_INVITATION_CONFIG;
+    if (row && row.config_json) {
+      try { config = sanitizeInvitationConfig(JSON.parse(row.config_json)); } catch {}
+    }
+    const slug = row ? row.slug : rsvpInv.id;
+    const shareUrl = `${origin}/i/${encodeURIComponent(slug)}`;
+    const directUrl = `${origin}/pledio_invitation_demo.html?id=${encodeURIComponent(slug)}`;
+    const familyUrl = `${origin}/pledio_mypage.html?inv=${encodeURIComponent(rsvpInv.id)}&token=${encodeURIComponent(rsvpInv.share_token)}#rsvp`;
+
+    return Response.json({
+      ok: true,
+      exists: Boolean(row),
+      invitationId: rsvpInv.id,
+      slug,
+      shareUrl,
+      directUrl,
+      familyUrl,
+      updatedAt: row ? row.updated_at : null,
+      config
+    });
+  } catch (err) {
+    console.error(JSON.stringify({ event: "invitation_get_error", message: String(err) }));
+    return Response.json({ error: "load_failed" }, { status: 500 });
+  }
+}
+
+async function saveMyInvitation(request, env, origin, sess) {
+  if (request.headers.get("Origin") !== origin) return Response.json({ error: "forbidden" }, { status: 403 });
+  if (!sess) return Response.json({ error: "unauthorized" }, { status: 401 });
+  if (!env.DB) return Response.json({ error: "unavailable" }, { status: 503 });
+
+  const text = await request.text();
+  if (text.length > 60000) return Response.json({ error: "payload_too_large" }, { status: 413 });
+  let body;
+  try { body = JSON.parse(text); } catch { body = null; }
+  if (!body || typeof body !== "object") return Response.json({ error: "invalid_json" }, { status: 400 });
+
+  try {
+    const rsvpInv = await getOrCreateInvitation(env.DB, sess.sub, sess.name || "");
+    const config = sanitizeInvitationConfig(body.config || body);
+    const requestedSlug = typeof body.slug === "string" && body.slug.trim() ? sanitizeSlug(body.slug) : rsvpInv.id;
+    if (!requestedSlug) {
+      return Response.json({ error: "invalid_slug" }, { status: 400 });
+    }
+
+    const conflict = await env.DB.prepare(
+      "SELECT owner_user_id FROM invitations WHERE slug = ?1 AND owner_user_id != ?2"
+    ).bind(requestedSlug, sess.sub).first();
+    if (conflict) {
+      return Response.json({ error: "slug_taken" }, { status: 409 });
+    }
+
+    const now = new Date().toISOString();
+    const coupleTitle = `${config.basic.brideKo} & ${config.basic.groomKo}`;
+    await env.DB.batch([
+      env.DB.prepare(`
+        INSERT INTO invitations (id, slug, owner_user_id, config_json, created_at, updated_at)
+        VALUES (?1, ?2, ?3, ?4, ?5, ?5)
+        ON CONFLICT(owner_user_id) DO UPDATE SET
+          slug = ?2,
+          config_json = ?4,
+          updated_at = ?5
+      `).bind(rsvpInv.id, requestedSlug, sess.sub, JSON.stringify(config), now),
+      env.DB.prepare("UPDATE rsvp_invitations SET couple_title = ?1 WHERE owner_user_id = ?2")
+        .bind(coupleTitle, sess.sub)
+    ]);
+
+    return Response.json({
+      ok: true,
+      invitationId: rsvpInv.id,
+      slug: requestedSlug,
+      shareUrl: `${origin}/i/${encodeURIComponent(requestedSlug)}`,
+      directUrl: `${origin}/pledio_invitation_demo.html?id=${encodeURIComponent(requestedSlug)}`,
+      familyUrl: `${origin}/pledio_mypage.html?inv=${encodeURIComponent(rsvpInv.id)}&token=${encodeURIComponent(rsvpInv.share_token)}#rsvp`,
+      updatedAt: now,
+      config
+    });
+  } catch (err) {
+    console.error(JSON.stringify({ event: "invitation_save_error", message: String(err) }));
+    return Response.json({ error: "save_failed" }, { status: 500 });
+  }
+}
+
+async function getPublicInvitation(request, env) {
+  if (!env.DB) return Response.json({ error: "unavailable" }, { status: 503 });
+  const url = new URL(request.url);
+  const idOrSlug = (url.searchParams.get("id") || url.searchParams.get("inv") || "").trim();
+  if (!idOrSlug || idOrSlug === "demo") {
+    return Response.json({ ok: true, isDemo: true, invitationId: "demo", slug: "demo", config: null });
+  }
+  try {
+    await ensureRsvpTables(env.DB);
+    const row = await env.DB.prepare(
+      "SELECT id, slug, config_json, updated_at FROM invitations WHERE slug = ?1 OR id = ?1"
+    ).bind(idOrSlug).first();
+    if (!row) {
+      return Response.json({ ok: true, isDemo: true, notFound: true, invitationId: idOrSlug, slug: idOrSlug, config: null });
+    }
+    let config = DEFAULT_INVITATION_CONFIG;
+    try { config = sanitizeInvitationConfig(JSON.parse(row.config_json)); } catch {}
+    return Response.json({
+      ok: true,
+      isDemo: false,
+      invitationId: row.id,
+      slug: row.slug,
+      updatedAt: row.updated_at,
+      config
+    });
+  } catch (err) {
+    console.error(JSON.stringify({ event: "invitation_public_error", message: String(err) }));
+    return Response.json({ error: "load_failed" }, { status: 500 });
+  }
 }
 
 function normalizeInvitationId(raw) {
@@ -170,11 +499,12 @@ async function submitRsvp(request, env, origin) {
 
   try {
     await ensureRsvpTables(env.DB);
+    const canonicalInvitationId = await resolveCanonicalInvitationId(env.DB, invitationId);
 
     const hourAgo = new Date(Date.now() - 3600 * 1000).toISOString();
     const recent = await env.DB.prepare(
       "SELECT COUNT(*) AS total, COALESCE(SUM(invitation_id = ?1), 0) AS mine FROM rsvp_responses WHERE created_at > ?2"
-    ).bind(invitationId, hourAgo).first();
+    ).bind(canonicalInvitationId, hourAgo).first();
 
     if (recent && (recent.mine >= MAX_RSVP_PER_INV_HOUR || recent.total >= MAX_RSVP_TOTAL_HOUR)) {
       return Response.json({ error: "too_many" }, { status: 429 });
@@ -185,12 +515,12 @@ async function submitRsvp(request, env, origin) {
       `INSERT INTO rsvp_responses
         (invitation_id, created_at, side, guest_name, attending, party_size, meal, bus, message)
        VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9)`
-    ).bind(invitationId, now, side, guestName, attending ? 1 : 0, partySize, meal, bus, message).run();
+    ).bind(canonicalInvitationId, now, side, guestName, attending ? 1 : 0, partySize, meal, bus, message).run();
 
     return Response.json({
       ok: true,
       id: res?.meta?.last_row_id || null,
-      invitationId,
+      invitationId: canonicalInvitationId,
       createdAt: now
     }, { status: 201 });
   } catch (err) {
@@ -264,9 +594,17 @@ async function listRsvp(request, env, origin, sess) {
       message: r.message || ""
     }));
 
+    let customSlug = null;
+    if (invitationId !== "demo") {
+      const cust = await env.DB.prepare("SELECT slug FROM invitations WHERE id = ?1").bind(invitationId).first();
+      if (cust && cust.slug) customSlug = cust.slug;
+    }
+
     const guestUrl = invitationId === "demo"
       ? `${origin}/pledio_invitation_demo.html`
-      : `${origin}/pledio_invitation_demo.html?inv=${encodeURIComponent(invitationId)}`;
+      : (customSlug
+          ? `${origin}/i/${encodeURIComponent(customSlug)}`
+          : `${origin}/pledio_invitation_demo.html?id=${encodeURIComponent(invitationId)}`);
     const familyUrl = shareToken
       ? `${origin}/pledio_mypage.html?inv=${encodeURIComponent(invitationId)}&token=${encodeURIComponent(shareToken)}#rsvp`
       : null;
@@ -325,7 +663,9 @@ async function deleteRsvp(request, env, origin, sess, idStr) {
 function unlinkRsvp(db, userId) {
   return [
     db.prepare(CREATE_RSVP_INVITATIONS),
-    db.prepare("DELETE FROM rsvp_invitations WHERE owner_user_id = ?1").bind(userId)
+    db.prepare(CREATE_INVITATIONS),
+    db.prepare("DELETE FROM rsvp_invitations WHERE owner_user_id = ?1").bind(userId),
+    db.prepare("DELETE FROM invitations WHERE owner_user_id = ?1").bind(userId)
   ];
 }
 
@@ -847,6 +1187,19 @@ export async function onRequest(context) {
   if (rsvpDel && method === "DELETE") {
     const sess = await verifyToken(cookies[SESSION_COOKIE], secret);
     return deleteRsvp(request, env, origin, sess, rsvpDel[1]);
+  }
+
+  // 11. Custom Mobile Invitation Builder (D1)
+  if (path === "/api/invitations/me" && method === "GET") {
+    const sess = await verifyToken(cookies[SESSION_COOKIE], secret);
+    return getMyInvitation(env, origin, sess);
+  }
+  if ((path === "/api/invitations/me" || path === "/api/invitations") && (method === "PUT" || method === "POST")) {
+    const sess = await verifyToken(cookies[SESSION_COOKIE], secret);
+    return saveMyInvitation(request, env, origin, sess);
+  }
+  if (path === "/api/invitations/public" && method === "GET") {
+    return getPublicInvitation(request, env);
   }
 
   return Response.json({ error: "not_found", path }, { status: 404 });

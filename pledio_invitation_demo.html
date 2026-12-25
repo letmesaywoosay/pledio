@@ -1868,7 +1868,7 @@
               <input type="text" id="rsvpWebsite" tabindex="-1" autocomplete="off" hidden aria-hidden="true" />
               <input type="text" id="guestName" class="underline-input" maxlength="50" placeholder="성함 / Full name" data-i18n-placeholder="phName" required />
 
-              <div class="inline-row">
+              <div class="inline-row" id="rsvpSideRow">
                 <span data-i18n="labelSide">하객 구분</span>
                 <div class="radio-pair">
                   <label class="radio-opt"><input type="radio" name="guestSide" value="groom" checked /><span class="radio-dot"></span><span data-i18n="optGroom">신랑측</span></label>
@@ -1885,21 +1885,34 @@
               </div>
 
               <div id="attendExtras" style="display:flex;flex-direction:column;gap:14px">
-                <select id="guestCount" class="underline-input">
-                  <option value="1" data-i18n="g1">본인 1명 참석</option>
-                  <option value="2" data-i18n="g2">동반 포함 2명</option>
-                  <option value="3" data-i18n="g3">동반 포함 3명</option>
-                  <option value="4" data-i18n="g4">동반 포함 4명 이상</option>
-                </select>
-                <select id="mealChoice" class="underline-input">
-                  <option value="western" data-i18n="m1">식사: 이탈리안 양식 코스</option>
-                  <option value="korean" data-i18n="m2">식사: 프리미엄 한식 코스</option>
-                  <option value="vegan" data-i18n="m3">식사: 비건 / 알레르기 맞춤</option>
-                  <option value="none" data-i18n="m4">식사 안 함</option>
-                </select>
+                <div id="rsvpCountWrap">
+                  <select id="guestCount" class="underline-input">
+                    <option value="1" data-i18n="g1">본인 1명 참석</option>
+                    <option value="2" data-i18n="g2">동반 포함 2명</option>
+                    <option value="3" data-i18n="g3">동반 포함 3명</option>
+                    <option value="4" data-i18n="g4">동반 포함 4명 이상</option>
+                  </select>
+                </div>
+                <div id="rsvpMealWrap">
+                  <select id="mealChoice" class="underline-input">
+                    <option value="이탈리안 양식 코스" data-i18n="m1">식사: 이탈리안 양식 코스</option>
+                    <option value="프리미엄 한식 코스" data-i18n="m2">식사: 프리미엄 한식 코스</option>
+                    <option value="비건 / 알레르기 맞춤" data-i18n="m3">식사: 비건 / 알레르기 맞춤</option>
+                    <option value="식사 안 함" data-i18n="m4">식사 안 함</option>
+                  </select>
+                </div>
+                <div id="rsvpAllergyWrap" hidden>
+                  <input type="text" id="guestAllergy" class="underline-input" maxlength="120" placeholder="알레르기 또는 식사 특이사항 (선택)" data-i18n-placeholder="phAllergy" />
+                </div>
+                <label class="inline-row" id="rsvpShuttleWrap" style="cursor:pointer" hidden>
+                  <span data-i18n="labelShuttle">셔틀 · 대절버스 탑승</span>
+                  <input type="checkbox" id="guestShuttle" style="accent-color:var(--gold-deep);width:16px;height:16px;cursor:pointer" />
+                </label>
               </div>
 
-              <input type="text" id="guestMsg" class="underline-input" maxlength="500" placeholder="축하 메시지 또는 요청사항" data-i18n-placeholder="phMsg" />
+              <div id="rsvpMsgWrap">
+                <input type="text" id="guestMsg" class="underline-input" maxlength="500" placeholder="축하 메시지 또는 요청사항" data-i18n-placeholder="phMsg" />
+              </div>
 
               <p class="form-err" id="rsvpErr" hidden></p>
 
@@ -1971,8 +1984,13 @@
       <dl class="modal-info">
         <div><dt data-i18n="infoSub">지하철</dt><dd data-i18n="infoSubVal">4호선 한성대입구역 6번 출구 전용 셔틀 10분 간격</dd></div>
         <div><dt data-i18n="infoPark">발렛</dt><dd data-i18n="infoParkVal">본관 정문 무료 발렛 파킹 및 지하 주차 3시간 지원</dd></div>
+        <div id="modalShuttleRow" hidden><dt data-i18n="infoShuttle">셔틀</dt><dd id="modalShuttleVal"></dd></div>
       </dl>
 
+      <div id="modalMapLinks" style="display:flex;gap:8px;margin-bottom:10px">
+        <a id="naverMapLink" href="https://map.naver.com/p/search/%EC%84%9C%EC%9A%B8%ED%8A%B9%EB%B3%84%EC%8B%9C%20%EC%84%B1%EB%B6%81%EA%B5%AC%20%EC%84%B1%EB%B6%81%EB%A1%9C%20128" target="_blank" rel="noopener" class="couture-btn couture-btn--outline" style="flex:1;text-align:center;text-decoration:none;padding:10px 8px;font-size:12px">네이버 지도</a>
+        <a id="kakaoMapLink" href="https://map.kakao.com/link/search/%EC%84%9C%EC%9A%B8%ED%8A%B9%EB%B3%84%EC%8B%9C%20%EC%84%B1%EB%B6%81%EA%B5%AC%20%EC%84%B1%EB%B6%81%EB%A1%9C%20128" target="_blank" rel="noopener" class="couture-btn couture-btn--outline" style="flex:1;text-align:center;text-decoration:none;padding:10px 8px;font-size:12px">카카오맵</a>
+      </div>
       <button type="button" class="couture-btn" id="copyAddrBtn" data-i18n="copyAddrBtn">주소 복사하기</button>
     </div>
   </div>
@@ -1981,7 +1999,12 @@
 
   <script>
     (() => {
-      const WEDDING_DATE = new Date("2027-05-22T17:00:00+09:00");
+      let WEDDING_DATE = new Date("2027-05-22T17:00:00+09:00");
+      let activeInvitationId = new URLSearchParams(window.location.search).get("id")
+        || new URLSearchParams(window.location.search).get("inv")
+        || "demo";
+      let activeConfig = null;
+      const isPreviewMode = new URLSearchParams(window.location.search).get("preview") === "1";
       const COPY = {
         ko: {
           portraitHeading: "Our Moments",
@@ -2012,6 +2035,7 @@
           labelAttend: "참석 여부", optYes: "참석", optNo: "불참",
           g1: "본인 1명 참석", g2: "동반 포함 2명", g3: "동반 포함 3명", g4: "동반 포함 4명 이상",
           m1: "식사: 이탈리안 양식 코스", m2: "식사: 프리미엄 한식 코스", m3: "식사: 비건 / 알레르기 맞춤", m4: "식사 안 함",
+          phAllergy: "알레르기 또는 식사 특이사항 (선택)", labelShuttle: "셔틀 · 대절버스 탑승", infoShuttle: "셔틀",
           phMsg: "축하 메시지 또는 요청사항", sendBtn: "답장 전달하기", sendingBtn: "전달 중...",
           doneTitle: "정성스러운 답장 감사합니다", editBtn: "응답 수정하기",
           footerQuote: "우리의 가장 찬란한 오월, 함께해 주셔서 감사합니다",
@@ -2053,6 +2077,7 @@
           labelAttend: "Will you attend?", optYes: "Joyfully Accepts", optNo: "Declines",
           g1: "1 Guest", g2: "2 Guests", g3: "3 Guests", g4: "4+ Guests",
           m1: "Course: Italian Tasting Menu", m2: "Course: Royal Korean Menu", m3: "Course: Plant-Based / Dietary", m4: "No meal",
+          phAllergy: "Allergies or dietary notes (optional)", labelShuttle: "Shuttle bus boarding", infoShuttle: "Shuttle",
           phMsg: "Warm wishes or dietary notes", sendBtn: "Send RSVP", sendingBtn: "Sending...",
           doneTitle: "Thank you for your reply", editBtn: "Update response",
           footerQuote: "We cannot wait to celebrate our golden May with you",
@@ -2266,16 +2291,23 @@
       modal.addEventListener("click", (e) => { if (e.target === modal) modal.hidden = true; });
 
       document.getElementById("downloadIcsBtn").addEventListener("click", () => {
+        const dtStart = new Date(WEDDING_DATE.getTime());
+        const dtEnd = new Date(WEDDING_DATE.getTime() + 3.5 * 3600 * 1000);
+        const fmtIcs = (d) => d.toISOString().replace(/[-:]/g, "").slice(0, 15) + "Z";
+        const bEn = activeConfig?.basic?.brideEn || activeConfig?.basic?.brideKo || "Seoyeon";
+        const gEn = activeConfig?.basic?.groomEn || activeConfig?.basic?.groomKo || "Jihoon";
+        const vName = activeConfig?.venue?.nameKo || "The Glass Conservatory";
+        const vAddr = activeConfig?.venue?.address || "128 Seongbuk-ro, Seoul";
         const ics = [
           "BEGIN:VCALENDAR", "VERSION:2.0", "BEGIN:VEVENT",
-          "DTSTART:20270522T080000Z", "DTEND:20270522T113000Z",
-          "SUMMARY:Seoyeon & Jihoon Wedding",
-          "LOCATION:The Glass Conservatory, 128 Seongbuk-ro, Seoul",
+          `DTSTART:${fmtIcs(dtStart)}`, `DTEND:${fmtIcs(dtEnd)}`,
+          `SUMMARY:${bEn} & ${gEn} Wedding`,
+          `LOCATION:${vName}, ${vAddr}`,
           "END:VEVENT", "END:VCALENDAR"
         ].join("\r\n");
         const a = document.createElement("a");
         a.href = URL.createObjectURL(new Blob([ics], { type: "text/calendar" }));
-        a.download = "seoyeon-jihoon-wedding.ics";
+        a.download = "pledio-wedding.ics";
         a.click();
         showToast(COPY[lang].toastIcs);
       });
@@ -2296,20 +2328,37 @@
         if (!name) { err.textContent = COPY[lang].errName; err.hidden = false; return; }
         err.hidden = true;
 
+        const sideRow = document.getElementById("rsvpSideRow");
         const sideEl = rsvpForm.querySelector('input[name="guestSide"]:checked');
-        const side = sideEl ? sideEl.value : "groom";
+        const side = (!sideRow || !sideRow.hidden) && sideEl ? sideEl.value : "groom";
         const att = rsvpForm.querySelector('input[name="attendance"]:checked').value;
         const attending = att === "yes";
-        const cnt = Number(document.getElementById("guestCount").value) || 1;
-        const mealVal = document.getElementById("mealChoice").value;
-        const meal = attending && mealVal !== "none";
-        const rawMsg = document.getElementById("guestMsg").value.trim();
-        const mealTagMap = { western: "양식 코스", korean: "한식 코스", vegan: "비건/알레르기" };
-        const message = attending && mealTagMap[mealVal]
-          ? (rawMsg ? `[${mealTagMap[mealVal]}] ${rawMsg}` : `[${mealTagMap[mealVal]}]`)
-          : rawMsg;
+        const countWrap = document.getElementById("rsvpCountWrap");
+        const cnt = (countWrap && !countWrap.hidden) ? (Number(document.getElementById("guestCount").value) || 1) : 1;
+        const mealWrap = document.getElementById("rsvpMealWrap");
+        const mealVal = (mealWrap && !mealWrap.hidden) ? document.getElementById("mealChoice").value : "";
+        const meal = attending && mealVal !== "" && !mealVal.includes("안 함") && mealVal !== "none";
+        const shuttleWrap = document.getElementById("rsvpShuttleWrap");
+        const bus = attending && Boolean(shuttleWrap && !shuttleWrap.hidden && document.getElementById("guestShuttle").checked);
+        const allergyWrap = document.getElementById("rsvpAllergyWrap");
+        const allergy = attending && allergyWrap && !allergyWrap.hidden ? document.getElementById("guestAllergy").value.trim() : "";
+        const msgWrap = document.getElementById("rsvpMsgWrap");
+        const rawMsg = msgWrap && !msgWrap.hidden ? document.getElementById("guestMsg").value.trim() : "";
+        const parts = [];
+        if (attending && meal && mealVal) parts.push(`[${mealVal}]`);
+        if (allergy) parts.push(`[특이사항: ${allergy}]`);
+        if (rawMsg) parts.push(rawMsg);
+        const message = parts.join(" ");
         const website = (document.getElementById("rsvpWebsite") || {}).value || "";
-        const invitationId = new URLSearchParams(window.location.search).get("inv") || "demo";
+        const invitationId = activeInvitationId || "demo";
+
+        if (isPreviewMode) {
+          document.getElementById("rsvpSummary").textContent = attending ? COPY[lang].sumYes(name, cnt) : COPY[lang].sumNo(name);
+          rsvpForm.hidden = true;
+          rsvpDone.hidden = false;
+          showToast(COPY[lang].toastRsvp);
+          return;
+        }
 
         rsvpSubmitBtn.disabled = true;
         rsvpSubmitBtn.textContent = COPY[lang].sendingBtn;
@@ -2325,7 +2374,7 @@
               attending,
               partySize: attending ? cnt : 0,
               meal,
-              bus: false,
+              bus,
               message,
               website
             })
@@ -2517,6 +2566,238 @@
         revealTargets.forEach((el) => ro.observe(el));
       } else {
         revealTargets.forEach((el) => el.classList.add("is-revealed"));
+      }
+
+      /* 12. Dynamic Custom Invitation Config (Public D1 + Live Editor Preview) */
+      function escHtml(s) {
+        return String(s == null ? "" : s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+      }
+      function nl2br(s) { return escHtml(s).replace(/\n/g, "<br />"); }
+
+      function formatDates(isoStr) {
+        const d = new Date((isoStr || "2027-05-22T17:00") + ":00+09:00");
+        if (Number.isNaN(d.getTime())) return null;
+        const yyyy = d.getFullYear(), mm = String(d.getMonth() + 1).padStart(2, "0"), dd = String(d.getDate()).padStart(2, "0");
+        const daysKo = ["일", "월", "화", "수", "목", "금", "토"];
+        const daysEn = ["SUN", "MON", "TUE", "WED", "THU", "FRI", "SAT"];
+        const monthsEn = ["JANUARY", "FEBRUARY", "MARCH", "APRIL", "MAY", "JUNE", "JULY", "AUGUST", "SEPTEMBER", "OCTOBER", "NOVEMBER", "DECEMBER"];
+        const monthsShort = ["JAN", "FEB", "MAR", "APR", "MAY", "JUN", "JUL", "AUG", "SEP", "OCT", "NOV", "DEC"];
+        const hr = d.getHours(), min = d.getMinutes();
+        const ampmKo = hr >= 12 ? "오후" : "오전";
+        const hr12 = hr % 12 || 12;
+        const ampmEn = hr >= 12 ? "PM" : "AM";
+        const minKo = min ? ` ${min}분` : "";
+        const minEn = String(min).padStart(2, "0");
+        return {
+          dateObj: d,
+          heroKo: `${yyyy} · ${mm} · ${dd} · ${daysEn[d.getDay()]} ${hr12}:${minEn} ${ampmEn}`,
+          heroEn: `${monthsEn[d.getMonth()]} ${d.getDate()}, ${yyyy} · ${daysEn[d.getDay()]} ${hr12}:${minEn} ${ampmEn}`,
+          venueKo: `${yyyy}년 ${d.getMonth() + 1}월 ${d.getDate()}일 ${daysKo[d.getDay()]}요일 ${ampmKo} ${hr12}시${minKo}`,
+          venueEn: `${monthsEn[d.getMonth()]} ${d.getDate()}, ${yyyy} · ${hr12}:${minEn} ${ampmEn}`,
+          footerEn: `${dd} ${monthsShort[d.getMonth()]} ${yyyy}`
+        };
+      }
+
+      function applyInvitationConfig(cfg) {
+        if (!cfg || typeof cfg !== "object") return;
+        activeConfig = cfg;
+        const b = cfg.basic || {};
+        const p = b.parents || {};
+        const v = cfg.venue || {};
+        const r = cfg.rsvp || {};
+        const dt = formatDates(b.weddingDate);
+        if (dt) { WEDDING_DATE = dt.dateObj; tick(); }
+
+        const brideKo = b.brideKo || "서연";
+        const groomKo = b.groomKo || "지훈";
+        const brideEn = b.brideEn || brideKo;
+        const groomEn = b.groomEn || groomKo;
+
+        COPY.ko.envNames = `${brideKo} & ${groomKo}`;
+        COPY.ko.brideName = brideKo;
+        COPY.ko.groomName = groomKo;
+        COPY.ko.coverTitle = `${escHtml(brideKo)} &amp; ${escHtml(groomKo)}<br />웨딩 화보`;
+        if (dt) COPY.ko.heroDate = dt.heroKo;
+        COPY.ko.heroVenue = `${(v.nameKo || v.nameEn || "")}${v.hallName ? " · " + v.hallName : ""}`;
+        if (b.greetingQuote) COPY.ko.greetingQuote = nl2br(b.greetingQuote);
+        if (b.greetingBody) COPY.ko.greetingBody = nl2br(b.greetingBody);
+        COPY.ko.parentsHtml =
+          `<p><strong>${escHtml(p.brideFather || "")} · ${escHtml(p.brideMother || "")}</strong>의 ${escHtml(p.brideRole || "장녀")} <strong>${escHtml(brideKo)}</strong></p>` +
+          `<p><strong>${escHtml(p.groomFather || "")} · ${escHtml(p.groomMother || "")}</strong>의 ${escHtml(p.groomRole || "장남")} <strong>${escHtml(groomKo)}</strong></p>`;
+
+        COPY.ko.venueHeading = v.nameKo || v.nameEn || "더 글래스 컨서버토리";
+        COPY.ko.venueName = v.hallName ? `${v.nameKo} · ${v.hallName}` : (v.nameKo || "");
+        COPY.ko.venueAddr = `${escHtml(v.address || "")}${dt ? "<br />" + escHtml(dt.venueKo) : ""}`;
+        COPY.ko.modalAddr = v.address || "";
+        COPY.ko.dressCodeLabel = v.dressCodeLabel || "DRESS CODE";
+        COPY.ko.infoSubVal = v.subwayInfo || "";
+        COPY.ko.infoParkVal = v.parkingInfo || "";
+        if (b.rsvpDeadline) {
+          const parts = b.rsvpDeadline.split("-");
+          if (parts.length === 3) {
+            COPY.ko.rsvpNote = `${parts[0]}년 ${Number(parts[1])}월 ${Number(parts[2])}일까지 참석 여부를 알려주세요.`;
+          }
+        }
+
+        COPY.en.envNames = `${brideEn} & ${groomEn}`;
+        COPY.en.brideName = brideEn;
+        COPY.en.groomName = groomEn;
+        COPY.en.coverTitle = `${escHtml(brideEn)} &amp; ${escHtml(groomEn)}<br />Bridal Folio`;
+        if (dt) COPY.en.heroDate = dt.heroEn;
+        COPY.en.heroVenue = (v.nameEn || v.nameKo || "").toUpperCase();
+        COPY.en.venueHeading = v.nameEn || v.nameKo || "";
+        COPY.en.venueName = v.nameEn || v.nameKo || "";
+        COPY.en.venueAddr = `${escHtml(v.address || "")}${dt ? "<br />" + escHtml(dt.venueEn) : ""}`;
+        COPY.en.modalAddr = v.address || "";
+        COPY.en.dressCodeLabel = v.dressCodeLabel || "DRESS CODE";
+
+        // Bilingual switcher visibility
+        const langSwitch = document.querySelector(".lang-switch");
+        if (langSwitch) {
+          langSwitch.hidden = b.bilingual === false;
+          if (b.bilingual === false && lang !== "ko") lang = "ko";
+        }
+
+        // Contact drawer
+        const cd = document.getElementById("contactDrawer");
+        if (cd) {
+          cd.innerHTML = `
+            <div class="contact-pill">
+              <span class="contact-pill__role" data-i18n="brideFatherRole">${escHtml(COPY[lang].brideFatherRole)}</span>
+              <span class="contact-pill__name">${escHtml(p.brideFather || "")}</span>
+              <a href="tel:${escHtml(p.brideFatherPhone || "")}" class="contact-pill__tel">${escHtml(p.brideFatherPhone || "")}</a>
+            </div>
+            <div class="contact-pill">
+              <span class="contact-pill__role" data-i18n="groomFatherRole">${escHtml(COPY[lang].groomFatherRole)}</span>
+              <span class="contact-pill__name">${escHtml(p.groomFather || "")}</span>
+              <a href="tel:${escHtml(p.groomFatherPhone || "")}" class="contact-pill__tel">${escHtml(p.groomFatherPhone || "")}</a>
+            </div>`;
+        }
+
+        // Timeline
+        const tlGrid = document.querySelector(".timeline-grid");
+        if (tlGrid && Array.isArray(v.timeline) && v.timeline.length) {
+          tlGrid.innerHTML = v.timeline.map((it) =>
+            `<div class="timeline-item"><span class="timeline-item__time">${escHtml(it.time)}</span><span class="timeline-item__title">${escHtml(it.title)}</span></div>`
+          ).join("");
+        }
+
+        // Dress swatches
+        const swRow = document.querySelector(".swatch-row");
+        if (swRow && Array.isArray(v.dressSwatches) && v.dressSwatches.length) {
+          swRow.innerHTML = v.dressSwatches.map((hex) =>
+            `<div class="swatch"><span class="swatch__dot" style="background:${escHtml(hex)}"></span><span>${escHtml(hex)}</span></div>`
+          ).join("");
+        }
+
+        // Shuttle & map links in modal
+        const shRow = document.getElementById("modalShuttleRow");
+        const shVal = document.getElementById("modalShuttleVal");
+        if (shRow && shVal) {
+          if (v.shuttleInfo) { shVal.textContent = v.shuttleInfo; shRow.hidden = false; }
+          else shRow.hidden = true;
+        }
+        const nLink = document.getElementById("naverMapLink");
+        const kLink = document.getElementById("kakaoMapLink");
+        if (nLink) { nLink.href = v.naverMapUrl || "#"; nLink.hidden = !v.naverMapUrl; }
+        if (kLink) { kLink.href = v.kakaoMapUrl || "#"; kLink.hidden = !v.kakaoMapUrl; }
+
+        // Accounts
+        const renderAcc = (panelSel, list) => {
+          const panel = document.querySelector(panelSel);
+          if (!panel || !Array.isArray(list)) return;
+          panel.innerHTML = list.map((a) => `
+            <div class="account-row">
+              <div class="account-row__meta">
+                <span class="account-row__owner">${escHtml(a.label || a.holder)}</span>
+                <span class="account-row__bank">${escHtml(a.bank)} ${escHtml(a.number)}</span>
+              </div>
+              <button type="button" class="copy-mini-btn" data-copy="${escHtml(a.number)}" data-i18n="copyBtn">${escHtml(COPY[lang].copyBtn)}</button>
+            </div>`).join("");
+          panel.querySelectorAll("[data-copy]").forEach((btn) => {
+            btn.addEventListener("click", () => copyStr(btn.dataset.copy, COPY[lang].toastCopy));
+          });
+        };
+        if (b.accounts) {
+          renderAcc("#accBride .atelier-accordion__panel", b.accounts.bride);
+          renderAcc("#accGroom .atelier-accordion__panel", b.accounts.groom);
+        }
+
+        // Footer names
+        const fn = document.querySelector(".footer-names");
+        if (fn) fn.textContent = `${brideEn.toUpperCase()} & ${groomEn.toUpperCase()}${dt ? " · " + dt.footerEn : ""}`;
+
+        // RSVP Customization
+        const rsvpSec = document.getElementById("rsvp");
+        if (rsvpSec) rsvpSec.hidden = r.enabled === false;
+        const sideRow = document.getElementById("rsvpSideRow");
+        if (sideRow) sideRow.hidden = r.showSide === false;
+
+        const cntWrap = document.getElementById("rsvpCountWrap");
+        const cntSel = document.getElementById("guestCount");
+        if (cntWrap && cntSel) {
+          cntWrap.hidden = r.allowCompanions === false;
+          const maxC = Math.max(1, Math.min(10, Number(r.maxCompanions) || 4));
+          cntSel.innerHTML = Array.from({ length: maxC }, (_, i) => {
+            const n = i + 1;
+            const txt = n === 1 ? "본인 1명 참석" : (n === maxC && maxC >= 4 ? `동반 포함 ${n}명` : `동반 포함 ${n}명`);
+            return `<option value="${n}">${txt}</option>`;
+          }).join("");
+        }
+
+        const mealWrap = document.getElementById("rsvpMealWrap");
+        const mealSel = document.getElementById("mealChoice");
+        if (mealWrap && mealSel) {
+          mealWrap.hidden = r.showMeal === false;
+          const opts = Array.isArray(r.mealOptions) && r.mealOptions.length
+            ? r.mealOptions
+            : ["이탈리안 양식 코스", "프리미엄 한식 코스", "비건 / 알레르기 맞춤", "식사 안 함"];
+          mealSel.innerHTML = opts.map((opt) =>
+            `<option value="${escHtml(opt)}">${opt.includes("안 함") ? escHtml(opt) : "식사: " + escHtml(opt)}</option>`
+          ).join("");
+        }
+
+        const alWrap = document.getElementById("rsvpAllergyWrap");
+        if (alWrap) alWrap.hidden = r.showAllergy !== true;
+        const shWrap = document.getElementById("rsvpShuttleWrap");
+        if (shWrap) shWrap.hidden = r.showShuttle !== true;
+        const msgWrap = document.getElementById("rsvpMsgWrap");
+        if (msgWrap) msgWrap.hidden = r.showMessage === false;
+
+        document.title = `${brideKo} & ${groomKo} — Atelier Dorée · pledio`;
+        setLang(lang);
+      }
+
+      if (isPreviewMode) {
+        const devBar = document.querySelector(".device-bar");
+        if (devBar) devBar.style.display = "none";
+        document.body.classList.remove("envelope-locked");
+        envOverlay.classList.add("is-opened");
+        window.addEventListener("message", (ev) => {
+          if (ev.origin !== window.location.origin) return;
+          if (ev.data && ev.data.type === "pledio_invitation_preview" && ev.data.config) {
+            applyInvitationConfig(ev.data.config);
+          } else if (ev.data && ev.data.type === "pledio_invitation_action") {
+            if (ev.data.action === "replay") document.getElementById("replayBtn").click();
+            if (ev.data.action === "scrollRsvp") {
+              const el = document.getElementById("rsvp");
+              if (el) el.scrollIntoView({ behavior: "smooth" });
+            }
+          }
+        });
+        if (window.parent && window.parent !== window) {
+          window.parent.postMessage({ type: "pledio_invitation_ready" }, window.location.origin);
+        }
+      } else if (activeInvitationId && activeInvitationId !== "demo") {
+        fetch(`/api/invitations/public?id=${encodeURIComponent(activeInvitationId)}`)
+          .then((res) => res.ok ? res.json() : null)
+          .then((data) => {
+            if (data && data.ok) {
+              if (data.invitationId) activeInvitationId = data.invitationId;
+              if (data.config) applyInvitationConfig(data.config);
+            }
+          })
+          .catch(() => {});
       }
 
     })();
