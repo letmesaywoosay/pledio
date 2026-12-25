@@ -18,7 +18,7 @@
     .nav-active { border-bottom: 1.5px solid #111111; color: #111111; padding-bottom: 4px; }
     
   </style>
-  <link rel="stylesheet" href="./pledio-theme.css?v=3" />
+  <link rel="stylesheet" href="./pledio-theme.css?v=4" />
 </head>
 <body class="antialiased m-0 p-0 pb-20 md:pb-0">  <!-- MOBILE FULL-SCREEN MENU -->
   <div id="mobile-drawer" class="fixed inset-0 z-50 bg-white hidden flex-col justify-between p-7">
@@ -66,6 +66,21 @@
       <div class="flex items-center justify-between text-xs text-neutral-500 pt-1">
         <span>최초 로그인 시 내 작업실 자동 생성</span>
         <a href="./pledio_mypage.html" class="underline text-neutral-800 font-semibold">내 작업실 바로가기 →</a>
+      </div>
+    </div>
+  </div>
+
+  <!-- BAG ADDED POPUP MODAL -->
+  <div id="bag-added-modal" class="fixed inset-0 z-50 bg-black/60 backdrop-blur-xs hidden items-center justify-center p-4" role="dialog" aria-modal="true" aria-labelledby="bag-added-title" onclick="if(event.target===this) closeBagAddedModal()">
+    <div class="bg-white max-w-sm w-full p-7 sm:p-8 border border-neutral-300 shadow-2xl space-y-5 text-center">
+      <div class="space-y-2">
+        <div class="text-[11px] font-bold tracking-[0.22em] uppercase text-[#8C6A3A]">PLEDIO STUDIO</div>
+        <h3 id="bag-added-title" class="font-serif-lux text-xl sm:text-2xl font-bold text-neutral-950">내 작업실에 담겼습니다</h3>
+        <p id="bag-added-desc" class="text-xs sm:text-sm text-neutral-600 leading-relaxed">선택하신 항목이 내 작업실에 담겼습니다.</p>
+      </div>
+      <div class="flex items-center justify-center gap-3 pt-1">
+        <button type="button" onclick="closeBagAddedModal()" class="flex-1 py-3 border border-neutral-300 bg-white text-neutral-800 text-xs sm:text-sm font-bold hover:border-neutral-950 transition cursor-pointer">계속 둘러보기</button>
+        <a href="./pledio_mypage.html" class="flex-1 py-3 bg-neutral-950 text-white text-xs sm:text-sm font-bold hover:bg-[#8C6A3A] transition text-center">내 작업실 보기 →</a>
       </div>
     </div>
   </div>
@@ -120,12 +135,12 @@
   </header>  <!-- DARK NOIR EDITORIAL HERO (COLLECTION 24) -->
   <section class="bg-neutral-950 text-white py-16 sm:py-24 px-5 sm:px-8">
     <div class="max-w-7xl mx-auto space-y-8">
-      <div class="space-y-4 max-w-2xl">
+      <div class="space-y-4 max-w-4xl">
         <div class="text-xs font-bold tracking-[0.26em] uppercase text-[#E6C78E]">WEDDING FILM COLLECTION · 24 THEMES</div>
         <h1 class="font-serif-lux text-3xl sm:text-5xl font-normal leading-tight">
-          사진 중심의 미니멀부터<br/>테마 세계관·1:1 맞춤 스토리까지
+          사진 중심의 미니멀부터<br/><span class="sm:whitespace-nowrap">테마 세계관·1:1 맞춤 스토리까지</span>
         </h1>
-        <p class="text-sm sm:text-base text-neutral-300 leading-relaxed">
+        <p class="text-sm sm:text-base text-neutral-300 leading-relaxed max-w-2xl">
           모든 템플릿은 16:9 FHD 화질과 예식장 음향 규격(-14 LUFS)으로 최적화됩니다.
           회원가입 없이 스튜디오에서 내 사진으로 무료 미리보기 후, 내 작업실에 담아 결정하세요.
         </p>
@@ -165,8 +180,8 @@
           <span class="px-2 py-0.5 bg-white text-neutral-900">테마 디자인</span>
         </div>
         <h2 class="font-serif-lux text-xl font-bold">6대 테마 세계관 세트</h2>
-        <p class="text-xs sm:text-sm text-neutral-700 leading-relaxed">선택한 테마의 디자인이 영상·모바일 청첩장·300g 실물 식권 100매까지 일관되게 적용됩니다. NFC 미니 CD 옵션 해금.</p>
-        <div class="pt-2 text-sm font-bold text-neutral-950">149,000원 (모청·식권 포함)</div>
+        <p class="text-xs sm:text-sm text-neutral-700 leading-relaxed">선택한 테마의 디자인이 영상·300g 실물 식권 100매까지 일관되게 적용됩니다. 모바일 청첩장·NFC 미니 CD 옵션 선택 가능.</p>
+        <div class="pt-2 text-sm font-bold text-neutral-950">149,000원 (식권 100매 포함 · 모청 옵션)</div>
       </div>
       <div class="border border-[#8C6A3A] bg-neutral-950 text-white p-7 space-y-3">
         <div class="flex items-center justify-between text-xs font-bold tracking-wider">
@@ -299,10 +314,7 @@
             </div>
             <div class="px-6 pb-6 pt-2 flex items-center justify-between gap-2">
               <div class="text-sm font-bold text-neutral-950">${it.price.toLocaleString()}원${isPrem ? '~' : ''}</div>
-              <div class="flex items-center gap-2">
-                <button type="button" onclick='addToStudioBag({id:"col-${it.id}", type:"film", grade:"${it.grade}", title:"${it.title}", meta:"${it.specs}", price:${it.price}, editUrl:"${ctaHref}"})' class="px-3 py-2 border border-neutral-300 text-xs font-bold text-neutral-800 hover:border-neutral-950 cursor-pointer">담기</button>
-                <a href="${ctaHref}" class="px-3.5 py-2 bg-neutral-950 text-white text-xs font-bold hover:bg-[#8C6A3A] transition">${ctaText}</a>
-              </div>
+              <a href="${ctaHref}" class="px-4 py-2 bg-neutral-950 text-white text-xs font-bold hover:bg-[#8C6A3A] transition">${ctaText}</a>
             </div>
           </article>
         `;
@@ -317,10 +329,14 @@
           <div class="bg-neutral-950 text-white border border-[#8C6A3A] p-8 sm:p-10 flex flex-col lg:flex-row lg:items-center justify-between gap-6">
             <div class="space-y-2.5 max-w-2xl">
               <div class="text-xs font-bold tracking-[0.22em] uppercase text-[#E6C78E]">PREMIUM · ALL-IN-ONE INCLUDED</div>
-              <h2 class="font-serif-lux text-2xl sm:text-3xl font-bold">PREMIUM은 모든 오브제가 추가 선택 없이 기본 포함됩니다</h2>
+              <h2 class="font-serif-lux text-2xl sm:text-3xl font-bold">PREMIUM은 모바일 청첩장 포함 전 오브제가 기본 포함됩니다</h2>
               <p class="text-xs sm:text-sm text-neutral-300 leading-relaxed">
-                모바일 청첩장 · 300g 실물 식권 100매 · 커스텀 웨딩송(OST) · 커플 NFC 미니 CD 키링 2개 · AI 화질 복원 전량 + 본식 하이라이트(AFTER FILM) 독점 특전까지 추가 비용 없이 모두 포함됩니다.
+                모바일 청첩장(아틀리에 도레 / 나전 아틀리에 택 1) · 300g 실물 식권 100매 · 커스텀 웨딩송(OST) · 커플 NFC 미니 CD 키링 2개 · AI 화질 복원 전량 + 본식 하이라이트(AFTER FILM) 독점 특전까지 추가 비용 없이 모두 포함됩니다.
               </p>
+              <div class="flex flex-wrap gap-3 pt-1 text-xs font-bold">
+                <a href="./pledio_invitation_demo.html" class="text-[#E6C78E] underline underline-offset-4 hover:text-white">아틀리에 도레 샘플 보기 →</a>
+                <a href="./pledio_invitation_najeon.html" class="text-[#E6C78E] underline underline-offset-4 hover:text-white">나전 아틀리에 샘플 보기 →</a>
+              </div>
             </div>
             <a href="./pledio_premium.html" class="inline-flex items-center justify-center px-7 py-3.5 bg-[#E6C78E] text-neutral-950 text-xs sm:text-sm font-bold tracking-wider hover:bg-white transition whitespace-nowrap shrink-0">
               PREMIUM 전용 페이지 보기 →
@@ -333,25 +349,52 @@
       const isSig = (g === 'signature');
       const headerLabel = isSig ? 'SIGNATURE · ADD-ON OBJET OPTIONS' : 'BASIC · ADD-ON OBJET OPTIONS';
       const headerTitle = isSig
-        ? 'SIGNATURE 전용 오브제 옵션 추가하기'
-        : 'BASIC에 원하는 오브제만 골라 담기';
+        ? 'SIGNATURE 전용 오브제 · 모바일 청첩장 옵션 추가하기'
+        : 'BASIC에 모바일 청첩장 · 오브제 옵션 골라 담기';
       const headerDesc = isSig
-        ? 'SIGNATURE에는 <strong>모바일 청첩장</strong>과 <strong>300g 실물 식권 100매</strong>가 기본 포함됩니다. 아래에서 NFC 미니 CD 등 원하시는 오브제를 자유롭게 추가해 보세요.'
-        : '식전영상 단품에 필요한 오브제만 선택해 내 작업실에 담으실 수 있습니다. 영상과 함께 담으시면 모바일 청첩장 1만원 크로스 할인이 자동 적용됩니다.';
+        ? 'SIGNATURE에는 <strong>300g 실물 식권 100매</strong>가 기본 포함됩니다. <strong>모바일 청첩장(2종 택 1 · 영상 동시 1만원 할인)</strong>과 NFC 미니 CD 등 원하는 옵션을 자유롭게 추가해 보세요.'
+        : '식전영상 단품에 <strong>모바일 청첩장(2종 택 1 · 영상 동시 1만원 할인)</strong>과 필요한 오브제만 선택해 내 작업실에 담으실 수 있습니다.';
+
+      const invOptionCard = `
+          <article class="bg-white border-2 border-neutral-950 p-6 sm:p-7 flex flex-col justify-between gap-5">
+            <div class="space-y-2.5">
+              <div class="flex items-center justify-between text-[11px] font-bold tracking-wider uppercase">
+                <span class="text-[#8C6A3A]">OPTION · MOBILE INVITATION</span>
+                <span class="px-2 py-0.5 bg-[#F7F5F2] text-[#8C6A3A]">영상 동시 1만원 할인</span>
+              </div>
+              <h3 class="font-serif-lux text-xl font-bold text-neutral-950">모바일 청첩장 (2종 디자인 택 1)</h3>
+              <p class="text-xs sm:text-sm text-neutral-600 leading-relaxed">실링 왁스·자개 인장 오픈 연출, 실시간 하객 답장(RSVP) 대시보드, 가족 공유 링크, 엑셀 다운로드가 포함된 독립 상품입니다.</p>
+            </div>
+            <div class="space-y-3 pt-3 border-t border-neutral-100">
+              <select id="col-opt-inv-theme" class="w-full px-3 py-2.5 bg-[#F7F5F2] border border-neutral-300 text-xs sm:text-sm font-semibold text-neutral-900">
+                <option value="Atelier Dorée (아틀리에 도레)">01 · 아틀리에 도레 (목련 부조 · 실링 왁스)</option>
+                <option value="Najeon Atelier (나전 아틀리에)">02 · 나전 아틀리에 (전통 나전칠기 · 자개 인장)</option>
+              </select>
+              <div class="flex flex-wrap items-center justify-between gap-2 text-xs font-bold">
+                <span class="text-neutral-600">단품 29,000원 · <strong class="text-[#8C6A3A]">옵션 19,000원</strong></span>
+                <div class="flex items-center gap-3">
+                  <a href="./pledio_invitation_demo.html" class="text-neutral-700 underline underline-offset-4 hover:text-[#8C6A3A]">아틀리에 도레</a>
+                  <a href="./pledio_invitation_najeon.html" class="text-neutral-700 underline underline-offset-4 hover:text-[#8C6A3A]">나전 아틀리에</a>
+                </div>
+              </div>
+              <button type="button" onclick="addColOption('invitation')" class="w-full py-3 bg-neutral-950 text-white text-xs sm:text-sm font-bold hover:bg-[#8C6A3A] transition cursor-pointer">내 작업실에 옵션 담기 →</button>
+            </div>
+          </article>`;
 
       const cardsHtml = isSig ? `
         <div class="bg-[#F7F5F2] border border-[#8C6A3A]/35 p-5 sm:p-6 flex flex-wrap items-center justify-between gap-3">
           <div class="text-xs sm:text-sm text-neutral-800">
             <span class="inline-block px-2.5 py-0.5 bg-neutral-950 text-[#E6C78E] text-[10px] font-bold tracking-wider uppercase mr-2">기본 포함 (0원)</span>
-            <strong>모바일 청첩장 (10초 티저 + 스마트 RSVP)</strong> · <strong>300g 실물 식권 100매</strong> (선택 테마 일관 적용)
+            <strong>300g 실물 식권 100매</strong> (선택 테마 디자인 일관 적용 · 모바일 청첩장은 아래에서 옵션 선택)
           </div>
-          <a href="./pledio_invitation_demo.html" class="text-xs font-bold text-[#8C6A3A] underline underline-offset-4 hover:text-neutral-950">모바일 청첩장 샘플 보기 →</a>
+          <a href="./pledio_invitation_editor.html" class="text-xs font-bold text-[#8C6A3A] underline underline-offset-4 hover:text-neutral-950">모바일 청첩장 편집기 보기 →</a>
         </div>
         <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+          ${invOptionCard}
           <article class="bg-white border-2 border-[#8C6A3A]/60 p-6 sm:p-7 flex flex-col justify-between gap-5">
             <div class="space-y-2.5">
               <div class="flex items-center justify-between text-[11px] font-bold tracking-wider uppercase">
-                <span class="text-[#8C6A3A]">OPTION 01 · SIGNATURE+ 전용</span>
+                <span class="text-[#8C6A3A]">OPTION · SIGNATURE+ 전용</span>
                 <span class="px-2 py-0.5 bg-[#F7F5F2] text-neutral-800">영구 앨범</span>
               </div>
               <h3 class="font-serif-lux text-xl font-bold text-neutral-950">NFC 미니 CD 키링 · 영구 디지털 앨범</h3>
@@ -369,7 +412,7 @@
           <article class="bg-white border border-neutral-200 p-6 sm:p-7 flex flex-col justify-between gap-5">
             <div class="space-y-2.5">
               <div class="flex items-center justify-between text-[11px] font-bold tracking-wider uppercase">
-                <span class="text-[#8C6A3A]">OPTION 02 · CUSTOM OST</span>
+                <span class="text-[#8C6A3A]">OPTION · CUSTOM OST</span>
                 <span class="px-2 py-0.5 bg-[#F7F5F2] text-neutral-800">-14 LUFS 마스터링</span>
               </div>
               <h3 class="font-serif-lux text-xl font-bold text-neutral-950">커스텀 웨딩송 (OST)</h3>
@@ -387,7 +430,7 @@
           <article class="bg-white border border-neutral-200 p-6 sm:p-7 flex flex-col justify-between gap-5">
             <div class="space-y-2.5">
               <div class="flex items-center justify-between text-[11px] font-bold tracking-wider uppercase">
-                <span class="text-[#8C6A3A]">OPTION 03 · AI RESTORATION</span>
+                <span class="text-[#8C6A3A]">OPTION · AI RESTORATION</span>
                 <span class="px-2 py-0.5 bg-[#F7F5F2] text-neutral-800">최대 9,900원 상한</span>
               </div>
               <h3 class="font-serif-lux text-xl font-bold text-neutral-950">AI 화질 복원</h3>
@@ -402,44 +445,10 @@
               <button type="button" onclick="addColOption('upscale')" class="w-full py-3 bg-neutral-950 text-white text-xs sm:text-sm font-bold hover:bg-[#8C6A3A] transition cursor-pointer">내 작업실에 옵션 담기 →</button>
             </div>
           </article>
-
-          <article class="bg-white border border-neutral-200 p-6 sm:p-7 flex flex-col justify-between gap-5">
-            <div class="space-y-2.5">
-              <div class="flex items-center justify-between text-[11px] font-bold tracking-wider uppercase">
-                <span class="text-[#8C6A3A]">OPTION 04 · EXTRA TICKET</span>
-                <span class="px-2 py-0.5 bg-[#F7F5F2] text-neutral-800">기본 100매 외 추가</span>
-              </div>
-              <h3 class="font-serif-lux text-xl font-bold text-neutral-950">300g 실물 식권 추가 매수</h3>
-              <p class="text-xs sm:text-sm text-neutral-600 leading-relaxed">기본 포함 100매 외에 하객 수에 맞춰 동일한 테마 디자인의 고급 300g 식권을 추가하실 수 있습니다.</p>
-            </div>
-            <div class="space-y-3 pt-3 border-t border-neutral-100">
-              <select id="col-opt-ticket-extra" class="w-full px-3 py-2.5 bg-[#F7F5F2] border border-neutral-300 text-xs sm:text-sm font-semibold text-neutral-900">
-                <option value="25000|추가 100매 (총 200매)">추가 100매 — 25,000원</option>
-                <option value="45000|추가 200매 (총 300매)">추가 200매 — 45,000원</option>
-              </select>
-              <button type="button" onclick="addColOption('ticket-extra')" class="w-full py-3 bg-neutral-950 text-white text-xs sm:text-sm font-bold hover:bg-[#8C6A3A] transition cursor-pointer">내 작업실에 옵션 담기 →</button>
-            </div>
-          </article>
         </div>
       ` : `
         <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
-          <article class="bg-white border-2 border-neutral-950 p-6 sm:p-7 flex flex-col justify-between gap-5">
-            <div class="space-y-2.5">
-              <div class="flex items-center justify-between text-[11px] font-bold tracking-wider uppercase">
-                <span class="text-[#8C6A3A]">OPTION 01 · MOBILE INVITATION</span>
-                <span class="px-2 py-0.5 bg-[#F7F5F2] text-[#8C6A3A]">영상 동시 1만원 할인</span>
-              </div>
-              <h3 class="font-serif-lux text-xl font-bold text-neutral-950">모바일 청첩장 (10초 티저 + RSVP)</h3>
-              <p class="text-xs sm:text-sm text-neutral-600 leading-relaxed">실링 왁스 오픈 연출, 실시간 하객 답장(RSVP) 대시보드, 가족 공유 링크, 엑셀 다운로드가 포함됩니다.</p>
-            </div>
-            <div class="space-y-3 pt-3 border-t border-neutral-100">
-              <div class="flex items-center justify-between text-sm font-bold">
-                <span class="text-neutral-600">단품 29,000원 · <strong class="text-[#8C6A3A]">영상 함께 시 19,000원</strong></span>
-                <a href="./pledio_invitation_demo.html" class="text-xs text-neutral-700 underline underline-offset-4 hover:text-[#8C6A3A]">샘플 보기</a>
-              </div>
-              <button type="button" onclick="addColOption('invitation')" class="w-full py-3 bg-neutral-950 text-white text-xs sm:text-sm font-bold hover:bg-[#8C6A3A] transition cursor-pointer">내 작업실에 옵션 담기 →</button>
-            </div>
-          </article>
+          ${invOptionCard}
 
           <article class="bg-white border border-neutral-200 p-6 sm:p-7 flex flex-col justify-between gap-5">
             <div class="space-y-2.5">
@@ -518,7 +527,9 @@
 
     function addColOption(kind) {
       if (kind === 'invitation') {
-        addToStudioBag({ id:'obj-invitation', type:'objet', grade:'all', title:'모바일 청첩장 (10초 티저 + RSVP)', meta:'단품 29,000원 · 식전영상 동시 결제 시 1만원 크로스 할인', price:29000, editUrl:'./pledio_objet.html#invitation' });
+        const themeSel = document.getElementById('col-opt-inv-theme');
+        const themeName = themeSel ? themeSel.value : 'Atelier Dorée (아틀리에 도레)';
+        addToStudioBag({ id:'obj-invitation', type:'objet', grade:'all', title:'모바일 청첩장 · ' + themeName, meta:'단품 29,000원 · BASIC/SIGNATURE 동시 선택 시 1만원 크로스 할인 · PREMIUM 기본 포함', price:29000, editUrl:'./pledio_invitation_editor.html' });
       } else if (kind === 'ticket') {
         const [p, label] = document.getElementById('col-opt-ticket').value.split('|');
         addToStudioBag({ id:'obj-ticket', type:'objet', grade:'all', title:'300g 실물 식권 (' + label + ')', meta:'예식장 확인 도장란 · 주소지 POD 직배송', price:Number(p), editUrl:'./pledio_objet.html#ticket' });
@@ -652,8 +663,31 @@
         items.push({ ...item, checked: true });
       }
       saveStudioBag(items);
-      showToast('「' + item.title + '」이(가) 내 작업실에 담겼습니다.');
+      openBagAddedModal(item.title);
     }
+
+    function openBagAddedModal(title) {
+      const modal = document.getElementById('bag-added-modal');
+      const desc = document.getElementById('bag-added-desc');
+      if (desc) desc.textContent = '「' + title + '」 항목이 내 작업실에 담겼습니다.';
+      if (modal) {
+        modal.classList.remove('hidden');
+        modal.classList.add('flex');
+      } else {
+        showToast('「' + title + '」이(가) 내 작업실에 담겼습니다.');
+      }
+    }
+
+    function closeBagAddedModal() {
+      const modal = document.getElementById('bag-added-modal');
+      if (!modal) return;
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') closeBagAddedModal();
+    });
 
     function updateBagBadge() {
       const el = document.getElementById('studio-bag-count');

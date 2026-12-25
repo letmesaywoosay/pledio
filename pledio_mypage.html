@@ -18,7 +18,7 @@
     .nav-active { border-bottom: 1.5px solid #111111; color: #111111; padding-bottom: 4px; }
     
   </style>
-  <link rel="stylesheet" href="./pledio-theme.css?v=3" />
+  <link rel="stylesheet" href="./pledio-theme.css?v=4" />
 </head>
 <body class="antialiased m-0 p-0 pb-20 md:pb-0">  <!-- MOBILE FULL-SCREEN MENU -->
   <div id="mobile-drawer" class="fixed inset-0 z-50 bg-white hidden flex-col justify-between p-7">
@@ -81,6 +81,21 @@
       <div class="flex items-center justify-center gap-3 pt-1">
         <button type="button" onclick="closeDeleteConfirm()" class="flex-1 py-3 border border-neutral-300 bg-white text-neutral-800 text-xs sm:text-sm font-bold hover:border-neutral-950 transition cursor-pointer">취소</button>
         <button type="button" id="delete-confirm-ok" onclick="confirmDeleteAction()" class="flex-1 py-3 bg-neutral-950 text-white text-xs sm:text-sm font-bold hover:bg-[#8C6A3A] transition cursor-pointer">삭제하기</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- BAG ADDED POPUP MODAL -->
+  <div id="bag-added-modal" class="fixed inset-0 z-50 bg-black/60 backdrop-blur-xs hidden items-center justify-center p-4" role="dialog" aria-modal="true" aria-labelledby="bag-added-title" onclick="if(event.target===this) closeBagAddedModal()">
+    <div class="bg-white max-w-sm w-full p-7 sm:p-8 border border-neutral-300 shadow-2xl space-y-5 text-center">
+      <div class="space-y-2">
+        <div class="text-[11px] font-bold tracking-[0.22em] uppercase text-[#8C6A3A]">PLEDIO STUDIO</div>
+        <h3 id="bag-added-title" class="font-serif-lux text-xl sm:text-2xl font-bold text-neutral-950">내 작업실에 담겼습니다</h3>
+        <p id="bag-added-desc" class="text-xs sm:text-sm text-neutral-600 leading-relaxed">선택하신 항목이 내 작업실에 담겼습니다.</p>
+      </div>
+      <div class="flex items-center justify-center gap-3 pt-1">
+        <button type="button" onclick="closeBagAddedModal()" class="flex-1 py-3 border border-neutral-300 bg-white text-neutral-800 text-xs sm:text-sm font-bold hover:border-neutral-950 transition cursor-pointer">계속 둘러보기</button>
+        <a href="./pledio_mypage.html" class="flex-1 py-3 bg-neutral-950 text-white text-xs sm:text-sm font-bold hover:bg-[#8C6A3A] transition text-center">내 작업실 보기 →</a>
       </div>
     </div>
   </div>
@@ -384,14 +399,18 @@
         }
       } else {
         if (hasSig) {
-          const sigIncluded = checked.filter(x => x.id === 'obj-invitation' || x.id === 'obj-ticket').reduce((a, b) => a + Number(b.price), 0);
+          const sigIncluded = checked.filter(x => x.id === 'obj-ticket').reduce((a, b) => a + Number(b.price), 0);
           if (sigIncluded > 0) {
             discount += sigIncluded;
-            msgs.push('SIGNATURE 테마 상품에는 모바일 청첩장과 300g 실물 식권 100매가 기본 포함되어 중복 금액이 자동 차감되었습니다.');
+            msgs.push('SIGNATURE 테마 상품에는 300g 실물 식권 100매가 기본 포함되어 중복 금액이 자동 차감되었습니다.');
+          }
+          if (hasInv) {
+            discount += 10000;
+            msgs.push('SIGNATURE 식전영상 + 모바일 청첩장 옵션 동시 선택 크로스 할인(-10,000원)이 자동 적용되었습니다.');
           }
         } else if (hasBasic && hasInv) {
           discount += 10000;
-          msgs.push('BASIC 식전영상 + 모바일 청첩장 동시 선택 크로스 할인(-10,000원)이 자동 적용되었습니다.');
+          msgs.push('BASIC 식전영상 + 모바일 청첩장 옵션 동시 선택 크로스 할인(-10,000원)이 자동 적용되었습니다.');
         }
         if (hasNfc && !hasSig) {
           msgs.push('안내: NFC 미니 CD 영구 앨범은 SIGNATURE 테마 상품(149,000원) 이상 선택 시 함께 결제할 수 있습니다.');
@@ -418,11 +437,15 @@
       renderBag();
     }
     let pendingDeleteFn = null;
-    function openDeleteConfirm(desc, onConfirm) {
+    function openDeleteConfirm(desc, onConfirm, title, okText) {
       pendingDeleteFn = onConfirm;
       const modal = document.getElementById('delete-confirm-modal');
+      const titleEl = document.getElementById('delete-confirm-title');
       const descEl = document.getElementById('delete-confirm-desc');
+      const okEl = document.getElementById('delete-confirm-ok');
+      if (titleEl) titleEl.textContent = title || '정말 삭제하시겠습니까?';
       if (descEl) descEl.textContent = desc || '선택하신 항목을 내 작업실에서 삭제합니다.';
+      if (okEl) okEl.textContent = okText || '삭제하기';
       if (modal) {
         modal.classList.remove('hidden');
         modal.classList.add('flex');
@@ -458,8 +481,21 @@
       });
     }
     function resetDemoBag() {
-      saveStudioBag([]);
-      renderBag();
+      const items = getStudioBag();
+      if (!items.length) {
+        showToast('이미 내 작업실이 비어 있습니다.');
+        return;
+      }
+      openDeleteConfirm(
+        '담아두신 모든 시안과 오브제(' + items.length + '건)가 한 번에 삭제됩니다.',
+        () => {
+          saveStudioBag([]);
+          renderBag();
+          showToast('내 작업실이 초기화되었습니다.');
+        },
+        '내 작업실을 초기화하시겠습니까?',
+        '초기화하기'
+      );
     }
     function goCheckout() {
       if (!getStudioBag().some(x => x.checked)) {
@@ -844,8 +880,31 @@
         items.push({ ...item, checked: true });
       }
       saveStudioBag(items);
-      showToast('「' + item.title + '」이(가) 내 작업실에 담겼습니다.');
+      openBagAddedModal(item.title);
     }
+
+    function openBagAddedModal(title) {
+      const modal = document.getElementById('bag-added-modal');
+      const desc = document.getElementById('bag-added-desc');
+      if (desc) desc.textContent = '「' + title + '」 항목이 내 작업실에 담겼습니다.';
+      if (modal) {
+        modal.classList.remove('hidden');
+        modal.classList.add('flex');
+      } else {
+        showToast('「' + title + '」이(가) 내 작업실에 담겼습니다.');
+      }
+    }
+
+    function closeBagAddedModal() {
+      const modal = document.getElementById('bag-added-modal');
+      if (!modal) return;
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') closeBagAddedModal();
+    });
 
     function updateBagBadge() {
       const el = document.getElementById('studio-bag-count');

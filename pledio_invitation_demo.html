@@ -2800,6 +2800,10 @@
           .then((res) => res.ok ? res.json() : null)
           .then((data) => {
             if (data && data.ok) {
+              if (data.config && data.config.template === "najeon") {
+                window.location.replace(`./pledio_invitation_najeon.html?id=${encodeURIComponent(data.invitationId || activeInvitationId)}`);
+                return;
+              }
               if (data.invitationId) activeInvitationId = data.invitationId;
               if (data.config) applyInvitationConfig(data.config);
             }

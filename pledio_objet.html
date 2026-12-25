@@ -18,7 +18,7 @@
     .nav-active { border-bottom: 1.5px solid #111111; color: #111111; padding-bottom: 4px; }
     
   </style>
-  <link rel="stylesheet" href="./pledio-theme.css?v=3" />
+  <link rel="stylesheet" href="./pledio-theme.css?v=4" />
 </head>
 <body class="antialiased m-0 p-0 pb-20 md:pb-0">  <!-- MOBILE FULL-SCREEN MENU -->
   <div id="mobile-drawer" class="fixed inset-0 z-50 bg-white hidden flex-col justify-between p-7">
@@ -66,6 +66,21 @@
       <div class="flex items-center justify-between text-xs text-neutral-500 pt-1">
         <span>최초 로그인 시 내 작업실 자동 생성</span>
         <a href="./pledio_mypage.html" class="underline text-neutral-800 font-semibold">내 작업실 바로가기 →</a>
+      </div>
+    </div>
+  </div>
+
+  <!-- BAG ADDED POPUP MODAL -->
+  <div id="bag-added-modal" class="fixed inset-0 z-50 bg-black/60 backdrop-blur-xs hidden items-center justify-center p-4" role="dialog" aria-modal="true" aria-labelledby="bag-added-title" onclick="if(event.target===this) closeBagAddedModal()">
+    <div class="bg-white max-w-sm w-full p-7 sm:p-8 border border-neutral-300 shadow-2xl space-y-5 text-center">
+      <div class="space-y-2">
+        <div class="text-[11px] font-bold tracking-[0.22em] uppercase text-[#8C6A3A]">PLEDIO STUDIO</div>
+        <h3 id="bag-added-title" class="font-serif-lux text-xl sm:text-2xl font-bold text-neutral-950">내 작업실에 담겼습니다</h3>
+        <p id="bag-added-desc" class="text-xs sm:text-sm text-neutral-600 leading-relaxed">선택하신 항목이 내 작업실에 담겼습니다.</p>
+      </div>
+      <div class="flex items-center justify-center gap-3 pt-1">
+        <button type="button" onclick="closeBagAddedModal()" class="flex-1 py-3 border border-neutral-300 bg-white text-neutral-800 text-xs sm:text-sm font-bold hover:border-neutral-950 transition cursor-pointer">계속 둘러보기</button>
+        <a href="./pledio_mypage.html" class="flex-1 py-3 bg-neutral-950 text-white text-xs sm:text-sm font-bold hover:bg-[#8C6A3A] transition text-center">내 작업실 보기 →</a>
       </div>
     </div>
   </div>
@@ -153,20 +168,26 @@
           </p>
           <div class="grid grid-cols-2 gap-4 py-4 border-y border-neutral-200 text-xs sm:text-sm">
             <div><span class="text-neutral-500 block">단품 가격</span><strong class="text-neutral-950 text-base">29,000원</strong></div>
-            <div><span class="text-neutral-500 block">영상과 함께 담을 시</span><strong class="text-[#8C6A3A] text-base">19,000원 (1만원 할인)</strong></div>
-            <div><span class="text-neutral-500 block">SIGNATURE · PREMIUM</span><strong class="text-neutral-950">기본 포함 (0원)</strong></div>
-            <div><span class="text-neutral-500 block">포함 기능</span><strong class="text-neutral-950">RSVP 대시보드 · 10초 티저</strong></div>
+            <div><span class="text-neutral-500 block">BASIC · SIGNATURE 옵션</span><strong class="text-[#8C6A3A] text-base">19,000원 (1만원 할인)</strong></div>
+            <div><span class="text-neutral-500 block">PREMIUM</span><strong class="text-neutral-950">기본 포함 (0원)</strong></div>
+            <div><span class="text-neutral-500 block">디자인 선택지 (2종)</span><strong class="text-neutral-950">아틀리에 도레 · 나전 아틀리에</strong></div>
           </div>
-          <div class="flex flex-wrap gap-3 pt-2">
-            <button type="button" onclick="addToStudioBag({id:'obj-invitation', type:'objet', grade:'all', title:'모바일 청첩장 (10초 티저 + RSVP)', meta:'단품 29,000원 · 식전영상 동시 결제 시 1만원 크로스 할인', price:29000, editUrl:'./pledio_objet.html#invitation'})" class="px-7 py-3.5 bg-neutral-950 text-white text-xs sm:text-sm font-bold hover:bg-[#8C6A3A] transition cursor-pointer">
-              내 작업실에 담기 →
-            </button>
-            <a href="./pledio_invitation_demo.html" class="px-6 py-3.5 border border-[#8C6A3A] text-xs sm:text-sm font-bold text-[#8C6A3A] hover:bg-[#8C6A3A] hover:text-white transition">
-              인터랙티브 샘플 열기 →
-            </a>
-            <a href="./pledio_mypage.html#rsvp" class="px-6 py-3.5 border border-neutral-300 text-xs sm:text-sm font-bold text-neutral-800 hover:border-neutral-950 transition">
-              RSVP 대시보드 미리보기
-            </a>
+          <div class="space-y-3 pt-1">
+            <select id="obj-inv-theme" class="w-full px-3.5 py-3 bg-[#F7F5F2] border border-neutral-300 text-xs sm:text-sm font-semibold text-neutral-900">
+              <option value="Atelier Dorée (아틀리에 도레)">01 · Atelier Dorée (아틀리에 도레 · 목련 실링 왁스)</option>
+              <option value="Najeon Atelier (나전 아틀리에)">02 · Najeon Atelier (나전 아틀리에 · 자개 오뜨꾸뛰르)</option>
+            </select>
+            <div class="flex flex-wrap gap-2.5">
+              <button type="button" onclick="addToStudioBag({id:'obj-invitation', type:'objet', grade:'all', title:'모바일 청첩장 · ' + document.getElementById('obj-inv-theme').value, meta:'단품 29,000원 · BASIC/SIGNATURE 동시 선택 시 1만원 크로스 할인 · PREMIUM 기본 포함', price:29000, editUrl:'./pledio_invitation_editor.html'})" class="px-6 py-3.5 bg-neutral-950 text-white text-xs sm:text-sm font-bold hover:bg-[#8C6A3A] transition cursor-pointer">
+                내 작업실에 담기 →
+              </button>
+              <a href="./pledio_invitation_demo.html" class="px-5 py-3.5 border border-[#8C6A3A] text-xs sm:text-sm font-bold text-[#8C6A3A] hover:bg-[#8C6A3A] hover:text-white transition">
+                아틀리에 도레 샘플 →
+              </a>
+              <a href="./pledio_invitation_najeon.html" class="px-5 py-3.5 border border-neutral-900 text-xs sm:text-sm font-bold text-neutral-900 hover:bg-neutral-950 hover:text-white transition">
+                나전 아틀리에 샘플 →
+              </a>
+            </div>
           </div>
         </div>
         <!-- Live Phone Mockup -->
@@ -499,8 +520,31 @@
         items.push({ ...item, checked: true });
       }
       saveStudioBag(items);
-      showToast('「' + item.title + '」이(가) 내 작업실에 담겼습니다.');
+      openBagAddedModal(item.title);
     }
+
+    function openBagAddedModal(title) {
+      const modal = document.getElementById('bag-added-modal');
+      const desc = document.getElementById('bag-added-desc');
+      if (desc) desc.textContent = '「' + title + '」 항목이 내 작업실에 담겼습니다.';
+      if (modal) {
+        modal.classList.remove('hidden');
+        modal.classList.add('flex');
+      } else {
+        showToast('「' + title + '」이(가) 내 작업실에 담겼습니다.');
+      }
+    }
+
+    function closeBagAddedModal() {
+      const modal = document.getElementById('bag-added-modal');
+      if (!modal) return;
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') closeBagAddedModal();
+    });
 
     function updateBagBadge() {
       const el = document.getElementById('studio-bag-count');

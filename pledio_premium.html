@@ -18,7 +18,7 @@
     .nav-active { border-bottom: 1.5px solid #111111; color: #111111; padding-bottom: 4px; }
     
   </style>
-  <link rel="stylesheet" href="./pledio-theme.css?v=3" />
+  <link rel="stylesheet" href="./pledio-theme.css?v=4" />
 </head>
 <body class="antialiased m-0 p-0 pb-20 md:pb-0">  <!-- MOBILE FULL-SCREEN MENU -->
   <div id="mobile-drawer" class="fixed inset-0 z-50 bg-white hidden flex-col justify-between p-7">
@@ -66,6 +66,21 @@
       <div class="flex items-center justify-between text-xs text-neutral-500 pt-1">
         <span>최초 로그인 시 내 작업실 자동 생성</span>
         <a href="./pledio_mypage.html" class="underline text-neutral-800 font-semibold">내 작업실 바로가기 →</a>
+      </div>
+    </div>
+  </div>
+
+  <!-- BAG ADDED POPUP MODAL -->
+  <div id="bag-added-modal" class="fixed inset-0 z-50 bg-black/60 backdrop-blur-xs hidden items-center justify-center p-4" role="dialog" aria-modal="true" aria-labelledby="bag-added-title" onclick="if(event.target===this) closeBagAddedModal()">
+    <div class="bg-white max-w-sm w-full p-7 sm:p-8 border border-neutral-300 shadow-2xl space-y-5 text-center">
+      <div class="space-y-2">
+        <div class="text-[11px] font-bold tracking-[0.22em] uppercase text-[#8C6A3A]">PLEDIO STUDIO</div>
+        <h3 id="bag-added-title" class="font-serif-lux text-xl sm:text-2xl font-bold text-neutral-950">내 작업실에 담겼습니다</h3>
+        <p id="bag-added-desc" class="text-xs sm:text-sm text-neutral-600 leading-relaxed">선택하신 항목이 내 작업실에 담겼습니다.</p>
+      </div>
+      <div class="flex items-center justify-center gap-3 pt-1">
+        <button type="button" onclick="closeBagAddedModal()" class="flex-1 py-3 border border-neutral-300 bg-white text-neutral-800 text-xs sm:text-sm font-bold hover:border-neutral-950 transition cursor-pointer">계속 둘러보기</button>
+        <a href="./pledio_mypage.html" class="flex-1 py-3 bg-neutral-950 text-white text-xs sm:text-sm font-bold hover:bg-[#8C6A3A] transition text-center">내 작업실 보기 →</a>
       </div>
     </div>
   </div>
@@ -182,7 +197,7 @@
       <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-5 text-sm">
         <div class="border border-neutral-200 p-6 space-y-2"><div class="text-xs font-bold text-[#8C6A3A]">01 · FILM</div><div class="font-bold text-neutral-950">AI 활용 스토리 필름</div><p class="text-xs text-neutral-600">6대 스토리 라인업 중 택1 · 9컷 스토리보드 사전 컨펌</p></div>
         <div class="border border-neutral-200 p-6 space-y-2"><div class="text-xs font-bold text-[#8C6A3A]">02 · MUSIC</div><div class="font-bold text-neutral-950">커스텀 웨딩송 OST</div><p class="text-xs text-neutral-600">가사/컨셉 맞춤 작곡 · Ableton Live 12 마스터링(-14 LUFS)</p></div>
-        <div class="border border-neutral-200 p-6 space-y-2"><div class="text-xs font-bold text-[#8C6A3A]">03 · INVITATION &amp; TICKET</div><div class="font-bold text-neutral-950">모청 + 300g 식권 100매</div><p class="text-xs text-neutral-600">10초 티저·RSVP 대시보드 + 실물 식권 POD 직배송</p></div>
+        <div class="border border-neutral-200 p-6 space-y-2"><div class="text-xs font-bold text-[#8C6A3A]">03 · INVITATION &amp; TICKET</div><div class="font-bold text-neutral-950">모바일 청첩장(2종 택 1) + 300g 식권 100매</div><p class="text-xs text-neutral-600">아틀리에 도레 / 나전 아틀리에 택 1 · 실시간 RSVP 대시보드 + 실물 식권 POD 직배송</p></div>
         <div class="border border-neutral-200 p-6 space-y-2"><div class="text-xs font-bold text-[#8C6A3A]">04 · ARCHIVE &amp; UPSCALE</div><div class="font-bold text-neutral-950">NFC 미니 CD 2개 + AI 복원</div><p class="text-xs text-neutral-600">영구 앨범 키링 2개 + 라벨 USB + 저화질 사진 전량 복원</p></div>
       </div>
 
@@ -340,8 +355,31 @@
         items.push({ ...item, checked: true });
       }
       saveStudioBag(items);
-      showToast('「' + item.title + '」이(가) 내 작업실에 담겼습니다.');
+      openBagAddedModal(item.title);
     }
+
+    function openBagAddedModal(title) {
+      const modal = document.getElementById('bag-added-modal');
+      const desc = document.getElementById('bag-added-desc');
+      if (desc) desc.textContent = '「' + title + '」 항목이 내 작업실에 담겼습니다.';
+      if (modal) {
+        modal.classList.remove('hidden');
+        modal.classList.add('flex');
+      } else {
+        showToast('「' + title + '」이(가) 내 작업실에 담겼습니다.');
+      }
+    }
+
+    function closeBagAddedModal() {
+      const modal = document.getElementById('bag-added-modal');
+      if (!modal) return;
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') closeBagAddedModal();
+    });
 
     function updateBagBadge() {
       const el = document.getElementById('studio-bag-count');
