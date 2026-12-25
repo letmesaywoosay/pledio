@@ -70,6 +70,21 @@
     </div>
   </div>
 
+  <!-- BAG ADDED POPUP MODAL -->
+  <div id="bag-added-modal" class="fixed inset-0 z-50 bg-black/60 backdrop-blur-xs hidden items-center justify-center p-4" role="dialog" aria-modal="true" aria-labelledby="bag-added-title" onclick="if(event.target===this) closeBagAddedModal()">
+    <div class="bg-white max-w-sm w-full p-7 sm:p-8 border border-neutral-300 shadow-2xl space-y-5 text-center">
+      <div class="space-y-2">
+        <div class="text-[11px] font-bold tracking-[0.22em] uppercase text-[#8C6A3A]">PLEDIO STUDIO</div>
+        <h3 id="bag-added-title" class="font-serif-lux text-xl sm:text-2xl font-bold text-neutral-950">내 작업실에 담겼습니다</h3>
+        <p id="bag-added-desc" class="text-xs sm:text-sm text-neutral-600 leading-relaxed">선택하신 항목이 내 작업실에 담겼습니다.</p>
+      </div>
+      <div class="flex items-center justify-center gap-3 pt-1">
+        <button type="button" onclick="closeBagAddedModal()" class="flex-1 py-3 border border-neutral-300 bg-white text-neutral-800 text-xs sm:text-sm font-bold hover:border-neutral-950 transition cursor-pointer">계속 둘러보기</button>
+        <a href="./pledio_mypage.html" class="flex-1 py-3 bg-neutral-950 text-white text-xs sm:text-sm font-bold hover:bg-[#8C6A3A] transition text-center">내 작업실 보기 →</a>
+      </div>
+    </div>
+  </div>
+
   <!-- TOAST NOTIFICATION -->
   <div id="pledio-toast" class="fixed bottom-24 md:bottom-8 right-5 z-50 bg-neutral-950 text-white px-5 py-3.5 text-xs sm:text-sm shadow-2xl border border-neutral-700 hidden items-center gap-4">
     <span id="pledio-toast-msg">내 작업실에 담겼습니다.</span>
@@ -499,8 +514,31 @@
         items.push({ ...item, checked: true });
       }
       saveStudioBag(items);
-      showToast('「' + item.title + '」이(가) 내 작업실에 담겼습니다.');
+      openBagAddedModal(item.title);
     }
+
+    function openBagAddedModal(title) {
+      const modal = document.getElementById('bag-added-modal');
+      const desc = document.getElementById('bag-added-desc');
+      if (desc) desc.textContent = '「' + title + '」 항목이 내 작업실에 담겼습니다.';
+      if (modal) {
+        modal.classList.remove('hidden');
+        modal.classList.add('flex');
+      } else {
+        showToast('「' + title + '」이(가) 내 작업실에 담겼습니다.');
+      }
+    }
+
+    function closeBagAddedModal() {
+      const modal = document.getElementById('bag-added-modal');
+      if (!modal) return;
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') closeBagAddedModal();
+    });
 
     function updateBagBadge() {
       const el = document.getElementById('studio-bag-count');
