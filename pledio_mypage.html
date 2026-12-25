@@ -399,14 +399,18 @@
         }
       } else {
         if (hasSig) {
-          const sigIncluded = checked.filter(x => x.id === 'obj-invitation' || x.id === 'obj-ticket').reduce((a, b) => a + Number(b.price), 0);
+          const sigIncluded = checked.filter(x => x.id === 'obj-ticket').reduce((a, b) => a + Number(b.price), 0);
           if (sigIncluded > 0) {
             discount += sigIncluded;
-            msgs.push('SIGNATURE 테마 상품에는 모바일 청첩장과 300g 실물 식권 100매가 기본 포함되어 중복 금액이 자동 차감되었습니다.');
+            msgs.push('SIGNATURE 테마 상품에는 300g 실물 식권 100매가 기본 포함되어 중복 금액이 자동 차감되었습니다.');
+          }
+          if (hasInv) {
+            discount += 10000;
+            msgs.push('SIGNATURE 식전영상 + 모바일 청첩장 옵션 동시 선택 크로스 할인(-10,000원)이 자동 적용되었습니다.');
           }
         } else if (hasBasic && hasInv) {
           discount += 10000;
-          msgs.push('BASIC 식전영상 + 모바일 청첩장 동시 선택 크로스 할인(-10,000원)이 자동 적용되었습니다.');
+          msgs.push('BASIC 식전영상 + 모바일 청첩장 옵션 동시 선택 크로스 할인(-10,000원)이 자동 적용되었습니다.');
         }
         if (hasNfc && !hasSig) {
           msgs.push('안내: NFC 미니 CD 영구 앨범은 SIGNATURE 테마 상품(149,000원) 이상 선택 시 함께 결제할 수 있습니다.');

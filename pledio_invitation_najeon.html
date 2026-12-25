@@ -1,0 +1,2928 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#F7F3EC" />
+  <title>서연 &amp; 지훈 — Najeon Atelier 자개 웨딩 청첩장</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><circle cx='16' cy='16' r='14' fill='%23253736'/><path d='M16 6 C17.6 12.5 19.5 14.4 26 16 C19.5 17.6 17.6 19.5 16 26 C14.4 19.5 12.5 17.6 6 16 C12.5 14.4 14.4 12.5 16 6 Z' fill='%23dfc797'/><circle cx='16' cy='16' r='2.2' fill='%23e6b8c2'/></svg>" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400;1,600&family=Jost:wght@400;500;600&family=Nanum+Brush+Script&family=Noto+Sans+KR:wght@400;500;600&family=Noto+Serif+KR:wght@400;500;600;700&display=swap" />
+  <style>
+    :root {
+      --paper: #f8f4ec;
+      --paper-warm: #f1eae0;
+      --paper-deep: #e7ded1;
+      --stage-bg: #dfd8ce;
+      --obsidian: #253736;
+      --obsidian-soft: #3a514e;
+      --ink: #35312d;
+      --ink-muted: #726a61;
+      --gold: #b9975b;
+      --gold-light: #dfc797;
+      --gold-dark: #8e6e3a;
+      --blush: #dda7b0;
+      --jade-pearl: #8bb6af;
+      --pearl-shimmer: linear-gradient(120deg, #b9975b 0%, #e5b6bf 30%, #99c5be 62%, #c7b8dd 84%, #b9975b 100%);
+      --gold-line: rgba(185, 151, 91, 0.36);
+      --gold-hairline: rgba(185, 151, 91, 0.24);
+      --shadow-card: 0 28px 80px rgba(37, 55, 54, 0.18), 0 6px 20px rgba(37, 55, 54, 0.08);
+      --font-display: "Cormorant Garamond", "Noto Serif KR", Georgia, serif;
+      --font-serif: "Noto Serif KR", "Cormorant Garamond", Georgia, serif;
+      --font-sans: "Jost", "Noto Sans KR", -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
+      --preview-width: 420px;
+      --sat: env(safe-area-inset-top, 0px);
+      --sab: env(safe-area-inset-bottom, 0px);
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    [hidden] { display: none !important; }
+
+    html {
+      scroll-behavior: smooth;
+      -webkit-text-size-adjust: 100%;
+      background-color: var(--stage-bg);
+    }
+
+    body {
+      min-height: 100dvh;
+      font-family: var(--font-serif);
+      color: var(--ink);
+      background-color: var(--stage-bg);
+      background-image:
+        radial-gradient(circle at 18% 12%, rgba(255, 253, 248, 0.55), transparent 50%),
+        radial-gradient(circle at 82% 88%, rgba(181, 146, 84, 0.16), transparent 52%);
+      line-height: 1.7;
+      word-break: keep-all;
+      overflow-wrap: break-word;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    body.envelope-locked {
+      overflow: hidden;
+      height: 100dvh;
+    }
+
+    img { display: block; max-width: 100%; height: auto; }
+    button, input, select { font: inherit; color: inherit; }
+
+    /* ========================================================================
+       DESKTOP FORM-FACTOR PREVIEW BAR (visible on >= 640px)
+       ======================================================================== */
+    .device-bar { display: none; }
+    @media (min-width: 640px) {
+      .device-bar {
+        position: fixed;
+        top: 14px;
+        left: 50%;
+        transform: translateX(-50%);
+        z-index: 80;
+        display: inline-flex;
+        align-items: center;
+        gap: 3px;
+        padding: 4px 5px;
+        border-radius: 999px;
+        background: rgba(247, 243, 236, 0.92);
+        border: 1px solid var(--gold-line);
+        backdrop-filter: blur(12px);
+        box-shadow: 0 10px 28px rgba(28, 36, 30, 0.12);
+        font-family: var(--font-sans);
+        font-size: 11px;
+        letter-spacing: 0.04em;
+      }
+      .device-btn {
+        border: none;
+        background: transparent;
+        padding: 5px 11px;
+        border-radius: 999px;
+        color: var(--ink-muted);
+        cursor: pointer;
+        transition: all 0.22s ease;
+        white-space: nowrap;
+      }
+      .device-btn.is-active {
+        background: var(--obsidian);
+        color: #f7f3ec;
+      }
+    }
+
+    /* ========================================================================
+       RESPONSIVE ARTBOARD SHELL (Container-Query Driven)
+       ======================================================================== */
+    .gallery-stage {
+      min-height: 100dvh;
+      width: 100%;
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+    }
+
+    .invitation-shell {
+      position: relative;
+      width: 100%;
+      max-width: 480px;
+      min-height: 100dvh;
+      background-color: var(--paper);
+      container-type: inline-size;
+      container-name: card;
+      overflow-x: clip;
+      transition: max-width 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    @media (min-width: 481px) {
+      .gallery-stage { padding: 62px 20px 36px; }
+      .invitation-shell {
+        max-width: var(--preview-width);
+        min-height: calc(100dvh - 98px);
+        border-radius: 28px;
+        box-shadow: var(--shadow-card);
+        border: 1px solid rgba(255, 255, 255, 0.65);
+      }
+    }
+
+    /* ========================================================================
+       STAGE 0: 3D CHAMPAGNE SILK V-FLAP ENVELOPE + 24K GOLD WAX SEAL
+       ======================================================================== */
+    .envelope-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 65;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: var(--stage-bg);
+      cursor: pointer;
+      user-select: none;
+      -webkit-tap-highlight-color: transparent;
+      transition: opacity 0.85s cubic-bezier(0.22, 1, 0.36, 1), visibility 0.85s ease;
+    }
+
+    .envelope-overlay.is-opened {
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+    }
+
+    .envelope-stage {
+      position: relative;
+      width: 100%;
+      max-width: 480px;
+      height: 100dvh;
+      overflow: hidden;
+      background-color: var(--paper-warm);
+      transition: max-width 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    @media (min-width: 481px) {
+      .envelope-stage {
+        max-width: var(--preview-width);
+        height: min(820px, calc(100dvh - 104px));
+        border-radius: 28px;
+        box-shadow: var(--shadow-card);
+        border: 1px solid rgba(255, 255, 255, 0.6);
+      }
+    }
+
+    .envelope-video {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+      background-color: var(--paper-warm);
+    }
+
+    .seal-pulse-ring {
+      position: absolute;
+      top: 48.5%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      width: 136px;
+      height: 136px;
+      border-radius: 50%;
+      border: 1px solid rgba(185, 151, 91, 0.55);
+      box-shadow: 0 0 24px rgba(221, 167, 176, 0.28), inset 0 0 18px rgba(139, 182, 175, 0.22);
+      pointer-events: none;
+      z-index: 5;
+      animation: sealBreathe 2.6s ease-in-out infinite;
+      transition: opacity 0.16s ease-out, transform 0.16s ease-out;
+    }
+
+    @keyframes sealBreathe {
+      0%, 100% { transform: translate(-50%, -50%) scale(0.94); opacity: 0.35; }
+      50% { transform: translate(-50%, -50%) scale(1.12); opacity: 0.85; }
+    }
+
+    .envelope-top-note {
+      position: absolute;
+      top: calc(34px + var(--sat));
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 6;
+      text-align: center;
+      white-space: nowrap;
+      transition: opacity 0.35s ease;
+    }
+
+    .envelope-top-note__brand {
+      font-family: var(--font-sans);
+      font-size: 9.5px;
+      letter-spacing: 0.34em;
+      color: var(--gold-dark);
+    }
+
+    .envelope-bottom-cue {
+      position: absolute;
+      left: 50%;
+      bottom: calc(42px + var(--sab));
+      transform: translateX(-50%);
+      z-index: 6;
+      text-align: center;
+      white-space: nowrap;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+      transition: opacity 0.35s ease;
+    }
+
+    .envelope-bottom-cue__title {
+      font-family: var(--font-display);
+      font-size: 20px;
+      font-weight: 500;
+      letter-spacing: 0.14em;
+      color: var(--obsidian);
+    }
+
+    .envelope-bottom-cue__cta {
+      font-family: var(--font-sans);
+      font-size: 10.5px;
+      letter-spacing: 0.22em;
+      color: var(--gold-dark);
+      padding: 7px 18px;
+      border-radius: 999px;
+      border: 1px solid var(--gold-line);
+      background: rgba(247, 243, 236, 0.82);
+      backdrop-filter: blur(6px);
+    }
+
+    .envelope-overlay.is-playing .seal-pulse-ring {
+      animation: none !important;
+      opacity: 0 !important;
+      transform: translate(-50%, -50%) scale(1.16);
+      transition: opacity 0.16s ease-out, transform 0.16s ease-out;
+    }
+
+    .envelope-overlay.is-playing .envelope-top-note,
+    .envelope-overlay.is-playing .envelope-bottom-cue {
+      opacity: 0;
+      transition: opacity 0.22s ease-out;
+    }
+
+    /* Gold Shimmer Canvas */
+    #goldShimmerCanvas {
+      position: fixed;
+      inset: 0;
+      z-index: 75;
+      pointer-events: none;
+    }
+
+    /* ========================================================================
+       FLOATING CONTROLS (LANGUAGE + AUDIO)
+       ======================================================================== */
+    .lang-switcher {
+      position: sticky;
+      top: 14px;
+      margin: 14px 0 -44px 14px;
+      width: fit-content;
+      z-index: 40;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 12px;
+      border-radius: 999px;
+      background: rgba(247, 243, 236, 0.86);
+      border: 1px solid var(--gold-line);
+      backdrop-filter: blur(8px);
+      font-family: var(--font-sans);
+      font-size: 10.5px;
+      letter-spacing: 0.14em;
+    }
+    .lang-btn { border: none; background: none; cursor: pointer; padding: 2px 3px; color: var(--ink-muted); }
+    .lang-btn.is-active { color: var(--obsidian); font-weight: 600; }
+    .lang-sep { color: var(--gold-line); }
+
+    .audio-toggle {
+      position: fixed;
+      right: 18px;
+      bottom: calc(20px + var(--sab));
+      z-index: 45;
+      width: 42px;
+      height: 42px;
+      border-radius: 50%;
+      border: 1px solid var(--gold-line);
+      background: rgba(247, 243, 236, 0.9);
+      backdrop-filter: blur(8px);
+      color: var(--obsidian);
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+      box-shadow: 0 8px 20px rgba(28, 34, 28, 0.12);
+      transition: transform 0.2s ease;
+    }
+    .audio-toggle:hover { transform: scale(1.06); }
+    .audio-toggle svg { width: 17px; height: 17px; }
+    .audio-toggle .icon-on { display: none; }
+    .audio-toggle.is-playing .icon-on { display: block; }
+    .audio-toggle.is-playing .icon-off { display: none; }
+
+    /* ========================================================================
+       SECTION 1: SCULPTED MAGNOLIA BAS-RELIEF & GOLD-FOIL ARCH HERO
+       ======================================================================== */
+    .section-hero {
+      position: relative;
+      width: 100%;
+      background: var(--paper);
+    }
+
+    .hero-artboard {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 756 / 1344;
+      overflow: hidden;
+    }
+
+    .hero-artboard__img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      mask-image: linear-gradient(to bottom, black 93%, transparent 100%);
+      -webkit-mask-image: linear-gradient(to bottom, black 93%, transparent 100%);
+    }
+
+    .hero-safe-zone {
+      position: absolute;
+      top: 59%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      width: 60cqw;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 3.2cqw;
+      text-shadow: 0 1px 12px rgba(248, 244, 236, 0.92), 0 0 22px rgba(248, 244, 236, 0.85);
+    }
+
+    .monogram-crest {
+      width: 17cqw;
+      max-width: 72px;
+      height: auto;
+    }
+
+    .hero-eyebrow {
+      font-family: var(--font-sans);
+      font-size: clamp(8.5px, 2.3cqw, 10.5px);
+      letter-spacing: 0.3em;
+      color: var(--gold-dark);
+      text-transform: uppercase;
+    }
+
+    .couple-names {
+      font-family: var(--font-display);
+      font-weight: 700;
+      color: var(--obsidian);
+      line-height: 1.08;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 1.4cqw;
+    }
+
+    .couple-names__line {
+      font-size: clamp(32px, 10.5cqw, 46px);
+      font-weight: 700;
+      letter-spacing: 0.1em;
+    }
+
+    .couple-names__amp {
+      font-family: var(--font-display);
+      font-style: italic;
+      font-weight: 400;
+      font-size: clamp(22px, 7cqw, 32px);
+      background: linear-gradient(135deg, #8c6d38 0%, #d4b475 50%, #9b7a42 100%);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      line-height: 0.9;
+    }
+
+    .gold-diamond-divider {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      width: 68%;
+    }
+    .gold-diamond-divider::before,
+    .gold-diamond-divider::after {
+      content: "";
+      flex: 1;
+      height: 1px;
+      background: var(--pearl-shimmer);
+    }
+    .gold-diamond-divider span {
+      font-size: 8px;
+      color: var(--gold);
+    }
+
+    .hero-meta {
+      display: flex;
+      flex-direction: column;
+      gap: 1.4cqw;
+    }
+
+    .hero-date {
+      font-family: var(--font-sans);
+      font-size: clamp(9.5px, 2.65cqw, 11.5px);
+      font-weight: 500;
+      letter-spacing: 0.22em;
+      color: var(--obsidian-soft);
+    }
+
+    .hero-venue {
+      font-family: var(--font-sans);
+      font-size: clamp(8.5px, 2.35cqw, 10.5px);
+      letter-spacing: 0.2em;
+      color: var(--ink-muted);
+    }
+
+    /* ========================================================================
+       SHARED EDITORIAL ATELIER ELEMENTS
+       ======================================================================== */
+    .section-block {
+      padding: 46px 7cqw;
+      text-align: center;
+      position: relative;
+    }
+
+    .section-num {
+      font-family: var(--font-display);
+      font-style: italic;
+      font-size: 13px;
+      color: var(--gold);
+      letter-spacing: 0.14em;
+      margin-bottom: 6px;
+    }
+
+    .eyebrow {
+      font-family: var(--font-sans);
+      font-size: clamp(9px, 2.4cqw, 11px);
+      letter-spacing: 0.28em;
+      text-transform: uppercase;
+      color: var(--gold-dark);
+    }
+
+    .editorial-heading {
+      margin-top: 8px;
+      font-family: var(--font-display);
+      font-weight: 600;
+      font-size: clamp(25px, 7.6cqw, 34px);
+      line-height: 1.2;
+      color: var(--obsidian);
+      letter-spacing: 0.02em;
+    }
+
+    .atelier-rule {
+      width: 56px;
+      height: 1px;
+      margin: 22px auto;
+      background: var(--pearl-shimmer);
+    }
+
+    .couture-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      min-height: 42px;
+      padding: 10px 26px;
+      border-radius: 999px;
+      border: 1px solid var(--obsidian);
+      background: var(--obsidian);
+      color: #f7f3ec;
+      font-family: var(--font-sans);
+      font-size: 12px;
+      letter-spacing: 0.14em;
+      text-decoration: none;
+      cursor: pointer;
+      transition: all 0.25s ease;
+    }
+
+    .couture-btn:hover {
+      background: var(--gold-dark);
+      border-color: var(--gold-dark);
+      transform: translateY(-1px);
+    }
+
+    .couture-btn--outline {
+      background: transparent;
+      color: var(--obsidian);
+      border-color: var(--gold-line);
+    }
+
+    .couture-btn--outline:hover {
+      background: var(--obsidian);
+      border-color: var(--obsidian);
+      color: #f7f3ec;
+    }
+
+    /* ========================================================================
+       SECTION 2: ARCHITECTURAL COUNTDOWN, GREETING & PARENTS CONTACT
+       ======================================================================== */
+    .countdown-frame {
+      margin-top: 22px;
+      padding: 20px 3cqw;
+      border-top: 1px solid var(--gold-line);
+      border-bottom: 1px solid var(--gold-line);
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      position: relative;
+    }
+
+    .countdown-frame::before,
+    .countdown-frame::after {
+      content: "";
+      position: absolute;
+      left: 0;
+      right: 0;
+      height: 1px;
+      background: var(--gold-hairline);
+    }
+    .countdown-frame::before { top: 3px; }
+    .countdown-frame::after { bottom: 3px; }
+
+    .cd-cell {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      position: relative;
+    }
+
+    .cd-cell:not(:last-child)::after {
+      content: "";
+      position: absolute;
+      right: 0;
+      top: 18%;
+      bottom: 18%;
+      width: 1px;
+      background: var(--gold-hairline);
+    }
+
+    .cd-num {
+      font-family: var(--font-display);
+      font-size: clamp(25px, 7.8cqw, 34px);
+      font-weight: 400;
+      line-height: 1;
+      color: var(--obsidian);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .cd-unit {
+      font-family: var(--font-sans);
+      font-size: clamp(8px, 2.1cqw, 9.5px);
+      letter-spacing: 0.18em;
+      color: var(--ink-muted);
+    }
+
+    .poetic-quote {
+      margin-top: 32px;
+      font-size: clamp(14.5px, 4cqw, 16.5px);
+      color: var(--obsidian);
+      line-height: 1.9;
+    }
+
+    .poetic-body {
+      margin-top: 16px;
+      font-size: clamp(12.5px, 3.35cqw, 14px);
+      color: var(--ink-muted);
+      line-height: 2;
+    }
+
+    .family-card {
+      margin-top: 28px;
+      padding: 22px 5cqw;
+      background: rgba(239, 232, 220, 0.55);
+      border: 1px solid var(--gold-hairline);
+      border-radius: 14px;
+    }
+
+    .family-lines {
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      font-size: clamp(12.5px, 3.4cqw, 14px);
+      color: var(--ink);
+    }
+
+    .family-lines strong { color: var(--obsidian); font-weight: 600; }
+
+    .contact-toggle-btn {
+      margin-top: 16px;
+      background: none;
+      border: none;
+      border-bottom: 1px solid var(--gold-line);
+      padding-bottom: 3px;
+      font-family: var(--font-sans);
+      font-size: 11px;
+      letter-spacing: 0.16em;
+      color: var(--gold-dark);
+      cursor: pointer;
+    }
+
+    .contact-drawer {
+      margin-top: 16px;
+      padding-top: 14px;
+      border-top: 1px solid var(--gold-hairline);
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      text-align: left;
+    }
+
+    .contact-pill {
+      padding: 10px 12px;
+      border-radius: 10px;
+      background: var(--paper);
+      border: 1px solid var(--gold-hairline);
+      font-size: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+
+    .contact-pill__role {
+      font-family: var(--font-sans);
+      font-size: 10px;
+      letter-spacing: 0.1em;
+      color: var(--gold-dark);
+    }
+
+    .contact-pill__name { font-weight: 600; color: var(--obsidian); }
+    .contact-pill__tel { font-family: var(--font-sans); font-size: 11px; color: var(--ink-muted); text-decoration: none; }
+
+    /* ========================================================================
+       SECTION 3: THE GLASS CONSERVATORY VENUE, TIMELINE & DRESS CODE
+       ======================================================================== */
+    .conservatory-figure {
+      margin: 18px -4cqw 0;
+    }
+
+    .conservatory-figure__img {
+      width: 100%;
+      mix-blend-mode: multiply;
+      mask-image: radial-gradient(ellipse 76% 74% at center, black 64%, transparent 99%);
+      -webkit-mask-image: radial-gradient(ellipse 76% 74% at center, black 64%, transparent 99%);
+    }
+
+    .venue-editorial-card {
+      margin-top: -12px;
+      padding: 28px 6cqw 30px;
+      background: rgba(250, 247, 241, 0.86);
+      border: 1px solid var(--gold-line);
+      border-radius: 160px 160px 18px 18px;
+      box-shadow: 0 14px 34px rgba(28, 34, 28, 0.05);
+    }
+
+    .venue-title {
+      font-family: var(--font-display);
+      font-size: clamp(22px, 6.4cqw, 28px);
+      font-weight: 500;
+      color: var(--obsidian);
+      margin-top: 6px;
+    }
+
+    .venue-addr {
+      margin-top: 8px;
+      font-size: clamp(12px, 3.3cqw, 13.5px);
+      color: var(--ink-muted);
+      line-height: 1.8;
+    }
+
+    .timeline-grid {
+      margin-top: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      text-align: left;
+    }
+
+    .timeline-item {
+      display: grid;
+      grid-template-columns: 62px 1fr;
+      align-items: baseline;
+      gap: 12px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid var(--gold-hairline);
+    }
+
+    .timeline-item:last-child { border-bottom: none; padding-bottom: 0; }
+
+    .timeline-item__time {
+      font-family: var(--font-sans);
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      color: var(--gold-dark);
+    }
+
+    .timeline-item__title {
+      font-size: clamp(12.5px, 3.4cqw, 14px);
+      color: var(--obsidian);
+    }
+
+    /* Dress Code Swatches */
+    .dress-code-box {
+      margin-top: 22px;
+      padding-top: 18px;
+      border-top: 1px solid var(--gold-hairline);
+    }
+
+    .swatch-row {
+      margin-top: 12px;
+      display: flex;
+      justify-content: center;
+      gap: 14px;
+    }
+
+    .swatch {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 5px;
+      font-family: var(--font-sans);
+      font-size: 9.5px;
+      letter-spacing: 0.08em;
+      color: var(--ink-muted);
+    }
+
+    .swatch__dot {
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      border: 1px solid rgba(28, 43, 36, 0.16);
+      box-shadow: inset 0 1px 2px rgba(255, 255, 255, 0.5);
+    }
+
+    .venue-btn-row {
+      margin-top: 24px;
+      display: flex;
+      justify-content: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    /* ========================================================================
+       SECTION 4: 마음 전하실 곳 (COUTURE ACCORDION)
+       ======================================================================== */
+    .accordion-stack {
+      margin-top: 22px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      text-align: left;
+    }
+
+    .atelier-accordion {
+      border: 1px solid var(--gold-line);
+      border-radius: 14px;
+      background: rgba(250, 247, 241, 0.72);
+      overflow: hidden;
+    }
+
+    .atelier-accordion__trigger {
+      width: 100%;
+      border: none;
+      background: transparent;
+      padding: 15px 18px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      cursor: pointer;
+      font-size: 13.5px;
+      font-weight: 500;
+      color: var(--obsidian);
+    }
+
+    .atelier-accordion__chev {
+      font-size: 11px;
+      color: var(--gold-dark);
+      transition: transform 0.25s ease;
+    }
+
+    .atelier-accordion.is-open .atelier-accordion__chev {
+      transform: rotate(180deg);
+    }
+
+    .atelier-accordion__panel {
+      padding: 0 18px 16px;
+      border-top: 1px solid var(--gold-hairline);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      padding-top: 12px;
+    }
+
+    .account-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      font-size: 12.5px;
+    }
+
+    .account-row__meta { display: flex; flex-direction: column; gap: 2px; }
+    .account-row__bank { font-family: var(--font-sans); font-size: 11.5px; color: var(--ink-muted); }
+    .account-row__owner { font-weight: 600; color: var(--obsidian); }
+
+    .copy-mini-btn {
+      padding: 6px 12px;
+      border-radius: 999px;
+      border: 1px solid var(--gold-line);
+      background: var(--paper);
+      font-family: var(--font-sans);
+      font-size: 11px;
+      color: var(--obsidian);
+      cursor: pointer;
+      white-space: nowrap;
+      transition: all 0.2s ease;
+    }
+
+    .copy-mini-btn:hover {
+      background: var(--obsidian);
+      border-color: var(--obsidian);
+      color: #f7f3ec;
+    }
+
+    /* ========================================================================
+       SECTION 5: BLIND-EMBOSSED MAGNOLIA LETTERPRESS RSVP CARD
+       ======================================================================== */
+    .section-rsvp {
+      padding: 24px 4cqw 34px;
+    }
+
+    .rsvp-stationery {
+      position: relative;
+      width: 100%;
+      padding: 15cqw 15cqw;
+      border-radius: 18px;
+      overflow: hidden;
+      background-color: var(--paper-warm);
+      background-image: url("./assets/najeon/najeon-01.webp");
+      background-size: 100% 100%;
+      border: 1px solid var(--gold-line);
+      box-shadow: 0 16px 40px rgba(28, 34, 28, 0.08);
+      text-align: center;
+    }
+
+    .rsvp-inner {
+      position: relative;
+      z-index: 2;
+      max-width: 280px;
+      margin: 0 auto;
+    }
+
+    .rsvp-note {
+      margin-top: 6px;
+      font-size: clamp(11.5px, 3.1cqw, 13px);
+      color: var(--ink-muted);
+    }
+
+    .rsvp-form {
+      margin-top: 22px;
+      display: flex;
+      flex-direction: column;
+      gap: 15px;
+      text-align: left;
+    }
+
+    .underline-input {
+      width: 100%;
+      border: none;
+      border-bottom: 1px solid var(--gold-line);
+      background: transparent;
+      padding: 8px 2px;
+      font-size: 13.5px;
+      color: var(--obsidian);
+      border-radius: 0;
+    }
+    .underline-input:focus { outline: none; border-bottom-color: var(--obsidian); }
+
+    .inline-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding-bottom: 8px;
+      border-bottom: 1px solid var(--gold-line);
+      font-size: 13px;
+      color: var(--ink-muted);
+    }
+
+    .radio-pair { display: inline-flex; gap: 14px; }
+    .radio-opt { display: inline-flex; align-items: center; gap: 6px; cursor: pointer; color: var(--obsidian); }
+    .radio-opt input { position: absolute; opacity: 0; pointer-events: none; }
+    .radio-dot {
+      width: 14px; height: 14px; border-radius: 50%;
+      border: 1px solid var(--obsidian); display: grid; place-items: center;
+    }
+    .radio-opt input:checked + .radio-dot::after {
+      content: ""; width: 7px; height: 7px; border-radius: 50%; background: var(--obsidian);
+    }
+
+    .form-err { font-size: 11.5px; color: #9c3838; text-align: center; }
+
+    .rsvp-done {
+      margin-top: 20px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .rsvp-done__seal {
+      width: 56px;
+      height: 56px;
+      object-fit: contain;
+      filter: drop-shadow(0 6px 12px rgba(46, 36, 20, 0.2));
+    }
+
+    .rsvp-done__title { font-size: 17px; color: var(--obsidian); font-weight: 500; }
+    .rsvp-done__desc { font-size: 13px; color: var(--ink-muted); }
+
+    /* ========================================================================
+       SECTION 6: ROYAL MONOGRAM FOOTER
+       ======================================================================== */
+    .section-footer {
+      padding: 26px 7cqw calc(44px + var(--sab));
+      text-align: center;
+      border-top: 1px solid var(--gold-hairline);
+    }
+
+    .footer-quote {
+      margin-top: 16px;
+      font-family: "Nanum Brush Script", "Cormorant Garamond", cursive;
+      font-style: normal;
+      font-weight: 400;
+      font-size: clamp(23px, 6.4cqw, 29px);
+      line-height: 1.55;
+      letter-spacing: 0.02em;
+      color: var(--obsidian);
+    }
+
+    .footer-names {
+      margin-top: 8px;
+      font-family: var(--font-sans);
+      font-size: 11px;
+      letter-spacing: 0.28em;
+      color: var(--gold-dark);
+    }
+
+    .footer-actions {
+      margin-top: 20px;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .footer-link {
+      background: none;
+      border: none;
+      border-bottom: 1px solid var(--gold-line);
+      padding-bottom: 2px;
+      font-family: var(--font-sans);
+      font-size: 11.5px;
+      color: var(--ink-muted);
+      cursor: pointer;
+    }
+    .footer-link:hover { color: var(--obsidian); }
+
+    /* ========================================================================
+       MODAL & TOAST
+       ======================================================================== */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 90;
+      background: rgba(20, 26, 22, 0.58);
+      backdrop-filter: blur(5px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    .modal-sheet {
+      position: relative;
+      width: 100%;
+      max-width: 390px;
+      background: var(--paper);
+      border: 1px solid var(--gold-line);
+      border-radius: 22px;
+      padding: 28px 22px 24px;
+      text-align: center;
+      box-shadow: 0 28px 64px rgba(16, 22, 18, 0.3);
+    }
+
+    .modal-close {
+      position: absolute;
+      top: 12px;
+      right: 14px;
+      width: 32px;
+      height: 32px;
+      border: none;
+      background: transparent;
+      font-size: 22px;
+      color: var(--ink-muted);
+      cursor: pointer;
+    }
+
+    .map-svg-box {
+      margin: 16px 0;
+      border-radius: 12px;
+      overflow: hidden;
+      border: 1px solid var(--gold-hairline);
+    }
+
+    .modal-info {
+      text-align: left;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-bottom: 18px;
+      font-size: 12.5px;
+    }
+    .modal-info div { display: grid; grid-template-columns: 52px 1fr; gap: 8px; }
+    .modal-info dt { font-weight: 600; color: var(--obsidian); }
+    .modal-info dd { color: var(--ink-muted); }
+
+    .toast {
+      position: fixed;
+      left: 50%;
+      bottom: calc(28px + var(--sab));
+      transform: translateX(-50%);
+      z-index: 95;
+      padding: 10px 20px;
+      border-radius: 999px;
+      background: var(--obsidian);
+      color: #f7f3ec;
+      border: 1px solid var(--gold-line);
+      font-family: var(--font-sans);
+      font-size: 12px;
+      letter-spacing: 0.04em;
+      box-shadow: 0 12px 28px rgba(18, 24, 20, 0.28);
+      white-space: nowrap;
+    }
+
+    /* ========================================================================
+       SCROLL-DRIVEN EDITORIAL GRAPHICS & PAPER GRAIN
+       ======================================================================== */
+    .scroll-progress-bar {
+      position: sticky;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 2.5px;
+      z-index: 55;
+      background: rgba(181, 146, 84, 0.14);
+      pointer-events: none;
+    }
+    .scroll-progress-bar__fill {
+      height: 100%;
+      width: 0%;
+      background: var(--pearl-shimmer);
+      transition: width 0.08s linear;
+    }
+
+    /* Subtle cotton-rag tactile paper grain */
+    .invitation-shell::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      z-index: 1;
+      opacity: 0.032;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+    }
+
+    /* Animated Gold Botanical Scroll Divider */
+    .scroll-ornament {
+      width: 100%;
+      padding: 6px 0 2px;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      overflow: hidden;
+    }
+    .scroll-ornament svg {
+      width: min(220px, 58cqw);
+      height: auto;
+    }
+    .scroll-ornament .draw-path {
+      stroke-dasharray: 240;
+      stroke-dashoffset: 240;
+      transition: stroke-dashoffset 1.35s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .scroll-ornament.is-revealed .draw-path {
+      stroke-dashoffset: 0;
+    }
+
+    /* Scroll Choreography Reveal */
+    .scroll-reveal {
+      opacity: 0;
+      transform: translateY(26px);
+      transition: opacity 0.85s cubic-bezier(0.22, 1, 0.36, 1), transform 0.85s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .scroll-reveal.is-revealed {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* Conservatory Atmospheric Candlelight Glow + Parallax */
+    .conservatory-figure {
+      position: relative;
+      overflow: hidden;
+    }
+    .conservatory-figure::before {
+      content: "";
+      position: absolute;
+      left: 50%;
+      top: 52%;
+      width: 58%;
+      height: 46%;
+      transform: translate(-50%, -50%);
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(240, 198, 120, 0.36) 0%, rgba(240, 198, 120, 0) 70%);
+      pointer-events: none;
+      animation: candlePulse 4.2s ease-in-out infinite;
+    }
+    @keyframes candlePulse {
+      0%, 100% { opacity: 0.45; transform: translate(-50%, -50%) scale(0.96); }
+      50% { opacity: 0.92; transform: translate(-50%, -50%) scale(1.06); }
+    }
+    .conservatory-figure__img {
+      will-change: transform;
+      transition: transform 0.15s ease-out;
+    }
+
+    /* ========================================================================
+       SECTION 02: 3D POP-UP COVER KEEPSAKE COUPLE PORTRAIT CARD
+       ======================================================================== */
+    .section-portrait {
+      padding: 40px 6.5cqw 46px;
+      text-align: center;
+      position: relative;
+      z-index: 2;
+    }
+
+    .portrait-hint {
+      margin-top: 8px;
+      font-size: clamp(11.5px, 3.1cqw, 13px);
+      color: var(--ink-muted);
+    }
+
+    .folio-perspective {
+      margin: 24px auto 0;
+      width: 100%;
+      max-width: 336px;
+      aspect-ratio: 3 / 4.05;
+      perspective: 1450px;
+      position: relative;
+      touch-action: pan-y;
+    }
+
+    /* 3D Tilting Pop-Up Stage */
+    .folio-stage {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      transform-style: preserve-3d;
+      transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+      transform: rotateX(var(--tilt-x, 0deg)) rotateY(var(--tilt-y, 0deg));
+      cursor: pointer;
+    }
+
+    /* Layer 1: Recessed Obsidian-Champagne Shadow Well (Back) */
+    .folio-well {
+      position: absolute;
+      inset: 0;
+      border-radius: 16px;
+      background:
+        radial-gradient(circle at 50% 30%, #f3ece0 0%, #e4d9c6 100%);
+      border: 1px solid var(--gold-line);
+      box-shadow:
+        0 20px 44px rgba(28, 34, 28, 0.14),
+        inset 0 0 28px rgba(46, 38, 24, 0.14);
+      transform: translateZ(0px);
+      overflow: hidden;
+    }
+
+    /* Subtle gold filigree backdrop inside the well */
+    .folio-well::after {
+      content: "";
+      position: absolute;
+      inset: 10px;
+      border: 1px solid rgba(181, 146, 84, 0.32);
+      border-radius: 10px;
+      pointer-events: none;
+    }
+
+    /* Layer 2: Rising 3D Pop-Up Portrait Matboard Frame */
+    .folio-popup-frame {
+      position: absolute;
+      inset: 14px;
+      border-radius: 12px;
+      background: #faf7f0;
+      padding: 10px 10px 42px;
+      border: 1px solid rgba(181, 146, 84, 0.45);
+      box-shadow: 0 10px 24px rgba(24, 28, 24, 0.12);
+      transform: translateZ(4px) scale(0.95);
+      transition:
+        transform 0.95s cubic-bezier(0.22, 1, 0.36, 1) 0.12s,
+        box-shadow 0.95s cubic-bezier(0.22, 1, 0.36, 1) 0.12s;
+      transform-style: preserve-3d;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .folio-stage.is-open .folio-popup-frame {
+      transform: translateZ(26px) scale(1);
+      box-shadow:
+        0 26px 46px rgba(24, 28, 22, 0.24),
+        0 6px 14px rgba(24, 28, 22, 0.12);
+    }
+
+    .folio-photo-window {
+      position: relative;
+      flex: 1;
+      border-radius: 7px;
+      overflow: hidden;
+      border: 1px solid rgba(181, 146, 84, 0.35);
+      background: #232c26;
+    }
+
+    .folio-photo-img {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      transition: opacity 0.5s ease, transform 0.8s cubic-bezier(0.22, 1, 0.36, 1);
+      transform: scale(1.04);
+    }
+
+    .folio-stage.is-open .folio-photo-img {
+      transform: scale(1);
+    }
+
+    /* Live Specular Champagne-Gold Foil Sheen */
+    .folio-sheen {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      opacity: 0;
+      background: linear-gradient(125deg, rgba(255,255,255,0) 24%, rgba(229,182,191,0.28) 44%, rgba(153,197,190,0.28) 54%, rgba(255,255,255,0) 74%);
+      transition: opacity 0.35s ease;
+    }
+    .folio-stage.is-open .folio-sheen {
+      opacity: 1;
+    }
+
+    /* Layer 3: Floating 3D Foreground Gold Corner Filigrees + Caption Plaque */
+    .folio-float-corners {
+      position: absolute;
+      top: 18px;
+      left: 18px;
+      right: 18px;
+      bottom: 54px;
+      pointer-events: none;
+      transform: translateZ(44px);
+      opacity: 0;
+      transition: opacity 0.6s ease 0.35s;
+    }
+    .folio-stage.is-open .folio-float-corners {
+      opacity: 1;
+    }
+
+    .folio-caption-bar {
+      position: absolute;
+      left: 14px;
+      right: 14px;
+      bottom: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      transform: translateZ(12px);
+    }
+    .folio-caption-title {
+      font-family: var(--font-display);
+      font-style: italic;
+      font-size: clamp(12.5px, 3.4cqw, 14.5px);
+      color: var(--obsidian);
+    }
+    .folio-caption-idx {
+      font-family: var(--font-sans);
+      font-size: 9.5px;
+      letter-spacing: 0.22em;
+      color: var(--gold-dark);
+    }
+
+    /* Hinged 3D Translucent Champagne-Vellum Cover Door (Opens like a Hardcover Book) */
+    .folio-cover {
+      position: absolute;
+      inset: 0;
+      z-index: 20;
+      transform-origin: left center;
+      transform-style: preserve-3d;
+      transform: translateZ(56px);
+      transition: transform 1.15s cubic-bezier(0.62, 0.02, 0.22, 1), opacity 0.45s ease 0.72s;
+      border-radius: 16px;
+    }
+
+    .folio-stage.is-open .folio-cover {
+      transform: translateZ(56px) rotateY(-158deg);
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .folio-cover__front {
+      position: absolute;
+      inset: 0;
+      border-radius: 16px;
+      backface-visibility: hidden;
+      background:
+        linear-gradient(135deg, rgba(248, 244, 236, 0.88) 0%, rgba(238, 229, 214, 0.82) 55%, rgba(226, 214, 194, 0.88) 100%);
+      backdrop-filter: blur(11px);
+      -webkit-backdrop-filter: blur(11px);
+      border: 1px solid rgba(181, 146, 84, 0.55);
+      box-shadow:
+        inset 12px 0 18px -10px rgba(46, 36, 20, 0.16),
+        0 18px 36px rgba(28, 34, 28, 0.14);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 14px;
+      padding: 24px;
+    }
+
+    /* Book-spine vertical crease on left edge of cover */
+    .folio-cover__front::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      left: 16px;
+      width: 1px;
+      background: linear-gradient(to bottom, transparent, rgba(181, 146, 84, 0.48), transparent);
+    }
+
+    .folio-cover__inner-border {
+      position: absolute;
+      inset: 12px;
+      border: 1px solid rgba(181, 146, 84, 0.34);
+      border-radius: 10px;
+      pointer-events: none;
+    }
+
+    .folio-cover__emblem {
+      width: 58px;
+      height: 58px;
+      filter: drop-shadow(0 4px 10px rgba(140, 109, 56, 0.22));
+    }
+
+    .folio-cover__kicker {
+      font-family: var(--font-sans);
+      font-size: 9.5px;
+      letter-spacing: 0.3em;
+      color: var(--gold-dark);
+    }
+
+    .folio-cover__title {
+      font-family: var(--font-display);
+      font-size: clamp(22px, 6.4cqw, 28px);
+      font-weight: 500;
+      color: var(--obsidian);
+      line-height: 1.2;
+    }
+
+    .folio-cover__cta {
+      margin-top: 6px;
+      padding: 8px 18px;
+      border-radius: 999px;
+      border: 1px solid var(--gold-line);
+      background: rgba(250, 247, 240, 0.85);
+      font-family: var(--font-sans);
+      font-size: 10.5px;
+      letter-spacing: 0.18em;
+      color: var(--obsidian);
+      box-shadow: 0 6px 16px rgba(28, 34, 28, 0.08);
+    }
+
+    /* Right-edge champagne ribbon clasp tab */
+    .folio-clasp {
+      position: absolute;
+      right: -1px;
+      top: 50%;
+      transform: translateY(-50%);
+      padding: 10px 7px;
+      border-radius: 8px 0 0 8px;
+      background: linear-gradient(180deg, #c6a568 0%, #9a7940 100%);
+      color: #faf7f0;
+      font-family: var(--font-sans);
+      font-size: 9px;
+      letter-spacing: 0.16em;
+      writing-mode: vertical-rl;
+      box-shadow: -4px 4px 12px rgba(34, 26, 14, 0.18);
+    }
+
+    /* Controls below 3D Keepsake Card */
+    .folio-controls {
+      margin-top: 18px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .folio-tabs {
+      display: inline-flex;
+      gap: 6px;
+      padding: 4px;
+      border-radius: 999px;
+      background: rgba(239, 232, 220, 0.72);
+      border: 1px solid var(--gold-hairline);
+    }
+
+    .folio-tab {
+      border: none;
+      background: transparent;
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-family: var(--font-sans);
+      font-size: 11px;
+      color: var(--ink-muted);
+      cursor: pointer;
+      transition: all 0.22s ease;
+    }
+    .folio-tab.is-active {
+      background: var(--obsidian);
+      color: #f7f3ec;
+    }
+
+    .folio-sub-actions {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+
+
+    /* Najeon Mother-of-Pearl & Hanji Design Unity */
+    .invitation-shell {
+      background-image:
+        radial-gradient(circle at 12% 24%, rgba(221, 167, 176, 0.08), transparent 44%),
+        radial-gradient(circle at 88% 58%, rgba(139, 182, 175, 0.09), transparent 46%),
+        radial-gradient(circle at 50% 90%, rgba(185, 151, 91, 0.08), transparent 42%);
+      box-shadow: var(--shadow-card), inset 0 2px 0 rgba(221, 167, 176, 0.45), inset 0 0 0 1px rgba(185, 151, 91, 0.24);
+    }
+
+    .section-num {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 34px;
+      height: 34px;
+      margin: 0 auto 10px;
+      border-radius: 50%;
+      border: 1px solid var(--gold-line);
+      background:
+        radial-gradient(circle at 35% 30%, rgba(255, 253, 249, 0.95), rgba(241, 234, 224, 0.72));
+      box-shadow:
+        0 2px 8px rgba(37, 55, 54, 0.08),
+        inset 0 0 0 2px rgba(248, 244, 236, 0.9),
+        inset 0 0 0 3px rgba(139, 182, 175, 0.25);
+      font-family: var(--font-display);
+      font-size: 13px;
+      letter-spacing: 0.08em;
+      color: var(--gold-dark);
+    }
+
+    /* Tactile 3D Mother-of-Pearl Peony & Cloud Section Dividers */
+    .najeon-divider {
+      width: min(340px, 86%);
+      margin: 14px auto;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      opacity: 0;
+      transform: translateY(10px) scale(0.97);
+      transition: opacity 0.8s cubic-bezier(0.22, 1, 0.36, 1), transform 0.8s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .najeon-divider.is-revealed {
+      opacity: 1;
+      transform: none;
+    }
+    .najeon-divider__img {
+      width: 100%;
+      height: auto;
+      display: block;
+      mix-blend-mode: multiply;
+      mask-image: radial-gradient(ellipse 76% 68% at 50% 50%, black 42%, transparent 96%);
+      -webkit-mask-image: radial-gradient(ellipse 76% 68% at 50% 50%, black 42%, transparent 96%);
+      filter: brightness(1.07) contrast(1.05) saturate(1.08);
+    }
+
+    .couture-btn {
+      background: var(--obsidian);
+      border-color: var(--obsidian);
+      box-shadow: 0 6px 18px rgba(37, 55, 54, 0.14), inset 0 0 0 1px rgba(223, 199, 151, 0.22);
+    }
+    .couture-btn:hover {
+      background: var(--obsidian-soft);
+      border-color: var(--gold);
+      box-shadow: 0 8px 22px rgba(37, 55, 54, 0.2), inset 0 0 0 1px rgba(221, 167, 176, 0.55);
+    }
+    .couture-btn--outline {
+      background: rgba(248, 244, 236, 0.78);
+      color: var(--obsidian);
+      border-color: var(--gold-line);
+      box-shadow: inset 0 0 0 1px rgba(139, 182, 175, 0.2);
+    }
+    .couture-btn--outline:hover {
+      background: var(--obsidian);
+      color: #f8f4ec;
+      border-color: var(--obsidian);
+    }
+
+    .countdown-frame {
+      position: relative;
+      border-top: 1px solid var(--gold-line);
+      border-bottom: 1px solid var(--gold-line);
+      background: linear-gradient(180deg, rgba(255, 253, 249, 0.62) 0%, rgba(241, 234, 224, 0.38) 100%);
+      box-shadow: inset 0 2px 0 rgba(221, 167, 176, 0.38), inset 0 -2px 0 rgba(139, 182, 175, 0.38);
+    }
+    .countdown-frame::before,
+    .countdown-frame::after {
+      content: "";
+      position: absolute;
+      width: 12px;
+      height: 12px;
+      border-color: var(--gold);
+      border-style: solid;
+      pointer-events: none;
+    }
+    .countdown-frame::before {
+      top: 4px;
+      left: 4px;
+      border-width: 1.5px 0 0 1.5px;
+    }
+    .countdown-frame::after {
+      bottom: 4px;
+      right: 4px;
+      border-width: 0 1.5px 1.5px 0;
+    }
+
+    /* Section 02: 3D Hanji Vellum & Mother-of-Pearl Peony Corner Frame */
+    .folio-cover__front {
+      background-color: #f8f4ec;
+      background-image:
+        radial-gradient(circle at 50% 50%, rgba(248, 244, 236, 0.72) 0%, rgba(248, 244, 236, 0.38) 62%, rgba(248, 244, 236, 0.14) 100%),
+        url("./assets/najeon/najeon-02.webp");
+      background-size: cover;
+      background-position: center;
+      border: 1px solid rgba(185, 151, 91, 0.58);
+      box-shadow:
+        inset 12px 0 18px -10px rgba(37, 55, 54, 0.14),
+        inset 0 0 0 1px rgba(255, 255, 255, 0.72),
+        0 18px 36px rgba(37, 55, 54, 0.15);
+    }
+    .folio-cover__inner-border {
+      inset: 14px;
+      border: 1px solid rgba(185, 151, 91, 0.32);
+      box-shadow: inset 0 0 0 1px rgba(139, 182, 175, 0.22);
+    }
+    .folio-cover__title {
+      text-shadow: 0 1px 10px rgba(248, 244, 236, 0.96);
+    }
+    .folio-clasp {
+      background: linear-gradient(180deg, #dda7b0 0%, #c6919a 48%, #b9975b 100%);
+      color: #fffdf9;
+      border-left: 1px solid rgba(255, 255, 255, 0.48);
+      box-shadow: -3px 4px 12px rgba(37, 55, 54, 0.16);
+    }
+
+    /* Section 03: Hanok Pavilion Vignette Frame */
+    .conservatory-figure {
+      border-radius: 14px;
+      border: 1px solid var(--gold-line);
+      padding: 6px;
+      background: linear-gradient(180deg, rgba(255, 253, 249, 0.8), rgba(241, 234, 224, 0.6));
+      box-shadow: 0 12px 30px rgba(37, 55, 54, 0.08), inset 0 0 0 1px rgba(139, 182, 175, 0.22);
+    }
+    .conservatory-figure__img {
+      border-radius: 10px;
+    }
+
+    .account-accordion {
+      border-color: var(--gold-line);
+      background: linear-gradient(180deg, rgba(255, 253, 249, 0.78) 0%, rgba(241, 234, 224, 0.52) 100%);
+      box-shadow: inset 0 0 0 1px rgba(139, 182, 175, 0.18);
+    }
+
+    /* Section 05: Mother-of-Pearl Peony & Changsal Lattice RSVP Stationery */
+    .rsvp-stationery {
+      position: relative;
+      border: 1px solid var(--gold-line);
+      background-color: #f8f4ec;
+      background-image:
+        radial-gradient(circle at 50% 50%, rgba(248, 244, 236, 0.88) 0%, rgba(248, 244, 236, 0.78) 62%, rgba(248, 244, 236, 0.35) 100%),
+        url("./assets/najeon/najeon-02.webp");
+      background-size: cover;
+      background-position: center;
+      box-shadow:
+        0 18px 46px rgba(37, 55, 54, 0.11),
+        inset 0 0 0 4px rgba(248, 244, 236, 0.75);
+      padding: 40px 26px;
+    }
+    .rsvp-stationery::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: 28px;
+      right: 28px;
+      height: 2px;
+      background: var(--pearl-shimmer);
+      opacity: 0.75;
+      pointer-events: none;
+    }
+
+    .najeon-seal-img {
+      width: 96px;
+      height: 96px;
+      margin: 0 auto 8px;
+      border-radius: 50%;
+      object-fit: cover;
+      display: block;
+      mask-image: radial-gradient(circle at 50% 50%, black 46%, transparent 69%);
+      -webkit-mask-image: radial-gradient(circle at 50% 50%, black 46%, transparent 69%);
+      filter: drop-shadow(0 8px 18px rgba(37, 55, 54, 0.16));
+    }
+    .najeon-footer-seal {
+      width: 68px;
+      height: 68px;
+      margin: 0 auto 6px;
+      border-radius: 50%;
+      object-fit: cover;
+      display: block;
+      mask-image: radial-gradient(circle at 50% 50%, black 46%, transparent 69%);
+      -webkit-mask-image: radial-gradient(circle at 50% 50%, black 46%, transparent 69%);
+      filter: drop-shadow(0 6px 14px rgba(37, 55, 54, 0.14));
+    }
+  </style>
+</head>
+<body class="envelope-locked">
+  <canvas id="goldShimmerCanvas" aria-hidden="true"></canvas>
+
+  <!-- Desktop Form-Factor Switcher -->
+  <div class="device-bar" role="group" aria-label="모바일 폼팩터 미리보기">
+    <button type="button" class="device-btn" data-width="360px">Galaxy S · 360</button>
+    <button type="button" class="device-btn" data-width="375px">iPhone SE · 375</button>
+    <button type="button" class="device-btn" data-width="390px">iPhone 16 · 390</button>
+    <button type="button" class="device-btn is-active" data-width="420px">Pro Max · 420</button>
+  </div>
+
+  <div class="gallery-stage">
+    <main class="invitation-shell" id="invitationShell">
+
+      <!-- ================================================================
+           STAGE 0: 3D CHAMPAGNE SILK ENVELOPE + 24K GOLD WAX SEAL
+           ================================================================ -->
+      <section class="envelope-overlay" id="envelopeOverlay" role="button" tabindex="0" aria-label="실링 왁스 봉투 열기">
+        <div class="envelope-stage">
+          <video
+            id="envelopeVideo"
+            class="envelope-video"
+            playsinline
+            webkit-playsinline
+            muted
+            preload="auto"
+            poster="./assets/najeon/najeon-03.webp"
+          >
+            <source src="./assets/najeon/najeon-04.mp4" type="video/mp4" />
+          </video>
+
+          <span class="seal-pulse-ring" aria-hidden="true"></span>
+
+          <div class="envelope-top-note">
+            <p class="envelope-top-note__brand">NAJEON ATELIER · 백년가약</p>
+          </div>
+
+          <div class="envelope-bottom-cue">
+            <p class="envelope-bottom-cue__cta" data-i18n="envCta">자개 인장을 터치해 열어주세요</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- Floating Language & Audio Controls -->
+      <div class="lang-switcher" role="group" aria-label="언어 선택">
+        <button type="button" class="lang-btn is-active" data-lang="ko">KR</button>
+        <span class="lang-sep">/</span>
+        <button type="button" class="lang-btn" data-lang="en">EN</button>
+      </div>
+
+      <button type="button" class="audio-toggle" id="audioToggle" aria-label="배경음악 켜기/끄기">
+        <svg class="icon-on" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon><path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path><path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path></svg>
+        <svg class="icon-off" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon><line x1="23" y1="9" x2="17" y2="15"></line><line x1="17" y1="9" x2="23" y2="15"></line></svg>
+      </button>
+
+      <!-- ================================================================
+           SECTION 1: SCULPTED MAGNOLIA BAS-RELIEF & GOLD ARCH HERO
+           ================================================================ -->
+      <header class="section-hero" id="hero">
+        <div class="hero-artboard">
+          <img src="./assets/najeon/najeon-05.webp" alt="화이트 목련 부조와 24K 금박 아치 프레임" class="hero-artboard__img" />
+          <div class="hero-safe-zone">
+            <p class="hero-eyebrow" data-i18n="heroKicker">백년가약 · 혼인청첩</p>
+
+            <h1 class="couple-names">
+              <span class="couple-names__line" data-i18n="brideName">서연</span>
+              <span class="couple-names__amp" aria-hidden="true">&amp;</span>
+              <span class="couple-names__line" data-i18n="groomName">지훈</span>
+            </h1>
+
+            <div class="gold-diamond-divider" aria-hidden="true"><span>◆</span></div>
+
+            <div class="hero-meta">
+              <p class="hero-date" data-i18n="heroDate">2027년 5월 22일 토요일 오후 5시</p>
+              <p class="hero-venue" data-i18n="heroVenue">청연재 한옥 정원 · 서울 성북구</p>
+            </div>
+          </div>
+        </div>
+      </header>
+
+      <!-- ================================================================
+           SECTION 2: COUNTDOWN, GREETING & FAMILY CONTACT
+           ================================================================ -->
+      <section class="section-block scroll-reveal" id="invitation">
+        <p class="section-num">01</p>
+        <p class="eyebrow" data-i18n="countingEyebrow">COUNTING THE MOMENTS</p>
+
+        <div class="countdown-frame" role="timer" aria-live="off">
+          <div class="cd-cell"><span class="cd-num" id="cdDays">000</span><span class="cd-unit" data-i18n="unitDays">일</span></div>
+          <div class="cd-cell"><span class="cd-num" id="cdHours">00</span><span class="cd-unit" data-i18n="unitHours">시간</span></div>
+          <div class="cd-cell"><span class="cd-num" id="cdMins">00</span><span class="cd-unit" data-i18n="unitMins">분</span></div>
+          <div class="cd-cell"><span class="cd-num" id="cdSecs">00</span><span class="cd-unit" data-i18n="unitSecs">초</span></div>
+        </div>
+
+        <p class="poetic-quote" data-i18n="greetingQuote">
+          서로의 빛이 되어줄 두 사람이<br />
+          찬란한 오월의 유리 정원에서 서약을 나눕니다.
+        </p>
+        <p class="poetic-body" data-i18n="greetingBody">
+          계절이 바뀌어도 변치 않을 마음으로<br />
+          평생을 함께 걸어가려 합니다.<br />
+          소중한 발걸음으로 축복해 주시면 깊은 감사로 간직하겠습니다.
+        </p>
+
+        <div class="family-card">
+          <div class="family-lines" data-i18n="parentsHtml">
+            <p><strong>김현수 · 박은정</strong>의 장녀 <strong>서연</strong></p>
+            <p><strong>이정민 · 최수진</strong>의 장남 <strong>지훈</strong></p>
+          </div>
+          <button type="button" class="contact-toggle-btn" id="contactToggleBtn" data-i18n="contactToggle">
+            혼주에게 연락하기 ▾
+          </button>
+          <div class="contact-drawer" id="contactDrawer" hidden>
+            <div class="contact-pill">
+              <span class="contact-pill__role" data-i18n="brideFatherRole">신부 아버지</span>
+              <span class="contact-pill__name">김현수</span>
+              <a href="tel:010-1234-5678" class="contact-pill__tel">010-1234-5678</a>
+            </div>
+            <div class="contact-pill">
+              <span class="contact-pill__role" data-i18n="groomFatherRole">신랑 아버지</span>
+              <span class="contact-pill__name">이정민</span>
+              <a href="tel:010-2345-6789" class="contact-pill__tel">010-2345-6789</a>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================================================================
+           SECTION 3: THE CONSERVATORY VENUE, TIMELINE & DRESS CODE
+           ================================================================ -->
+      
+      <div class="najeon-divider scroll-reveal" aria-hidden="true">
+        <img src="./assets/najeon/najeon-06.webp" alt="" class="najeon-divider__img" />
+      </div>
+
+      <!-- ================================================================
+           SECTION 2.5: INTERACTIVE 3D POP-UP COVER COUPLE PORTRAIT CARD
+           ================================================================ -->
+      <section class="section-portrait scroll-reveal" id="portrait" aria-labelledby="portraitHeading">
+        <p class="section-num">02</p>
+        <p class="eyebrow" data-i18n="portraitEyebrow">화보첩 · 두 사람의 기록</p>
+        <h2 class="editorial-heading" id="portraitHeading" data-i18n="portraitHeading">우리의 아름다운 순간</h2>
+        <p class="portrait-hint" data-i18n="portraitHint">실크 덮개를 터치하면 신랑·신부의 입체 웨딩 화보가 펼쳐집니다</p>
+
+        <div class="folio-perspective">
+          <div class="folio-stage" id="folioStage" role="button" tabindex="0" aria-label="웨딩 사진 3D 입체카드 덮개 열기">
+            <!-- Back Shadow Well -->
+            <div class="folio-well" aria-hidden="true"></div>
+
+            <!-- Rising 3D Pop-Up Museum Matboard Frame -->
+            <div class="folio-popup-frame">
+              <div class="folio-photo-window">
+                <img src="./assets/najeon/najeon-07.webp" alt="신랑 신부 웨딩 화보" class="folio-photo-img" id="folioPhotoImg" />
+                <div class="folio-sheen" aria-hidden="true"></div>
+              </div>
+              <div class="folio-caption-bar">
+                <span class="folio-caption-title" id="folioCaptionTitle">The Glass Conservatory</span>
+                <span class="folio-caption-idx" id="folioCaptionIdx">01 / 03</span>
+              </div>
+            </div>
+
+            <!-- Floating 3D Foreground Gold Corner Brackets -->
+            <svg class="folio-float-corners" viewBox="0 0 300 400" fill="none" preserveAspectRatio="none" aria-hidden="true">
+              <path d="M12 34 V12 H34" stroke="#d7be8a" stroke-width="1.5" />
+              <path d="M288 34 V12 H266" stroke="#d7be8a" stroke-width="1.5" />
+              <path d="M12 366 V388 H34" stroke="#d7be8a" stroke-width="1.5" />
+              <path d="M288 366 V388 H266" stroke="#d7be8a" stroke-width="1.5" />
+            </svg>
+
+            <!-- Hinged 3D Translucent Champagne-Vellum Cover -->
+            <div class="folio-cover" id="folioCover">
+              <div class="folio-cover__front">
+                <div class="folio-cover__inner-border"></div>
+                <svg class="folio-cover__emblem" viewBox="0 0 80 80" fill="none" aria-hidden="true">
+                  <circle cx="40" cy="40" r="35" stroke="#b59254" stroke-width="0.9" />
+                  <circle cx="40" cy="40" r="30" stroke="#b59254" stroke-width="0.5" stroke-dasharray="2 3" />
+                  <path d="M40 16 L44 36 L64 40 L44 44 L40 64 L36 44 L16 40 L36 36 Z" fill="rgba(181,146,84,0.22)" stroke="#9a7940" stroke-width="0.9" />
+                  <circle cx="40" cy="40" r="3" fill="#9a7940" />
+                </svg>
+                <p class="folio-cover__kicker" data-i18n="coverKicker">백년가약 · 혼례 화보첩</p>
+                <p class="folio-cover__title" data-i18n="coverTitle">서연 · 지훈<br />혼례 화보</p>
+                <span class="folio-cover__cta" data-i18n="coverTap">자개 덮개를 터치해 열기 ▸</span>
+                <span class="folio-clasp" aria-hidden="true" data-i18n="claspText">열기</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="folio-controls">
+          <div class="folio-tabs" role="tablist" aria-label="웨딩 화보 선택">
+            <button type="button" class="folio-tab is-active" data-photo="0" data-i18n="tab1">I · 유리 온실</button>
+            <button type="button" class="folio-tab" data-photo="1" data-i18n="tab2">II · 정원의 오후</button>
+            <button type="button" class="folio-tab" data-photo="2" data-i18n="tab3">III · 달빛 왈츠</button>
+          </div>
+          <div class="folio-sub-actions">
+            <button type="button" class="footer-link" id="toggleFolioBtn" data-i18n="openCoverBtn">덮개 열기</button>
+            <label class="footer-link" style="cursor:pointer">
+              <span data-i18n="uploadPhotoBtn">내 웨딩 사진으로 테스트</span>
+              <input type="file" id="customPhotoInput" accept="image/*" hidden />
+            </label>
+          </div>
+        </div>
+      </section>
+
+      <div class="najeon-divider scroll-reveal" aria-hidden="true">
+        <img src="./assets/najeon/najeon-06.webp" alt="" class="najeon-divider__img" />
+      </div>
+
+      <section class="section-block scroll-reveal" id="venue">
+        <p class="section-num">03</p>
+        <p class="eyebrow">VENUE &amp; PROGRAMME</p>
+        <h2 class="editorial-heading" data-i18n="venueHeading">청연재 한옥 정원</h2>
+
+        <figure class="conservatory-figure">
+          <img src="./assets/najeon/najeon-08.webp" alt="청연재 한옥 정원 자개 세밀화" class="conservatory-figure__img" />
+        </figure>
+
+        <article class="venue-editorial-card">
+          <p class="eyebrow">CEREMONY &amp; DINNER</p>
+          <h3 class="venue-title" data-i18n="venueName">청연재 한옥 정원</h3>
+          <p class="venue-addr" data-i18n="venueAddr">
+            서울특별시 성북구 성북로 128<br />
+            2027년 5월 22일 토요일 오후 5시
+          </p>
+
+          <div class="atelier-rule"></div>
+
+          <div class="timeline-grid">
+            <div class="timeline-item">
+              <span class="timeline-item__time" data-i18n="t1">오후 5:00</span>
+              <span class="timeline-item__title" data-i18n="tl1">글래스 하우스 본식 · Ceremony</span>
+            </div>
+            <div class="timeline-item">
+              <span class="timeline-item__time" data-i18n="t2">오후 5:45</span>
+              <span class="timeline-item__title" data-i18n="tl2">샴페인 리셉션 · Champagne Aperitivo</span>
+            </div>
+            <div class="timeline-item">
+              <span class="timeline-item__time" data-i18n="t3">오후 6:30</span>
+              <span class="timeline-item__title" data-i18n="tl3">캔들라이트 코스 디너 · Tasting Dinner</span>
+            </div>
+          </div>
+
+          <div class="dress-code-box">
+            <p class="eyebrow" data-i18n="dressCodeLabel">DRESS CODE · GARDEN FORMAL</p>
+            <div class="swatch-row">
+              <div class="swatch"><span class="swatch__dot" style="background:#f4efe4"></span><span data-i18n="sw1">백자 아이보리</span></div>
+              <div class="swatch"><span class="swatch__dot" style="background:#dda7b0"></span><span data-i18n="sw2">노리개 연분홍</span></div>
+              <div class="swatch"><span class="swatch__dot" style="background:#6e948e"></span><span data-i18n="sw3">청자 비취</span></div>
+              <div class="swatch"><span class="swatch__dot" style="background:#b9975b"></span><span data-i18n="sw4">전통 금빛</span></div>
+            </div>
+          </div>
+
+          <div class="venue-btn-row">
+            <button type="button" class="couture-btn" id="openMapBtn" data-i18n="openMapBtn">지도 &amp; 교통 안내</button>
+            <button type="button" class="couture-btn couture-btn--outline" id="downloadIcsBtn" data-i18n="icsBtn">캘린더 저장</button>
+          </div>
+        </article>
+      </section>
+
+      <!-- ================================================================
+           SECTION 4: 마음 전하실 곳 (COUTURE GIFT ACCORDION)
+           ================================================================ -->
+      
+      <div class="najeon-divider scroll-reveal" aria-hidden="true">
+        <img src="./assets/najeon/najeon-06.webp" alt="" class="najeon-divider__img" />
+      </div>
+
+      <section class="section-block scroll-reveal" id="gift">
+        <p class="section-num">04</p>
+        <p class="eyebrow" data-i18n="giftEyebrow">축하의 마음</p>
+        <h2 class="editorial-heading" data-i18n="giftTitle">마음 전하실 곳</h2>
+        <p class="poetic-body" style="margin-top:10px" data-i18n="giftDesc">
+          참석이 어려우신 분들을 위해 정중히 안내드립니다.<br />
+          보내주시는 따뜻한 축복을 오래도록 기억하겠습니다.
+        </p>
+
+        <div class="accordion-stack">
+          <div class="atelier-accordion" id="accBride">
+            <button type="button" class="atelier-accordion__trigger" data-acc="accBride">
+              <span data-i18n="brideAccountLabel">신부측 계좌번호 보기</span>
+              <span class="atelier-accordion__chev">▾</span>
+            </button>
+            <div class="atelier-accordion__panel" hidden>
+              <div class="account-row">
+                <div class="account-row__meta">
+                  <span class="account-row__owner">김서연 (신부)</span>
+                  <span class="account-row__bank">신한은행 110-482-901234</span>
+                </div>
+                <button type="button" class="copy-mini-btn" data-copy="110-482-901234" data-i18n="copyBtn">복사</button>
+              </div>
+              <div class="account-row">
+                <div class="account-row__meta">
+                  <span class="account-row__owner">김현수 (아버지)</span>
+                  <span class="account-row__bank">KB국민은행 082101-04-192837</span>
+                </div>
+                <button type="button" class="copy-mini-btn" data-copy="082101-04-192837" data-i18n="copyBtn">복사</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="atelier-accordion" id="accGroom">
+            <button type="button" class="atelier-accordion__trigger" data-acc="accGroom">
+              <span data-i18n="groomAccountLabel">신랑측 계좌번호 보기</span>
+              <span class="atelier-accordion__chev">▾</span>
+            </button>
+            <div class="atelier-accordion__panel" hidden>
+              <div class="account-row">
+                <div class="account-row__meta">
+                  <span class="account-row__owner">이지훈 (신랑)</span>
+                  <span class="account-row__bank">우리은행 1002-738-492011</span>
+                </div>
+                <button type="button" class="copy-mini-btn" data-copy="1002-738-492011" data-i18n="copyBtn">복사</button>
+              </div>
+              <div class="account-row">
+                <div class="account-row__meta">
+                  <span class="account-row__owner">이정민 (아버지)</span>
+                  <span class="account-row__bank">하나은행 392-910283-48207</span>
+                </div>
+                <button type="button" class="copy-mini-btn" data-copy="392-910283-48207" data-i18n="copyBtn">복사</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================================================================
+           SECTION 5: BLIND-EMBOSSED MAGNOLIA RSVP STATIONERY CARD
+           ================================================================ -->
+      
+      <div class="najeon-divider scroll-reveal" aria-hidden="true">
+        <img src="./assets/najeon/najeon-06.webp" alt="" class="najeon-divider__img" />
+      </div>
+
+      <section class="section-rsvp scroll-reveal" id="rsvp">
+        <div class="rsvp-stationery">
+          <div class="rsvp-inner">
+            <p class="section-num">05</p>
+            <h2 class="editorial-heading" style="margin-top:0" data-i18n="rsvpTitle">답장</h2>
+            <p class="eyebrow" style="margin-top:4px;letter-spacing:0.32em">RSVP</p>
+            <p class="rsvp-note" style="margin-top:10px" data-i18n="rsvpNote">2027년 4월 30일까지 참석 여부를 알려주세요.</p>
+
+            <form class="rsvp-form" id="rsvpForm" novalidate>
+              <input type="text" id="guestName" class="underline-input" placeholder="성함 / Full name" data-i18n-placeholder="phName" required />
+              <input type="text" id="rsvpWebsite" name="website" tabindex="-1" autocomplete="off" style="position:absolute;left:-9999px;opacity:0;height:0;width:0" aria-hidden="true" />
+
+              <div class="inline-row" id="rsvpSideRow">
+                <span data-i18n="labelSide">구분</span>
+                <div class="radio-pair">
+                  <label class="radio-opt"><input type="radio" name="guestSide" value="groom" checked /><span class="radio-dot"></span><span data-i18n="optGroom">신랑측</span></label>
+                  <label class="radio-opt"><input type="radio" name="guestSide" value="bride" /><span class="radio-dot"></span><span data-i18n="optBride">신부측</span></label>
+                </div>
+              </div>
+
+              <div class="inline-row">
+                <span data-i18n="labelAttend">참석 여부</span>
+                <div class="radio-pair">
+                  <label class="radio-opt"><input type="radio" name="attendance" value="yes" checked /><span class="radio-dot"></span><span data-i18n="optYes">참석</span></label>
+                  <label class="radio-opt"><input type="radio" name="attendance" value="no" /><span class="radio-dot"></span><span data-i18n="optNo">불참</span></label>
+                </div>
+              </div>
+
+              <div id="attendExtras" style="display:flex;flex-direction:column;gap:14px">
+                <div id="rsvpCountWrap">
+                  <select id="guestCount" class="underline-input">
+                    <option value="1" data-i18n="g1">본인 1명 참석</option>
+                    <option value="2" data-i18n="g2">동반 포함 2명</option>
+                    <option value="3" data-i18n="g3">동반 포함 3명</option>
+                    <option value="4" data-i18n="g4">동반 포함 4명 이상</option>
+                  </select>
+                </div>
+                <div id="rsvpMealWrap">
+                  <select id="mealChoice" class="underline-input">
+                    <option value="이탈리안 양식 코스" data-i18n="m1">식사: 이탈리안 양식 코스</option>
+                    <option value="프리미엄 한식 코스" data-i18n="m2">식사: 프리미엄 한식 코스</option>
+                    <option value="비건 / 알레르기 맞춤" data-i18n="m3">식사: 비건 / 알레르기 맞춤</option>
+                    <option value="식사 안 함" data-i18n="m4">식사 안 함</option>
+                  </select>
+                </div>
+                <div id="rsvpAllergyWrap" hidden>
+                  <input type="text" id="guestAllergy" class="underline-input" placeholder="알레르기 또는 식사 특이사항" />
+                </div>
+                <div class="inline-row" id="rsvpShuttleWrap" hidden>
+                  <span>대절버스 · 셔틀 탑승</span>
+                  <label class="radio-opt"><input type="checkbox" id="guestShuttle" /><span class="radio-dot"></span><span>탑승 예정</span></label>
+                </div>
+              </div>
+
+              <div id="rsvpMsgWrap">
+                <input type="text" id="guestMsg" class="underline-input" placeholder="축하 메시지 또는 요청사항" data-i18n-placeholder="phMsg" />
+              </div>
+
+              <p class="form-err" id="rsvpErr" hidden></p>
+
+              <button type="submit" id="rsvpSubmitBtn" class="couture-btn" style="margin:6px auto 0;min-width:160px" data-i18n="sendBtn">답장 전달하기</button>
+            </form>
+
+            <div class="rsvp-done" id="rsvpDone" hidden>
+              <img src="./assets/najeon/najeon-09.webp" alt="나전 자개 모란 인장" class="najeon-seal-img" />
+              <h3 class="rsvp-done__title" data-i18n="doneTitle">정성스러운 답장 감사합니다</h3>
+              <p class="rsvp-done__desc" id="rsvpSummary"></p>
+              <button type="button" class="footer-link" id="editRsvpBtn" data-i18n="editBtn">응답 수정하기</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================================================================
+           SECTION 6: ROYAL MONOGRAM FOOTER
+           ================================================================ -->
+      <footer class="section-footer">
+        <img src="./assets/najeon/najeon-09.webp" alt="나전 자개 모란 인장" class="najeon-footer-seal" />
+        <p class="footer-quote" data-i18n="footerQuote">우리의 가장 찬란한 오월, 함께해 주셔서 감사합니다</p>
+        <p class="footer-names" data-i18n="footerNames">서연 · 지훈 · 2027년 5월 22일</p>
+        <div class="footer-actions">
+          <button type="button" class="footer-link" id="shareBtn" data-i18n="shareBtn">청첩장 링크 복사</button>
+          <button type="button" class="footer-link" id="replayBtn" data-i18n="replayBtn">자개 봉투 다시 열기</button>
+        </div>
+      </footer>
+    </main>
+  </div>
+
+  <!-- Map Modal -->
+  <div class="modal-backdrop" id="mapModal" role="dialog" aria-modal="true" hidden>
+    <div class="modal-sheet">
+      <button type="button" class="modal-close" id="closeMapModal" aria-label="닫기">&times;</button>
+      <p class="eyebrow">DIRECTIONS &amp; VALET</p>
+      <h2 class="editorial-heading" style="font-size:24px" data-i18n="venueName">청연재 한옥 정원</h2>
+      <p class="venue-addr" style="margin-top:4px" data-i18n="modalAddr">서울특별시 성북구 성북로 128</p>
+
+      <div class="map-svg-box">
+        <svg viewBox="0 0 360 190" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <rect width="360" height="190" fill="#EFE8DC" />
+          <path d="M0 136 C 95 124, 195 148, 360 104" stroke="#FAF7F1" stroke-width="14" stroke-linecap="round" />
+          <path d="M132 0 C 140 68, 150 116, 174 190" stroke="#FAF7F1" stroke-width="10" stroke-linecap="round" />
+          <ellipse cx="264" cy="60" rx="58" ry="32" fill="#E3DFD3" />
+          <circle cx="242" cy="78" r="18" fill="#B59254" fill-opacity="0.18" />
+          <path d="M242 56 C233 56 226 63 226 72 C226 84 242 98 242 98 C242 98 258 84 258 72 C258 63 251 56 242 56 Z" fill="#1C2B24" />
+          <circle cx="242" cy="72" r="4.5" fill="#D7BE8A" />
+          <circle cx="144" cy="136" r="6.5" fill="#B59254" />
+          <text x="156" y="140" fill="#383631" font-size="11">4호선 한성대입구역 6번 출구</text>
+          <text x="190" y="42" fill="#1C2B24" font-size="11.5" font-weight="600" font-family="Georgia, serif">The Glass Conservatory</text>
+        </svg>
+      </div>
+
+      <dl class="modal-info">
+        <div><dt data-i18n="infoSub">지하철</dt><dd data-i18n="infoSubVal">4호선 한성대입구역 6번 출구 전용 셔틀 10분 간격</dd></div>
+        <div><dt data-i18n="infoPark">발렛</dt><dd data-i18n="infoParkVal">본관 정문 무료 발렛 파킹 및 지하 주차 3시간 지원</dd></div>
+      </dl>
+
+      <button type="button" class="couture-btn" id="copyAddrBtn" data-i18n="copyAddrBtn">주소 복사하기</button>
+    </div>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+
+  <script>
+    (() => {
+      let WEDDING_DATE = new Date("2027-05-22T17:00:00+09:00");
+      const urlParams = new URLSearchParams(window.location.search);
+      let activeInvitationId = urlParams.get("id") || "demo";
+      const isPreviewMode = urlParams.get("preview") === "1";
+      let activeConfig = null;
+      const COPY = {
+        ko: {
+          portraitEyebrow: "화보첩 · 두 사람의 기록",
+          portraitHeading: "우리의 아름다운 순간",
+          portraitHint: "자개 덮개를 터치하면 신랑·신부의 입체 웨딩 화보가 펼쳐집니다",
+          coverKicker: "백년가약 · 혼례 화보첩",
+          coverTitle: "서연 · 지훈<br />혼례 화보",
+          coverTap: "자개 덮개를 터치해 열기 ▸",
+          claspText: "열기",
+          tab1: "I · 한옥의 아침", tab2: "II · 모란 피는 정원", tab3: "III · 달빛 아래 서약",
+          openCoverBtn: "덮개 열기", closeCoverBtn: "덮개 닫기", uploadPhotoBtn: "내 웨딩 사진으로 테스트",
+          toastPhoto: "선택한 웨딩 사진이 3D 입체카드에 적용되었습니다.",
+          envNames: "서연 & 지훈", envCta: "자개 인장을 터치해 열어주세요",
+          heroKicker: "백년가약 · 혼인청첩", brideName: "서연", groomName: "지훈",
+          heroDate: "2027년 5월 22일 토요일 오후 5시", heroVenue: "청연재 한옥 정원 · 서울 성북구",
+          countingEyebrow: "백년가약 · 함께할 아름다운 날까지",
+          unitDays: "일", unitHours: "시간", unitMins: "분", unitSecs: "초",
+          greetingQuote: "오색 자개빛처럼 서로를 비추며<br />백년의 약속을 맺는 아름다운 날,<br />소중한 발걸음으로 축복해 주세요.",
+          greetingBody: "계절이 바뀌어도 변치 않을 마음으로<br />평생을 함께 걸어가려 합니다.<br />소중한 발걸음으로 축복해 주시면 깊은 감사로 간직하겠습니다.",
+          parentsHtml: "<p><strong>김현수 · 박은정</strong>의 장녀 <strong>서연</strong></p><p><strong>이정민 · 최수진</strong>의 장남 <strong>지훈</strong></p>",
+          contactToggle: "혼주에게 연락하기 ▾", brideFatherRole: "신부 아버지", groomFatherRole: "신랑 아버지",
+          venueEyebrow: "예식 안내 · 오시는 길",
+          venueHeading: "청연재 한옥 정원", venueName: "청연재 한옥 정원",
+          venueAddr: "서울특별시 성북구 성북로 128<br />2027년 5월 22일 토요일 오후 5시",
+          modalAddr: "서울특별시 성북구 성북로 128",
+          t1: "오후 5:00", t2: "오후 5:45", t3: "오후 6:30",
+          tl1: "혼례식 · 한옥 본당", tl2: "한옥 정원 다과 · 축하 인사", tl3: "피로연 만찬 · 궁중 한정식",
+          dressCodeLabel: "복장 안내 · 한복 또는 단정한 예복",
+          sw1: "백자 아이보리", sw2: "노리개 연분홍", sw3: "청자 비취", sw4: "전통 금빛",
+          openMapBtn: "지도 & 교통 안내", icsBtn: "캘린더 저장",
+          giftEyebrow: "축하의 마음",
+          giftTitle: "마음 전하실 곳", giftDesc: "참석이 어려우신 분들을 위해 정중히 안내드립니다.<br />보내주시는 따뜻한 축복을 오래도록 기억하겠습니다.",
+          brideAccountLabel: "신부측 계좌번호 보기", groomAccountLabel: "신랑측 계좌번호 보기", copyBtn: "복사",
+          rsvpTitle: "답장",
+          rsvpNote: "2027년 4월 30일까지 참석 여부를 알려주세요.", phName: "성함 / Full name",
+          labelAttend: "참석 여부", optYes: "참석", optNo: "불참",
+          g1: "본인 1명 참석", g2: "동반 포함 2명", g3: "동반 포함 3명", g4: "동반 포함 4명 이상",
+          m1: "식사: 궁중 한정식 코스", m2: "식사: 모던 양식 코스", m3: "식사: 채식 / 알레르기 맞춤",
+          labelSide: "구분", optGroom: "신랑측", optBride: "신부측", m4: "식사 안 함", phMsg: "축하 메시지 또는 요청사항", sendBtn: "답장 전달하기", sendingBtn: "전달 중...", errSend: "잠시 후 다시 시도해 주세요.",
+          doneTitle: "정성스러운 답장 감사합니다", editBtn: "응답 수정하기",
+          footerQuote: "오색 자개빛처럼 빛나는 오월의 날, 함께해 주셔서 감사합니다",
+          footerNames: "서연 · 지훈 · 2027년 5월 22일",
+          shareBtn: "청첩장 링크 복사", replayBtn: "자개 봉투 다시 열기",
+          infoSub: "지하철", infoSubVal: "4호선 한성대입구역 6번 출구 전용 셔틀 10분 간격",
+          infoPark: "발렛", infoParkVal: "본관 정문 무료 발렛 파킹 및 지하 주차 3시간 지원",
+          copyAddrBtn: "주소 복사하기",
+          errName: "성함을 입력해 주세요.", toastCopy: "클립보드에 복사되었습니다.",
+          toastIcs: "캘린더 일정(.ics)이 저장되었습니다.", toastRsvp: "참석 답장이 안전하게 전달되었습니다.",
+          sumYes: (n, c) => `${n}님, 총 ${c}명 참석으로 정성껏 준비하겠습니다.`,
+          sumNo: (n) => `${n}님, 따뜻한 마음 전해 주셔서 진심으로 감사합니다.`
+        },
+        en: {
+          portraitEyebrow: "KEEPSAKE 3D FOLIO",
+          portraitHeading: "Our Moments",
+          portraitHint: "Tap the translucent hanji cover to reveal our 3D pop-up portrait",
+          coverKicker: "NAJEON KEEPSAKE FOLIO",
+          coverTitle: "Seoyeon &amp; Jihoon<br />Bridal Folio",
+          coverTap: "TAP TO OPEN COVER ▸",
+          claspText: "OPEN",
+          tab1: "I · Hanok Morning", tab2: "II · Peony Garden", tab3: "III · Moonlight Vow",
+          openCoverBtn: "Open Cover", closeCoverBtn: "Close Cover", uploadPhotoBtn: "Try Your Own Photo",
+          toastPhoto: "Your custom photo is now framed in 3D.",
+          envNames: "Seoyeon & Jihoon", envCta: "Touch the mother-of-pearl seal to open",
+          heroKicker: "INVITATION TO OUR WEDDING", brideName: "Seoyeon", groomName: "Jihoon",
+          heroDate: "MAY 22, 2027 · SAT 5:00 PM", heroVenue: "CHEONGYEONJAE PAVILION · SEOUL",
+          countingEyebrow: "COUNTING THE MOMENTS",
+          unitDays: "DAYS", unitHours: "HOURS", unitMins: "MIN", unitSecs: "SEC",
+          greetingQuote: "Illuminating each other like iridescent mother-of-pearl,<br />we promise a lifetime together in the warmth of May.",
+          greetingBody: "Together with our families, we joyfully invite you<br />to witness the beginning of our forever.<br />Your presence is the greatest honor of all.",
+          parentsHtml: "<p><strong>Seoyeon</strong>, daughter of Hyunsoo Kim &amp; Eunjung Park</p><p><strong>Jihoon</strong>, son of Jungmin Lee &amp; Sujin Choi</p>",
+          contactToggle: "Family Contacts ▾", brideFatherRole: "Bride's Father", groomFatherRole: "Groom's Father",
+          venueEyebrow: "THE HANOK PAVILION",
+          venueHeading: "Cheongyeonjae Hanok Pavilion", venueName: "Cheongyeonjae Hanok Pavilion",
+          venueAddr: "128 Seongbuk-ro, Seongbuk-gu, Seoul<br />Saturday, May 22, 2027 · 5:00 PM",
+          modalAddr: "128 Seongbuk-ro, Seongbuk-gu, Seoul",
+          t1: "5:00 PM", t2: "5:45 PM", t3: "6:30 PM",
+          tl1: "Traditional Hanok Ceremony", tl2: "Courtyard Tea & Greetings", tl3: "Royal Korean Tasting Dinner",
+          dressCodeLabel: "Korean Formal · Hanbok or Soft Formal",
+          sw1: "Pearl Ivory", sw2: "Blush Silk", sw3: "Celadon Jade", sw4: "Warm Gold",
+          openMapBtn: "Map & Directions", icsBtn: "Add to Calendar",
+          giftEyebrow: "WITH GRATITUDE",
+          giftTitle: "With Gratitude", giftDesc: "Your presence is the finest gift.<br />For those who wish to send blessings from afar:",
+          brideAccountLabel: "Bride's Family Details", groomAccountLabel: "Groom's Family Details", copyBtn: "Copy",
+          rsvpTitle: "Reply",
+          rsvpNote: "Kindly reply by April 30, 2027.", phName: "Full name",
+          labelAttend: "Will you attend?", optYes: "Joyfully Accepts", optNo: "Declines",
+          g1: "1 Guest", g2: "2 Guests", g3: "3 Guests", g4: "4+ Guests",
+          m1: "Course: Royal Korean Menu", m2: "Course: Modern Tasting Menu", m3: "Course: Plant-Based / Dietary",
+          labelSide: "Side", optGroom: "Groom's", optBride: "Bride's", m4: "No meal", phMsg: "Warm wishes or dietary notes", sendBtn: "Send RSVP", sendingBtn: "Sending...", errSend: "Please try again shortly.",
+          doneTitle: "Thank you for your reply", editBtn: "Update response",
+          footerQuote: "We cannot wait to celebrate our radiant May with you",
+          footerNames: "SEOYEON & JIHOON · 22 MAY 2027",
+          shareBtn: "Copy invitation link", replayBtn: "Replay mother-of-pearl envelope",
+          infoSub: "Subway", infoSubVal: "Line 4 Hansung Univ. Stn. Exit 6 · Shuttle every 10 min",
+          infoPark: "Valet", infoParkVal: "Complimentary valet & 3-hour underground parking",
+          copyAddrBtn: "Copy address",
+          errName: "Please enter your name.", toastCopy: "Copied to clipboard.",
+          toastIcs: "Calendar file (.ics) saved.", toastRsvp: "Your RSVP has been received.",
+          sumYes: (n, c) => `Dear ${n}, we look forward to welcoming ${c} guest(s).`,
+          sumNo: (n) => `Dear ${n}, thank you for sending your warm wishes.`
+        }
+      };
+
+      let lang = "ko";
+
+      /* 1. Gold Stardust Burst Canvas on Wax Seal Unlock */
+      const canvas = document.getElementById("goldShimmerCanvas");
+      const c2d = canvas.getContext("2d");
+      let particles = [];
+      let rafId = null;
+
+      function resizeCanvas() {
+        canvas.width = window.innerWidth;
+        canvas.height = window.innerHeight;
+      }
+      resizeCanvas();
+      window.addEventListener("resize", resizeCanvas);
+
+      function spawnGoldBurst(cx, cy) {
+        particles = [];
+        for (let i = 0; i < 48; i++) {
+          const angle = Math.random() * Math.PI * 2;
+          const speed = 1.2 + Math.random() * 4.2;
+          particles.push({
+            x: cx, y: cy,
+            vx: Math.cos(angle) * speed,
+            vy: Math.sin(angle) * speed - 0.8,
+            r: 1.2 + Math.random() * 2.4,
+            alpha: 1,
+            decay: 0.014 + Math.random() * 0.015,
+            hue: ["#dfc797", "#e6b8c2", "#a3ccc5", "#f6efe2"][Math.floor(Math.random() * 4)]
+          });
+        }
+        if (!rafId) animateBurst();
+      }
+
+      function animateBurst() {
+        c2d.clearRect(0, 0, canvas.width, canvas.height);
+        particles.forEach((p) => {
+          p.x += p.vx;
+          p.y += p.vy;
+          p.vy += 0.04;
+          p.alpha -= p.decay;
+          if (p.alpha > 0) {
+            c2d.globalAlpha = p.alpha;
+            c2d.fillStyle = p.hue;
+            c2d.beginPath();
+            c2d.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+            c2d.fill();
+          }
+        });
+        c2d.globalAlpha = 1;
+        particles = particles.filter((p) => p.alpha > 0);
+        if (particles.length > 0) {
+          rafId = requestAnimationFrame(animateBurst);
+        } else {
+          rafId = null;
+          c2d.clearRect(0, 0, canvas.width, canvas.height);
+        }
+      }
+
+      /* 2. Cinematic Video Envelope Unboxing */
+      const envOverlay = document.getElementById("envelopeOverlay");
+      const envVideo = document.getElementById("envelopeVideo");
+      let opened = false;
+      let finishTimer = null;
+
+      function completeOpen() {
+        if (!opened) return;
+        clearTimeout(finishTimer);
+        envOverlay.classList.add("is-opened");
+        document.body.classList.remove("envelope-locked");
+      }
+
+      function unlockEnvelope(e) {
+        if (opened) return;
+        opened = true;
+        const cx = e && e.clientX ? e.clientX : window.innerWidth / 2;
+        const cy = e && e.clientY ? e.clientY : window.innerHeight / 2;
+        spawnGoldBurst(cx, cy);
+        envOverlay.classList.add("is-playing");
+
+        try {
+          envVideo.currentTime = 0;
+          const playPromise = envVideo.play();
+          if (playPromise && typeof playPromise.catch === "function") {
+            playPromise.catch(() => {
+              setTimeout(completeOpen, 500);
+            });
+          }
+        } catch {
+          setTimeout(completeOpen, 500);
+        }
+        // Failsafe if video never fires ended
+        finishTimer = setTimeout(completeOpen, 7000);
+      }
+
+      envVideo.addEventListener("timeupdate", () => {
+        if (opened && envVideo.duration && envVideo.currentTime >= envVideo.duration - 0.14) {
+          completeOpen();
+        }
+      });
+      envVideo.addEventListener("ended", completeOpen);
+
+      envOverlay.addEventListener("click", unlockEnvelope);
+      envOverlay.addEventListener("keydown", (e) => {
+        if (e.key === "Enter" || e.key === " ") { e.preventDefault(); unlockEnvelope(); }
+      });
+
+      document.getElementById("replayBtn").addEventListener("click", () => {
+        window.scrollTo({ top: 0 });
+        clearTimeout(finishTimer);
+        opened = false;
+        envVideo.pause();
+        try { envVideo.currentTime = 0; } catch {}
+        document.body.classList.add("envelope-locked");
+        envOverlay.classList.remove("is-opened");
+        envOverlay.classList.remove("is-playing");
+      });
+
+      /* 3. Desktop Form-Factor Switcher */
+      document.querySelectorAll(".device-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          document.documentElement.style.setProperty("--preview-width", btn.dataset.width);
+          document.querySelectorAll(".device-btn").forEach((b) => b.classList.toggle("is-active", b === btn));
+        });
+      });
+
+      /* 4. Live Countdown */
+      function tick() {
+        const diff = Math.max(0, WEDDING_DATE.getTime() - Date.now());
+        document.getElementById("cdDays").textContent = String(Math.floor(diff / 86400000));
+        document.getElementById("cdHours").textContent = String(Math.floor((diff / 3600000) % 24)).padStart(2, "0");
+        document.getElementById("cdMins").textContent = String(Math.floor((diff / 60000) % 60)).padStart(2, "0");
+        document.getElementById("cdSecs").textContent = String(Math.floor((diff / 1000) % 60)).padStart(2, "0");
+      }
+      tick();
+      setInterval(tick, 1000);
+
+      /* 5. Language Switcher */
+      function setLang(next) {
+        lang = next;
+        document.documentElement.lang = next;
+        document.querySelectorAll(".lang-btn").forEach((b) => b.classList.toggle("is-active", b.dataset.lang === next));
+        document.querySelectorAll("[data-i18n]").forEach((el) => {
+          const k = el.dataset.i18n;
+          if (COPY[next][k] !== undefined) el.innerHTML = COPY[next][k];
+        });
+        document.querySelectorAll("[data-i18n-placeholder]").forEach((el) => {
+          const k = el.dataset.i18nPlaceholder;
+          if (COPY[next][k] !== undefined) el.placeholder = COPY[next][k];
+        });
+      }
+      document.querySelectorAll(".lang-btn").forEach((btn) => btn.addEventListener("click", () => setLang(btn.dataset.lang)));
+      setLang("ko");
+
+      /* 6. Contact Drawer & Gift Accordions */
+      const contactDrawer = document.getElementById("contactDrawer");
+      document.getElementById("contactToggleBtn").addEventListener("click", () => {
+        contactDrawer.hidden = !contactDrawer.hidden;
+      });
+
+      document.querySelectorAll(".atelier-accordion__trigger").forEach((trg) => {
+        trg.addEventListener("click", () => {
+          const box = document.getElementById(trg.dataset.acc);
+          const panel = box.querySelector(".atelier-accordion__panel");
+          const isOpen = !panel.hidden;
+          panel.hidden = isOpen;
+          box.classList.toggle("is-open", !isOpen);
+        });
+      });
+
+      /* 7. Toast & Clipboard */
+      const toast = document.getElementById("toast");
+      let toastTimer = null;
+      function showToast(msg) {
+        toast.textContent = msg;
+        toast.hidden = false;
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => { toast.hidden = true; }, 2400);
+      }
+
+      function copyStr(text, msg) {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(text).catch(() => {});
+        }
+        showToast(msg || COPY[lang].toastCopy);
+      }
+
+      document.querySelectorAll("[data-copy]").forEach((btn) => {
+        btn.addEventListener("click", () => copyStr(btn.dataset.copy, COPY[lang].toastCopy));
+      });
+      document.getElementById("copyAddrBtn").addEventListener("click", () => copyStr(COPY[lang].modalAddr, COPY[lang].toastCopy));
+      document.getElementById("shareBtn").addEventListener("click", () => copyStr(window.location.href, COPY[lang].toastCopy));
+
+      /* 8. Modal & ICS */
+      const modal = document.getElementById("mapModal");
+      document.getElementById("openMapBtn").addEventListener("click", () => modal.hidden = false);
+      document.getElementById("closeMapModal").addEventListener("click", () => modal.hidden = true);
+      modal.addEventListener("click", (e) => { if (e.target === modal) modal.hidden = true; });
+
+      document.getElementById("downloadIcsBtn").addEventListener("click", () => {
+        const ics = [
+          "BEGIN:VCALENDAR", "VERSION:2.0", "BEGIN:VEVENT",
+          "DTSTART:20270522T080000Z", "DTEND:20270522T113000Z",
+          "SUMMARY:Seoyeon & Jihoon Wedding",
+          "LOCATION:Cheongyeonjae Hanok Pavilion, 128 Seongbuk-ro, Seoul",
+          "END:VEVENT", "END:VCALENDAR"
+        ].join("\r\n");
+        const a = document.createElement("a");
+        a.href = URL.createObjectURL(new Blob([ics], { type: "text/calendar" }));
+        a.download = "seoyeon-jihoon-wedding.ics";
+        a.click();
+        showToast(COPY[lang].toastIcs);
+      });
+
+      /* 9. RSVP */
+      const rsvpForm = document.getElementById("rsvpForm");
+      const rsvpDone = document.getElementById("rsvpDone");
+      const attendExtras = document.getElementById("attendExtras");
+      rsvpForm.querySelectorAll('input[name="attendance"]').forEach((r) => {
+        r.addEventListener("change", () => { attendExtras.hidden = r.value === "no" && r.checked; });
+      });
+
+      const rsvpSubmitBtn = document.getElementById("rsvpSubmitBtn");
+      rsvpForm.addEventListener("submit", async (e) => {
+        e.preventDefault();
+        const name = document.getElementById("guestName").value.trim();
+        const err = document.getElementById("rsvpErr");
+        if (!name) { err.textContent = COPY[lang].errName; err.hidden = false; return; }
+        err.hidden = true;
+        const sideRow = document.getElementById("rsvpSideRow");
+        const sideEl = rsvpForm.querySelector('input[name="guestSide"]:checked');
+        const side = (!sideRow || !sideRow.hidden) && sideEl ? sideEl.value : "groom";
+        const att = rsvpForm.querySelector('input[name="attendance"]:checked').value;
+        const attending = att === "yes";
+        const countWrap = document.getElementById("rsvpCountWrap");
+        const cnt = (countWrap && !countWrap.hidden) ? (Number(document.getElementById("guestCount").value) || 1) : 1;
+        const mealWrap = document.getElementById("rsvpMealWrap");
+        const mealVal = (mealWrap && !mealWrap.hidden) ? document.getElementById("mealChoice").value : "";
+        const meal = attending && mealVal !== "" && !mealVal.includes("안 함") && mealVal !== "none";
+        const shuttleWrap = document.getElementById("rsvpShuttleWrap");
+        const bus = attending && Boolean(shuttleWrap && !shuttleWrap.hidden && document.getElementById("guestShuttle").checked);
+        const allergyWrap = document.getElementById("rsvpAllergyWrap");
+        const allergy = attending && allergyWrap && !allergyWrap.hidden ? document.getElementById("guestAllergy").value.trim() : "";
+        const msgWrap = document.getElementById("rsvpMsgWrap");
+        const rawMsg = msgWrap && !msgWrap.hidden ? document.getElementById("guestMsg").value.trim() : "";
+        const parts = [];
+        if (attending && meal && mealVal) parts.push(`[${mealVal}]`);
+        if (allergy) parts.push(`[특이사항: ${allergy}]`);
+        if (rawMsg) parts.push(rawMsg);
+        const message = parts.join(" ");
+        const website = (document.getElementById("rsvpWebsite") || {}).value || "";
+        const invitationId = activeInvitationId || "demo";
+
+        if (isPreviewMode) {
+          document.getElementById("rsvpSummary").textContent = attending ? COPY[lang].sumYes(name, cnt) : COPY[lang].sumNo(name);
+          rsvpForm.hidden = true;
+          rsvpDone.hidden = false;
+          showToast(COPY[lang].toastRsvp);
+          return;
+        }
+        rsvpSubmitBtn.disabled = true;
+        rsvpSubmitBtn.textContent = COPY[lang].sendingBtn;
+        try {
+          const res = await fetch("/api/rsvp", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ invitationId, name, side, attending, partySize: attending ? cnt : 0, meal, bus, message, website })
+          });
+          if (!res.ok) {
+            err.textContent = COPY[lang].errSend;
+            err.hidden = false;
+            return;
+          }
+          document.getElementById("rsvpSummary").textContent = attending ? COPY[lang].sumYes(name, cnt) : COPY[lang].sumNo(name);
+          rsvpForm.hidden = true;
+          rsvpDone.hidden = false;
+          showToast(COPY[lang].toastRsvp);
+        } catch (ex) {
+          err.textContent = COPY[lang].errSend;
+          err.hidden = false;
+        } finally {
+          rsvpSubmitBtn.disabled = false;
+          rsvpSubmitBtn.textContent = COPY[lang].sendBtn;
+        }
+      });
+
+      document.getElementById("editRsvpBtn").addEventListener("click", () => {
+        rsvpDone.hidden = true;
+        rsvpForm.hidden = false;
+      });
+
+      /* 10. Ambient Web Audio Piano/Harp */
+      let actx = null, atimer = null, playing = false, cIdx = 0;
+      const CHORDS = [[261.63,329.63,392,523.25],[293.66,349.23,440,587.33],[220,261.63,329.63,440],[246.94,293.66,392,493.88]];
+      const audioBtn = document.getElementById("audioToggle");
+      function playChord() {
+        if (!actx || !playing) return;
+        const now = actx.currentTime;
+        CHORDS[cIdx++ % CHORDS.length].forEach((f, i) => {
+          const o = actx.createOscillator(), g = actx.createGain();
+          o.type = "sine"; o.frequency.setValueAtTime(f, now + i * 0.3);
+          g.gain.setValueAtTime(0.0001, now + i * 0.3);
+          g.gain.exponentialRampToValueAtTime(0.028, now + i * 0.3 + 0.09);
+          g.gain.exponentialRampToValueAtTime(0.0001, now + i * 0.3 + 2.5);
+          o.connect(g); g.connect(actx.destination);
+          o.start(now + i * 0.3); o.stop(now + i * 0.3 + 2.6);
+        });
+      }
+      audioBtn.addEventListener("click", () => {
+        if (!playing) {
+          const AC = window.AudioContext || window.webkitAudioContext;
+          if (!AC) return;
+          if (!actx) actx = new AC();
+          if (actx.state === "suspended") actx.resume();
+          playing = true; playChord(); atimer = setInterval(playChord, 3400);
+        } else {
+          playing = false; clearInterval(atimer);
+        }
+        audioBtn.classList.toggle("is-playing", playing);
+      });
+
+      /* 11. Interactive 3D Pop-Up Cover Keepsake Photo Card */
+      const PORTRAITS = [
+        { src: "./assets/najeon/najeon-07.webp", titleKo: "The Glass Conservatory · 유리 온실", titleEn: "The Glass Conservatory", idx: "01 / 03" },
+        { src: "./assets/najeon/najeon-10.webp", titleKo: "Golden Courtyard · 정원의 오후", titleEn: "Golden Courtyard", idx: "02 / 03" },
+        { src: "./assets/najeon/najeon-11.webp", titleKo: "Candlelit Waltz · 달빛 왈츠", titleEn: "Candlelit Waltz", idx: "03 / 03" }
+      ];
+      let currentPhotoIdx = 0;
+      let folioOpen = false;
+      const folioStage = document.getElementById("folioStage");
+      const folioPhotoImg = document.getElementById("folioPhotoImg");
+      const folioCaptionTitle = document.getElementById("folioCaptionTitle");
+      const folioCaptionIdx = document.getElementById("folioCaptionIdx");
+      const toggleFolioBtn = document.getElementById("toggleFolioBtn");
+
+      function updateFolioCaption() {
+        const item = PORTRAITS[currentPhotoIdx];
+        if (!item) return;
+        folioCaptionTitle.textContent = lang === "ko" ? item.titleKo : item.titleEn;
+        folioCaptionIdx.textContent = item.idx;
+        toggleFolioBtn.textContent = folioOpen ? COPY[lang].closeCoverBtn : COPY[lang].openCoverBtn;
+      }
+
+      function setFolioOpen(nextState) {
+        folioOpen = nextState;
+        folioStage.classList.toggle("is-open", folioOpen);
+        if (!folioOpen) {
+          folioStage.style.setProperty("--tilt-x", "0deg");
+          folioStage.style.setProperty("--tilt-y", "0deg");
+        }
+        updateFolioCaption();
+      }
+
+      folioStage.addEventListener("click", () => {
+        if (!folioOpen) setFolioOpen(true);
+      });
+      folioStage.addEventListener("keydown", (e) => {
+        if (e.key === "Enter" || e.key === " ") { e.preventDefault(); setFolioOpen(!folioOpen); }
+      });
+      toggleFolioBtn.addEventListener("click", () => setFolioOpen(!folioOpen));
+
+      // Interactive 3D Pointer Tilt + Gold Specular Sheen when cover is open
+      function handleFolioTilt(clientX, clientY) {
+        if (!folioOpen) return;
+        const rect = folioStage.getBoundingClientRect();
+        const nx = (clientX - rect.left) / rect.width;   // 0..1
+        const ny = (clientY - rect.top) / rect.height;   // 0..1
+        const tiltY = (nx - 0.5) * 18;  // -9deg..+9deg
+        const tiltX = (0.5 - ny) * 14;  // -7deg..+7deg
+        folioStage.style.setProperty("--tilt-x", tiltX.toFixed(2) + "deg");
+        folioStage.style.setProperty("--tilt-y", tiltY.toFixed(2) + "deg");
+        folioStage.style.setProperty("--sheen-x", (nx * 100).toFixed(1) + "%");
+        folioStage.style.setProperty("--sheen-y", (ny * 100).toFixed(1) + "%");
+      }
+
+      folioStage.addEventListener("pointermove", (e) => handleFolioTilt(e.clientX, e.clientY));
+      folioStage.addEventListener("pointerleave", () => {
+        folioStage.style.setProperty("--tilt-x", "0deg");
+        folioStage.style.setProperty("--tilt-y", "0deg");
+      });
+
+      // Switch between 3 editorial portraits
+      document.querySelectorAll(".folio-tab").forEach((tab) => {
+        tab.addEventListener("click", () => {
+          currentPhotoIdx = Number(tab.dataset.photo);
+          document.querySelectorAll(".folio-tab").forEach((b) => b.classList.toggle("is-active", b === tab));
+          folioPhotoImg.style.opacity = "0";
+          setTimeout(() => {
+            folioPhotoImg.src = PORTRAITS[currentPhotoIdx].src;
+            folioPhotoImg.style.opacity = "1";
+            updateFolioCaption();
+          }, 220);
+          if (!folioOpen) setFolioOpen(true);
+        });
+      });
+
+      // Let user test their own couple photo inside the 3D pop-up card
+      document.getElementById("customPhotoInput").addEventListener("change", (e) => {
+        const file = e.target.files && e.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = (ev) => {
+          folioPhotoImg.src = ev.target.result;
+          folioCaptionTitle.textContent = lang === "ko" ? "Our Custom Portrait" : "Our Custom Portrait";
+          folioCaptionIdx.textContent = "CUSTOM";
+          setFolioOpen(true);
+          showToast(COPY[lang].toastPhoto);
+        };
+        reader.readAsDataURL(file);
+      });
+
+      updateFolioCaption();
+
+      /* 12. Scroll Choreography: Gold Progress Thread + Reveal + Conservatory Parallax */
+      const progressFill = document.getElementById("scrollProgressFill");
+      const conservatoryImg = document.querySelector(".conservatory-figure__img");
+      let scrollTicking = false;
+
+      function onScrollFrame() {
+        scrollTicking = false;
+        const docH = document.documentElement.scrollHeight - window.innerHeight;
+        const pct = docH > 0 ? Math.min(100, Math.max(0, (window.scrollY / docH) * 100)) : 0;
+        if (progressFill) progressFill.style.width = pct.toFixed(1) + "%";
+
+        if (conservatoryImg) {
+          const rect = conservatoryImg.getBoundingClientRect();
+          const rel = (rect.top + rect.height * 0.5 - window.innerHeight * 0.5) / window.innerHeight;
+          const shift = Math.max(-18, Math.min(18, rel * 24));
+          conservatoryImg.style.transform = `translateY(${shift.toFixed(1)}px) scale(1.03)`;
+        }
+      }
+
+      window.addEventListener("scroll", () => {
+        if (!scrollTicking) {
+          scrollTicking = true;
+          requestAnimationFrame(onScrollFrame);
+        }
+      }, { passive: true });
+      onScrollFrame();
+
+      const revealTargets = document.querySelectorAll(".scroll-reveal, .scroll-ornament");
+      if ("IntersectionObserver" in window) {
+        const ro = new IntersectionObserver((entries) => {
+          entries.forEach((en) => {
+            if (en.isIntersecting) {
+              en.target.classList.add("is-revealed");
+              ro.unobserve(en.target);
+            }
+          });
+        }, { threshold: 0.14 });
+        revealTargets.forEach((el) => ro.observe(el));
+      } else {
+        revealTargets.forEach((el) => el.classList.add("is-revealed"));
+      }
+
+
+      /* 12. Dynamic Custom Invitation Config (Public D1 + Live Editor Preview) */
+      function escHtml(s) {
+        return String(s == null ? "" : s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+      }
+      function nl2br(s) { return escHtml(s).replace(/\n/g, "<br />"); }
+
+      function formatDates(isoStr) {
+        const d = new Date((isoStr || "2027-05-22T17:00") + ":00+09:00");
+        if (Number.isNaN(d.getTime())) return null;
+        const yyyy = d.getFullYear(), mm = String(d.getMonth() + 1).padStart(2, "0"), dd = String(d.getDate()).padStart(2, "0");
+        const daysKo = ["일", "월", "화", "수", "목", "금", "토"];
+        const daysEn = ["SUN", "MON", "TUE", "WED", "THU", "FRI", "SAT"];
+        const monthsEn = ["JANUARY", "FEBRUARY", "MARCH", "APRIL", "MAY", "JUNE", "JULY", "AUGUST", "SEPTEMBER", "OCTOBER", "NOVEMBER", "DECEMBER"];
+        const monthsShort = ["JAN", "FEB", "MAR", "APR", "MAY", "JUN", "JUL", "AUG", "SEP", "OCT", "NOV", "DEC"];
+        const hr = d.getHours(), min = d.getMinutes();
+        const ampmKo = hr >= 12 ? "오후" : "오전";
+        const hr12 = hr % 12 || 12;
+        const ampmEn = hr >= 12 ? "PM" : "AM";
+        const minKo = min ? ` ${min}분` : "";
+        const minEn = String(min).padStart(2, "0");
+        return {
+          dateObj: d,
+          heroKo: `${yyyy} · ${mm} · ${dd} · ${daysEn[d.getDay()]} ${hr12}:${minEn} ${ampmEn}`,
+          heroEn: `${monthsEn[d.getMonth()]} ${d.getDate()}, ${yyyy} · ${daysEn[d.getDay()]} ${hr12}:${minEn} ${ampmEn}`,
+          venueKo: `${yyyy}년 ${d.getMonth() + 1}월 ${d.getDate()}일 ${daysKo[d.getDay()]}요일 ${ampmKo} ${hr12}시${minKo}`,
+          venueEn: `${monthsEn[d.getMonth()]} ${d.getDate()}, ${yyyy} · ${hr12}:${minEn} ${ampmEn}`,
+          footerEn: `${dd} ${monthsShort[d.getMonth()]} ${yyyy}`
+        };
+      }
+
+      function applyInvitationConfig(cfg) {
+        if (!cfg || typeof cfg !== "object") return;
+        activeConfig = cfg;
+        const b = cfg.basic || {};
+        const p = b.parents || {};
+        const v = cfg.venue || {};
+        const r = cfg.rsvp || {};
+        const dt = formatDates(b.weddingDate);
+        if (dt) { WEDDING_DATE = dt.dateObj; tick(); }
+
+        const brideKo = b.brideKo || "서연";
+        const groomKo = b.groomKo || "지훈";
+        const brideEn = b.brideEn || brideKo;
+        const groomEn = b.groomEn || groomKo;
+
+        COPY.ko.brideName = brideKo;
+        COPY.ko.groomName = groomKo;
+        COPY.ko.coverTitle = `${escHtml(brideKo)} &amp; ${escHtml(groomKo)}<br />웨딩 화보`;
+        if (dt) COPY.ko.heroDate = dt.heroKo;
+        COPY.ko.heroVenue = `${(v.nameKo || v.nameEn || "")}${v.hallName ? " · " + v.hallName : ""}`;
+        if (b.greetingQuote) COPY.ko.greetingQuote = nl2br(b.greetingQuote);
+        if (b.greetingBody) COPY.ko.greetingBody = nl2br(b.greetingBody);
+        COPY.ko.parentsHtml =
+          `<p><strong>${escHtml(p.brideFather || "")} · ${escHtml(p.brideMother || "")}</strong>의 ${escHtml(p.brideRole || "장녀")} <strong>${escHtml(brideKo)}</strong></p>` +
+          `<p><strong>${escHtml(p.groomFather || "")} · ${escHtml(p.groomMother || "")}</strong>의 ${escHtml(p.groomRole || "장남")} <strong>${escHtml(groomKo)}</strong></p>`;
+
+        COPY.ko.venueHeading = v.nameKo || v.nameEn || "더 글래스 컨서버토리";
+        COPY.ko.venueName = v.hallName ? `${v.nameKo} · ${v.hallName}` : (v.nameKo || "");
+        COPY.ko.venueAddr = `${escHtml(v.address || "")}${dt ? "<br />" + escHtml(dt.venueKo) : ""}`;
+        COPY.ko.modalAddr = v.address || "";
+        COPY.ko.dressCodeLabel = v.dressCodeLabel || "DRESS CODE";
+        COPY.ko.infoSubVal = v.subwayInfo || "";
+        COPY.ko.infoParkVal = v.parkingInfo || "";
+        if (b.rsvpDeadline) {
+          const parts = b.rsvpDeadline.split("-");
+          if (parts.length === 3) {
+            COPY.ko.rsvpNote = `${parts[0]}년 ${Number(parts[1])}월 ${Number(parts[2])}일까지 참석 여부를 알려주세요.`;
+          }
+        }
+
+        COPY.en.brideName = brideEn;
+        COPY.en.groomName = groomEn;
+        COPY.en.coverTitle = `${escHtml(brideEn)} &amp; ${escHtml(groomEn)}<br />Bridal Folio`;
+        if (dt) COPY.en.heroDate = dt.heroEn;
+        COPY.en.heroVenue = (v.nameEn || v.nameKo || "").toUpperCase();
+        COPY.en.venueHeading = v.nameEn || v.nameKo || "";
+        COPY.en.venueName = v.nameEn || v.nameKo || "";
+        COPY.en.venueAddr = `${escHtml(v.address || "")}${dt ? "<br />" + escHtml(dt.venueEn) : ""}`;
+        COPY.en.modalAddr = v.address || "";
+        COPY.en.dressCodeLabel = v.dressCodeLabel || "DRESS CODE";
+
+        const langSwitch = document.querySelector(".lang-switcher");
+        if (langSwitch) {
+          langSwitch.hidden = b.bilingual === false;
+          if (b.bilingual === false && lang !== "ko") lang = "ko";
+        }
+
+        const cd = document.getElementById("contactDrawer");
+        if (cd) {
+          cd.innerHTML = `
+            <div class="contact-pill">
+              <span class="contact-pill__role" data-i18n="brideFatherRole">${escHtml(COPY[lang].brideFatherRole)}</span>
+              <span class="contact-pill__name">${escHtml(p.brideFather || "")}</span>
+              <a href="tel:${escHtml(p.brideFatherPhone || "")}" class="contact-pill__tel">${escHtml(p.brideFatherPhone || "")}</a>
+            </div>
+            <div class="contact-pill">
+              <span class="contact-pill__role" data-i18n="groomFatherRole">${escHtml(COPY[lang].groomFatherRole)}</span>
+              <span class="contact-pill__name">${escHtml(p.groomFather || "")}</span>
+              <a href="tel:${escHtml(p.groomFatherPhone || "")}" class="contact-pill__tel">${escHtml(p.groomFatherPhone || "")}</a>
+            </div>`;
+        }
+
+        const tlGrid = document.querySelector(".timeline-grid");
+        if (tlGrid && Array.isArray(v.timeline) && v.timeline.length) {
+          tlGrid.innerHTML = v.timeline.map((it) =>
+            `<div class="timeline-item"><span class="timeline-item__time">${escHtml(it.time)}</span><span class="timeline-item__title">${escHtml(it.title)}</span></div>`
+          ).join("");
+        }
+
+        const swRow = document.querySelector(".swatch-row");
+        if (swRow && Array.isArray(v.dressSwatches) && v.dressSwatches.length) {
+          swRow.innerHTML = v.dressSwatches.map((hex) =>
+            `<div class="swatch"><span class="swatch__dot" style="background:${escHtml(hex)}"></span><span>${escHtml(hex)}</span></div>`
+          ).join("");
+        }
+
+        const renderAcc = (panelSel, list) => {
+          const panel = document.querySelector(panelSel);
+          if (!panel || !Array.isArray(list)) return;
+          panel.innerHTML = list.map((a) => `
+            <div class="account-row">
+              <div class="account-row__meta">
+                <span class="account-row__owner">${escHtml(a.label || a.holder)}</span>
+                <span class="account-row__bank">${escHtml(a.bank)} ${escHtml(a.number)}</span>
+              </div>
+              <button type="button" class="copy-mini-btn" data-copy="${escHtml(a.number)}" data-i18n="copyBtn">${escHtml(COPY[lang].copyBtn)}</button>
+            </div>`).join("");
+          panel.querySelectorAll("[data-copy]").forEach((btn) => {
+            btn.addEventListener("click", () => copyStr(btn.dataset.copy, COPY[lang].toastCopy));
+          });
+        };
+        if (b.accounts) {
+          renderAcc("#accBride .atelier-accordion__panel", b.accounts.bride);
+          renderAcc("#accGroom .atelier-accordion__panel", b.accounts.groom);
+        }
+
+        const fn = document.querySelector(".footer-names");
+        if (fn) fn.textContent = `${brideEn.toUpperCase()} & ${groomEn.toUpperCase()}${dt ? " · " + dt.footerEn : ""}`;
+
+        const rsvpSec = document.getElementById("rsvp");
+        if (rsvpSec) rsvpSec.hidden = r.enabled === false;
+        const sideRow = document.getElementById("rsvpSideRow");
+        if (sideRow) sideRow.hidden = r.showSide === false;
+        const cntWrap = document.getElementById("rsvpCountWrap");
+        const cntSel = document.getElementById("guestCount");
+        if (cntWrap && cntSel) {
+          cntWrap.hidden = r.allowCompanions === false;
+          const maxC = Math.max(1, Math.min(10, Number(r.maxCompanions) || 4));
+          cntSel.innerHTML = Array.from({ length: maxC }, (_, i) => {
+            const n = i + 1;
+            const txt = n === 1 ? "본인 1명 참석" : `동반 포함 ${n}명`;
+            return `<option value="${n}">${txt}</option>`;
+          }).join("");
+        }
+        const mealWrap = document.getElementById("rsvpMealWrap");
+        const mealSel = document.getElementById("mealChoice");
+        if (mealWrap && mealSel) {
+          mealWrap.hidden = r.showMeal === false;
+          const opts = Array.isArray(r.mealOptions) && r.mealOptions.length
+            ? r.mealOptions
+            : ["이탈리안 양식 코스", "프리미엄 한식 코스", "비건 / 알레르기 맞춤", "식사 안 함"];
+          mealSel.innerHTML = opts.map((opt) =>
+            `<option value="${escHtml(opt)}">${opt.includes("안 함") ? escHtml(opt) : "식사: " + escHtml(opt)}</option>`
+          ).join("");
+        }
+        const alWrap = document.getElementById("rsvpAllergyWrap");
+        if (alWrap) alWrap.hidden = r.showAllergy !== true;
+        const shWrap = document.getElementById("rsvpShuttleWrap");
+        if (shWrap) shWrap.hidden = r.showShuttle !== true;
+        const msgWrap = document.getElementById("rsvpMsgWrap");
+        if (msgWrap) msgWrap.hidden = r.showMessage === false;
+
+        document.title = `${brideKo} & ${groomKo} — Najeon Atelier · pledio`;
+        setLang(lang);
+      }
+
+      if (isPreviewMode) {
+        const devBar = document.querySelector(".device-bar");
+        if (devBar) devBar.style.display = "none";
+        document.body.classList.remove("envelope-locked");
+        envOverlay.classList.add("is-opened");
+        window.addEventListener("message", (ev) => {
+          if (ev.origin !== window.location.origin) return;
+          if (ev.data && ev.data.type === "pledio_invitation_preview" && ev.data.config) {
+            applyInvitationConfig(ev.data.config);
+          } else if (ev.data && ev.data.type === "pledio_invitation_action") {
+            if (ev.data.action === "replay") document.getElementById("replayBtn").click();
+            if (ev.data.action === "scrollRsvp") {
+              const el = document.getElementById("rsvp");
+              if (el) el.scrollIntoView({ behavior: "smooth" });
+            }
+          }
+        });
+        if (window.parent && window.parent !== window) {
+          window.parent.postMessage({ type: "pledio_invitation_ready" }, window.location.origin);
+        }
+      } else if (activeInvitationId && activeInvitationId !== "demo") {
+        fetch(`/api/invitations/public?id=${encodeURIComponent(activeInvitationId)}`)
+          .then((res) => res.ok ? res.json() : null)
+          .then((data) => {
+            if (data && data.ok) {
+              if (data.invitationId) activeInvitationId = data.invitationId;
+              if (data.config) applyInvitationConfig(data.config);
+            }
+          })
+          .catch(() => {});
+      }
+
+    })();
+  </script>
+</body>
+</html>

@@ -139,6 +139,21 @@
 
       <!-- TAB 1: BASIC & COUPLE -->
       <div id="et-basic" class="ed-panel bg-white border border-neutral-200 p-6 sm:p-7 space-y-6">
+        <div class="space-y-2.5">
+          <div class="text-xs font-bold text-neutral-600">청첩장 디자인 선택 (2종)</div>
+          <div class="grid grid-cols-2 gap-3">
+            <button type="button" id="tpl-btn-atelier" onclick="selectInvTemplate('atelier')" class="p-3.5 text-left border-2 border-neutral-950 bg-[#FAF8F5] transition cursor-pointer">
+              <div class="text-[10px] font-bold tracking-[0.18em] uppercase text-[#8C6A3A]">01 · ATELIER DORÉE</div>
+              <div class="font-serif-lux text-sm font-bold text-neutral-950 mt-0.5">아틀리에 도레</div>
+              <div class="text-[11px] text-neutral-600 mt-0.5">목련 부조 · 24K 금박 실링 왁스</div>
+            </button>
+            <button type="button" id="tpl-btn-najeon" onclick="selectInvTemplate('najeon')" class="p-3.5 text-left border border-neutral-300 bg-white hover:border-neutral-950 transition cursor-pointer">
+              <div class="text-[10px] font-bold tracking-[0.18em] uppercase text-[#8C6A3A]">02 · NAJEON ATELIER</div>
+              <div class="font-serif-lux text-sm font-bold text-neutral-950 mt-0.5">나전 아틀리에</div>
+              <div class="text-[11px] text-neutral-600 mt-0.5">전통 나전칠기 · 자개 인장 오픈</div>
+            </button>
+          </div>
+        </div>
         <h2 class="font-serif-lux text-xl font-bold border-b border-neutral-200 pb-3">기본 · 커플 정보</h2>
         <div class="grid grid-cols-2 gap-4 text-xs">
           <div><label class="block font-bold text-neutral-600 mb-1">신부 성함 (한글)</label><input id="f-brideKo" oninput="syncFromForm()" type="text" class="w-full px-3.5 py-2.5 border border-neutral-300 text-sm" /></div>
@@ -536,6 +551,25 @@
       pushPreview();
     }
 
+    function selectInvTemplate(t) {
+      cfg.template = (t === "najeon") ? "najeon" : "atelier";
+      const ba = document.getElementById("tpl-btn-atelier");
+      const bn = document.getElementById("tpl-btn-najeon");
+      if (ba) ba.className = cfg.template === "atelier"
+        ? "p-3.5 text-left border-2 border-neutral-950 bg-[#FAF8F5] transition cursor-pointer"
+        : "p-3.5 text-left border border-neutral-300 bg-white hover:border-neutral-950 transition cursor-pointer";
+      if (bn) bn.className = cfg.template === "najeon"
+        ? "p-3.5 text-left border-2 border-neutral-950 bg-[#FAF8F5] transition cursor-pointer"
+        : "p-3.5 text-left border border-neutral-300 bg-white hover:border-neutral-950 transition cursor-pointer";
+      const iframe = document.getElementById("preview-iframe");
+      const targetSrc = cfg.template === "najeon" ? "./pledio_invitation_najeon.html?preview=1" : "./pledio_invitation_demo.html?preview=1";
+      if (iframe && !iframe.getAttribute("src").includes(targetSrc.replace("./", ""))) {
+        iframe.src = targetSrc;
+      } else {
+        pushPreview();
+      }
+    }
+
     function pushPreview() {
       const iframe = document.getElementById("preview-iframe");
       if (iframe && iframe.contentWindow) {
@@ -570,6 +604,7 @@
           isLoggedIn = true;
           document.getElementById("ed-auth-banner").classList.add("hidden");
           if (data.config) cfg = data.config;
+          selectInvTemplate(cfg.template || "atelier");
           if (data.slug) document.getElementById("ed-slug").value = data.slug;
           if (data.shareUrl) {
             currentShareUrl = data.shareUrl;
