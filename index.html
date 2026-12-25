@@ -620,9 +620,6 @@
         <article onclick="openModal('${key}', ${idx})" class="snap-center shrink-0 w-[80vw] sm:w-auto group bg-white border border-neutral-200 flex flex-col cursor-pointer transition hover:border-neutral-950">
           <div class="aspect-[16/10] bg-neutral-100 overflow-hidden relative">
             <img src="${item.img}" alt="${item.name}" style="${item.filter ? 'filter:' + item.filter : ''}" class="w-full h-full object-cover transition duration-700 group-hover:scale-105" />
-            <span class="absolute top-3 left-3 text-xs font-bold px-2.5 py-1 ${item.mode === 'AI 활용' ? 'bg-neutral-950 text-[#E6C78E]' : 'bg-white text-neutral-950'}">
-              ${item.mode}
-            </span>
           </div>
           <div class="p-5 space-y-1.5">
             <div class="flex items-center justify-between text-xs font-bold text-[#8C6A3A]">

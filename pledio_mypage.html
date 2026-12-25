@@ -70,6 +70,21 @@
     </div>
   </div>
 
+  <!-- DELETE CONFIRMATION MODAL -->
+  <div id="delete-confirm-modal" class="fixed inset-0 z-50 bg-black/60 backdrop-blur-xs hidden items-center justify-center p-4" role="dialog" aria-modal="true" aria-labelledby="delete-confirm-title" onclick="if(event.target===this) closeDeleteConfirm()">
+    <div class="bg-white max-w-sm w-full p-7 sm:p-8 border border-neutral-300 shadow-2xl space-y-5 text-center">
+      <div class="space-y-2">
+        <div class="text-[11px] font-bold tracking-[0.22em] uppercase text-[#8C6A3A]">PLEDIO STUDIO</div>
+        <h3 id="delete-confirm-title" class="font-serif-lux text-xl sm:text-2xl font-bold text-neutral-950">정말 삭제하시겠습니까?</h3>
+        <p id="delete-confirm-desc" class="text-xs sm:text-sm text-neutral-600 leading-relaxed">선택하신 항목을 내 작업실에서 삭제합니다.</p>
+      </div>
+      <div class="flex items-center justify-center gap-3 pt-1">
+        <button type="button" onclick="closeDeleteConfirm()" class="flex-1 py-3 border border-neutral-300 bg-white text-neutral-800 text-xs sm:text-sm font-bold hover:border-neutral-950 transition cursor-pointer">취소</button>
+        <button type="button" id="delete-confirm-ok" onclick="confirmDeleteAction()" class="flex-1 py-3 bg-neutral-950 text-white text-xs sm:text-sm font-bold hover:bg-[#8C6A3A] transition cursor-pointer">삭제하기</button>
+      </div>
+    </div>
+  </div>
+
   <!-- TOAST NOTIFICATION -->
   <div id="pledio-toast" class="fixed bottom-24 md:bottom-8 right-5 z-50 bg-neutral-950 text-white px-5 py-3.5 text-xs sm:text-sm shadow-2xl border border-neutral-700 hidden items-center gap-4">
     <span id="pledio-toast-msg">내 작업실에 담겼습니다.</span>
@@ -402,11 +417,45 @@
       saveStudioBag(items);
       renderBag();
     }
+    let pendingDeleteFn = null;
+    function openDeleteConfirm(desc, onConfirm) {
+      pendingDeleteFn = onConfirm;
+      const modal = document.getElementById('delete-confirm-modal');
+      const descEl = document.getElementById('delete-confirm-desc');
+      if (descEl) descEl.textContent = desc || '선택하신 항목을 내 작업실에서 삭제합니다.';
+      if (modal) {
+        modal.classList.remove('hidden');
+        modal.classList.add('flex');
+      }
+    }
+    function closeDeleteConfirm() {
+      pendingDeleteFn = null;
+      const modal = document.getElementById('delete-confirm-modal');
+      if (modal) {
+        modal.classList.add('hidden');
+        modal.classList.remove('flex');
+      }
+    }
+    function confirmDeleteAction() {
+      const fn = pendingDeleteFn;
+      closeDeleteConfirm();
+      if (typeof fn === 'function') fn();
+    }
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') closeDeleteConfirm();
+    });
+
     function removeBagItem(idx) {
       const items = getStudioBag();
-      items.splice(idx, 1);
-      saveStudioBag(items);
-      renderBag();
+      const target = items[idx];
+      if (!target) return;
+      openDeleteConfirm('「' + target.title + '」 항목을 내 작업실에서 삭제합니다.', () => {
+        const cur = getStudioBag();
+        cur.splice(idx, 1);
+        saveStudioBag(cur);
+        renderBag();
+        showToast('선택하신 항목이 삭제되었습니다.');
+      });
     }
     function resetDemoBag() {
       saveStudioBag([]);
@@ -568,19 +617,20 @@
       }
     }
 
-    async function deleteRsvpRow(id) {
-      if (!confirm('이 응답 내역을 삭제하시겠습니까?')) return;
-      try {
-        const res = await fetch(`/api/rsvp/${id}`, { method: 'DELETE', credentials: 'same-origin' });
-        if (!res.ok) {
-          showToast('삭제에 실패했습니다.');
-          return;
+    function deleteRsvpRow(id) {
+      openDeleteConfirm('선택하신 하객 답장(RSVP) 내역을 삭제합니다.', async () => {
+        try {
+          const res = await fetch(`/api/rsvp/${id}`, { method: 'DELETE', credentials: 'same-origin' });
+          if (!res.ok) {
+            showToast('삭제에 실패했습니다.');
+            return;
+          }
+          showToast('응답 내역이 삭제되었습니다.');
+          loadRsvpDashboard(false);
+        } catch {
+          showToast('네트워크 오류로 삭제하지 못했습니다.');
         }
-        showToast('응답 내역이 삭제되었습니다.');
-        loadRsvpDashboard(false);
-      } catch {
-        showToast('네트워크 오류로 삭제하지 못했습니다.');
-      }
+      });
     }
 
     function csvCell(val) {
