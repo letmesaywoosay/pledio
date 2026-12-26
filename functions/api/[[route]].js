@@ -12,6 +12,7 @@
 // workers/inquiry-alert emails the rows whose notified_at is empty.
 
 import { payConfig, quoteOrder, createOrder, confirmPayment, unlinkOrders } from "./_orders.js";
+import { upscaleStatus, handleUpscale } from "./_upscale.js";
 
 // ---- Real-time Mobile Invitation RSVP (Cloudflare D1) ----
 const CREATE_RSVP_INVITATIONS = `CREATE TABLE IF NOT EXISTS rsvp_invitations (
@@ -1233,6 +1234,14 @@ export async function onRequest(context) {
   }
   if (path === "/api/invitations/public" && method === "GET") {
     return getPublicInvitation(request, env);
+  }
+
+  // 12. AI Image Upscaling
+  if (path === "/api/upscale/status" && method === "GET") {
+    return upscaleStatus(env);
+  }
+  if (path === "/api/upscale" && method === "POST") {
+    return handleUpscale(request, env);
   }
 
   return Response.json({ error: "not_found", path }, { status: 404 });
