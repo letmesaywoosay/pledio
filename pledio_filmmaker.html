@@ -289,7 +289,7 @@
             <video id="fm-cinema-video" src="https://media.pledio.studio/ticket%20pakage_Hands_tearing_movie_ticket_23596ce5_1080p.mp4?v=2" muted playsinline preload="auto" class="hidden absolute inset-0 w-full h-full object-cover pointer-events-none z-0"></video>
             <canvas id="fm-stage" width="1280" height="720" class="relative z-10 w-full h-auto block"></canvas>
           </div>
-          <audio id="fm-cinema-bgm" src="https://media.pledio.studio/ticket%20pakage_Grand%20Premiere.wav" loop preload="metadata"></audio>
+          <audio id="fm-cinema-bgm" src="https://media.pledio.studio/bgm/ivory-piano.mp3" loop preload="metadata" crossorigin="anonymous"></audio>
           <div id="fm-hall-bot" class="hidden text-center py-2.5 text-xs font-medium opacity-80"></div>
         </div>
 
@@ -299,10 +299,11 @@
             <button type="button" id="fm-play" onclick="fmTogglePlay()" class="px-5 py-2 bg-white text-neutral-950 text-xs font-bold cursor-pointer shrink-0 hover:bg-[#E6C78E] transition rounded-full">일시정지</button>
             <button type="button" id="fm-bgm-btn" onclick="fmToggleBgm()" class="px-3.5 py-2 border border-[#E6C78E]/70 text-[#E6C78E] text-xs font-bold cursor-pointer shrink-0 hover:bg-[#E6C78E] hover:text-neutral-950 transition rounded-full">🔇 BGM 켜기</button>
             <select id="fm-bgm-select" onchange="fmSelectBgmTrack(this.value)" title="배경음악 선택" class="px-2.5 py-1.5 bg-white/10 border border-white/20 text-white text-[11px] font-semibold rounded-full cursor-pointer focus:outline-none focus:border-[#E6C78E]">
-              <option value="ivory_piano" class="bg-neutral-900 text-white">아이보리 피아노 (감성)</option>
+              <option value="ivory_piano" class="bg-neutral-900 text-white">아이보리 피아노 (미니멀 감성)</option>
+              <option value="warm_beige" class="bg-neutral-900 text-white">웜 베이지 채플 (어쿠스틱)</option>
+              <option value="mono_noir" class="bg-neutral-900 text-white">모노 느와르 (첼로 · 피아노)</option>
               <option value="editorial_chic" class="bg-neutral-900 text-white">에디토리얼 리비에라 (패션 무드)</option>
               <option value="premiere" class="bg-neutral-900 text-white">Grand Premiere (오케스트라)</option>
-              <option value="royal_waltz" class="bg-neutral-900 text-white">로열 챔버 왈츠 (클래식)</option>
             </select>
             <div class="flex items-center gap-1.5 shrink-0" title="BGM 볼륨">
               <span class="text-[11px] text-neutral-400">음량</span>
@@ -785,7 +786,13 @@
     const fmCtx = fmCanvas.getContext('2d');
     const fmCinemaVideo = document.getElementById('fm-cinema-video');
     const fmCinemaBgm = document.getElementById('fm-cinema-bgm');
-    const FM_PREMIERE_BGM_SRC = 'https://media.pledio.studio/ticket%20pakage_Grand%20Premiere.wav';
+    const FM_BGM_TRACKS = {
+      ivory_piano: 'https://media.pledio.studio/bgm/ivory-piano.mp3',
+      warm_beige: 'https://media.pledio.studio/bgm/warm-beige-chapel.mp3',
+      mono_noir: 'https://media.pledio.studio/bgm/mono-noir-couture.mp3',
+      editorial_chic: 'https://media.pledio.studio/bgm/editorial-riviera.mp3',
+      premiere: 'https://media.pledio.studio/ticket%20pakage_Grand%20Premiere.wav'
+    };
     fm.bgmOn = false;
     fm.bgmTrack = 'ivory_piano';
     fm.bgmUserPicked = false;
@@ -793,178 +800,15 @@
     fm.bgmCustomUrl = null;
     fm.bgmCustomName = '';
 
-    // Built-in warm Web Audio romantic wedding BGM synth (ivory_piano & royal_waltz)
-    const fmSynthBgm = {
-      ctx: null,
-      master: null,
-      filter: null,
-      timer: null,
-      step: 0,
-      track: null,
-      ensure() {
-        const AC = window.AudioContext || window.webkitAudioContext;
-        if (!AC) return false;
-        if (!this.ctx) {
-          this.ctx = new AC();
-          this.filter = this.ctx.createBiquadFilter();
-          this.filter.type = 'lowpass';
-          this.filter.frequency.value = 1800;
-          this.filter.Q.value = 0.6;
-          this.master = this.ctx.createGain();
-          this.master.gain.value = (fm.bgmVolume || 0.75) * 0.24;
-          this.filter.connect(this.master);
-          this.master.connect(this.ctx.destination);
-        }
-        if (this.ctx.state === 'suspended') {
-          this.ctx.resume().catch(() => {});
-        }
-        return true;
-      },
-      setVolume(v) {
-        if (this.master && this.ctx) {
-          this.master.gain.setTargetAtTime(Math.max(0, Math.min(1, v)) * 0.24, this.ctx.currentTime, 0.05);
-        }
-      },
-      playTone(freq, dur, gainPeak, type, attack = 0.06) {
-        if (!this.ctx || !this.filter) return;
-        const now = this.ctx.currentTime;
-        const osc = this.ctx.createOscillator();
-        const env = this.ctx.createGain();
-        osc.type = type || 'triangle';
-        osc.frequency.setValueAtTime(freq, now);
-        env.gain.setValueAtTime(0.0001, now);
-        env.gain.exponentialRampToValueAtTime(gainPeak, now + attack);
-        env.gain.exponentialRampToValueAtTime(0.0001, now + dur);
-        osc.connect(env);
-        env.connect(this.filter);
-        osc.start(now);
-        osc.stop(now + dur + 0.05);
-      },
-      playShaker(gainPeak = 0.045) {
-        if (!this.ctx || !this.master) return;
-        const now = this.ctx.currentTime;
-        const len = Math.floor(this.ctx.sampleRate * 0.045);
-        const buf = this.ctx.createBuffer(1, len, this.ctx.sampleRate);
-        const data = buf.getChannelData(0);
-        for (let i = 0; i < len; i++) data[i] = (Math.random() * 2 - 1) * (1 - i / len);
-        const src = this.ctx.createBufferSource();
-        src.buffer = buf;
-        const hp = this.ctx.createBiquadFilter();
-        hp.type = 'highpass';
-        hp.frequency.value = 5200;
-        const g = this.ctx.createGain();
-        g.gain.setValueAtTime(gainPeak, now);
-        g.gain.exponentialRampToValueAtTime(0.0001, now + 0.045);
-        src.connect(hp);
-        hp.connect(g);
-        g.connect(this.master);
-        src.start(now);
-      },
-      start(trackId) {
-        if (!this.ensure()) return;
-        if (this.timer && this.track === trackId) return;
-        this.stop();
-        this.track = trackId;
-        this.step = 0;
-
-        if (trackId === 'editorial_chic') {
-          // 114 BPM French Riviera Luxury Fashion Editorial Groove (Emaj9 -> C#m9 -> Amaj9 -> B13sus4)
-          const prog = [
-            { bass: 82.41,  notes: [164.81, 207.65, 246.94, 311.13, 369.99] }, // Emaj9
-            { bass: 69.30,  notes: [138.59, 164.81, 207.65, 246.94, 293.66] }, // C#m9
-            { bass: 55.00,  notes: [110.00, 138.59, 164.81, 207.65, 246.94] }, // Amaj9
-            { bass: 61.74,  notes: [123.47, 164.81, 185.00, 220.00, 277.18] }  // B13sus4
-          ];
-          const melodySteps = { 2: 4, 5: 3, 8: 2, 11: 4, 13: 3 };
-          const tickChic = () => {
-            if (!fm.bgmOn || !fm.playing) return;
-            const bar = Math.floor(this.step / 16) % prog.length;
-            const s = this.step % 16;
-            const cur = prog[bar];
-            // Warm Rhodes electric piano stab on beats 1 and 2-and
-            if (s === 0 || s === 6) {
-              const dur = s === 0 ? 0.95 : 0.65;
-              const pk = s === 0 ? 0.14 : 0.10;
-              cur.notes.slice(0, 4).forEach(f => this.playTone(f * 2, dur, pk, 'sine', 0.015));
-            }
-            // Smooth bouncy muted bassline
-            if (s === 0 || s === 3 || s === 6 || s === 10 || s === 14) {
-              const oct = (s === 10 || s === 14) ? 2 : 1;
-              this.playTone(cur.bass * oct, 0.24, 0.24, 'triangle', 0.012);
-            }
-            // Crisp subtle brushed shaker & soft woody rim backbeat
-            if (s % 2 === 1) this.playShaker(s % 4 === 3 ? 0.05 : 0.028);
-            if (s === 4 || s === 12) this.playTone(420, 0.05, 0.09, 'triangle', 0.004);
-            // Airy sunlit acoustic pluck shimmer
-            if (melodySteps[s] !== undefined) {
-              const mf = cur.notes[melodySteps[s] % cur.notes.length];
-              this.playTone(mf * 2, 0.42, 0.11, 'triangle', 0.01);
-            }
-            this.step++;
-          };
-          tickChic();
-          this.timer = setInterval(tickChic, 131);
-          return;
-        }
-        const presets = {
-          ivory_piano: {
-            interval: 520,
-            chords: [
-              [174.61, 220.00, 261.63, 329.63, 392.00], // Fmaj9
-              [130.81, 196.00, 246.94, 293.66, 329.63], // Cmaj9
-              [146.83, 220.00, 261.63, 329.63, 349.23], // Dm9
-              [116.54, 174.61, 220.00, 261.63, 293.66]  // Bbmaj9
-            ],
-            pattern: [0, 2, 3, 4, 2, 3, 4, 3],
-            padDur: 4.1,
-            noteType: 'triangle'
-          },
-          royal_waltz: {
-            interval: 480,
-            chords: [
-              [196.00, 246.94, 293.66, 369.99], // Gmaj7
-              [164.81, 246.94, 293.66, 392.00], // Em7
-              [130.81, 196.00, 246.94, 329.63], // Cmaj7
-              [146.83, 220.00, 261.63, 329.63]  // D9sus4
-            ],
-            pattern: [0, 1, 2, 3, 2, 1],
-            padDur: 2.9,
-            noteType: 'sine'
-          }
-        };
-        const cfg = presets[trackId] || presets.ivory_piano;
-        const tick = () => {
-          if (!fm.bgmOn || !fm.playing) return;
-          const chordIdx = Math.floor(this.step / cfg.pattern.length) % cfg.chords.length;
-          const patIdx = this.step % cfg.pattern.length;
-          const chord = cfg.chords[chordIdx];
-          if (patIdx === 0) {
-            this.playTone(chord[0], cfg.padDur, 0.28, 'sine');
-            this.playTone(chord[1], cfg.padDur, 0.14, 'sine');
-          }
-          const noteFreq = chord[cfg.pattern[patIdx] % chord.length];
-          this.playTone(noteFreq * 2, 1.55, patIdx === 0 ? 0.20 : 0.13, cfg.noteType);
-          this.step++;
-        };
-        tick();
-        this.timer = setInterval(tick, cfg.interval);
-      },
-      stop() {
-        if (this.timer) {
-          clearInterval(this.timer);
-          this.timer = null;
-        }
-        this.track = null;
-      }
-    };
-
     function fmIsAudioFileTrack(trackId) {
-      return trackId === 'premiere' || trackId === 'custom';
+      return true;
     }
 
     function fmSyncBgmSource() {
       if (!fmCinemaBgm) return;
-      const desired = (fm.bgmTrack === 'custom' && fm.bgmCustomUrl) ? fm.bgmCustomUrl : FM_PREMIERE_BGM_SRC;
+      const desired = (fm.bgmTrack === 'custom' && fm.bgmCustomUrl)
+        ? fm.bgmCustomUrl
+        : (FM_BGM_TRACKS[fm.bgmTrack] || FM_BGM_TRACKS.ivory_piano);
       if (fmCinemaBgm.getAttribute('src') !== desired) {
         fmCinemaBgm.setAttribute('src', desired);
         fmCinemaBgm.load();
@@ -973,27 +817,20 @@
     }
 
     function fmStopActiveBgm() {
-      fmSynthBgm.stop();
       if (fmCinemaBgm && !fmCinemaBgm.paused) fmCinemaBgm.pause();
     }
 
     function fmStartActiveBgm() {
       if (!fm.bgmOn || !fm.playing) return;
-      if (fmIsAudioFileTrack(fm.bgmTrack)) {
-        fmSynthBgm.stop();
-        fmSyncBgmSource();
-        if (fmCinemaBgm) {
-          if (fmCinemaBgm.duration) {
-            fmCinemaBgm.currentTime = (fm.elapsed / 1000) % fmCinemaBgm.duration;
-          }
-          fmCinemaBgm.play().catch(() => {
-            fm.bgmOn = false;
-            fmSyncBgmButton();
-          });
+      fmSyncBgmSource();
+      if (fmCinemaBgm) {
+        if (fmCinemaBgm.duration) {
+          fmCinemaBgm.currentTime = (fm.elapsed / 1000) % fmCinemaBgm.duration;
         }
-      } else {
-        if (fmCinemaBgm && !fmCinemaBgm.paused) fmCinemaBgm.pause();
-        fmSynthBgm.start(fm.bgmTrack);
+        fmCinemaBgm.play().catch(() => {
+          fm.bgmOn = false;
+          fmSyncBgmButton();
+        });
       }
     }
 
@@ -1004,11 +841,19 @@
         if (!fmCinemaVideo.paused) fmCinemaVideo.pause();
       }
       if (!fm.bgmUserPicked) {
-        fm.bgmTrack = isCinema
-          ? 'premiere'
-          : (fm.grade === 'signature'
-              ? 'royal_waltz'
-              : (fm.basicTpl === 'b4' ? 'editorial_chic' : 'ivory_piano'));
+        if (isCinema) {
+          fm.bgmTrack = 'premiere';
+        } else if (fm.grade === 'signature') {
+          fm.bgmTrack = 'mono_noir';
+        } else if (fm.basicTpl === 'b4') {
+          fm.bgmTrack = 'editorial_chic';
+        } else if (fm.basicTpl === 'b3') {
+          fm.bgmTrack = 'mono_noir';
+        } else if (fm.basicTpl === 'b2') {
+          fm.bgmTrack = 'warm_beige';
+        } else {
+          fm.bgmTrack = 'ivory_piano';
+        }
       }
       const sel = document.getElementById('fm-bgm-select');
       if (sel) sel.value = fm.bgmTrack;
@@ -1058,7 +903,6 @@
       const v = Math.max(0, Math.min(1, Number(val) / 100));
       fm.bgmVolume = v;
       if (fmCinemaBgm) fmCinemaBgm.volume = v;
-      fmSynthBgm.setVolume(v);
     }
 
     function fmUploadBgm(e) {
