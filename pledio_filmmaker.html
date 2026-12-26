@@ -4963,15 +4963,15 @@
         } else if (sceneLayout === 1) {
           // 2. Open Art-Magazine Double-Spread
           drawMagBg('magSpread');
-          drawMagPlate(curPhoto, 266, 128, 336, 404, contentAlpha, baseScale, 'up', false);
-          drawMagPlate(nextPhoto, 678, 128, 336, 404, contentAlpha, baseScale, 'up', true);
+          drawMagPlate(curPhoto, 266, 114, 336, 396, contentAlpha, baseScale, 'up', false);
+          drawMagPlate(nextPhoto, 678, 114, 336, 396, contentAlpha, baseScale, 'up', true);
           fmCtx.save();
           fmCtx.globalAlpha = contentAlpha;
           fmCtx.fillStyle = '#52525B';
           fmCtx.font = `600 10px ${BASIC_SANS}`;
-          fmDrawSpacedText(fmCtx, '04', 266, 560, 2, 'left');
-          fmDrawSpacedText(fmCtx, '05', 1014, 560, 2, 'right');
-          fmDrawBilingualSub(fmCtx, chEn, chObj.caption || '소중한 두 가정이 만나 하나의 이야기가 시작됩니다', cw / 2, 636, 860, 'center', style, false);
+          fmDrawSpacedText(fmCtx, '04', 266, 532, 2, 'left');
+          fmDrawSpacedText(fmCtx, '05', 1014, 532, 2, 'right');
+          fmDrawBilingualSub(fmCtx, chEn, chObj.caption || '소중한 두 가정이 만나 하나의 이야기가 시작됩니다', cw / 2, 578, 720, 'center', style, false);
           fmCtx.restore();
 
         } else if (sceneLayout === 2) {
@@ -5088,15 +5088,15 @@
         } else if (sceneLayout === 2) {
           // 3. Open Art-Magazine Double-Spread
           drawMagBg('magSpread');
-          drawMagPlate(curPhoto, 266, 128, 336, 404, contentAlpha, baseScale, 'up', false);
-          drawMagPlate(nextPhoto, 678, 128, 336, 404, contentAlpha, baseScale, 'up', false);
+          drawMagPlate(curPhoto, 266, 114, 336, 396, contentAlpha, baseScale, 'up', false);
+          drawMagPlate(nextPhoto, 678, 114, 336, 396, contentAlpha, baseScale, 'up', false);
           fmCtx.save();
           fmCtx.globalAlpha = contentAlpha;
           fmCtx.fillStyle = '#52525B';
           fmCtx.font = `600 10px ${BASIC_SANS}`;
-          fmDrawSpacedText(fmCtx, '08', 266, 560, 2, 'left');
-          fmDrawSpacedText(fmCtx, '09', 1014, 560, 2, 'right');
-          fmDrawBilingualSub(fmCtx, chEn, chObj.caption || '함께 웃고 걸어온 모든 날들이 영화였습니다', cw / 2, 636, 860, 'center', style, false);
+          fmDrawSpacedText(fmCtx, '08', 266, 532, 2, 'left');
+          fmDrawSpacedText(fmCtx, '09', 1014, 532, 2, 'right');
+          fmDrawBilingualSub(fmCtx, chEn, chObj.caption || '함께 웃고 걸어온 모든 날들이 영화였습니다', cw / 2, 578, 720, 'center', style, false);
           fmCtx.restore();
 
         } else if (sceneLayout === 3) {
