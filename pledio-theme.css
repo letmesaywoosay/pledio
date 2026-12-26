@@ -11,15 +11,10 @@
   --pledio-r-pill: 9999px;
 }
 
-/* 0. Luxury Atelier Subtle Background Pattern (Bespoke Isometric Champagne Weave) */
+/* 0. Clean Luxury Background (No Pattern) */
 body {
-  background-color: #FAF8F4 !important;
-  background-image:
-    linear-gradient(rgba(250, 248, 244, 0.72), rgba(250, 248, 244, 0.72)),
-    url("./assets/bg-pattern.jpg") !important;
-  background-repeat: no-repeat, repeat;
-  background-size: 100% 100%, 340px 340px;
-  background-attachment: scroll, scroll;
+  background-color: #FFFFFF !important;
+  background-image: none !important;
 }
 
 /* Keep sticky header translucent ivory over patterned background */
