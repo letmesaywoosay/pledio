@@ -132,6 +132,68 @@
     </div>
   </div>
 
+  <!-- REAL AI IMAGE RESTORATION / UPSCALE MODAL -->
+  <div id="pledio-upscale-modal" class="fixed inset-0 z-50 bg-black/70 backdrop-blur-xs hidden items-center justify-center p-4" onclick="if(event.target===this) closeUpscaleModal()">
+    <div class="bg-white max-w-3xl w-full p-6 sm:p-8 border border-neutral-300 shadow-2xl space-y-5 max-h-[92vh] overflow-y-auto">
+      <div class="flex items-start justify-between gap-4 border-b border-neutral-200 pb-4">
+        <div class="space-y-1">
+          <div class="text-xs font-bold tracking-[0.2em] uppercase text-[#8C6A3A]">AI IMAGE RESTORATION · 실제 화질 복원 스튜디오</div>
+          <h3 class="font-serif-lux text-xl sm:text-2xl font-bold text-neutral-950">저화질 사진 감지 &amp; 2배 업스케일 비교</h3>
+          <div class="flex flex-wrap items-center gap-2 pt-1">
+            <span id="upscale-provider-badge" class="inline-flex items-center px-2.5 py-0.5 text-[11px] font-bold bg-[#F7F5F2] text-neutral-700 border border-neutral-200 rounded-full">API 상태 확인 중...</span>
+            <span id="upscale-res-info" class="text-[11px] font-semibold text-neutral-600 tabular-nums"></span>
+          </div>
+        </div>
+        <button type="button" onclick="closeUpscaleModal()" class="text-xs font-bold text-neutral-500 hover:text-neutral-950 cursor-pointer shrink-0">닫기</button>
+      </div>
+
+      <!-- Detected low-res photo selector strip -->
+      <div class="space-y-2">
+        <div class="text-xs font-bold text-neutral-700">감지된 저화질 사진 목록</div>
+        <div id="upscale-list" class="flex flex-wrap gap-2"></div>
+      </div>
+
+      <!-- Before / After comparison stage -->
+      <div class="relative w-full aspect-[16/10] bg-neutral-950 rounded-2xl overflow-hidden border border-neutral-200 select-none">
+        <img id="upscale-before-img" alt="원본" class="absolute inset-0 w-full h-full object-contain" />
+        <div id="upscale-after-wrap" class="absolute inset-0 overflow-hidden" style="clip-path: inset(0 0 0 50%);">
+          <img id="upscale-after-img" alt="복원 결과" class="w-full h-full object-contain" />
+        </div>
+        <div id="upscale-divider" class="absolute top-0 bottom-0 w-0.5 bg-[#E6C78E] shadow pointer-events-none" style="left: 50%;"></div>
+        <span class="absolute top-3 left-3 px-2.5 py-1 text-[10px] font-bold bg-black/75 text-white rounded-full">원본 (Before)</span>
+        <span class="absolute top-3 right-3 px-2.5 py-1 text-[10px] font-bold bg-[#8C6A3A] text-white rounded-full">복원 (After)</span>
+        <div id="upscale-loading" class="hidden absolute inset-0 bg-black/60 items-center justify-center text-white text-sm font-bold">
+          업스케일 처리 중...
+        </div>
+      </div>
+
+      <div class="flex items-center gap-3 text-xs font-bold text-neutral-700">
+        <span>원본</span>
+        <input id="upscale-compare-slider" type="range" min="0" max="100" value="50" oninput="updateUpscaleSlider(this.value)" class="flex-1 accent-[#8C6A3A]" />
+        <span>복원</span>
+      </div>
+
+      <p id="upscale-status-msg" class="text-xs text-neutral-600 leading-relaxed bg-[#F7F5F2] border border-neutral-200 p-3 rounded-xl"></p>
+
+      <div class="flex flex-wrap items-center justify-between gap-2.5 pt-1">
+        <div class="flex flex-wrap gap-2">
+          <button type="button" id="upscale-run-btn" onclick="runUpscaleSelected()" class="px-4 py-2.5 bg-neutral-950 text-white text-xs font-bold hover:bg-[#8C6A3A] transition cursor-pointer">
+            AI 업스케일 실행
+          </button>
+          <button type="button" id="upscale-apply-btn" onclick="applyUpscaledPhoto()" disabled class="px-4 py-2.5 bg-[#E6C78E] text-neutral-950 text-xs font-bold hover:brightness-95 disabled:opacity-40 disabled:cursor-not-allowed transition cursor-pointer">
+            복원 이미지 적용
+          </button>
+          <button type="button" id="upscale-revert-btn" onclick="revertUpscaledPhoto()" disabled class="px-4 py-2.5 border border-neutral-300 bg-white text-neutral-800 text-xs font-bold hover:border-neutral-950 disabled:opacity-40 disabled:cursor-not-allowed transition cursor-pointer">
+            원본 되돌리기
+          </button>
+        </div>
+        <button type="button" id="upscale-all-btn" onclick="runUpscaleAll()" class="px-4 py-2.5 border border-[#8C6A3A] text-[#8C6A3A] bg-white text-xs font-bold hover:bg-[#8C6A3A] hover:text-white transition cursor-pointer">
+          감지된 저화질 전체 복원
+        </button>
+      </div>
+    </div>
+  </div>
+
   <!-- HEADER WITH GRADE TABS + MY STUDIO BUTTON -->
   <header class="sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b border-neutral-200">
     <div class="max-w-7xl mx-auto px-5 sm:px-8 h-16 sm:h-20 grid grid-cols-3 items-center">
@@ -360,9 +422,9 @@
               </div>
             </div>
             <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
-              <span class="text-neutral-600">1장 무료 비교 후 나머지 장당 1,000원 (최대 9,900원 · AI 복원 특성상 개별 수정·환불 불가, 원본 복원 가능)</span>
+              <span class="text-neutral-600">해상도(1280×720 미만)·선명도 분석으로 자동 감지되며, 전/후 비교 후 적용하거나 원본으로 되돌릴 수 있습니다.</span>
               <button type="button" onclick="triggerUpscaleFlow()" class="px-3.5 py-2 bg-neutral-950 text-white font-bold hover:bg-[#8C6A3A] transition cursor-pointer">
-                1장 무료 화질 복원 체험하기 →
+                AI 화질 복원 실행하기 →
               </button>
             </div>
           </div>
@@ -731,15 +793,36 @@
       cinemaAssets.bg = bgImg;
       cinemaAssets.ticket = ticketImg;
       cinemaAssets.grainPattern = fmBuildGrainPattern();
-      fm.scenes = DEFAULT_SCENES.map((sc, i) => ({
-        ...sc,
-        img: loaded[i % loaded.length],
-        src: SAMPLE_SRCS[i % SAMPLE_SRCS.length],
-        focusY: 40,
-        lowRes: (i === 1 || i === 5)
-      }));
-      // Initialize BASIC 5 chapters with distributed sample images
-      const makeSamplePhoto = (i) => ({ img: loaded[i % loaded.length], src: SAMPLE_SRCS[i % SAMPLE_SRCS.length], focusY: 40, lowRes: (i % loaded.length === 1) });
+      fm.scenes = DEFAULT_SCENES.map((sc, i) => {
+        const img = loaded[i % loaded.length];
+        return {
+          ...sc,
+          img,
+          src: SAMPLE_SRCS[i % SAMPLE_SRCS.length],
+          focusY: 40,
+          width: img ? img.naturalWidth : 0,
+          height: img ? img.naturalHeight : 0,
+          sharpness: 100,
+          lowRes: false,
+          qualityReason: '',
+          upscaled: false
+        };
+      });
+      // Initialize BASIC 5 chapters with distributed sample images (clean initially)
+      const makeSamplePhoto = (i) => {
+        const img = loaded[i % loaded.length];
+        return {
+          img,
+          src: SAMPLE_SRCS[i % SAMPLE_SRCS.length],
+          focusY: 40,
+          width: img ? img.naturalWidth : 0,
+          height: img ? img.naturalHeight : 0,
+          sharpness: 100,
+          lowRes: false,
+          qualityReason: '',
+          upscaled: false
+        };
+      };
       fm.basicChapters = BASIC_CHAPTER_DEFS.map((def, ci) => {
         const idxs = ci === 0 ? [0] : ci === 1 ? [0, 1, 2] : ci === 2 ? [1, 2, 3] : ci === 3 ? [3, 0] : [0];
         return { ...def, start: 0, end: 0, photos: idxs.map(makeSamplePhoto) };
@@ -878,7 +961,8 @@
         const img = await fmLoadImg(url);
         if (!img) continue;
         const meta = fmAnalyzePhoto(img);
-        items.push({ img, src: url, focusY: 40, lowRes: img.naturalWidth < 1200, order: i, meta });
+        const q = fmInspectQuality(img);
+        items.push({ img, src: url, focusY: 40, ...q, upscaled: false, order: i, meta });
       }
       if (!items.length) return;
 
@@ -933,7 +1017,7 @@
       for (const f of files) {
         const url = URL.createObjectURL(f);
         const img = await fmLoadImg(url);
-        if (img) loadedList.push({ img, src: url, focusY: 40, lowRes: img.naturalWidth < 1200 });
+        if (img) loadedList.push({ img, src: url, focusY: 40, ...fmInspectQuality(img), upscaled: false });
       }
       if (!loadedList.length) return;
       fm.basicChapters[chIdx].photos = loadedList;
@@ -1071,8 +1155,9 @@
       if (fm.grade === 'basic') {
         box.className = 'grid grid-cols-2 sm:grid-cols-3 gap-2.5';
         box.innerHTML = fm.basicChapters.map((ch, i) => {
-          const rep = (ch.photos && ch.photos[0]) || { src: SAMPLE_SRCS[0], lowRes: false };
+          const rep = (ch.photos && ch.photos[0]) || { src: SAMPLE_SRCS[0], lowRes: false, upscaled: false };
           const hasLow = (ch.photos || []).some(p => p.lowRes);
+          const hasUp = (ch.photos || []).some(p => p.upscaled);
           return `
           <div class="border-2 p-2 rounded-2xl bg-white transition ${i === fm.basicSelCh ? 'border-neutral-950 shadow-sm' : 'border-neutral-200 hover:border-neutral-400'}">
             <div class="flex items-center justify-between gap-1 mb-1">
@@ -1082,7 +1167,7 @@
             <button type="button" onclick="fmSelectPhoto(${i})" class="relative w-full aspect-[16/10] rounded-lg overflow-hidden bg-neutral-100 block cursor-pointer">
               <img src="${rep.src}" class="w-full h-full object-cover" />
               <span class="absolute bottom-1 left-1 text-[10px] px-1.5 py-0.5 bg-black/70 text-white font-bold">${ch.title}</span>
-              ${hasLow ? '<span class="absolute top-1 right-1 text-[10px] px-1.5 py-0.5 bg-[#8C6A3A] text-white font-bold">저화질</span>' : ''}
+              ${hasLow ? '<span class="absolute top-1 right-1 text-[10px] px-1.5 py-0.5 bg-[#8C6A3A] text-white font-bold">저화질</span>' : (hasUp ? '<span class="absolute top-1 right-1 text-[10px] px-1.5 py-0.5 bg-emerald-700 text-white font-bold">복원됨</span>' : '')}
             </button>
             <label class="mt-2 w-full py-1.5 rounded-lg border border-neutral-300 bg-[#F7F5F2] hover:bg-neutral-950 hover:text-white hover:border-neutral-950 text-neutral-800 text-[11px] font-bold text-center block cursor-pointer transition">
               사진 등록/변경
@@ -1118,7 +1203,7 @@
           </div>
           <button type="button" onclick="fmSelectPhoto(${i})" class="relative w-full aspect-[16/10] rounded-lg overflow-hidden bg-neutral-100 block cursor-pointer">
             <img src="${sc.src}" class="w-full h-full object-cover" />
-            ${sc.lowRes ? '<span class="absolute top-1 right-1 text-[10px] px-1.5 py-0.5 bg-[#8C6A3A] text-white font-bold">저화질</span>' : ''}
+            ${sc.lowRes ? '<span class="absolute top-1 right-1 text-[10px] px-1.5 py-0.5 bg-[#8C6A3A] text-white font-bold">저화질</span>' : (sc.upscaled ? '<span class="absolute top-1 right-1 text-[10px] px-1.5 py-0.5 bg-emerald-700 text-white font-bold">복원됨</span>' : '')}
           </button>
           <label class="mt-2 w-full py-1.5 rounded-lg border border-neutral-300 bg-[#F7F5F2] hover:bg-neutral-950 hover:text-white hover:border-neutral-950 text-neutral-800 text-[11px] font-bold text-center block cursor-pointer transition">
             이미지 등록
@@ -1145,14 +1230,385 @@
         alertBox.classList.add('hidden');
       }
     }
-    function simulateLowRes() {
-      fm.scenes.forEach((p, i) => { p.lowRes = (i === 0 || i === 1 || i === 5); });
-      fm.basicChapters.forEach((ch, ci) => { (ch.photos || []).forEach((p, pi) => { p.lowRes = (ci === 1 && pi === 0) || (ci === 3 && pi === 0); }); });
-      fmRenderThumbs();
+    function fmInspectQuality(img) {
+      const width = img ? (img.naturalWidth || img.width || 0) : 0;
+      const height = img ? (img.naturalHeight || img.height || 0) : 0;
+      let sharpness = 100;
+      try {
+        if (img && width > 4 && height > 4) {
+          const cw = 200, ch = 200;
+          const c = document.createElement('canvas');
+          c.width = cw; c.height = ch;
+          const g = c.getContext('2d');
+          const sSize = Math.min(width, height);
+          const sx = Math.max(0, Math.floor((width - sSize) / 2));
+          const sy = Math.max(0, Math.floor((height - sSize) / 2));
+          g.drawImage(img, sx, sy, sSize, sSize, 0, 0, cw, ch);
+          const data = g.getImageData(0, 0, cw, ch).data;
+          const gray = new Float32Array(cw * ch);
+          for (let i = 0; i < cw * ch; i++) {
+            const p = i * 4;
+            gray[i] = 0.299 * data[p] + 0.587 * data[p + 1] + 0.114 * data[p + 2];
+          }
+          let sum = 0, sq = 0, cnt = 0;
+          for (let y = 1; y < ch - 1; y++) {
+            for (let x = 1; x < cw - 1; x++) {
+              const i = y * cw + x;
+              const lap = -4 * gray[i] + gray[i - 1] + gray[i + 1] + gray[i - cw] + gray[i + cw];
+              sum += lap;
+              sq += lap * lap;
+              cnt++;
+            }
+          }
+          const mean = sum / cnt;
+          sharpness = Math.round(Math.max(0, sq / cnt - mean * mean));
+        }
+      } catch (e) {
+        sharpness = 100;
+      }
+      const isSmall = (width < 1280 || height < 720);
+      const isBlurry = (sharpness < 42);
+      const lowRes = isSmall || isBlurry;
+      const qualityReason = isSmall
+        ? `해상도 부족 (${width}×${height}px)`
+        : (isBlurry ? `선명도 낮음 (${width}×${height}px · 선명도 ${sharpness})` : `양호 (${width}×${height}px)`);
+      return { width, height, sharpness, lowRes, qualityReason };
     }
+
+    function fmDownscaleToLowRes(img) {
+      const c = document.createElement('canvas');
+      c.width = 480; c.height = 300;
+      const g = c.getContext('2d');
+      g.imageSmoothingEnabled = true;
+      g.drawImage(img, 0, 0, 480, 300);
+      return c.toDataURL('image/jpeg', 0.42);
+    }
+
+    async function simulateLowRes() {
+      const targets = fm.grade === 'basic'
+        ? (fm.basicChapters[fm.basicSelCh] && fm.basicChapters[fm.basicSelCh].photos ? [fm.basicChapters[fm.basicSelCh].photos[0]] : [])
+        : (fm.scenes[fm.sel] ? [fm.scenes[fm.sel]] : []);
+      if (!targets.length || !targets[0] || !targets[0].img) return;
+      const t = targets[0];
+      const lowUrl = fmDownscaleToLowRes(t.originalImg || t.img);
+      const lowImg = await fmLoadImg(lowUrl);
+      if (!lowImg) return;
+      t.img = lowImg;
+      t.src = lowUrl;
+      t.upscaled = false;
+      Object.assign(t, fmInspectQuality(lowImg));
+      fmRenderThumbs();
+      fmDraw(fm.elapsed);
+      if (typeof showToast === 'function') {
+        showToast(`저화질 테스트 적용: ${t.width}×${t.height}px 감지됨`);
+      }
+    }
+
+    // ---- Real AI Upscale Studio Modal ----
+    let upscaleState = { items: [], selIdx: 0, candidateDataUrl: null, providerInfo: null };
+
+    function collectUpscaleTargets() {
+      const out = [];
+      if (fm.grade === 'basic') {
+        fm.basicChapters.forEach((ch, ci) => {
+          (ch.photos || []).forEach((p, pi) => {
+            if (p.lowRes || p.upscaled) {
+              out.push({ key: `b-${ci}-${pi}`, label: `${ch.code} #${pi + 1}`, photo: p });
+            }
+          });
+        });
+      } else {
+        fm.scenes.forEach((sc, si) => {
+          if (sc.lowRes || sc.upscaled) {
+            out.push({ key: `s-${si}`, label: sc.code, photo: sc });
+          }
+        });
+      }
+      return out;
+    }
+
+    async function refreshUpscaleProviderStatus() {
+      const badge = document.getElementById('upscale-provider-badge');
+      try {
+        const res = await fetch('/api/upscale/status');
+        const info = await res.json();
+        upscaleState.providerInfo = info;
+        if (badge) {
+          if (info && info.configured) {
+            badge.textContent = `Real-ESRGAN AI API 연결됨 (${String(info.provider).toUpperCase()})`;
+            badge.className = 'inline-flex items-center px-2.5 py-0.5 text-[11px] font-bold bg-emerald-50 text-emerald-800 border border-emerald-200 rounded-full';
+          } else {
+            badge.textContent = '로컬 2배 복원 미리보기 (API 키 미설정)';
+            badge.className = 'inline-flex items-center px-2.5 py-0.5 text-[11px] font-bold bg-[#FAF6EE] text-[#8C6A3A] border border-[#8C6A3A]/40 rounded-full';
+          }
+        }
+      } catch (e) {
+        upscaleState.providerInfo = { configured: false, provider: null };
+        if (badge) {
+          badge.textContent = '로컬 2배 복원 미리보기 (오프라인)';
+        }
+      }
+    }
+
     function triggerUpscaleFlow() {
-      if (fm.grade === 'basic') fm.checkedAddons.add('upscale');
-      openSaveModal('AI 화질 복원 적용을 위해 간편 저장 후 진행해 주세요');
+      openUpscaleModal();
+    }
+
+    function openUpscaleModal() {
+      const m = document.getElementById('pledio-upscale-modal');
+      if (!m) return;
+      upscaleState.items = collectUpscaleTargets();
+      if (!upscaleState.items.length) {
+        if (typeof showToast === 'function') showToast('감지된 저화질 사진이 없습니다.');
+        return;
+      }
+      upscaleState.selIdx = 0;
+      upscaleState.candidateDataUrl = null;
+      m.classList.remove('hidden'); m.classList.add('flex');
+      renderUpscaleModal();
+      refreshUpscaleProviderStatus();
+    }
+
+    function closeUpscaleModal() {
+      const m = document.getElementById('pledio-upscale-modal');
+      if (!m) return;
+      m.classList.add('hidden'); m.classList.remove('flex');
+    }
+
+    function updateUpscaleSlider(val) {
+      const wrap = document.getElementById('upscale-after-wrap');
+      const div = document.getElementById('upscale-divider');
+      if (wrap) wrap.style.clipPath = `inset(0 0 0 ${val}%)`;
+      if (div) div.style.left = `${val}%`;
+    }
+
+    function renderUpscaleModal() {
+      const listEl = document.getElementById('upscale-list');
+      const item = upscaleState.items[upscaleState.selIdx];
+      if (!listEl || !item) return;
+      listEl.innerHTML = upscaleState.items.map((it, idx) => `
+        <button type="button" onclick="selectUpscaleItem(${idx})"
+          class="px-3 py-1.5 text-xs font-bold border rounded-full cursor-pointer transition ${idx === upscaleState.selIdx ? 'bg-neutral-950 text-white border-neutral-950' : 'bg-white text-neutral-700 border-neutral-300 hover:border-neutral-950'}">
+          ${it.label} · ${it.photo.width || '?'}×${it.photo.height || '?'}px ${it.photo.upscaled ? '✓' : ''}
+        </button>
+      `).join('');
+
+      const p = item.photo;
+      const beforeSrc = p.originalSrc || p.src;
+      const afterSrc = upscaleState.candidateDataUrl || (p.upscaled ? p.src : beforeSrc);
+      document.getElementById('upscale-before-img').src = beforeSrc;
+      document.getElementById('upscale-after-img').src = afterSrc;
+      document.getElementById('upscale-res-info').textContent =
+        `현재: ${p.width || '?'}×${p.height || '?'}px` + (p.qualityReason ? ` (${p.qualityReason})` : '');
+      document.getElementById('upscale-apply-btn').disabled = !upscaleState.candidateDataUrl;
+      document.getElementById('upscale-revert-btn').disabled = !p.originalSrc;
+      document.getElementById('upscale-status-msg').textContent =
+        upscaleState.candidateDataUrl
+          ? '복원 결과를 좌우 슬라이더로 비교한 뒤 [복원 이미지 적용]을 눌러 주세요.'
+          : (p.upscaled ? '이미 복원이 적용된 이미지입니다. [원본 되돌리기]로 복구할 수 있습니다.' : '[AI 업스케일 실행] 버튼을 누르면 실제 2배 업스케일을 진행합니다.');
+    }
+
+    function selectUpscaleItem(idx) {
+      upscaleState.selIdx = idx;
+      upscaleState.candidateDataUrl = null;
+      updateUpscaleSlider(50);
+      const sl = document.getElementById('upscale-compare-slider');
+      if (sl) sl.value = 50;
+      renderUpscaleModal();
+    }
+
+    function fmImageToDataUrl(img, maxSide = 1600) {
+      const w = img.naturalWidth || img.width || 800;
+      const h = img.naturalHeight || img.height || 600;
+      const ratio = Math.min(1, maxSide / Math.max(w, h));
+      const tw = Math.max(1, Math.round(w * ratio));
+      const th = Math.max(1, Math.round(h * ratio));
+      const c = document.createElement('canvas');
+      c.width = tw; c.height = th;
+      const g = c.getContext('2d');
+      g.drawImage(img, 0, 0, tw, th);
+      return { dataUrl: c.toDataURL('image/jpeg', 0.92), width: tw, height: th };
+    }
+
+    function fmLocalUpscaleFallback(img, scale = 2) {
+      const w = Math.min(2560, Math.round((img.naturalWidth || img.width || 480) * scale));
+      const h = Math.min(2560, Math.round((img.naturalHeight || img.height || 300) * scale));
+      const c = document.createElement('canvas');
+      c.width = w; c.height = h;
+      const g = c.getContext('2d');
+      g.imageSmoothingEnabled = true;
+      g.imageSmoothingQuality = 'high';
+      g.drawImage(img, 0, 0, w, h);
+
+      // Gentle 3x3 unsharp-mask convolution kernel
+      const srcData = g.getImageData(0, 0, w, h);
+      const outData = g.createImageData(w, h);
+      const s = srcData.data, d = outData.data;
+      const kernel = [0, -0.35, 0, -0.35, 2.4, -0.35, 0, -0.35, 0];
+      for (let y = 0; y < h; y++) {
+        for (let x = 0; x < w; x++) {
+          const i = (y * w + x) * 4;
+          if (y === 0 || x === 0 || y === h - 1 || x === w - 1) {
+            d[i] = s[i]; d[i + 1] = s[i + 1]; d[i + 2] = s[i + 2]; d[i + 3] = 255;
+            continue;
+          }
+          let r = 0, gr = 0, b = 0, k = 0;
+          for (let ky = -1; ky <= 1; ky++) {
+            for (let kx = -1; kx <= 1; kx++) {
+              const ni = ((y + ky) * w + (x + kx)) * 4;
+              const wt = kernel[k++];
+              r += s[ni] * wt;
+              gr += s[ni + 1] * wt;
+              b += s[ni + 2] * wt;
+            }
+          }
+          d[i] = Math.max(0, Math.min(255, r));
+          d[i + 1] = Math.max(0, Math.min(255, gr));
+          d[i + 2] = Math.max(0, Math.min(255, b));
+          d[i + 3] = 255;
+        }
+      }
+      g.putImageData(outData, 0, 0);
+      return { dataUrl: c.toDataURL('image/jpeg', 0.94), width: w, height: h };
+    }
+
+    async function requestUpscaleForPhoto(photo) {
+      const baseImg = photo.originalImg || photo.img;
+      const payload = fmImageToDataUrl(baseImg, 1280);
+      try {
+        const res = await fetch('/api/upscale', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            imageDataUrl: payload.dataUrl,
+            width: payload.width,
+            height: payload.height,
+            scale: 2,
+            faceEnhance: true
+          })
+        });
+        const data = await res.json();
+        if (data && data.ok && data.upscaledDataUrl) {
+          return { dataUrl: data.upscaledDataUrl, mode: 'api', provider: data.provider };
+        }
+        const fb = fmLocalUpscaleFallback(baseImg, 2);
+        return {
+          dataUrl: fb.dataUrl,
+          mode: 'local',
+          reason: (data && data.message) || 'API 키 미설정으로 로컬 2배 복원 미리보기를 실행했습니다.'
+        };
+      } catch (err) {
+        const fb = fmLocalUpscaleFallback(baseImg, 2);
+        return { dataUrl: fb.dataUrl, mode: 'local', reason: 'API 연결 불가로 로컬 2배 복원 미리보기를 실행했습니다.' };
+      }
+    }
+
+    async function runUpscaleSelected() {
+      const item = upscaleState.items[upscaleState.selIdx];
+      if (!item) return;
+      const loading = document.getElementById('upscale-loading');
+      const runBtn = document.getElementById('upscale-run-btn');
+      const msgEl = document.getElementById('upscale-status-msg');
+      loading.classList.remove('hidden'); loading.classList.add('flex');
+      runBtn.disabled = true;
+      try {
+        const res = await requestUpscaleForPhoto(item.photo);
+        upscaleState.candidateDataUrl = res.dataUrl;
+        const tmpImg = await fmLoadImg(res.dataUrl);
+        document.getElementById('upscale-after-img').src = res.dataUrl;
+        document.getElementById('upscale-apply-btn').disabled = false;
+        const origW = item.photo.originalImg ? item.photo.originalImg.naturalWidth : item.photo.width;
+        const origH = item.photo.originalImg ? item.photo.originalImg.naturalHeight : item.photo.height;
+        const newW = tmpImg ? tmpImg.naturalWidth : origW * 2;
+        const newH = tmpImg ? tmpImg.naturalHeight : origH * 2;
+        document.getElementById('upscale-res-info').textContent = `${origW}×${origH}px → ${newW}×${newH}px`;
+        msgEl.textContent = res.mode === 'api'
+          ? `AI 업스케일 완료 (${String(res.provider).toUpperCase()}). 슬라이더로 비교 후 [복원 이미지 적용]을 눌러 주세요.`
+          : `${res.reason} 슬라이더로 비교 후 [복원 이미지 적용]을 눌러 주세요.`;
+      } finally {
+        loading.classList.add('hidden'); loading.classList.remove('flex');
+        runBtn.disabled = false;
+      }
+    }
+
+    async function applyUpscaledPhoto() {
+      const item = upscaleState.items[upscaleState.selIdx];
+      if (!item || !upscaleState.candidateDataUrl) return;
+      const p = item.photo;
+      if (!p.originalSrc) {
+        p.originalSrc = p.src;
+        p.originalImg = p.img;
+      }
+      const newImg = await fmLoadImg(upscaleState.candidateDataUrl);
+      if (!newImg) return;
+      p.img = newImg;
+      p.src = upscaleState.candidateDataUrl;
+      p.width = newImg.naturalWidth;
+      p.height = newImg.naturalHeight;
+      p.lowRes = false;
+      p.upscaled = true;
+      p.qualityReason = `복원 완료 (${p.width}×${p.height}px)`;
+      upscaleState.candidateDataUrl = null;
+      fmRenderThumbs();
+      fmDraw(fm.elapsed);
+      renderUpscaleModal();
+      if (typeof showToast === 'function') showToast(`${item.label} 복원 이미지가 적용되었습니다.`);
+    }
+
+    function revertUpscaledPhoto() {
+      const item = upscaleState.items[upscaleState.selIdx];
+      if (!item || !item.photo.originalSrc) return;
+      const p = item.photo;
+      p.img = p.originalImg;
+      p.src = p.originalSrc;
+      delete p.originalImg;
+      delete p.originalSrc;
+      p.upscaled = false;
+      Object.assign(p, fmInspectQuality(p.img));
+      upscaleState.candidateDataUrl = null;
+      fmRenderThumbs();
+      fmDraw(fm.elapsed);
+      renderUpscaleModal();
+      if (typeof showToast === 'function') showToast(`${item.label} 원본 이미지로 되돌렸습니다.`);
+    }
+
+    async function runUpscaleAll() {
+      const pending = upscaleState.items.filter(it => it.photo.lowRes);
+      if (!pending.length) {
+        if (typeof showToast === 'function') showToast('복원이 필요한 저화질 사진이 없습니다.');
+        return;
+      }
+      const loading = document.getElementById('upscale-loading');
+      const allBtn = document.getElementById('upscale-all-btn');
+      const msgEl = document.getElementById('upscale-status-msg');
+      loading.classList.remove('hidden'); loading.classList.add('flex');
+      allBtn.disabled = true;
+      try {
+        for (let i = 0; i < pending.length; i++) {
+          msgEl.textContent = `전체 복원 진행 중... (${i + 1} / ${pending.length})`;
+          const p = pending[i].photo;
+          const res = await requestUpscaleForPhoto(p);
+          if (!p.originalSrc) { p.originalSrc = p.src; p.originalImg = p.img; }
+          const newImg = await fmLoadImg(res.dataUrl);
+          if (newImg) {
+            p.img = newImg;
+            p.src = res.dataUrl;
+            p.width = newImg.naturalWidth;
+            p.height = newImg.naturalHeight;
+            p.lowRes = false;
+            p.upscaled = true;
+            p.qualityReason = `복원 완료 (${p.width}×${p.height}px)`;
+          }
+        }
+        upscaleState.candidateDataUrl = null;
+        fmRenderThumbs();
+        fmDraw(fm.elapsed);
+        renderUpscaleModal();
+        msgEl.textContent = `감지된 저화질 사진 ${pending.length}장이 모두 복원·적용되었습니다.`;
+      } finally {
+        loading.classList.add('hidden'); loading.classList.remove('flex');
+        allBtn.disabled = false;
+      }
     }
     function fmSelectPhoto(i) {
       if (fm.grade === 'basic') {
@@ -1202,7 +1658,10 @@
       fm.scenes[idx].img = loadedImg;
       fm.scenes[idx].src = url;
       fm.scenes[idx].focusY = 40;
-      fm.scenes[idx].lowRes = (loadedImg ? loadedImg.naturalWidth < 1200 : false);
+      fm.scenes[idx].upscaled = false;
+      delete fm.scenes[idx].originalSrc;
+      delete fm.scenes[idx].originalImg;
+      Object.assign(fm.scenes[idx], fmInspectQuality(loadedImg));
       fmSelectPhoto(idx);
       e.target.value = '';
     }
@@ -1220,7 +1679,10 @@
         fm.scenes[targetIdx].img = loadedImg;
         fm.scenes[targetIdx].src = url;
         fm.scenes[targetIdx].focusY = 40;
-        fm.scenes[targetIdx].lowRes = (loadedImg ? loadedImg.naturalWidth < 1200 : false);
+        fm.scenes[targetIdx].upscaled = false;
+        delete fm.scenes[targetIdx].originalSrc;
+        delete fm.scenes[targetIdx].originalImg;
+        Object.assign(fm.scenes[targetIdx], fmInspectQuality(loadedImg));
       }
       fmSelectPhoto(startIdx);
       e.target.value = '';
