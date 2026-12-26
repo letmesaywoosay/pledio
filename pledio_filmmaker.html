@@ -738,7 +738,8 @@
       b1: { name: '미니멀 화이트 · 아이보리', bg: '#FBF9F5', bgGlow: '#FFFFFF', bgEdge: '#F3EFE6', mat: '#FFFFFF', ink: '#1B1917', sub: '#78716C', subEn: '#9C8A6E', accent: '#A68A5B', pillBg: '#FBF9F5', pillInk: '#1B1917', rule: 'rgba(27,25,23,0.13)', shadow: 'rgba(27,25,23,0.09)', dark: false },
       b2: { name: '미니멀 화이트 · 웜 베이지', bg: '#F4ECE1', bgGlow: '#FAF5EC', bgEdge: '#EAE0D0', mat: '#FBF8F3', ink: '#2B241D', sub: '#7A6E61', subEn: '#8F7755', accent: '#9C7B4B', pillBg: '#F4ECE1', pillInk: '#2B241D', rule: 'rgba(43,36,29,0.14)', shadow: 'rgba(43,36,29,0.10)', dark: false },
       b3: { name: '미니멀 모노 · 느와르', bg: '#0E0E0E', bgGlow: '#1A1A1A', bgEdge: '#090909', mat: '#171717', ink: '#F5F5F4', sub: '#A8A29E', subEn: '#D6B985', accent: '#D6B985', pillBg: '#171717', pillInk: '#F5F5F4', rule: 'rgba(255,255,255,0.18)', shadow: 'rgba(0,0,0,0.52)', dark: true },
-      b4: { name: '에디토리얼 매거진 · 모노', bg: '#FAF9F7', bgGlow: '#FFFFFF', bgEdge: '#F2F0EC', mat: '#FFFFFF', ink: '#0E0E0F', sub: '#6E6E73', subEn: '#52525B', accent: '#18181B', pillBg: '#0E0E0F', pillInk: '#FFFFFF', rule: 'rgba(14,14,15,0.16)', shadow: 'rgba(14,14,15,0.10)', dark: false }
+      b4: { name: '에디토리얼 매거진 · 모노', bg: '#FAF9F7', bgGlow: '#FFFFFF', bgEdge: '#F2F0EC', mat: '#FFFFFF', ink: '#0E0E0F', sub: '#6E6E73', subEn: '#52525B', accent: '#18181B', pillBg: '#0E0E0F', pillInk: '#FFFFFF', rule: 'rgba(14,14,15,0.16)', shadow: 'rgba(14,14,15,0.10)', dark: false },
+      b5: { name: '보태니컬 가든 · 세이지', bg: '#F9F7F2', bgGlow: '#FFFFFF', bgEdge: '#F2EDE4', mat: '#F9F7F2', ink: '#3D4A3E', sub: '#6E7D6F', subEn: '#8A9A86', accent: '#C9B28B', pillBg: '#3D4A3E', pillInk: '#F9F7F2', rule: 'rgba(138,154,134,0.34)', shadow: 'rgba(61,74,62,0.13)', dark: false }
     };
 
     const BASIC_CHAPTER_DEFS = [
@@ -829,6 +830,8 @@
           fm.bgmTrack = 'premiere';
         } else if (fm.grade === 'signature') {
           fm.bgmTrack = 'mono_noir';
+        } else if (fm.basicTpl === 'b5') {
+          fm.bgmTrack = 'warm_beige';
         } else if (fm.basicTpl === 'b4') {
           fm.bgmTrack = 'editorial_chic';
         } else if (fm.basicTpl === 'b3') {
@@ -921,7 +924,8 @@
       brassClip: null, amberSeal: null,
       noirSilk: null, noirShadow: null, noirLinen: null, noirSpotlight: null,
       silverClip: null, noirSeal: null,
-      magPaper: null, magSpread: null
+      magPaper: null, magSpread: null,
+      sagePaper: null, sageDeep: null
     };
     function fmLoadImg(src) {
       return new Promise(res => {
@@ -953,7 +957,8 @@
         brassClipImg, amberSealImg,
         noirSilkImg, noirShadowImg, noirLinenImg, noirSpotImg,
         silverClipImg, noirSealImg,
-        magPaperImg, magSpreadImg
+        magPaperImg, magSpreadImg,
+        sagePaperImg, sageDeepImg
       ] = await Promise.all([
         Promise.all(SAMPLE_SRCS.map(fmLoadImg)),
         fmLoadImg('./assets/cinema/cinema-projector-bg.jpg'),
@@ -979,7 +984,9 @@
         fmLoadImg('./assets/basic/props/silver-clip.png'),
         fmLoadImg('./assets/basic/props/noir-wax-seal.png'),
         fmLoadImg('./assets/basic/magazine/magazine-artpaper-bg.jpg'),
-        fmLoadImg('./assets/basic/magazine/magazine-spread-bg.jpg')
+        fmLoadImg('./assets/basic/magazine/magazine-spread-bg.jpg'),
+        fmLoadImg('./assets/basic/sage/sage-paper-bg.jpg'),
+        fmLoadImg('./assets/basic/sage/sage-deep-bg.jpg')
       ]);
       cinemaAssets.bg = bgImg;
       cinemaAssets.ticket = ticketImg;
@@ -1006,6 +1013,8 @@
       basicAssets.noirSeal = noirSealImg;
       basicAssets.magPaper = magPaperImg;
       basicAssets.magSpread = magSpreadImg;
+      basicAssets.sagePaper = sagePaperImg;
+      basicAssets.sageDeep = sageDeepImg;
       fm.scenes = DEFAULT_SCENES.map((sc, i) => {
         const img = loaded[i % loaded.length];
         return {
@@ -1065,7 +1074,8 @@
       b1: '여백과 산세리프 타이포, 실사 아이보리 오브제로 완성하는 정갈한 식전영상',
       b2: '따뜻한 채플홀 햇살·아치 프레임·오픈 리넨 앨범으로 완성하는 웜 베이지 식전영상',
       b3: '어두운 호텔홀에서 인물이 또렷하게 빛나는 하이패션 흑백 모노 느와르 오프닝',
-      b4: '3~5초 빠른 컷 전환과 22종 하이패션 매거진 스프레드로 완성하는 화보 식전영상'
+      b4: '3~5초 빠른 컷 전환과 22종 하이패션 매거진 스프레드로 완성하는 화보 식전영상',
+      b5: '흩날리는 3단 깊이감 꽃잎 파티클·보태니컬 라인아트·10개 가든 씬으로 완성하는 세이지 식전영상'
     };
 
     function fmSetBasicTpl(tplId, silent) {
@@ -1079,7 +1089,7 @@
       if (fm.grade === 'basic') {
         const eb = document.getElementById('ed-eyebrow');
         const et = document.getElementById('ed-title');
-        if (eb) eb.textContent = `01 · BASIC · ${id.toUpperCase()} (${(id === 'b3' || id === 'b4') ? '24,000원' : '19,000원'})`;
+        if (eb) eb.textContent = `01 · BASIC · ${id.toUpperCase()} (${(id === 'b3' || id === 'b4' || id === 'b5') ? '24,000원' : '19,000원'})`;
         if (et) et.textContent = `${st.name} · ${id === 'b3' ? '오프닝 프리뷰' : '식전영상 프리뷰'}`;
         if (!silent) fmDraw(fm.elapsed);
       }
@@ -5293,10 +5303,937 @@
       fmFlushActiveVideos();
     }
 
+    // ===== BASIC b5: BOTANICAL GARDEN · SAGE (10 Dynamic Scenes + 3-Layer DOF Petals & Golden Bokeh) =====
+    function fmDrawBasicBotanicalSage(t, cw, ch) {
+      const style = BASIC_TPL_STYLES.b5;
+      const chapters = fm.basicChapters;
+      if (!chapters || !chapters.length) return;
+      const totalDur = Math.max(1000, fm.duration || 180000);
+      const norm = Math.max(0, Math.min(0.999999, t / totalDur));
+      const sec = t / 1000;
+
+      // Collect all uploaded/sample photos into a rich pool so every scene has fresh photos
+      const allPhotos = [];
+      chapters.forEach(c => {
+        if (c.photos && c.photos.length) c.photos.forEach(p => allPhotos.push(p));
+      });
+      if (!allPhotos.length && fm.scenes && fm.scenes.length) {
+        fm.scenes.forEach(p => allPhotos.push(p));
+      }
+      if (!allPhotos.length) return;
+      const photoAt = (idx) => allPhotos[((idx % allPhotos.length) + allPhotos.length) % allPhotos.length];
+
+      // 10-scene normalized schedule matching the 3-minute (180s) director breakdown
+      const SCENES = [
+        { id: 0, s: 0.0000, e: 0.0833, trans: 'ink',   chIdx: 0 }, // S1 0:00~0:15 Garden Awakening
+        { id: 1, s: 0.0833, e: 0.1667, trans: 'leak',  chIdx: 1 }, // S2 0:15~0:30 Dual Arch Collage
+        { id: 2, s: 0.1667, e: 0.2778, trans: 'leaf',  chIdx: 1 }, // S3 0:30~0:50 Film Strip & Botanical Scatter
+        { id: 3, s: 0.2778, e: 0.3889, trans: 'leak',  chIdx: 2 }, // S4 0:50~1:10 Split Screen & Watercolor Mask
+        { id: 4, s: 0.3889, e: 0.5000, trans: 'leaf',  chIdx: 2 }, // S5 1:10~1:30 Pressed Flower Polaroid Wall
+        { id: 5, s: 0.5000, e: 0.6111, trans: 'ink',   chIdx: 3 }, // S6 1:30~1:50 Macro Focus & Quote Frame (Deep Sage)
+        { id: 6, s: 0.6111, e: 0.7222, trans: 'leak',  chIdx: 3 }, // S7 1:50~2:10 Magazine Editorial Layout
+        { id: 7, s: 0.7222, e: 0.8333, trans: 'leaf',  chIdx: 3 }, // S8 2:10~2:30 Rapid Rhythm Cut (Highlight + Petal Burst)
+        { id: 8, s: 0.8333, e: 0.9167, trans: 'leak',  chIdx: 3 }, // S9 2:30~2:45 Full Bleed Parallax Finale
+        { id: 9, s: 0.9167, e: 1.0001, trans: 'ink',   chIdx: 4 }  // S10 2:45~3:00 Outro - Save the Date
+      ];
+      let scDef = SCENES[SCENES.length - 1];
+      for (let i = 0; i < SCENES.length; i++) {
+        if (norm >= SCENES[i].s && norm < SCENES[i].e) { scDef = SCENES[i]; break; }
+      }
+      const sid = scDef.id;
+      const scDurMs = Math.max(1000, (scDef.e - scDef.s) * totalDur);
+      const scRelMs = Math.max(0, t - scDef.s * totalDur);
+      const sp = Math.max(0, Math.min(1, scRelMs / scDurMs));
+      const trP = Math.min(1, scRelMs / 1100);
+      const trEase = fmEaseOut(trP);
+      const isDark = (sid === 5 || sid === 8);
+
+      const chObj = chapters[Math.min(chapters.length - 1, scDef.chIdx)] || chapters[0];
+      const chPhotos = (chObj.photos && chObj.photos.length) ? chObj.photos : allPhotos;
+      const chPhoto = (i) => chPhotos[((i % chPhotos.length) + chPhotos.length) % chPhotos.length];
+
+      // Deterministic pseudo-random helper for buttery scrub-safe particles
+      const hash = (n) => {
+        const x = Math.sin(n * 127.1 + 311.7) * 43758.5453123;
+        return x - Math.floor(x);
+      };
+
+      // Palette constants
+      const C_SAGE = '#8A9A86';
+      const C_SAGE_LT = '#A8B5A2';
+      const C_IVORY = '#F9F7F2';
+      const C_IVORY2 = '#F2EDE4';
+      const C_GOLD = '#C9B28B';
+      const C_ROSE = '#D8B4B4';
+      const C_FOREST = '#3D4A3E';
+      const SERIF_IT = `italic 400 22px Georgia, 'Times New Roman', serif`;
+
+      // Helper: Draw studio background + paper grain + soft sunburst bokeh
+      const drawSageBg = (darkMode = false) => {
+        const img = darkMode ? basicAssets.sageDeep : basicAssets.sagePaper;
+        if (img && img.naturalWidth > 0) {
+          const ir = img.naturalWidth / img.naturalHeight;
+          const cr = cw / ch;
+          let dw, dh;
+          if (ir > cr) { dh = ch; dw = dh * ir; } else { dw = cw; dh = dw / ir; }
+          fmCtx.drawImage(img, (cw - dw) / 2, (ch - dh) / 2, dw, dh);
+        } else {
+          const g = fmCtx.createLinearGradient(0, 0, cw, ch);
+          if (darkMode) {
+            g.addColorStop(0, '#3D4A3E'); g.addColorStop(0.5, '#4A5A4B'); g.addColorStop(1, '#313C32');
+          } else {
+            g.addColorStop(0, C_IVORY); g.addColorStop(0.55, C_IVORY2); g.addColorStop(1, '#EBE5D9');
+          }
+          fmCtx.fillStyle = g;
+          fmCtx.fillRect(0, 0, cw, ch);
+        }
+        // Subtle hanji/cotton grain overlay
+        if (cinemaAssets.grainPattern) {
+          fmCtx.save();
+          fmCtx.globalAlpha = darkMode ? 0.18 : 0.14;
+          fmCtx.fillStyle = cinemaAssets.grainPattern;
+          fmCtx.fillRect(0, 0, cw, ch);
+          fmCtx.restore();
+        }
+        // Translucent Sunburst Bokeh wash
+        fmCtx.save();
+        const sunX = cw * (0.18 + Math.sin(sec * 0.25) * 0.06);
+        const sunY = ch * (0.14 + Math.cos(sec * 0.2) * 0.04);
+        const sg = fmCtx.createRadialGradient(sunX, sunY, 10, sunX, sunY, cw * 0.55);
+        sg.addColorStop(0, darkMode ? 'rgba(201,178,139,0.20)' : 'rgba(255,250,238,0.52)');
+        sg.addColorStop(0.45, darkMode ? 'rgba(168,181,162,0.08)' : 'rgba(201,178,139,0.12)');
+        sg.addColorStop(1, 'rgba(255,255,255,0)');
+        fmCtx.fillStyle = sg;
+        fmCtx.fillRect(0, 0, cw, ch);
+        fmCtx.restore();
+      };
+
+      // Helper: Draw photo inside current clip path with cover-fit & subtle garden film grading
+      const drawPhotoInClip = (ph, x, y, w, h, sc = 1.04, panX = 0, panY = 0) => {
+        if (!ph || !ph.img) return;
+        if (ph.img.tagName === 'VIDEO') fmFrameVideos.add(ph.img);
+        const dims = fmMediaDims(ph.img);
+        const ir = dims.w / dims.h;
+        const cr = w / h;
+        let dw, dh;
+        if (ir > cr) { dh = h * sc; dw = dh * ir; } else { dw = w * sc; dh = dw / ir; }
+        const fy = (ph.focusY == null ? 38 : ph.focusY) / 100;
+        const bf = fmFilter();
+        fmCtx.filter = bf === 'none' ? 'brightness(1.03) contrast(1.02) saturate(0.96)' : bf;
+        fmCtx.drawImage(ph.img, x + (w - dw) / 2 + panX, y + (h - dh) * fy + panY, dw, dh);
+        fmCtx.filter = 'none';
+      };
+
+      // Multi-mask path builders (Arch, Oval, Circle, Diamond)
+      const pathArch = (x, y, w, h) => {
+        const r = w / 2;
+        fmCtx.beginPath();
+        fmCtx.moveTo(x, y + h);
+        fmCtx.lineTo(x, y + r);
+        fmCtx.arc(x + r, y + r, r, Math.PI, 0, false);
+        fmCtx.lineTo(x + w, y + h);
+        fmCtx.closePath();
+      };
+
+      const drawArchPhoto = (ph, x, y, w, h, alpha = 1, sc = 1.04, panX = 0, borderCol = C_GOLD) => {
+        fmCtx.save();
+        fmCtx.globalAlpha = Math.max(0, Math.min(1, alpha));
+        // Soft botanical shadow
+        fmCtx.shadowColor = 'rgba(61,74,62,0.16)';
+        fmCtx.shadowBlur = 28;
+        fmCtx.shadowOffsetY = 12;
+        pathArch(x - 10, y - 10, w + 20, h + 20);
+        fmCtx.fillStyle = C_IVORY;
+        fmCtx.fill();
+        fmCtx.shadowColor = 'transparent';
+        // Photo clipped to arch
+        fmCtx.save();
+        pathArch(x, y, w, h);
+        fmCtx.clip();
+        drawPhotoInClip(ph, x, y, w, h, sc, panX, 0);
+        fmCtx.restore();
+        // Fine champagne gold inner & outer arch line
+        pathArch(x, y, w, h);
+        fmCtx.strokeStyle = 'rgba(201,178,139,0.55)';
+        fmCtx.lineWidth = 1.2;
+        fmCtx.stroke();
+        pathArch(x - 10, y - 10, w + 20, h + 20);
+        fmCtx.strokeStyle = borderCol;
+        fmCtx.lineWidth = 1;
+        fmCtx.stroke();
+        fmCtx.restore();
+      };
+
+      const drawOvalPhoto = (ph, cx, cy, rx, ry, alpha = 1, sc = 1.05, borderCol = C_GOLD) => {
+        fmCtx.save();
+        fmCtx.globalAlpha = Math.max(0, Math.min(1, alpha));
+        fmCtx.save();
+        fmCtx.beginPath();
+        fmCtx.ellipse(cx, cy, rx, ry, 0, 0, Math.PI * 2);
+        fmCtx.clip();
+        drawPhotoInClip(ph, cx - rx, cy - ry, rx * 2, ry * 2, sc, 0, 0);
+        fmCtx.restore();
+        fmCtx.beginPath();
+        fmCtx.ellipse(cx, cy, rx + 7, ry + 7, 0, 0, Math.PI * 2);
+        fmCtx.strokeStyle = borderCol;
+        fmCtx.lineWidth = 1.2;
+        fmCtx.stroke();
+        fmCtx.restore();
+      };
+
+      const drawDiamondPhoto = (ph, cx, cy, r, alpha = 1, sc = 1.06) => {
+        fmCtx.save();
+        fmCtx.globalAlpha = Math.max(0, Math.min(1, alpha));
+        const trace = (rad) => {
+          fmCtx.beginPath();
+          fmCtx.moveTo(cx, cy - rad);
+          fmCtx.lineTo(cx + rad * 0.88, cy);
+          fmCtx.lineTo(cx, cy + rad);
+          fmCtx.lineTo(cx - rad * 0.88, cy);
+          fmCtx.closePath();
+        };
+        fmCtx.save();
+        trace(r);
+        fmCtx.clip();
+        drawPhotoInClip(ph, cx - r, cy - r, r * 2, r * 2, sc, 0, 0);
+        fmCtx.restore();
+        trace(r + 10);
+        fmCtx.strokeStyle = C_GOLD;
+        fmCtx.lineWidth = 1.3;
+        fmCtx.stroke();
+        fmCtx.restore();
+      };
+
+      // Real-time progressive botanical line-art branch (eucalyptus / olive vine stroke-dashoffset style)
+      const drawSageBranch = (x0, y0, angle, len, progress, flip = 1, color = C_SAGE, flowerCol = C_ROSE, alpha = 0.85) => {
+        const p = Math.max(0, Math.min(1, progress));
+        if (p <= 0.01) return;
+        fmCtx.save();
+        fmCtx.globalAlpha = alpha;
+        fmCtx.translate(x0, y0);
+        fmCtx.rotate(angle);
+        const steps = 28;
+        const maxI = Math.max(1, Math.floor(steps * p));
+        // Main graceful stem
+        fmCtx.beginPath();
+        fmCtx.moveTo(0, 0);
+        for (let i = 1; i <= maxI; i++) {
+          const u = i / steps;
+          const sx = u * len;
+          const sy = Math.sin(u * Math.PI * 1.35) * 18 * flip;
+          fmCtx.lineTo(sx, sy);
+        }
+        fmCtx.strokeStyle = color;
+        fmCtx.lineWidth = 1.5;
+        fmCtx.lineCap = 'round';
+        fmCtx.stroke();
+
+        // Paired eucalyptus leaves + occasional dusty-rose buds blooming as stem progresses
+        const leafCount = 7;
+        for (let k = 1; k <= leafCount; k++) {
+          const u = k / (leafCount + 0.6);
+          if (u > p) break;
+          const lp = fmEaseOut(Math.min(1, (p - u) / 0.18));
+          const sx = u * len;
+          const sy = Math.sin(u * Math.PI * 1.35) * 18 * flip;
+          const side = (k % 2 === 0 ? 1 : -1) * flip;
+          const lw = (13 - u * 4) * lp;
+          const lh = (6.5 - u * 1.5) * lp;
+          fmCtx.save();
+          fmCtx.translate(sx, sy);
+          fmCtx.rotate(side * (0.62 + u * 0.15));
+          fmCtx.beginPath();
+          fmCtx.ellipse(lw * 0.85, 0, lw, lh, 0, 0, Math.PI * 2);
+          fmCtx.fillStyle = k % 3 === 0 ? 'rgba(168,181,162,0.34)' : 'rgba(138,154,134,0.22)';
+          fmCtx.fill();
+          fmCtx.strokeStyle = color;
+          fmCtx.lineWidth = 1.0;
+          fmCtx.stroke();
+          // Tiny wildflower bud on alternating nodes
+          if (k === 3 || k === 6) {
+            fmCtx.beginPath();
+            fmCtx.arc(lw * 1.7, side * 3, 3.2 * lp, 0, Math.PI * 2);
+            fmCtx.fillStyle = flowerCol;
+            fmCtx.fill();
+          }
+          fmCtx.restore();
+        }
+        fmCtx.restore();
+      };
+
+      // Draw a single 3D-tumbling rose petal or eucalyptus leaf
+      const drawSinglePetal = (x, y, size, rotZ, tiltX, tiltY, kind, alpha, isForeground) => {
+        fmCtx.save();
+        fmCtx.translate(x, y);
+        fmCtx.rotate(rotZ);
+        const sx = Math.max(0.22, Math.abs(Math.cos(tiltY)));
+        const sy = Math.max(0.28, Math.abs(Math.cos(tiltX)));
+        fmCtx.scale(sx, sy);
+        fmCtx.globalAlpha = alpha;
+        if (isForeground) {
+          // Soft camera-near bokeh depth blur feel (fast multi-ring soft edge)
+          fmCtx.shadowColor = kind === 2 ? 'rgba(138,154,134,0.45)' : (kind === 1 ? 'rgba(216,180,180,0.48)' : 'rgba(249,247,242,0.55)');
+          fmCtx.shadowBlur = 14;
+        }
+        fmCtx.beginPath();
+        if (kind === 2) {
+          // Eucalyptus leaf shape
+          fmCtx.moveTo(-size, 0);
+          fmCtx.quadraticCurveTo(0, -size * 0.62, size, 0);
+          fmCtx.quadraticCurveTo(0, size * 0.62, -size, 0);
+          fmCtx.fillStyle = isForeground ? 'rgba(138,154,134,0.42)' : 'rgba(138,154,134,0.80)';
+          fmCtx.fill();
+          if (!isForeground) {
+            fmCtx.strokeStyle = 'rgba(61,74,62,0.35)';
+            fmCtx.lineWidth = 0.7;
+            fmCtx.beginPath();
+            fmCtx.moveTo(-size * 0.7, 0);
+            fmCtx.lineTo(size * 0.7, 0);
+            fmCtx.stroke();
+          }
+        } else {
+          // Organic rose petal tear/cup silhouette (cream ivory or dusty rose)
+          fmCtx.moveTo(0, -size);
+          fmCtx.bezierCurveTo(size * 0.95, -size * 0.65, size * 0.85, size * 0.72, 0, size * 0.92);
+          fmCtx.bezierCurveTo(-size * 0.85, size * 0.72, -size * 0.95, -size * 0.65, 0, -size);
+          fmCtx.fillStyle = kind === 1
+            ? (isForeground ? 'rgba(216,180,180,0.44)' : 'rgba(216,180,180,0.84)')
+            : (isForeground ? 'rgba(255,253,248,0.48)' : 'rgba(255,252,245,0.90)');
+          fmCtx.fill();
+        }
+        fmCtx.restore();
+      };
+
+      // 3-Layer Depth-of-Field Particle System (layer: 'bg' | 'mid' | 'fg')
+      const drawSageParticles = (layer, densityBoost = 1) => {
+        const windBoost = (sid === 7 || sid === 8) ? 1.45 : (trP < 0.75 ? 1.3 : 1.0);
+        if (layer === 'bg') {
+          // Background small translucent petals + golden pollen & sunlit bokeh
+          const count = Math.round(22 * densityBoost);
+          for (let i = 0; i < count; i++) {
+            const h1 = hash(i * 1.13), h2 = hash(i * 2.41), h3 = hash(i * 3.77);
+            const speedX = (22 + h1 * 28) * windBoost;
+            const speedY = 14 + h2 * 18;
+            const px = ((h1 * (cw + 200) + sec * speedX + Math.sin(sec * 0.9 + i) * 32) % (cw + 200)) - 100;
+            const py = ((h2 * (ch + 160) + sec * speedY + Math.cos(sec * 0.7 + i) * 18) % (ch + 160)) - 80;
+            drawSinglePetal(px, py, 5 + h3 * 4.5, sec * (0.6 + h1) + i, sec * 0.8 + i, sec * 0.5 + i, i % 3, isDark ? 0.34 : 0.42, false);
+          }
+          // Golden Pollen & Soft Sunburst Bokeh
+          const bCount = Math.round(26 * densityBoost);
+          for (let i = 0; i < bCount; i++) {
+            const h1 = hash(i * 5.19 + 40), h2 = hash(i * 7.31 + 40), h3 = hash(i * 9.07 + 40);
+            const bx = ((h1 * cw + Math.sin(sec * (0.28 + h3 * 0.25) + i * 2.1) * 44) + cw) % cw;
+            const by = ((h2 * ch - sec * (8 + h1 * 12)) % ch + ch) % ch;
+            const twinkle = 0.28 + 0.72 * (0.5 + 0.5 * Math.sin(sec * (1.8 + h2 * 2.2) + i * 3.1));
+            const isOrb = i % 4 === 0;
+            const rad = isOrb ? (14 + h3 * 24) : (1.8 + h3 * 2.6);
+            fmCtx.save();
+            if (isOrb) {
+              const rg = fmCtx.createRadialGradient(bx, by, 0, bx, by, rad);
+              rg.addColorStop(0, `rgba(255,248,225,${(isDark ? 0.34 : 0.28) * twinkle})`);
+              rg.addColorStop(0.55, `rgba(201,178,139,${(isDark ? 0.16 : 0.12) * twinkle})`);
+              rg.addColorStop(1, 'rgba(201,178,139,0)');
+              fmCtx.fillStyle = rg;
+              fmCtx.beginPath();
+              fmCtx.arc(bx, by, rad, 0, Math.PI * 2);
+              fmCtx.fill();
+            } else {
+              fmCtx.globalAlpha = (isDark ? 0.82 : 0.68) * twinkle;
+              fmCtx.fillStyle = i % 2 === 0 ? C_GOLD : '#FFF9EB';
+              fmCtx.beginPath();
+              fmCtx.arc(bx, by, rad, 0, Math.PI * 2);
+              fmCtx.fill();
+            }
+            fmCtx.restore();
+          }
+        } else if (layer === 'mid') {
+          // Midground crisp 3D-tumbling rose petals & sage eucalyptus leaves
+          const count = Math.round(24 * densityBoost);
+          for (let i = 0; i < count; i++) {
+            const h1 = hash(i * 4.17 + 100), h2 = hash(i * 6.23 + 100), h3 = hash(i * 8.41 + 100);
+            const speedX = (46 + h1 * 48) * windBoost;
+            const speedY = 26 + h2 * 30;
+            const sway = Math.sin(sec * (1.5 + h3 * 1.1) + i * 1.9) * (36 + h1 * 26);
+            const px = ((h1 * (cw + 240) + sec * speedX + sway) % (cw + 240)) - 120;
+            const py = ((h2 * (ch + 200) + sec * speedY + Math.cos(sec * 1.2 + i) * 16) % (ch + 200)) - 100;
+            const kind = i % 5 === 0 ? 2 : (i % 3 === 0 ? 1 : 0);
+            drawSinglePetal(px, py, 9 + h3 * 7.5, sec * (1.1 + h2 * 1.2) + i, sec * (1.7 + h1) + i * 0.7, sec * (1.3 + h3) + i * 1.1, kind, isDark ? 0.72 : 0.82, false);
+          }
+        } else if (layer === 'fg') {
+          // Foreground large soft-blurred petals sweeping close to the lens
+          const count = Math.round(8 * densityBoost);
+          for (let i = 0; i < count; i++) {
+            const h1 = hash(i * 11.3 + 220), h2 = hash(i * 13.7 + 220), h3 = hash(i * 17.1 + 220);
+            const speedX = (115 + h1 * 90) * windBoost;
+            const speedY = 58 + h2 * 52;
+            const sway = Math.sin(sec * 1.8 + i * 2.5) * 48;
+            const px = ((h1 * (cw + 360) + sec * speedX + sway) % (cw + 360)) - 180;
+            const py = ((h2 * (ch + 320) + sec * speedY) % (ch + 320)) - 160;
+            const kind = i % 4 === 0 ? 2 : (i % 2 === 0 ? 1 : 0);
+            drawSinglePetal(px, py, 24 + h3 * 18, sec * 1.4 + i, sec * 1.1 + i, sec * 0.9 + i, kind, 0.56, true);
+          }
+        }
+      };
+
+      // Petal Burst radial explosion (for scene transitions & Scene 8 beats)
+      const drawPetalBurst = (burstProgress, originX = cw / 2, originY = ch / 2, count = 26) => {
+        if (burstProgress <= 0 || burstProgress >= 1) return;
+        const ep = fmEaseOut(burstProgress);
+        const fade = Math.sin(burstProgress * Math.PI);
+        for (let i = 0; i < count; i++) {
+          const ang = (i / count) * Math.PI * 2 + hash(i * 3.3) * 0.35;
+          const dist = (60 + hash(i * 5.7) * 520) * ep;
+          const bx = originX + Math.cos(ang) * dist;
+          const by = originY + Math.sin(ang) * dist * 0.72 + ep * 38;
+          const kind = i % 4 === 0 ? 2 : (i % 2 === 0 ? 1 : 0);
+          drawSinglePetal(bx, by, 10 + hash(i * 2.9) * 10, ang + ep * 3.4, ep * 4 + i, ep * 3 + i, kind, fade * 0.88, false);
+        }
+      };
+
+      // Helper: Pressed Flower Polaroid card
+      const drawPressedPolaroid = (ph, cx, cy, w, h, rotRad, alpha, scale = 1, leafFlip = 1) => {
+        fmCtx.save();
+        fmCtx.globalAlpha = Math.max(0, Math.min(1, alpha));
+        fmCtx.translate(cx, cy);
+        fmCtx.rotate(rotRad);
+        fmCtx.scale(scale, scale);
+        fmCtx.shadowColor = 'rgba(61,74,62,0.18)';
+        fmCtx.shadowBlur = 24;
+        fmCtx.shadowOffsetY = 12;
+        fmCtx.fillStyle = '#FFFDF9';
+        fmCtx.fillRect(-w / 2, -h / 2, w, h);
+        fmCtx.shadowColor = 'transparent';
+        fmCtx.strokeStyle = 'rgba(138,154,134,0.28)';
+        fmCtx.lineWidth = 1;
+        fmCtx.strokeRect(-w / 2 + 0.5, -h / 2 + 0.5, w - 1, h - 1);
+        const pad = 12, bot = 38;
+        const iw = w - pad * 2, ih = h - pad - bot;
+        fmCtx.save();
+        fmCtx.beginPath();
+        fmCtx.rect(-iw / 2, -h / 2 + pad, iw, ih);
+        fmCtx.clip();
+        drawPhotoInClip(ph, -iw / 2, -h / 2 + pad, iw, ih, 1.05, 0, 0);
+        fmCtx.restore();
+        // Pressed dried eucalyptus sprig tucked at bottom corner
+        drawSageBranch(-w / 2 + 16, h / 2 - 14, -0.22 * leafFlip, 76, 1, leafFlip, C_SAGE, C_ROSE, 0.78);
+        fmCtx.restore();
+      };
+
+      // ================= RENDER BACKGROUND + BG PARTICLES =================
+      drawSageBg(isDark);
+      drawSageParticles('bg', sid === 8 ? 1.5 : 1.0);
+
+      // ================= 10 DYNAMIC BOTANICAL SCENES =================
+      if (sid === 0) {
+        // Scene 1 (0:00~0:15): Intro - Garden Awakening
+        const bloom = fmEaseOut(Math.min(1, sp / 0.45));
+        // Soft sage watercolor bleed behind arch
+        fmCtx.save();
+        const wg = fmCtx.createRadialGradient(cw / 2, ch / 2, 20, cw / 2, ch / 2, 340 * bloom);
+        wg.addColorStop(0, 'rgba(168,181,162,0.28)');
+        wg.addColorStop(0.55, 'rgba(216,180,180,0.12)');
+        wg.addColorStop(1, 'rgba(249,247,242,0)');
+        fmCtx.fillStyle = wg;
+        fmCtx.fillRect(0, 0, cw, ch);
+        fmCtx.restore();
+
+        // Corner growing olive/eucalyptus line-art
+        const vineP = Math.min(1, sp * 1.45);
+        drawSageBranch(42, 48, 0.42, 270, vineP, 1, C_SAGE, C_ROSE, 0.85);
+        drawSageBranch(cw - 42, 48, Math.PI - 0.42, 270, vineP, -1, C_SAGE, C_ROSE, 0.85);
+        drawSageBranch(42, ch - 48, -0.36, 250, vineP, -1, C_SAGE_LT, C_GOLD, 0.75);
+        drawSageBranch(cw - 42, ch - 48, Math.PI + 0.36, 250, vineP, 1, C_SAGE_LT, C_GOLD, 0.75);
+
+        // Central botanical arch frame with initials + Welcome to our Garden
+        const aw = 430, ah = 540, ax = (cw - aw) / 2, ay = (ch - ah) / 2 + 12;
+        fmCtx.save();
+        fmCtx.globalAlpha = bloom;
+        pathArch(ax, ay, aw, ah);
+        fmCtx.fillStyle = 'rgba(255,253,249,0.82)';
+        fmCtx.fill();
+        fmCtx.strokeStyle = C_GOLD;
+        fmCtx.lineWidth = 1.4;
+        fmCtx.stroke();
+        pathArch(ax + 12, ay + 12, aw - 24, ah - 24);
+        fmCtx.strokeStyle = 'rgba(138,154,134,0.45)';
+        fmCtx.lineWidth = 1;
+        fmCtx.stroke();
+
+        // Couple monogram inside delicate top crest
+        const gInit = (fm.groom || 'G').trim().charAt(0);
+        const bInit = (fm.bride || 'B').trim().charAt(0);
+        fmCtx.fillStyle = C_GOLD;
+        fmCtx.font = `italic 400 32px Georgia, 'Times New Roman', serif`;
+        fmCtx.textAlign = 'center';
+        fmCtx.fillText(`${gInit}  &  ${bInit}`, cw / 2, ay + 132);
+        fmCtx.strokeStyle = 'rgba(201,178,139,0.55)';
+        fmCtx.beginPath();
+        fmCtx.moveTo(cw / 2 - 48, ay + 154);
+        fmCtx.lineTo(cw / 2 + 48, ay + 154);
+        fmCtx.stroke();
+
+        // "Welcome to our Garden" italic serif
+        fmCtx.fillStyle = C_SAGE;
+        fmCtx.font = `italic 400 26px Georgia, 'Times New Roman', serif`;
+        fmCtx.fillText('Welcome to our Garden', cw / 2, ay + 216);
+
+        // Couple full names
+        fmCtx.fillStyle = C_FOREST;
+        fmCtx.font = `500 42px ${BASIC_SERIF}`;
+        fmCtx.fillText(`${fm.groom}  &  ${fm.bride}`, cw / 2, ay + 298);
+
+        // Small botanical divider + wedding date & hall
+        drawSageBranch(cw / 2 - 80, ay + 350, 0, 160, vineP, 1, C_SAGE, C_ROSE, 0.72);
+        fmCtx.fillStyle = '#6E7D6F';
+        fmCtx.font = `500 13px ${BASIC_SANS}`;
+        fmDrawSpacedText(fmCtx, fm.date, cw / 2, ay + 412, 2.2, 'center');
+        fmCtx.font = `400 14px ${BASIC_SANS}`;
+        fmCtx.fillText(fm.hall, cw / 2, ay + 444);
+        fmCtx.restore();
+
+      } else if (sid === 1) {
+        // Scene 2 (0:15~0:30): Dual Arch Collage + Rotating Gold Geometric Rings
+        const enter = fmEaseOut(Math.min(1, sp * 2.2));
+        const p1 = chPhoto(0), p2 = chPhoto(1);
+        const shift = (sp - 0.5) * 34;
+
+        // Rotating fine champagne gold geometric rings behind arches
+        fmCtx.save();
+        fmCtx.translate(cw * 0.34, ch * 0.48);
+        fmCtx.rotate(sec * 0.14);
+        fmCtx.strokeStyle = 'rgba(201,178,139,0.42)';
+        fmCtx.lineWidth = 1;
+        fmCtx.beginPath(); fmCtx.arc(0, 0, 238, 0, Math.PI * 2); fmCtx.stroke();
+        fmCtx.setLineDash([5, 7]);
+        fmCtx.beginPath(); fmCtx.arc(0, 0, 254, 0, Math.PI * 2); fmCtx.stroke();
+        fmCtx.restore();
+
+        fmCtx.save();
+        fmCtx.translate(cw * 0.69, ch * 0.54);
+        fmCtx.rotate(-sec * 0.12);
+        fmCtx.strokeStyle = 'rgba(138,154,134,0.38)';
+        fmCtx.lineWidth = 1;
+        fmCtx.beginPath(); fmCtx.arc(0, 0, 196, 0, Math.PI * 2); fmCtx.stroke();
+        fmCtx.restore();
+
+        // Asymmetric left & right arches
+        drawArchPhoto(p1, 130 + shift * 0.4, 84 + (1 - enter) * 28, 410, 520, enter, 1.03 + sp * 0.05, shift * 0.3);
+        drawArchPhoto(p2, 650 - shift * 0.5, 132 + (1 - enter) * 42, 360, 464, enter, 1.07 - sp * 0.04, -shift * 0.3);
+
+        // Botanical sprig & subtle framed caption ribbon
+        drawSageBranch(1050, 96, Math.PI - 0.55, 220, Math.min(1, sp * 1.8), 1, C_SAGE, C_ROSE, 0.85);
+        fmCtx.save();
+        fmCtx.globalAlpha = enter;
+        fmCtx.fillStyle = C_SAGE;
+        fmCtx.font = SERIF_IT;
+        fmCtx.textAlign = 'right';
+        fmCtx.fillText('Two Lives, One Garden', cw - 72, ch - 68);
+        fmCtx.restore();
+
+      } else if (sid === 2) {
+        // Scene 3 (0:30~0:50): Curved Film Strip & Botanical Scatter (5 consecutive photos)
+        const enter = fmEaseOut(Math.min(1, sp * 2.5));
+        const scrollX = -sp * 640;
+        const zoom = 1.0 + Math.sin(sp * Math.PI) * 0.05;
+
+        fmCtx.save();
+        fmCtx.translate(cw / 2, ch / 2);
+        fmCtx.scale(zoom, zoom);
+        fmCtx.translate(-cw / 2, -ch / 2);
+
+        // Gentle sine-curved ribbon behind the 5 frames
+        fmCtx.beginPath();
+        for (let x = -40; x <= cw + 40; x += 24) {
+          const y = ch / 2 + Math.sin((x - scrollX) * 0.0042) * 58;
+          if (x === -40) fmCtx.moveTo(x, y); else fmCtx.lineTo(x, y);
+        }
+        fmCtx.strokeStyle = 'rgba(201,178,139,0.55)';
+        fmCtx.lineWidth = 2;
+        fmCtx.stroke();
+
+        // 5 consecutive film-strip frames with eucalyptus sprigs connecting them
+        for (let k = 0; k < 5; k++) {
+          const fx = 150 + k * 360 + scrollX;
+          const fy = ch / 2 + Math.sin((fx - scrollX) * 0.0042) * 58;
+          const rot = Math.cos((fx - scrollX) * 0.0042) * 0.08;
+          if (fx < -240 || fx > cw + 240) continue;
+          const fw = 274, fh = 344;
+          fmCtx.save();
+          fmCtx.globalAlpha = enter;
+          fmCtx.translate(fx, fy);
+          fmCtx.rotate(rot);
+          fmCtx.shadowColor = 'rgba(61,74,62,0.16)';
+          fmCtx.shadowBlur = 22;
+          fmCtx.shadowOffsetY = 10;
+          fmCtx.fillStyle = '#FFFDF9';
+          fmCtx.fillRect(-fw / 2, -fh / 2, fw, fh);
+          fmCtx.shadowColor = 'transparent';
+          // Film sprocket notches in champagne gold
+          fmCtx.fillStyle = 'rgba(138,154,134,0.28)';
+          for (let s = -fw / 2 + 16; s < fw / 2 - 12; s += 26) {
+            fmCtx.fillRect(s, -fh / 2 + 8, 12, 6);
+            fmCtx.fillRect(s, fh / 2 - 14, 12, 6);
+          }
+          fmCtx.save();
+          fmCtx.beginPath();
+          fmCtx.rect(-fw / 2 + 12, -fh / 2 + 24, fw - 24, fh - 48);
+          fmCtx.clip();
+          drawPhotoInClip(photoAt(k + 2), -fw / 2 + 12, -fh / 2 + 24, fw - 24, fh - 48, 1.04 + sp * 0.03, 0, 0);
+          fmCtx.restore();
+          fmCtx.restore();
+          // Connecting botanical eucalyptus branch between frames
+          drawSageBranch(fx + fw * 0.44, fy + (k % 2 === 0 ? -96 : 96), (k % 2 === 0 ? 0.25 : -0.25), 118, 1, k % 2 === 0 ? 1 : -1, C_SAGE, C_ROSE, 0.76);
+        }
+        fmCtx.restore();
+
+        // Top-left delicate botanical ribbon header
+        fmCtx.save();
+        fmCtx.globalAlpha = enter;
+        fmCtx.fillStyle = C_SAGE;
+        fmCtx.font = `italic 400 18px Georgia, 'Times New Roman', serif`;
+        fmCtx.textAlign = 'left';
+        fmCtx.fillText('Every Moment in Bloom', 58, 56);
+        fmCtx.restore();
+
+      } else if (sid === 3) {
+        // Scene 4 (0:50~1:10): Split Screen (Diagonal 3-Panel) & Watercolor Mask + Gold Borders
+        const enter = fmEaseOut(Math.min(1, sp * 2.2));
+        const slant = 64;
+        const pA = photoAt(4), pB = photoAt(5), pC = photoAt(6);
+        const panels = [
+          { ph: pA, pts: [[56, 70], [456, 70], [456 - slant, ch - 70], [56, ch - 70]], panY: (sp - 0.5) * 46 },
+          { ph: pB, pts: [[470, 70], [872, 70], [872 - slant, ch - 70], [470 - slant, ch - 70]], panY: -(sp - 0.5) * 52 },
+          { ph: pC, pts: [[886, 70], [cw - 56, 70], [cw - 56, ch - 70], [886 - slant, ch - 70]], panY: (sp - 0.5) * 40 }
+        ];
+        panels.forEach((pn, idx) => {
+          const d = fmEaseOut(Math.max(0, Math.min(1, (sp * 2.8) - idx * 0.16)));
+          fmCtx.save();
+          fmCtx.globalAlpha = d;
+          fmCtx.beginPath();
+          pn.pts.forEach((pt, i) => i === 0 ? fmCtx.moveTo(pt[0], pt[1]) : fmCtx.lineTo(pt[0], pt[1]));
+          fmCtx.closePath();
+          fmCtx.save();
+          fmCtx.clip();
+          const xs = pn.pts.map(p => p[0]);
+          const minX = Math.min(...xs), maxX = Math.max(...xs);
+          drawPhotoInClip(pn.ph, minX, 70, maxX - minX, ch - 140, 1.12, 0, pn.panY);
+          fmCtx.restore();
+          // Thin champagne-gold seam border
+          fmCtx.strokeStyle = C_GOLD;
+          fmCtx.lineWidth = 1.6;
+          fmCtx.stroke();
+          fmCtx.restore();
+        });
+        // Delicate corner botanical vines framing the split screen
+        drawSageBranch(44, 54, 0.35, 190, enter, 1, C_SAGE, C_ROSE, 0.82);
+        drawSageBranch(cw - 44, ch - 54, Math.PI + 0.35, 190, enter, 1, C_SAGE, C_ROSE, 0.82);
+
+      } else if (sid === 4) {
+        // Scene 5 (1:10~1:30): Pressed Flower Polaroid Wall (5 cards flying in with 3D perspective)
+        const cards = [
+          { x: 256, y: 235, w: 236, h: 286, rot: -0.09, delay: 0.00, flip: 1 },
+          { x: 540, y: 210, w: 252, h: 304, rot: 0.04,  delay: 0.10, flip: -1 },
+          { x: 842, y: 238, w: 242, h: 292, rot: -0.05, delay: 0.18, flip: 1 },
+          { x: 392, y: 504, w: 258, h: 306, rot: 0.06,  delay: 0.26, flip: -1 },
+          { x: 752, y: 508, w: 254, h: 302, rot: -0.07, delay: 0.34, flip: 1 }
+        ];
+        // Background botanical pressed-flower branches on wall
+        drawSageBranch(70, 120, 0.58, 280, Math.min(1, sp * 1.6), 1, C_SAGE_LT, C_ROSE, 0.55);
+        drawSageBranch(cw - 70, 140, Math.PI - 0.52, 280, Math.min(1, sp * 1.6), -1, C_SAGE_LT, C_GOLD, 0.55);
+
+        cards.forEach((c, idx) => {
+          const lp = Math.max(0, Math.min(1, (sp - c.delay) / 0.32));
+          const ep = fmEaseOut(lp);
+          const flyX = c.x + (1 - ep) * ((idx % 2 === 0 ? -1 : 1) * 180);
+          const flyY = c.y + (1 - ep) * 140;
+          const flyRot = c.rot + (1 - ep) * (idx % 2 === 0 ? -0.35 : 0.35);
+          const flySc = 0.72 + ep * 0.28 + Math.sin(sec * 0.8 + idx) * 0.008;
+          drawPressedPolaroid(photoAt(idx + 5), flyX, flyY, c.w, c.h, flyRot, ep, flySc, c.flip);
+        });
+
+      } else if (sid === 5) {
+        // Scene 6 (1:30~1:50): Macro Focus & Quote Frame (Deep Sage Green + Rotating Botanical Wreath)
+        const enter = fmEaseOut(Math.min(1, sp * 2.2));
+        const cx = cw / 2, cy = ch / 2 - 22;
+        const r = 198;
+
+        // Slowly rotating circular botanical eucalyptus wreath
+        fmCtx.save();
+        fmCtx.translate(cx, cy);
+        fmCtx.rotate(sec * 0.08);
+        fmCtx.globalAlpha = enter * 0.92;
+        fmCtx.strokeStyle = 'rgba(201,178,139,0.58)';
+        fmCtx.lineWidth = 1.2;
+        fmCtx.beginPath(); fmCtx.arc(0, 0, r + 24, 0, Math.PI * 2); fmCtx.stroke();
+        fmCtx.beginPath(); fmCtx.arc(0, 0, r + 34, 0, Math.PI * 2); fmCtx.strokeStyle = 'rgba(168,181,162,0.36)'; fmCtx.stroke();
+        const wreathLeaves = 24;
+        for (let k = 0; k < wreathLeaves; k++) {
+          const ang = (k / wreathLeaves) * Math.PI * 2;
+          const lx = Math.cos(ang) * (r + 28);
+          const ly = Math.sin(ang) * (r + 28);
+          fmCtx.save();
+          fmCtx.translate(lx, ly);
+          fmCtx.rotate(ang + Math.PI / 2 + (k % 2 === 0 ? 0.35 : -0.35));
+          fmCtx.beginPath();
+          fmCtx.ellipse(0, 0, 14, 6, 0, 0, Math.PI * 2);
+          fmCtx.fillStyle = k % 3 === 0 ? 'rgba(201,178,139,0.32)' : 'rgba(168,181,162,0.44)';
+          fmCtx.fill();
+          fmCtx.strokeStyle = 'rgba(249,247,242,0.42)';
+          fmCtx.lineWidth = 0.8;
+          fmCtx.stroke();
+          if (k % 4 === 0) {
+            fmCtx.beginPath();
+            fmCtx.arc(10, 4, 3.2, 0, Math.PI * 2);
+            fmCtx.fillStyle = C_ROSE;
+            fmCtx.fill();
+          }
+          fmCtx.restore();
+        }
+        fmCtx.restore();
+
+        // Main couple portrait inside circular macro frame
+        drawOvalPhoto(chPhoto(0), cx, cy, r, r, enter, 1.04 + sp * 0.06, C_GOLD);
+
+        // Short refined English italic quote framed below
+        fmCtx.save();
+        fmCtx.globalAlpha = fmEaseOut(Math.max(0, (sp - 0.14) * 2.4));
+        fmCtx.fillStyle = C_IVORY;
+        fmCtx.font = `italic 400 25px Georgia, 'Times New Roman', serif`;
+        fmCtx.textAlign = 'center';
+        fmCtx.fillText('"In all the world, there is no heart for me like yours."', cx, ch - 68);
+        fmCtx.fillStyle = C_GOLD;
+        fmCtx.font = `600 10.5px ${BASIC_SANS}`;
+        fmDrawSpacedText(fmCtx, `${fm.groom}  &  ${fm.bride}`, cx, ch - 38, 3.0, 'center');
+        fmCtx.restore();
+
+      } else if (sid === 6) {
+        // Scene 7 (1:50~2:10): Magazine Editorial Layout (1 Hero + 2 Insets + Precision Guidelines)
+        const enter = fmEaseOut(Math.min(1, sp * 2.2));
+        // Architectural thin vertical/horizontal champagne-gold guidelines
+        fmCtx.save();
+        fmCtx.strokeStyle = 'rgba(201,178,139,0.42)';
+        fmCtx.lineWidth = 1;
+        fmCtx.beginPath();
+        fmCtx.moveTo(56, 62); fmCtx.lineTo(cw - 56, 62);
+        fmCtx.moveTo(56, ch - 56); fmCtx.lineTo(cw - 56, ch - 56);
+        fmCtx.moveTo(748, 62); fmCtx.lineTo(748, ch - 56);
+        fmCtx.stroke();
+        fmCtx.restore();
+
+        // Hero plate (Left)
+        fmCtx.save();
+        fmCtx.globalAlpha = enter;
+        fmCtx.save();
+        fmCtx.beginPath(); fmCtx.rect(76, 86, 646, 548); fmCtx.clip();
+        drawPhotoInClip(chPhoto(1), 76, 86, 646, 548, 1.03 + sp * 0.05, 0, 0);
+        fmCtx.restore();
+        fmCtx.strokeStyle = 'rgba(138,154,134,0.35)';
+        fmCtx.strokeRect(76.5, 86.5, 645, 547);
+
+        // Editorial masthead & serif typography (Right top)
+        fmCtx.fillStyle = C_SAGE;
+        fmCtx.font = `600 10.5px ${BASIC_SANS}`;
+        fmDrawSpacedText(fmCtx, 'BOTANICAL  JOURNAL', 776, 108, 2.8, 'left');
+        fmCtx.fillStyle = C_FOREST;
+        fmCtx.font = `italic 400 34px Georgia, 'Times New Roman', serif`;
+        fmCtx.textAlign = 'left';
+        fmCtx.fillText('Garden of Love', 776, 152);
+        fmCtx.fillStyle = '#6E7D6F';
+        fmCtx.font = `400 14px ${BASIC_SANS}`;
+        fmCtx.fillText(`${fm.groom} & ${fm.bride}  ·  ${fm.date}`, 776, 182);
+
+        // 2 Inset photos (Right bottom)
+        const insetY = 216 + (1 - enter) * 20;
+        fmCtx.save();
+        fmCtx.beginPath(); fmCtx.rect(776, insetY, 214, 290); fmCtx.clip();
+        drawPhotoInClip(chPhoto(2), 776, insetY, 214, 290, 1.06 - sp * 0.04, 0, 0);
+        fmCtx.restore();
+        fmCtx.strokeStyle = C_GOLD;
+        fmCtx.strokeRect(776.5, insetY + 0.5, 213, 289);
+
+        fmCtx.save();
+        fmCtx.beginPath(); fmCtx.rect(1010, insetY + 42, 214, 290); fmCtx.clip();
+        drawPhotoInClip(chPhoto(3), 1010, insetY + 42, 214, 290, 1.02 + sp * 0.05, 0, 0);
+        fmCtx.restore();
+        fmCtx.strokeStyle = C_GOLD;
+        fmCtx.strokeRect(1010.5, insetY + 42.5, 213, 289);
+        fmCtx.restore();
+
+        drawSageBranch(776, ch - 82, -0.06, 200, enter, 1, C_SAGE, C_ROSE, 0.78);
+
+      } else if (sid === 7) {
+        // Scene 8 (2:10~2:30): Rapid Rhythm Cut (Highlight — 1.0s beats + Arch/Circle/Diamond + Petal Burst)
+        const beatDur = 1000;
+        const beatIdx = Math.floor(scRelMs / beatDur);
+        const beatP = (scRelMs - beatIdx * beatDur) / beatDur;
+        const beatEase = fmEaseOut(Math.min(1, beatP / 0.35));
+        const ph = photoAt(beatIdx);
+        const maskKind = beatIdx % 3; // 0: Arch, 1: Circle, 2: Diamond
+        const scBeat = 1.02 + beatP * 0.08;
+
+        // Soft sage radial halo behind mask
+        fmCtx.save();
+        const hg = fmCtx.createRadialGradient(cw / 2, ch / 2, 40, cw / 2, ch / 2, 420);
+        hg.addColorStop(0, 'rgba(168,181,162,0.26)');
+        hg.addColorStop(0.6, 'rgba(201,178,139,0.12)');
+        hg.addColorStop(1, 'rgba(249,247,242,0)');
+        fmCtx.fillStyle = hg;
+        fmCtx.fillRect(0, 0, cw, ch);
+        fmCtx.restore();
+
+        if (maskKind === 0) {
+          drawArchPhoto(ph, (cw - 450) / 2, 76, 450, 568, beatEase, scBeat, 0, C_GOLD);
+        } else if (maskKind === 1) {
+          drawOvalPhoto(ph, cw / 2, ch / 2, 258, 258, beatEase, scBeat, C_GOLD);
+        } else {
+          drawDiamondPhoto(ph, cw / 2, ch / 2, 294, beatEase, scBeat);
+        }
+
+        // Dynamic Petal Burst explosion on every beat!
+        drawPetalBurst(beatP, cw / 2, ch / 2, 24);
+
+        // Subtle rhythmic warm light-leak flash on beat impact
+        if (beatP < 0.28) {
+          fmCtx.save();
+          fmCtx.fillStyle = `rgba(255,248,232,${(1 - beatP / 0.28) * 0.28})`;
+          fmCtx.fillRect(0, 0, cw, ch);
+          fmCtx.restore();
+        }
+
+      } else if (sid === 8) {
+        // Scene 9 (2:30~2:45): Full Bleed Parallax Finale + Diagonal Sunbeams + Dense White Petals
+        const ph = chPhoto(0);
+        fmCtx.save();
+        drawPhotoInClip(ph, 0, 0, cw, ch, 1.03 + sp * 0.08, (sp - 0.5) * 26, 0);
+        // Warm golden afternoon vignette & diagonal sunbeams
+        const vig = fmCtx.createRadialGradient(cw / 2, ch / 2, cw * 0.22, cw / 2, ch / 2, cw * 0.72);
+        vig.addColorStop(0, 'rgba(255,250,236,0.06)');
+        vig.addColorStop(1, 'rgba(40,50,41,0.48)');
+        fmCtx.fillStyle = vig;
+        fmCtx.fillRect(0, 0, cw, ch);
+
+        for (let r = 0; r < 3; r++) {
+          const rx = cw * (0.15 + r * 0.28) + Math.sin(sec * 0.4 + r) * 35;
+          const rg = fmCtx.createLinearGradient(rx, 0, rx + 190, ch);
+          rg.addColorStop(0, 'rgba(255,246,220,0.22)');
+          rg.addColorStop(0.5, 'rgba(255,246,220,0.07)');
+          rg.addColorStop(1, 'rgba(255,246,220,0)');
+          fmCtx.fillStyle = rg;
+          fmCtx.beginPath();
+          fmCtx.moveTo(rx - 70, 0); fmCtx.lineTo(rx + 90, 0);
+          fmCtx.lineTo(rx + 280, ch); fmCtx.lineTo(rx + 80, ch);
+          fmCtx.closePath();
+          fmCtx.fill();
+        }
+        fmCtx.restore();
+
+      } else {
+        // Scene 10 (2:45~3:00): Outro - Save the Date (Top/Bottom Botanical Garlands + Graceful Fade)
+        const enter = fmEaseOut(Math.min(1, sp * 2.2));
+        const outroFade = sp > 0.82 ? Math.max(0, 1 - (sp - 0.82) / 0.18) : 1;
+        const garlandP = Math.min(1, sp * 1.6);
+
+        fmCtx.save();
+        fmCtx.globalAlpha = enter * outroFade;
+        // Symmetrical top & bottom botanical garlands embracing center
+        drawSageBranch(cw / 2 - 22, 132, Math.PI + 0.08, 280, garlandP, 1, C_SAGE, C_ROSE, 0.88);
+        drawSageBranch(cw / 2 + 22, 132, -0.08, 280, garlandP, -1, C_SAGE, C_ROSE, 0.88);
+        drawSageBranch(cw / 2 - 22, ch - 132, Math.PI - 0.08, 280, garlandP, -1, C_SAGE, C_GOLD, 0.88);
+        drawSageBranch(cw / 2 + 22, ch - 132, 0.08, 280, garlandP, 1, C_SAGE, C_GOLD, 0.88);
+
+        // Delicate framed botanical border
+        fmCtx.strokeStyle = 'rgba(201,178,139,0.48)';
+        fmCtx.lineWidth = 1;
+        fmCtx.strokeRect(180, 152, cw - 360, ch - 304);
+
+        // "Thank You for Coming" + couple names + date + hall
+        fmCtx.fillStyle = C_SAGE;
+        fmCtx.font = `italic 400 32px Georgia, 'Times New Roman', serif`;
+        fmCtx.textAlign = 'center';
+        fmCtx.fillText('Thank You for Coming', cw / 2, ch / 2 - 64);
+
+        fmCtx.fillStyle = C_FOREST;
+        fmCtx.font = `500 46px ${BASIC_SERIF}`;
+        fmCtx.fillText(`${fm.groom}  &  ${fm.bride}`, cw / 2, ch / 2 + 12);
+
+        fmCtx.strokeStyle = 'rgba(201,178,139,0.6)';
+        fmCtx.beginPath(); fmCtx.moveTo(cw / 2 - 64, ch / 2 + 44); fmCtx.lineTo(cw / 2 + 64, ch / 2 + 44); fmCtx.stroke();
+
+        fmCtx.fillStyle = '#5B6B5C';
+        fmCtx.font = `600 14px ${BASIC_SANS}`;
+        fmDrawSpacedText(fmCtx, fm.date, cw / 2, ch / 2 + 82, 2.4, 'center');
+        fmCtx.font = `400 15px ${BASIC_SANS}`;
+        fmCtx.fillText(fm.hall, cw / 2, ch / 2 + 112);
+
+        fmCtx.fillStyle = '#7A8A7B';
+        fmCtx.font = `400 13px ${BASIC_SANS}`;
+        fmCtx.fillText('잠시 후 예식이 시작됩니다 · 휴대폰은 진동으로 전환해 주세요', cw / 2, ch / 2 + 150);
+        fmCtx.restore();
+      }
+
+      // ================= MIDGROUND + FOREGROUND DOF PETALS =================
+      drawSageParticles('mid', sid === 8 ? 1.55 : 1.0);
+      drawSageParticles('fg', sid === 8 ? 1.35 : 1.0);
+
+      // ================= CINEMATIC SCENE TRANSITIONS (Light Leak / Ink Bleed / Leaf Wipe) =================
+      if (sid > 0 && trP < 1) {
+        const wave = Math.sin(trP * Math.PI);
+        if (scDef.trans === 'leak') {
+          // Warm champagne-gold Light Leak sweep
+          fmCtx.save();
+          const lx = -cw * 0.3 + trP * cw * 1.6;
+          const lg = fmCtx.createRadialGradient(lx, ch * 0.45, 20, lx, ch * 0.45, cw * 0.52);
+          lg.addColorStop(0, `rgba(255,248,225,${wave * 0.65})`);
+          lg.addColorStop(0.45, `rgba(201,178,139,${wave * 0.32})`);
+          lg.addColorStop(1, 'rgba(255,248,225,0)');
+          fmCtx.fillStyle = lg;
+          fmCtx.fillRect(0, 0, cw, ch);
+          fmCtx.restore();
+        } else if (scDef.trans === 'ink') {
+          // Sage Watercolor Ink Bleed
+          fmCtx.save();
+          const ig = fmCtx.createRadialGradient(cw / 2, ch / 2, 10, cw / 2, ch / 2, cw * 0.68 * (0.35 + trP * 0.65));
+          ig.addColorStop(0, `rgba(138,154,134,${wave * 0.34})`);
+          ig.addColorStop(0.6, `rgba(249,247,242,${wave * 0.42})`);
+          ig.addColorStop(1, 'rgba(249,247,242,0)');
+          fmCtx.fillStyle = ig;
+          fmCtx.fillRect(0, 0, cw, ch);
+          fmCtx.restore();
+        } else if (scDef.trans === 'leaf') {
+          // Diagonal Eucalyptus Leaf Wipe + Petal Burst
+          const wipeX = -160 + trP * (cw + 320);
+          for (let k = 0; k < 18; k++) {
+            const ky = (k / 18) * ch + Math.sin(k * 2.1 + trP * 6) * 28;
+            const kx = wipeX + (hash(k * 7.1) - 0.5) * 180;
+            drawSinglePetal(kx, ky, 15 + hash(k * 3.1) * 12, trP * 5 + k, trP * 3 + k, k, k % 3 === 0 ? 2 : (k % 2), wave * 0.88, false);
+          }
+        }
+        drawPetalBurst(trP, cw / 2, ch / 2, 16);
+      }
+
+      // Subtle pledio watermark & sage progress bar
+      if (sid < 9 || sp < 0.7) {
+        fmCtx.save();
+        fmCtx.fillStyle = isDark ? 'rgba(249,247,242,0.72)' : 'rgba(61,74,62,0.58)';
+        fmCtx.font = `600 11px ${BASIC_SANS}`;
+        fmDrawSpacedText(fmCtx, 'pledio', cw - 42, ch - 26, 2.2, 'right');
+        fmCtx.restore();
+      }
+      fmCtx.fillStyle = isDark ? 'rgba(255,255,255,0.18)' : 'rgba(138,154,134,0.22)';
+      fmCtx.fillRect(0, ch - 3, cw, 3);
+      fmCtx.fillStyle = isDark ? C_GOLD : C_SAGE;
+      fmCtx.fillRect(0, ch - 3, cw * norm, 3);
+
+      document.getElementById('fm-scrubber').value = Math.floor(t);
+      document.getElementById('fm-time').textContent = `${fmFmtTime(t)} / ${fmFmtTime(fm.duration)}`;
+      fmFlushActiveVideos();
+    }
+
     function fmDrawBasic(t, cw, ch) {
       if (fm.basicTpl === 'b2') return fmDrawBasicWarmBeige(t, cw, ch);
       if (fm.basicTpl === 'b3') return fmDrawBasicMonoNoir(t, cw, ch);
       if (fm.basicTpl === 'b4') return fmDrawBasicMagazine(t, cw, ch);
+      if (fm.basicTpl === 'b5') return fmDrawBasicBotanicalSage(t, cw, ch);
       const style = BASIC_TPL_STYLES[fm.basicTpl] || BASIC_TPL_STYLES.b1;
       const chapters = fm.basicChapters;
       if (!chapters || !chapters.length) return;
