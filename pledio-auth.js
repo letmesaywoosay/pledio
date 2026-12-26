@@ -331,13 +331,10 @@
     };
   }
 
-  // Signed-in mark: the diamond ring from the "o" of the pledio logo, the same for every member.
+  // Signed-in mark: uploaded pledio diamond ring image, consistent with the site favicon.
   function memberIcon(sizeClass) {
-    return `<span class="${sizeClass} rounded-full bg-[#1F1B17] text-[#E6C78E] ring-1 ring-inset ring-[#C9A56A] inline-flex items-center justify-center shrink-0">
-      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" class="w-[66%] h-[66%]" aria-hidden="true">
-        <circle cx="12" cy="15.4" r="5.9" stroke="currentColor" stroke-width="1.5" />
-        <path d="M9.7 2.6h4.6l1.9 2.3L12 9.3 7.8 4.9z" fill="currentColor" />
-      </svg>
+    return `<span class="${sizeClass} rounded-full bg-white ring-1 ring-inset ring-[#C9A56A]/70 shadow-xs inline-flex items-center justify-center shrink-0 overflow-hidden">
+      <img src="./favicon.png?v=2" alt="" aria-hidden="true" class="w-[74%] h-[74%] object-contain" />
     </span>`;
   }
 
