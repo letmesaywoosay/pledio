@@ -418,6 +418,14 @@
 
           <div id="fm-thumbs" class="grid grid-cols-2 sm:grid-cols-4 gap-2.5"></div>
 
+          <!-- Selected BASIC Chapter Registered Photos Detail Panel (drag-and-drop enabled) -->
+          <div id="basic-chapter-detail"
+            ondragenter="fmCardDragOver(event, this)"
+            ondragover="fmCardDragOver(event, this)"
+            ondragleave="fmCardDragLeave(event, this)"
+            ondrop="fmCardDrop(event, this, 'basic', fm.basicSelCh)"
+            class="hidden bg-[#FAF8F5] border border-dashed border-[#8C6A3A]/70 p-4 rounded-2xl space-y-3 transition-all duration-150"></div>
+
           <!-- Friendly Low-Res Photo Detection & Upscaling Nudge -->
           <div id="lowres-alert" class="hidden bg-[#FAF6EE] border border-[#8C6A3A]/60 p-4 space-y-2.5 text-xs">
             <div class="flex items-start justify-between gap-2">
@@ -819,6 +827,8 @@
         return {
           img,
           src: SAMPLE_SRCS[i % SAMPLE_SRCS.length],
+          name: `샘플 이미지 ${i + 1}`,
+          isSample: true,
           focusY: 40,
           width: img ? img.naturalWidth : 0,
           height: img ? img.naturalHeight : 0,
@@ -1054,7 +1064,7 @@
         if (!img) continue;
         const meta = fmAnalyzePhoto(img);
         const q = fmInspectQuality(img);
-        items.push({ img, src: url, focusY: 40, ...q, upscaled: false, order: i, meta });
+        items.push({ img, src: url, name: files[i].name || `이미지 ${i + 1}`, isSample: false, focusY: 40, ...q, upscaled: false, order: i, meta });
       }
       if (!items.length) return;
 
@@ -1101,14 +1111,202 @@
       }
     }
 
+    function fmCardDragOver(e, el) {
+      e.preventDefault();
+      e.stopPropagation();
+      if (el) el.classList.add('bg-[#F3EBD8]', 'border-[#8C6A3A]', 'ring-2', 'ring-[#8C6A3A]/35');
+    }
+
+    function fmCardDragLeave(e, el) {
+      e.preventDefault();
+      e.stopPropagation();
+      if (el && !el.contains(e.relatedTarget)) {
+        el.classList.remove('bg-[#F3EBD8]', 'border-[#8C6A3A]', 'ring-2', 'ring-[#8C6A3A]/35');
+      }
+    }
+
+    async function fmExtractDroppedImages(dt) {
+      let files = [];
+      if (dt && dt.items && dt.items.length) {
+        const entries = Array.from(dt.items)
+          .map(item => (typeof item.webkitGetAsEntry === 'function' ? item.webkitGetAsEntry() : null))
+          .filter(Boolean);
+        if (entries.length) {
+          for (const ent of entries) {
+            const sub = await fmReadEntryFiles(ent);
+            files.push(...sub);
+          }
+          files.sort((a, b) => (a.name || '').localeCompare(b.name || '', undefined, { numeric: true }));
+        }
+      }
+      if (!files.length && dt && dt.files && dt.files.length) {
+        files = Array.from(dt.files).filter(fmIsImageFile);
+      }
+      return files;
+    }
+
+    async function fmCardDrop(e, el, mode, idx) {
+      e.preventDefault();
+      e.stopPropagation();
+      if (el) el.classList.remove('bg-[#F3EBD8]', 'border-[#8C6A3A]', 'ring-2', 'ring-[#8C6A3A]/35');
+      const files = await fmExtractDroppedImages(e.dataTransfer);
+      if (!files.length) {
+        if (typeof showToast === 'function') showToast('이미지 파일(.jpg, .png, .webp 등)이 감지되지 않았습니다.');
+        return;
+      }
+      if (mode === 'basic') {
+        await fmAddFilesToChapter(idx, files, true);
+      } else {
+        const f = files[0];
+        if (!fm.scenes[idx]) return;
+        const url = URL.createObjectURL(f);
+        const loadedImg = await fmLoadImg(url);
+        if (!loadedImg) return;
+        fm.scenes[idx].img = loadedImg;
+        fm.scenes[idx].src = url;
+        fm.scenes[idx].name = f.name || '업로드 이미지';
+        fm.scenes[idx].isSample = false;
+        fm.scenes[idx].focusY = 40;
+        fm.scenes[idx].upscaled = false;
+        delete fm.scenes[idx].originalSrc;
+        delete fm.scenes[idx].originalImg;
+        Object.assign(fm.scenes[idx], fmInspectQuality(loadedImg));
+        fmSelectPhoto(idx);
+        if (typeof showToast === 'function') showToast(`${fm.scenes[idx].code}에 "${f.name}" 이미지가 등록되었습니다.`);
+      }
+    }
+
+    async function fmAddFilesToChapter(chIdx, fileList, autoReplaceSamples) {
+      const ch = fm.basicChapters[chIdx];
+      if (!ch) return;
+      const files = Array.from(fileList || []).filter(fmIsImageFile).slice(0, 20);
+      if (!files.length) return;
+      const loadedList = [];
+      for (const f of files) {
+        const url = URL.createObjectURL(f);
+        const img = await fmLoadImg(url);
+        if (img) loadedList.push({ img, src: url, name: f.name || '업로드 이미지', isSample: false, focusY: 40, ...fmInspectQuality(img), upscaled: false });
+      }
+      if (!loadedList.length) return;
+      const onlySamples = (ch.photos || []).every(p => p.isSample);
+      if (autoReplaceSamples && onlySamples) {
+        ch.photos = loadedList;
+      } else {
+        ch.photos = (ch.photos || []).concat(loadedList).slice(0, 25);
+      }
+      if (chIdx === 0) fm.photos = ch.photos;
+      fm.basicSelCh = chIdx;
+      fm.elapsed = ch.start + 500;
+      fmRenderThumbs();
+      fmDraw(fm.elapsed);
+      const st = document.getElementById('basic-auto-status');
+      if (st) st.textContent = `${ch.code} (${ch.title})에 이미지 ${loadedList.length}장이 추가되었습니다. (총 ${ch.photos.length}장)`;
+      if (typeof showToast === 'function') showToast(`${ch.code}에 ${loadedList.length}장 등록 완료 (총 ${ch.photos.length}장)`);
+    }
+
+    async function fmAppendChapterPhotos(chIdx, e) {
+      const files = Array.from(e.target.files || []);
+      if (!files.length) return;
+      await fmAddFilesToChapter(chIdx, files, false);
+      e.target.value = '';
+    }
+
+    async function fmReplaceChapterPhoto(chIdx, pIdx, e) {
+      const file = (e.target.files || [])[0];
+      const ch = fm.basicChapters[chIdx];
+      if (!file || !ch || !ch.photos[pIdx]) return;
+      const url = URL.createObjectURL(file);
+      const img = await fmLoadImg(url);
+      if (!img) return;
+      ch.photos[pIdx] = { img, src: url, name: file.name || '업로드 이미지', isSample: false, focusY: 40, ...fmInspectQuality(img), upscaled: false };
+      if (chIdx === 0) fm.photos = ch.photos;
+      fm.basicSelCh = chIdx;
+      fmRenderThumbs();
+      fmDraw(fm.elapsed);
+      e.target.value = '';
+    }
+
+    function fmRemoveChapterPhoto(chIdx, pIdx) {
+      const ch = fm.basicChapters[chIdx];
+      if (!ch || !ch.photos || ch.photos.length <= 1) return;
+      ch.photos.splice(pIdx, 1);
+      if (chIdx === 0) fm.photos = ch.photos;
+      fmRenderThumbs();
+      fmDraw(fm.elapsed);
+    }
+
+    function fmMoveChapterPhoto(chIdx, pIdx, dir) {
+      const ch = fm.basicChapters[chIdx];
+      if (!ch || !ch.photos) return;
+      const ni = pIdx + dir;
+      if (ni < 0 || ni >= ch.photos.length) return;
+      const tmp = ch.photos[pIdx];
+      ch.photos[pIdx] = ch.photos[ni];
+      ch.photos[ni] = tmp;
+      if (chIdx === 0) fm.photos = ch.photos;
+      fmRenderThumbs();
+      fmDraw(fm.elapsed);
+    }
+
+    function fmRenderBasicChapterDetail() {
+      const box = document.getElementById('basic-chapter-detail');
+      if (!box) return;
+      if (fm.grade !== 'basic') {
+        box.classList.add('hidden');
+        return;
+      }
+      const chIdx = fm.basicSelCh;
+      const ch = fm.basicChapters[chIdx];
+      if (!ch) return;
+      box.classList.remove('hidden');
+      const photos = ch.photos || [];
+      const esc = (s) => String(s || '').replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
+      box.innerHTML = `
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <div class="text-xs font-bold text-[#8C6A3A]">${ch.code} · ${ch.title} 등록 내역 (${photos.length}장)</div>
+            <div class="text-[11px] text-neutral-500">이 영역이나 위 챕터 카드에 사진/폴더를 드래그 앤 드롭하면 바로 추가됩니다.</div>
+          </div>
+          <label class="px-3 py-1.5 rounded-lg bg-neutral-950 text-white text-[11px] font-bold hover:bg-[#8C6A3A] transition cursor-pointer shrink-0">
+            + 사진 추가
+            <input type="file" accept="image/*" multiple onchange="fmAppendChapterPhotos(${chIdx}, event)" class="hidden" />
+          </label>
+        </div>
+        <div class="space-y-2 max-h-64 overflow-y-auto pr-1">
+          ${photos.map((p, pi) => `
+            <div class="flex items-center gap-3 bg-white border border-neutral-200 rounded-xl p-2">
+              <span class="text-[11px] font-bold text-[#8C6A3A] w-6 text-center shrink-0">#${pi + 1}</span>
+              <img src="${p.src}" alt="" class="w-14 h-9 rounded-md object-cover bg-neutral-100 shrink-0" />
+              <div class="min-w-0 flex-1">
+                <div class="text-xs font-bold text-neutral-900 truncate">${esc(p.name || '샘플 이미지')}</div>
+                <div class="text-[10px] text-neutral-500 flex items-center gap-1.5">
+                  <span class="tabular-nums">${p.width || '?'}×${p.height || '?'}px</span>
+                  ${p.lowRes ? '<span class="px-1.5 py-0.5 bg-[#FAF6EE] text-[#8C6A3A] border border-[#8C6A3A]/40 rounded-full font-bold">저화질</span>' : (p.upscaled ? '<span class="px-1.5 py-0.5 bg-emerald-50 text-emerald-700 border border-emerald-200 rounded-full font-bold">복원됨</span>' : '')}
+                </div>
+              </div>
+              <div class="flex items-center gap-1 shrink-0">
+                <button type="button" onclick="fmMoveChapterPhoto(${chIdx}, ${pi}, -1)" ${pi === 0 ? 'disabled' : ''} title="앞으로" class="px-1.5 py-1 text-[11px] border border-neutral-300 rounded-md bg-white hover:border-neutral-950 disabled:opacity-30 cursor-pointer">◀</button>
+                <button type="button" onclick="fmMoveChapterPhoto(${chIdx}, ${pi}, 1)" ${pi === photos.length - 1 ? 'disabled' : ''} title="뒤로" class="px-1.5 py-1 text-[11px] border border-neutral-300 rounded-md bg-white hover:border-neutral-950 disabled:opacity-30 cursor-pointer">▶</button>
+                <label class="px-2 py-1 text-[11px] font-bold border border-neutral-300 rounded-md bg-[#F7F5F2] hover:bg-neutral-950 hover:text-white cursor-pointer transition">
+                  변경
+                  <input type="file" accept="image/*" onchange="fmReplaceChapterPhoto(${chIdx}, ${pi}, event)" class="hidden" />
+                </label>
+                <button type="button" onclick="fmRemoveChapterPhoto(${chIdx}, ${pi})" ${photos.length <= 1 ? 'disabled' : ''} title="삭제" class="px-2 py-1 text-[11px] font-bold border border-neutral-300 rounded-md bg-white text-neutral-600 hover:text-red-600 hover:border-red-300 disabled:opacity-30 cursor-pointer">삭제</button>
+              </div>
+            </div>
+          `).join('')}
+        </div>
+      `;
+    }
+
     async function fmUploadChapter(chIdx, e) {
-      const files = Array.from(e.target.files || []).slice(0, 15);
+      const files = Array.from(e.target.files || []).filter(fmIsImageFile).slice(0, 20);
       if (!files.length || !fm.basicChapters[chIdx]) return;
       const loadedList = [];
       for (const f of files) {
         const url = URL.createObjectURL(f);
         const img = await fmLoadImg(url);
-        if (img) loadedList.push({ img, src: url, focusY: 40, ...fmInspectQuality(img), upscaled: false });
+        if (img) loadedList.push({ img, src: url, name: f.name || '업로드 이미지', isSample: false, focusY: 40, ...fmInspectQuality(img), upscaled: false });
       }
       if (!loadedList.length) return;
       fm.basicChapters[chIdx].photos = loadedList;
@@ -1180,6 +1378,8 @@
         document.getElementById('basic-hall-hint').classList.add('hidden');
         document.getElementById('basic-engine-bar').classList.add('hidden');
         document.getElementById('basic-auto-box').classList.add('hidden');
+        const chDet = document.getElementById('basic-chapter-detail');
+        if (chDet) chDet.classList.add('hidden');
         document.getElementById('sig-theme-bar').classList.remove('hidden');
         document.getElementById('lut-lock-note').classList.add('hidden');
         fmSetHall(fm.hall);
@@ -1250,7 +1450,7 @@
           const hasLow = (ch.photos || []).some(p => p.lowRes);
           const hasUp = (ch.photos || []).some(p => p.upscaled);
           return `
-          <div class="border-2 p-2 rounded-2xl bg-white transition ${i === fm.basicSelCh ? 'border-neutral-950 shadow-sm' : 'border-neutral-200 hover:border-neutral-400'}">
+          <div ondragenter="fmCardDragOver(event, this)" ondragover="fmCardDragOver(event, this)" ondragleave="fmCardDragLeave(event, this)" ondrop="fmCardDrop(event, this, 'basic', ${i})" class="border-2 p-2 rounded-2xl bg-white transition ${i === fm.basicSelCh ? 'border-neutral-950 shadow-sm' : 'border-neutral-200 hover:border-neutral-400'}">
             <div class="flex items-center justify-between gap-1 mb-1">
               <span class="text-[10px] font-bold text-[#8C6A3A] truncate">${ch.code} · ${fmFmtTime(ch.start)}</span>
               <span class="text-[10px] font-bold text-neutral-600 shrink-0">${(ch.photos || []).length}장</span>
@@ -1282,12 +1482,16 @@
         } else {
           alertBox.classList.add('hidden');
         }
+        fmRenderBasicChapterDetail();
         return;
       }
 
+      const chDetHide = document.getElementById('basic-chapter-detail');
+      if (chDetHide) chDetHide.classList.add('hidden');
+
       box.className = 'grid grid-cols-2 sm:grid-cols-4 gap-2.5';
       box.innerHTML = fm.scenes.map((sc, i) => `
-        <div class="border-2 p-2 rounded-2xl bg-white transition ${i === fm.sel ? 'border-neutral-950 shadow-sm' : 'border-neutral-200 hover:border-neutral-400'}">
+        <div ondragenter="fmCardDragOver(event, this)" ondragover="fmCardDragOver(event, this)" ondragleave="fmCardDragLeave(event, this)" ondrop="fmCardDrop(event, this, 'signature', ${i})" class="border-2 p-2 rounded-2xl bg-white transition ${i === fm.sel ? 'border-neutral-950 shadow-sm' : 'border-neutral-200 hover:border-neutral-400'}">
           <div class="flex items-center justify-between gap-1 mb-1">
             <span class="text-[10px] font-bold text-[#8C6A3A] truncate">${sc.code} · ${fmFmtTime(sc.start)}</span>
             <span class="text-[10px] font-bold text-neutral-700 truncate">${sc.title}</span>
@@ -1748,6 +1952,8 @@
       const loadedImg = await fmLoadImg(url);
       fm.scenes[idx].img = loadedImg;
       fm.scenes[idx].src = url;
+      fm.scenes[idx].name = file.name || '업로드 이미지';
+      fm.scenes[idx].isSample = false;
       fm.scenes[idx].focusY = 40;
       fm.scenes[idx].upscaled = false;
       delete fm.scenes[idx].originalSrc;
@@ -1769,6 +1975,8 @@
         const loadedImg = await fmLoadImg(url);
         fm.scenes[targetIdx].img = loadedImg;
         fm.scenes[targetIdx].src = url;
+        fm.scenes[targetIdx].name = files[i].name || '업로드 이미지';
+        fm.scenes[targetIdx].isSample = false;
         fm.scenes[targetIdx].focusY = 40;
         fm.scenes[targetIdx].upscaled = false;
         delete fm.scenes[targetIdx].originalSrc;
