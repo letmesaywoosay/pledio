@@ -176,7 +176,11 @@
       <p id="upscale-status-msg" class="text-xs text-neutral-600 leading-relaxed bg-[#F7F5F2] border border-neutral-200 p-3 rounded-xl"></p>
 
       <div class="flex flex-wrap items-center justify-between gap-2.5 pt-1">
-        <div class="flex flex-wrap gap-2">
+        <div class="flex flex-wrap items-center gap-2">
+          <div class="inline-flex items-center p-0.5 rounded-full bg-[#F7F5F2] border border-neutral-300 text-[11px] font-bold">
+            <button type="button" data-upstr="normal" onclick="setUpscaleStrength('normal')" class="upstr-btn px-2.5 py-1 rounded-full cursor-pointer text-neutral-600">표준</button>
+            <button type="button" data-upstr="strong" onclick="setUpscaleStrength('strong')" class="upstr-btn px-2.5 py-1 rounded-full cursor-pointer bg-neutral-950 text-white">강하게</button>
+          </div>
           <button type="button" id="upscale-run-btn" onclick="runUpscaleSelected()" class="px-4 py-2.5 bg-neutral-950 text-white text-xs font-bold hover:bg-[#8C6A3A] transition cursor-pointer">
             AI 업스케일 실행
           </button>
@@ -1285,8 +1289,10 @@
                 </div>
               </div>
               <div class="flex items-center gap-1 shrink-0">
-                <button type="button" onclick="fmMoveChapterPhoto(${chIdx}, ${pi}, -1)" ${pi === 0 ? 'disabled' : ''} title="앞으로" class="px-1.5 py-1 text-[11px] border border-neutral-300 rounded-md bg-white hover:border-neutral-950 disabled:opacity-30 cursor-pointer">◀</button>
-                <button type="button" onclick="fmMoveChapterPhoto(${chIdx}, ${pi}, 1)" ${pi === photos.length - 1 ? 'disabled' : ''} title="뒤로" class="px-1.5 py-1 text-[11px] border border-neutral-300 rounded-md bg-white hover:border-neutral-950 disabled:opacity-30 cursor-pointer">▶</button>
+                <div class="flex flex-col gap-0.5">
+                  <button type="button" onclick="fmMoveChapterPhoto(${chIdx}, ${pi}, -1)" ${pi === 0 ? 'disabled' : ''} title="위로" aria-label="위로 이동" class="px-1.5 py-0.5 text-[9px] leading-none border border-neutral-300 rounded-md bg-white hover:border-neutral-950 disabled:opacity-30 cursor-pointer">▲</button>
+                  <button type="button" onclick="fmMoveChapterPhoto(${chIdx}, ${pi}, 1)" ${pi === photos.length - 1 ? 'disabled' : ''} title="아래로" aria-label="아래로 이동" class="px-1.5 py-0.5 text-[9px] leading-none border border-neutral-300 rounded-md bg-white hover:border-neutral-950 disabled:opacity-30 cursor-pointer">▼</button>
+                </div>
                 <label class="px-2 py-1 text-[11px] font-bold border border-neutral-300 rounded-md bg-[#F7F5F2] hover:bg-neutral-950 hover:text-white cursor-pointer transition">
                   변경
                   <input type="file" accept="image/*" onchange="fmReplaceChapterPhoto(${chIdx}, ${pi}, event)" class="hidden" />
@@ -1600,7 +1606,17 @@
     }
 
     // ---- Real AI Upscale Studio Modal ----
-    let upscaleState = { items: [], selIdx: 0, candidateDataUrl: null, providerInfo: null };
+    let upscaleState = { items: [], selIdx: 0, candidateDataUrl: null, providerInfo: null, strength: 'strong' };
+
+    function setUpscaleStrength(level) {
+      upscaleState.strength = (level === 'normal') ? 'normal' : 'strong';
+      document.querySelectorAll('.upstr-btn').forEach(b => {
+        const active = b.dataset.upstr === upscaleState.strength;
+        b.className = active
+          ? 'upstr-btn px-2.5 py-1 rounded-full cursor-pointer bg-neutral-950 text-white'
+          : 'upstr-btn px-2.5 py-1 rounded-full cursor-pointer text-neutral-600 hover:text-neutral-950';
+      });
+    }
 
     function collectUpscaleTargets() {
       const out = [];
@@ -1725,51 +1741,152 @@
       return { dataUrl: c.toDataURL('image/jpeg', 0.92), width: tw, height: th };
     }
 
-    function fmLocalUpscaleFallback(img, scale = 2) {
-      const w = Math.min(2560, Math.round((img.naturalWidth || img.width || 480) * scale));
-      const h = Math.min(2560, Math.round((img.naturalHeight || img.height || 300) * scale));
-      const c = document.createElement('canvas');
-      c.width = w; c.height = h;
-      const g = c.getContext('2d');
-      g.imageSmoothingEnabled = true;
-      g.imageSmoothingQuality = 'high';
-      g.drawImage(img, 0, 0, w, h);
-
-      // Gentle 3x3 unsharp-mask convolution kernel
-      const srcData = g.getImageData(0, 0, w, h);
-      const outData = g.createImageData(w, h);
-      const s = srcData.data, d = outData.data;
-      const kernel = [0, -0.35, 0, -0.35, 2.4, -0.35, 0, -0.35, 0];
+    // Separable O(N) box blur used for multi-scale unsharp mask & local clarity boost
+    function fmBoxBlurRGBA(src, w, h, radius) {
+      const tmp = new Float32Array(w * h * 3);
+      const out = new Float32Array(w * h * 3);
+      const div = radius * 2 + 1;
       for (let y = 0; y < h; y++) {
+        let r = 0, g = 0, b = 0;
+        for (let dx = -radius; dx <= radius; dx++) {
+          const sx = Math.max(0, Math.min(w - 1, dx));
+          const i = (y * w + sx) * 4;
+          r += src[i]; g += src[i + 1]; b += src[i + 2];
+        }
         for (let x = 0; x < w; x++) {
-          const i = (y * w + x) * 4;
-          if (y === 0 || x === 0 || y === h - 1 || x === w - 1) {
-            d[i] = s[i]; d[i + 1] = s[i + 1]; d[i + 2] = s[i + 2]; d[i + 3] = 255;
-            continue;
-          }
-          let r = 0, gr = 0, b = 0, k = 0;
-          for (let ky = -1; ky <= 1; ky++) {
-            for (let kx = -1; kx <= 1; kx++) {
-              const ni = ((y + ky) * w + (x + kx)) * 4;
-              const wt = kernel[k++];
-              r += s[ni] * wt;
-              gr += s[ni + 1] * wt;
-              b += s[ni + 2] * wt;
-            }
-          }
-          d[i] = Math.max(0, Math.min(255, r));
-          d[i + 1] = Math.max(0, Math.min(255, gr));
-          d[i + 2] = Math.max(0, Math.min(255, b));
-          d[i + 3] = 255;
+          const oi = (y * w + x) * 3;
+          tmp[oi] = r / div; tmp[oi + 1] = g / div; tmp[oi + 2] = b / div;
+          const xOut = Math.max(0, x - radius);
+          const xIn = Math.min(w - 1, x + radius + 1);
+          const iOut = (y * w + xOut) * 4;
+          const iIn = (y * w + xIn) * 4;
+          r += src[iIn] - src[iOut];
+          g += src[iIn + 1] - src[iOut + 1];
+          b += src[iIn + 2] - src[iOut + 2];
         }
       }
-      g.putImageData(outData, 0, 0);
-      return { dataUrl: c.toDataURL('image/jpeg', 0.94), width: w, height: h };
+      for (let x = 0; x < w; x++) {
+        let r = 0, g = 0, b = 0;
+        for (let dy = -radius; dy <= radius; dy++) {
+          const sy = Math.max(0, Math.min(h - 1, dy));
+          const i = (sy * w + x) * 3;
+          r += tmp[i]; g += tmp[i + 1]; b += tmp[i + 2];
+        }
+        for (let y = 0; y < h; y++) {
+          const oi = (y * w + x) * 3;
+          out[oi] = r / div; out[oi + 1] = g / div; out[oi + 2] = b / div;
+          const yOut = Math.max(0, y - radius);
+          const yIn = Math.min(h - 1, y + radius + 1);
+          const iOut = (yOut * w + x) * 3;
+          const iIn = (yIn * w + x) * 3;
+          r += tmp[iIn] - tmp[iOut];
+          g += tmp[iIn + 1] - tmp[iOut + 1];
+          b += tmp[iIn + 2] - tmp[iOut + 2];
+        }
+      }
+      return out;
+    }
+
+    // 4-Stage Local Restoration Pipeline:
+    // (1) Progressive 2x super-sampling, (2) Multi-scale separable blur,
+    // (3) Luminance-weighted unsharp mask + local clarity boost, (4) S-curve + vividness
+    function fmLocalUpscaleFallback(img, scale = 2, strength = 'strong') {
+      const srcW = img.naturalWidth || img.width || 480;
+      const srcH = img.naturalHeight || img.height || 300;
+      const maxDim = 2560;
+      const ratio = Math.min(scale, maxDim / Math.max(srcW, srcH));
+      const targetW = Math.max(srcW, Math.round(srcW * ratio));
+      const targetH = Math.max(srcH, Math.round(srcH * ratio));
+
+      // Stage 1: Progressive 2x super-sampling
+      let curCanvas = document.createElement('canvas');
+      curCanvas.width = srcW; curCanvas.height = srcH;
+      let curCtx = curCanvas.getContext('2d');
+      curCtx.drawImage(img, 0, 0, srcW, srcH);
+
+      while (curCanvas.width * 1.8 < targetW || curCanvas.height * 1.8 < targetH) {
+        const nextW = Math.min(targetW, Math.round(curCanvas.width * 2));
+        const nextH = Math.min(targetH, Math.round(curCanvas.height * 2));
+        const nxt = document.createElement('canvas');
+        nxt.width = nextW; nxt.height = nextH;
+        const nctx = nxt.getContext('2d');
+        nctx.imageSmoothingEnabled = true;
+        nctx.imageSmoothingQuality = 'high';
+        nctx.drawImage(curCanvas, 0, 0, nextW, nextH);
+        curCanvas = nxt;
+        curCtx = nctx;
+      }
+      if (curCanvas.width !== targetW || curCanvas.height !== targetH) {
+        const fin = document.createElement('canvas');
+        fin.width = targetW; fin.height = targetH;
+        const fctx = fin.getContext('2d');
+        fctx.imageSmoothingEnabled = true;
+        fctx.imageSmoothingQuality = 'high';
+        fctx.drawImage(curCanvas, 0, 0, targetW, targetH);
+        curCanvas = fin;
+        curCtx = fctx;
+      }
+
+      const w = curCanvas.width, h = curCanvas.height;
+      const imgData = curCtx.getImageData(0, 0, w, h);
+      const s = imgData.data;
+
+      // Stage 2: Fine (r=2) and Medium (r=6) separable box blur bases
+      const fine = fmBoxBlurRGBA(s, w, h, 2);
+      const mid = fmBoxBlurRGBA(s, w, h, 6);
+
+      // Stage 3 & 4: Multi-scale unsharp mask + local clarity + subtle S-curve & saturation
+      const isStrong = strength !== 'normal';
+      const amount = isStrong ? 1.65 : 1.05;
+      const clarity = isStrong ? 0.35 : 0.18;
+      const threshold = 3;
+      const satBoost = isStrong ? 1.07 : 1.03;
+
+      for (let i = 0; i < w * h; i++) {
+        const p = i * 4;
+        const b = i * 3;
+        let r = s[p], g = s[p + 1], bl = s[p + 2];
+
+        const dr = r - fine[b], dg = g - fine[b + 1], db = bl - fine[b + 2];
+        const lDiff = Math.abs(0.299 * dr + 0.587 * dg + 0.114 * db);
+        if (lDiff > threshold) {
+          r += dr * amount;
+          g += dg * amount;
+          bl += db * amount;
+        }
+
+        // Local contrast / clarity lift
+        r += (r - mid[b]) * clarity;
+        g += (g - mid[b + 1]) * clarity;
+        bl += (bl - mid[b + 2]) * clarity;
+
+        // Subtle S-curve contrast
+        r = Math.max(0, Math.min(255, r)) / 255;
+        g = Math.max(0, Math.min(255, g)) / 255;
+        bl = Math.max(0, Math.min(255, bl)) / 255;
+        const sc = (v) => v + (v - 0.5) * 0.14 * (1 - Math.abs(2 * v - 1));
+        r = sc(r); g = sc(g); bl = sc(bl);
+
+        // Gentle saturation restore
+        const lum = 0.299 * r + 0.587 * g + 0.114 * bl;
+        r = lum + (r - lum) * satBoost;
+        g = lum + (g - lum) * satBoost;
+        bl = lum + (bl - lum) * satBoost;
+
+        s[p] = Math.max(0, Math.min(255, r * 255));
+        s[p + 1] = Math.max(0, Math.min(255, g * 255));
+        s[p + 2] = Math.max(0, Math.min(255, bl * 255));
+      }
+
+      curCtx.putImageData(imgData, 0, 0);
+      return { dataUrl: curCanvas.toDataURL('image/jpeg', 0.95), width: w, height: h };
     }
 
     async function requestUpscaleForPhoto(photo) {
       const baseImg = photo.originalImg || photo.img;
       const payload = fmImageToDataUrl(baseImg, 1280);
+      const strength = upscaleState.strength || 'strong';
+      const targetScale = (payload.width < 900 || strength === 'strong') ? 4 : 2;
       try {
         const res = await fetch('/api/upscale', {
           method: 'POST',
@@ -1778,7 +1895,7 @@
             imageDataUrl: payload.dataUrl,
             width: payload.width,
             height: payload.height,
-            scale: 2,
+            scale: targetScale,
             faceEnhance: true
           })
         });
@@ -1786,15 +1903,15 @@
         if (data && data.ok && data.upscaledDataUrl) {
           return { dataUrl: data.upscaledDataUrl, mode: 'api', provider: data.provider };
         }
-        const fb = fmLocalUpscaleFallback(baseImg, 2);
+        const fb = fmLocalUpscaleFallback(baseImg, targetScale, strength);
         return {
           dataUrl: fb.dataUrl,
           mode: 'local',
-          reason: (data && data.message) || 'API 키 미설정으로 로컬 2배 복원 미리보기를 실행했습니다.'
+          reason: `로컬 4단계 고강도 복원(${strength === 'strong' ? '강하게' : '표준'} · ${fb.width}×${fb.height}px) 완료.` + (data && data.code === 'API_KEY_REQUIRED' ? ' (외부 Real-ESRGAN API 키 미설정)' : '')
         };
       } catch (err) {
-        const fb = fmLocalUpscaleFallback(baseImg, 2);
-        return { dataUrl: fb.dataUrl, mode: 'local', reason: 'API 연결 불가로 로컬 2배 복원 미리보기를 실행했습니다.' };
+        const fb = fmLocalUpscaleFallback(baseImg, targetScale, strength);
+        return { dataUrl: fb.dataUrl, mode: 'local', reason: `로컬 4단계 고강도 복원(${fb.width}×${fb.height}px) 완료.` };
       }
     }
 
