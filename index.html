@@ -202,11 +202,10 @@
           <div><span class="block text-neutral-500">오디오</span><strong class="text-neutral-900 mt-1 block">-14 LUFS 최적화</strong></div>
           <div><span class="block text-neutral-500">전달</span><strong class="text-neutral-900 mt-1 block">전용 링크 · POD 배송</strong></div>
         </div>
-        <div class="flex items-center justify-between gap-4">
-          <a href="./pledio_filmmaker.html" class="text-sm font-bold text-neutral-700 underline underline-offset-4 hover:text-neutral-950">직접 만들어보기</a>
-          <button type="button" id="m-cta" class="px-6 py-3 bg-neutral-950 text-white text-xs font-bold tracking-wider uppercase hover:bg-[#8C6A3A] transition cursor-pointer">
+        <div class="pt-1">
+          <a id="m-cta" href="./pledio_filmmaker.html" class="block w-full py-3.5 bg-neutral-950 text-white text-center text-xs font-bold tracking-wider uppercase hover:bg-[#8C6A3A] transition cursor-pointer">
             이 그레이드로 만들어보기 →
-          </button>
+          </a>
         </div>
       </div>
     </div>
@@ -443,7 +442,7 @@
     <section id="collection" class="space-y-8">
       <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 border-b border-neutral-300 pb-5">
         <div>
-          <div class="text-xs font-bold tracking-[0.24em] uppercase text-[#8C6A3A]">LOOKBOOK · 24 THEMES</div>
+          <div class="text-xs font-bold tracking-[0.24em] uppercase text-[#8C6A3A]">LOOKBOOK · THEMES</div>
           <h2 class="font-serif-lux text-2xl sm:text-4xl font-bold text-neutral-950 mt-1">테마 컬렉션</h2>
         </div>
         <div class="flex items-center gap-6 text-xs sm:text-sm font-bold tracking-wider uppercase overflow-x-auto no-scrollbar whitespace-nowrap">
@@ -684,11 +683,15 @@
       document.getElementById('m-mode').textContent = item.mode;
       document.getElementById('m-title').textContent = item.name;
       document.getElementById('m-desc').textContent = item.sub;
-      document.getElementById('m-cta').onclick = () => {
-        closeModal();
-        pickGrade(gradeKey);
-        document.getElementById('builder').scrollIntoView({ behavior: 'smooth' });
-      };
+      const sigThemes = ['cinema', 'royal', 'runway', 'boarding', 'honor', 'ballpark'];
+      const targetUrl = gradeKey === 'premium'
+        ? './pledio_premium.html'
+        : gradeKey === 'signature'
+          ? `./pledio_filmmaker.html?grade=signature&theme=${sigThemes[idx] || 'cinema'}`
+          : './pledio_filmmaker.html?grade=basic';
+      const cta = document.getElementById('m-cta');
+      cta.href = targetUrl;
+      cta.onclick = null;
       const modal = document.getElementById('theme-modal');
       modal.classList.remove('hidden'); modal.classList.add('flex');
     }
