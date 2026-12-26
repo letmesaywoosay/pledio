@@ -1172,7 +1172,7 @@
       b1: '여백과 산세리프 타이포, 실사 아이보리 오브제로 완성하는 정갈한 식전영상',
       b2: '따뜻한 채플홀 햇살·아치 프레임·오픈 리넨 앨범으로 완성하는 웜 베이지 식전영상',
       b3: '어두운 호텔홀에서 인물이 또렷하게 빛나는 하이패션 흑백 모노 느와르 오프닝',
-      b4: '순백 아트지와 볼드 매거진 타이포, 페이지 리빌 스프레드로 완성하는 하이패션 화보 식전영상'
+      b4: '3~5초 빠른 컷 전환과 22종 하이패션 매거진 스프레드로 완성하는 화보 식전영상'
     };
 
     function fmSetBasicTpl(tplId, silent) {
@@ -4841,7 +4841,7 @@
       fmFlushActiveVideos();
     }
 
-    // ===== BASIC b4: EDITORIAL MAGAZINE · MONO (High-Fashion Art Book & Spreads) =====
+    // ===== BASIC b4: EDITORIAL MAGAZINE · MONO (22 Fast-Cut 3~5s High-Fashion Spreads) =====
     function fmDrawBasicMagazine(t, cw, ch) {
       const style = BASIC_TPL_STYLES.b4;
       const chapters = fm.basicChapters;
@@ -4852,18 +4852,27 @@
       const photos = (chObj.photos && chObj.photos.length) ? chObj.photos : (fm.scenes[0] ? [fm.scenes[0]] : []);
       const chDur = Math.max(1000, chObj.end - chObj.start);
       const chRel = Math.max(0, t - chObj.start);
-      const slotDur = chDur / Math.max(1, photos.length);
-      const pi = Math.min(photos.length - 1, Math.floor(chRel / slotDur));
-      const pLocal = (chRel - pi * slotDur) / slotDur;
-      const curPhoto = photos[pi];
-      const nextPhoto = photos[(pi + 1) % photos.length] || curPhoto;
-      const next2Photo = photos[(pi + 2) % photos.length] || nextPhoto;
-      const trP = Math.min(1, (chRel - pi * slotDur) / 860);
+
+      // Brisk 3~5s editorial pacing engine
+      const targetCutMs = 4000;
+      const beatCount = Math.max(photos.length, Math.round(chDur / targetCutMs));
+      const slotDur = Math.max(3000, Math.min(5000, chDur / Math.max(1, beatCount)));
+      const beatIdx = Math.floor(chRel / slotDur);
+      const pLocal = (chRel - beatIdx * slotDur) / slotDur;
+
+      const curPhoto = photos[beatIdx % photos.length];
+      const nextPhoto = photos[(beatIdx + 1) % photos.length] || curPhoto;
+      const next2Photo = photos[(beatIdx + 2) % photos.length] || nextPhoto;
+      const next3Photo = photos[(beatIdx + 3) % photos.length] || next2Photo;
+
+      const trP = Math.min(1, (chRel - beatIdx * slotDur) / 440);
       const trEase = fmEaseOut(trP);
       const contentAlpha = trP < 1 ? trEase : 1;
-      const baseScale = (pi % 2 === 0 ? 1.02 + pLocal * 0.05 : 1.07 - pLocal * 0.05);
+      const baseScale = (beatIdx % 2 === 0 ? 1.02 + pLocal * 0.05 : 1.07 - pLocal * 0.05);
       const chEn = chObj.enSub || 'THE WEDDING ISSUE';
-      const isFullBleed = (ci === 3 && (pi % 3) === 1);
+      const sceneLayout = (ci === 3) ? (beatIdx % 5) : ((ci === 1 || ci === 2) ? (beatIdx % 6) : (beatIdx % 3));
+      const isDarkScene = (ci === 1 && sceneLayout === 5) || (ci === 2 && sceneLayout === 5) || (ci === 3 && sceneLayout === 4);
+      const isFullBleed = (ci === 3 && (sceneLayout === 1 || sceneLayout === 3));
 
       const drawMagBg = (key) => {
         const img = basicAssets[key];
@@ -4879,17 +4888,27 @@
         }
       };
 
-      const drawMagPlate = (ph, x, y, w, h, alpha = contentAlpha, sc = baseScale, revealDir = 'none', mono = false) => {
+      const drawDarkMagBg = () => {
+        fmCtx.fillStyle = '#0D0D0F';
+        fmCtx.fillRect(0, 0, cw, ch);
+        fmCtx.save();
+        fmCtx.strokeStyle = 'rgba(255,255,255,0.14)';
+        fmCtx.lineWidth = 1;
+        fmCtx.strokeRect(24.5, 24.5, cw - 49, ch - 49);
+        fmCtx.restore();
+      };
+
+      const drawMagPlate = (ph, x, y, w, h, alpha = contentAlpha, sc = baseScale, revealDir = 'none', mono = false, darkBorder = false) => {
         if (!ph || !ph.img) return;
         if (ph.img.tagName === 'VIDEO') fmFrameVideos.add(ph.img);
         fmCtx.save();
         fmCtx.globalAlpha = Math.max(0, Math.min(1, alpha));
         fmCtx.beginPath();
         if (revealDir === 'up' && trEase < 1) {
-          const chH = h * (0.16 + 0.84 * trEase);
+          const chH = h * (0.14 + 0.86 * trEase);
           fmCtx.rect(x, y + (h - chH), w, chH);
         } else if (revealDir === 'right' && trEase < 1) {
-          fmCtx.rect(x, y, w * (0.16 + 0.84 * trEase), h);
+          fmCtx.rect(x, y, w * (0.14 + 0.86 * trEase), h);
         } else {
           fmCtx.rect(x, y, w, h);
         }
@@ -4902,79 +4921,112 @@
         if (ir > cr) { dh = h * sc; dw = dh * ir; } else { dw = w * sc; dh = dw / ir; }
         const fy = (ph.focusY == null ? 38 : ph.focusY) / 100;
         const bf = fmFilter();
-        fmCtx.filter = mono ? 'grayscale(1) contrast(1.12)' : (bf === 'none' ? 'contrast(1.04) saturate(0.95)' : bf);
+        fmCtx.filter = mono ? 'grayscale(1) contrast(1.14)' : (bf === 'none' ? 'contrast(1.04) saturate(0.95)' : bf);
         fmCtx.drawImage(ph.img, x + (w - dw) / 2, y + (h - dh) * fy, dw, dh);
         fmCtx.restore();
 
-        // Crisp 1px architectural gallery border
         fmCtx.save();
         fmCtx.globalAlpha = Math.max(0, Math.min(1, alpha));
-        fmCtx.strokeStyle = 'rgba(14,14,15,0.22)';
+        fmCtx.strokeStyle = darkBorder ? 'rgba(255,255,255,0.26)' : 'rgba(14,14,15,0.22)';
         fmCtx.lineWidth = 1;
         fmCtx.strokeRect(x + 0.5, y + 0.5, w - 1, h - 1);
         fmCtx.restore();
       };
 
-      const drawMasthead = (rightTxt) => {
+      const drawMasthead = (rightTxt, onDark = false) => {
         fmCtx.save();
-        fmCtx.fillStyle = '#0E0E0F';
+        fmCtx.fillStyle = onDark ? '#F5F5F7' : '#0E0E0F';
         fmCtx.font = `700 10.5px ${BASIC_SANS}`;
         fmDrawSpacedText(fmCtx, 'ISSUE NO. 01', 48, 44, 2.6, 'left');
         fmDrawSpacedText(fmCtx, 'pledio  EDITION', cw / 2, 44, 3.2, 'center');
         fmDrawSpacedText(fmCtx, rightTxt || fm.date, cw - 48, 44, 2.0, 'right');
-        fmCtx.fillStyle = 'rgba(14,14,15,0.22)';
+        fmCtx.fillStyle = onDark ? 'rgba(255,255,255,0.22)' : 'rgba(14,14,15,0.22)';
         fmCtx.fillRect(48, 58, cw - 96, 1);
         fmCtx.restore();
       };
 
       if (ci === 0) {
-        // CH 01: Haute Magazine Cover (THE WEDDING ISSUE)
-        drawMagBg('magPaper');
-        drawMasthead(fm.date);
-        const enter = fmEaseOut(Math.min(1, chRel / 1100));
-
-        fmCtx.save();
-        fmCtx.globalAlpha = enter;
-        fmCtx.fillStyle = '#0E0E0F';
-        fmCtx.font = `400 18px Georgia, serif`;
-        fmCtx.textAlign = 'left';
-        fmCtx.fillText('THE WEDDING ISSUE', 56, 154);
-
-        fmCtx.font = `700 66px ${BASIC_SANS}`;
-        fmCtx.fillText(fm.groom, 54, 246);
-        fmCtx.fillStyle = '#71717A';
-        fmCtx.font = `italic 400 38px Georgia, serif`;
-        fmCtx.fillText('&', 56, 298);
-        fmCtx.fillStyle = '#0E0E0F';
-        fmCtx.font = `700 66px ${BASIC_SANS}`;
-        fmCtx.fillText(fm.bride, 54, 372);
-
-        fmCtx.fillStyle = '#0E0E0F';
-        fmCtx.fillRect(56, 404, 72 * enter, 2);
-
-        fmCtx.fillStyle = '#52525B';
-        fmCtx.font = `600 11px ${BASIC_SANS}`;
-        fmDrawSpacedText(fmCtx, chEn, 56, 442, 2.4, 'left');
-
-        fmCtx.fillStyle = '#0E0E0F';
-        fmCtx.font = `500 16px ${BASIC_SANS}`;
-        fmCtx.textAlign = 'left';
-        fmCtx.fillText(chObj.caption || fm.date, 56, 594);
-        fmCtx.fillStyle = '#6E6E73';
-        fmCtx.font = `400 15px ${BASIC_SANS}`;
-        fmCtx.fillText(fm.venue, 56, 622);
-        fmCtx.restore();
-
-        drawMagPlate(curPhoto, 544, 86, 688, 568, enter, baseScale, 'up', false);
+        // CH 01 (3 alternating cover cuts)
+        if (sceneLayout === 0) {
+          // 1. Classic Vogue Masthead Cover
+          drawMagBg('magPaper');
+          drawMasthead(fm.date);
+          const enter = fmEaseOut(Math.min(1, chRel / 900));
+          fmCtx.save();
+          fmCtx.globalAlpha = enter;
+          fmCtx.fillStyle = '#0E0E0F';
+          fmCtx.font = `400 18px Georgia, serif`;
+          fmCtx.textAlign = 'left';
+          fmCtx.fillText('THE WEDDING ISSUE', 56, 154);
+          fmCtx.font = `700 66px ${BASIC_SANS}`;
+          fmCtx.fillText(fm.groom, 54, 246);
+          fmCtx.fillStyle = '#71717A';
+          fmCtx.font = `italic 400 38px Georgia, serif`;
+          fmCtx.fillText('&', 56, 298);
+          fmCtx.fillStyle = '#0E0E0F';
+          fmCtx.font = `700 66px ${BASIC_SANS}`;
+          fmCtx.fillText(fm.bride, 54, 372);
+          fmCtx.fillStyle = '#0E0E0F';
+          fmCtx.fillRect(56, 404, 72 * enter, 2);
+          fmCtx.fillStyle = '#52525B';
+          fmCtx.font = `600 11px ${BASIC_SANS}`;
+          fmDrawSpacedText(fmCtx, chEn, 56, 442, 2.4, 'left');
+          fmCtx.fillStyle = '#0E0E0F';
+          fmCtx.font = `500 16px ${BASIC_SANS}`;
+          fmCtx.textAlign = 'left';
+          fmCtx.fillText(chObj.caption || fm.date, 56, 594);
+          fmCtx.fillStyle = '#6E6E73';
+          fmCtx.font = `400 15px ${BASIC_SANS}`;
+          fmCtx.fillText(fm.venue, 56, 622);
+          fmCtx.restore();
+          drawMagPlate(curPhoto, 544, 86, 688, 568, enter, baseScale, 'up', false);
+        } else if (sceneLayout === 1) {
+          // 2. Full-Width Editorial Masthead Banner
+          drawMagBg('magPaper');
+          drawMasthead('COVER STORY');
+          fmCtx.save();
+          fmCtx.globalAlpha = contentAlpha;
+          fmCtx.fillStyle = '#0E0E0F';
+          fmCtx.font = `700 44px ${BASIC_SANS}`;
+          fmCtx.textAlign = 'center';
+          fmCtx.fillText(`${fm.groom}  &  ${fm.bride}`, cw / 2, 122);
+          fmCtx.restore();
+          drawMagPlate(curPhoto, 88, 154, cw - 176, 434, contentAlpha, baseScale, 'right', false);
+          fmCtx.save();
+          fmCtx.globalAlpha = contentAlpha;
+          fmDrawBilingualSub(fmCtx, `${fm.venue}  ·  ${fm.date}`, chObj.caption || chEn, cw / 2, 622, 860, 'center', style, false);
+          fmCtx.restore();
+        } else {
+          // 3. 50/50 Vertical Split Teaser (B&W left + Color right + centered white title card)
+          drawMagPlate(curPhoto, 0, 0, cw / 2, ch, contentAlpha, baseScale, 'up', true);
+          drawMagPlate(nextPhoto, cw / 2, 0, cw / 2, ch, contentAlpha, baseScale, 'up', false);
+          fmCtx.save();
+          fmCtx.globalAlpha = contentAlpha;
+          fmCtx.fillStyle = '#FFFFFF';
+          fmCtx.fillRect(cw / 2 - 210, ch / 2 - 68, 420, 136);
+          fmCtx.strokeStyle = '#0E0E0F';
+          fmCtx.lineWidth = 1.5;
+          fmCtx.strokeRect(cw / 2 - 209.5, ch / 2 - 67.5, 419, 135);
+          fmCtx.fillStyle = '#52525B';
+          fmCtx.font = `600 10.5px ${BASIC_SANS}`;
+          fmDrawSpacedText(fmCtx, 'THE WEDDING ISSUE', cw / 2, ch / 2 - 24, 3.0, 'center');
+          fmCtx.fillStyle = '#0E0E0F';
+          fmCtx.font = `700 32px ${BASIC_SANS}`;
+          fmCtx.textAlign = 'center';
+          fmCtx.fillText(`${fm.groom}  &  ${fm.bride}`, cw / 2, ch / 2 + 22);
+          fmCtx.fillStyle = '#6E6E73';
+          fmCtx.font = `500 13px ${BASIC_SANS}`;
+          fmCtx.fillText(fm.date, cw / 2, ch / 2 + 48);
+          fmCtx.restore();
+        }
 
       } else if (ci === 1) {
-        const layout = pi % 3;
-        if (layout === 0) {
-          // 2-Column Editorial Feature Spread
+        // CH 02 (6 alternating editorial layouts)
+        if (sceneLayout === 0) {
+          // 1. 2-Column Editorial Feature Spread
           drawMagBg('magPaper');
           drawMasthead('FEATURE');
           drawMagPlate(curPhoto, 48, 86, 696, 568, contentAlpha, baseScale, 'right', false);
-
           fmCtx.save();
           fmCtx.globalAlpha = contentAlpha;
           const rx = 790;
@@ -4985,7 +5037,6 @@
           fmCtx.font = `700 32px ${BASIC_SANS}`;
           fmCtx.textAlign = 'left';
           fmCtx.fillText('두 사람의 이야기', rx, 244);
-
           const ty = 286;
           fmCtx.fillStyle = 'rgba(14,14,15,0.22)';
           fmCtx.fillRect(rx, ty, 442, 1);
@@ -4996,7 +5047,6 @@
           fmCtx.font = `500 15px ${BASIC_SANS}`;
           fmCtx.textAlign = 'right';
           fmCtx.fillText(`${fm.groom}  ·  ${fm.bride}`, rx + 442, ty + 28);
-
           fmCtx.fillStyle = 'rgba(14,14,15,0.16)';
           fmCtx.fillRect(rx, ty + 46, 442, 1);
           fmCtx.fillStyle = '#71717A';
@@ -5008,16 +5058,14 @@
           fmCtx.fillText(fm.venue, rx + 442, ty + 74);
           fmCtx.fillStyle = 'rgba(14,14,15,0.22)';
           fmCtx.fillRect(rx, ty + 92, 442, 1);
-
           fmDrawBilingualSub(fmCtx, chEn, chObj.caption || '소중한 두 가정이 만나 하나의 이야기가 시작됩니다', rx, 434, 442, 'left', style, false);
           fmCtx.restore();
 
-        } else if (layout === 1) {
-          // Open Art-Magazine Double-Spread (magazine-spread-bg.jpg)
+        } else if (sceneLayout === 1) {
+          // 2. Open Art-Magazine Double-Spread
           drawMagBg('magSpread');
-          // Left & right printed editorial plates aligned inside open white book pages
           drawMagPlate(curPhoto, 266, 128, 336, 404, contentAlpha, baseScale, 'up', false);
-          drawMagPlate(photos.length >= 2 ? nextPhoto : curPhoto, 678, 128, 336, 404, contentAlpha, baseScale, 'up', true);
+          drawMagPlate(nextPhoto, 678, 128, 336, 404, contentAlpha, baseScale, 'up', true);
           fmCtx.save();
           fmCtx.globalAlpha = contentAlpha;
           fmCtx.fillStyle = '#52525B';
@@ -5027,8 +5075,8 @@
           fmDrawBilingualSub(fmCtx, chEn, chObj.caption || '소중한 두 가정이 만나 하나의 이야기가 시작됩니다', cw / 2, 636, 860, 'center', style, false);
           fmCtx.restore();
 
-        } else {
-          // Asymmetric Plate + Editorial Serif Pull-Quote
+        } else if (sceneLayout === 2) {
+          // 3. Asymmetric Plate + Editorial Pull-Quote
           drawMagBg('magPaper');
           drawMasthead('MONOGRAPH');
           drawMagPlate(curPhoto, 464, 86, 768, 456, contentAlpha, baseScale, 'right', false);
@@ -5039,22 +5087,74 @@
           fmCtx.textAlign = 'left';
           fmCtx.fillText('"Two families,', 54, 240);
           fmCtx.fillText('one quiet story."', 54, 274);
-          fmCtx.fillStyle = '#0E0E0F';
           fmCtx.fillRect(54, 304, 48, 1.5);
           fmDrawBilingualSub(fmCtx, chEn, chObj.caption || '소중한 두 가정이 만나 하나의 이야기가 시작됩니다', 54, 586, 860, 'left', style, false);
+          fmCtx.restore();
+
+        } else if (sceneLayout === 3) {
+          // 4. 2x2 Editorial Quad Grid
+          drawMagBg('magPaper');
+          drawMasthead('CONTACT SHEET');
+          const qw = 576, qh = 228, gap = 24, sx = 52, sy = 84;
+          drawMagPlate(curPhoto, sx, sy, qw, qh, contentAlpha, baseScale, 'up', false);
+          drawMagPlate(nextPhoto, sx + qw + gap, sy, qw, qh, contentAlpha, baseScale, 'right', true);
+          drawMagPlate(next2Photo, sx, sy + qh + gap, qw, qh, contentAlpha, baseScale, 'right', true);
+          drawMagPlate(next3Photo, sx + qw + gap, sy + qh + gap, qw, qh, contentAlpha, baseScale, 'up', false);
+          fmCtx.save();
+          fmCtx.globalAlpha = contentAlpha;
+          fmDrawBilingualSub(fmCtx, chEn, chObj.caption || '소중한 두 가정이 만나 하나의 이야기가 시작됩니다', cw / 2, 608, 860, 'center', style, false);
+          fmCtx.restore();
+
+        } else if (sceneLayout === 4) {
+          // 5. Centered Tall Spotlight Column with Generous Margins
+          drawMagBg('magPaper');
+          drawMasthead('PORTRAIT');
+          drawMagPlate(curPhoto, 390, 86, 500, 486, contentAlpha, baseScale, 'up', false);
+          fmCtx.save();
+          fmCtx.globalAlpha = contentAlpha;
+          fmCtx.translate(186, 330);
+          fmCtx.rotate(-Math.PI / 2);
+          fmCtx.fillStyle = '#52525B';
+          fmCtx.font = `600 10.5px ${BASIC_SANS}`;
+          fmDrawSpacedText(fmCtx, 'THE BEGINNING  ·  FAMILY', 0, 0, 3.0, 'center');
+          fmCtx.restore();
+          fmCtx.save();
+          fmCtx.globalAlpha = contentAlpha;
+          fmCtx.fillStyle = '#0E0E0F';
+          fmCtx.font = `600 15px ${BASIC_SANS}`;
+          fmCtx.textAlign = 'left';
+          fmCtx.fillText(`${fm.groom} & ${fm.bride}`, 940, 290);
+          fmCtx.fillStyle = '#6E6E73';
+          fmCtx.font = `400 13.5px ${BASIC_SANS}`;
+          fmCtx.fillText(fm.date, 940, 320);
+          fmDrawBilingualSub(fmCtx, chEn, chObj.caption || '소중한 두 가정이 만나 하나의 이야기가 시작됩니다', cw / 2, 606, 860, 'center', style, false);
+          fmCtx.restore();
+
+        } else {
+          // 6. Inverted Matte-Black Couture Page
+          drawDarkMagBg();
+          drawMasthead('COUTURE EDITION', true);
+          drawMagPlate(curPhoto, 520, 88, 708, 558, contentAlpha, baseScale, 'right', true, true);
+          fmCtx.save();
+          fmCtx.globalAlpha = contentAlpha;
+          fmCtx.fillStyle = '#FFFFFF';
+          fmCtx.fillRect(62, 232, 52, 1.5);
+          fmCtx.font = `700 32px ${BASIC_SANS}`;
+          fmCtx.textAlign = 'left';
+          fmCtx.fillText('두 사람의 이야기', 62, 282);
+          fmDrawBilingualSub(fmCtx, chEn, chObj.caption || '소중한 두 가정이 만나 하나의 이야기가 시작됩니다', 62, 344, 410, 'left', style, true);
           fmCtx.restore();
         }
 
       } else if (ci === 2) {
-        const layout = pi % 3;
-        if (layout === 0) {
-          // Animated Magazine Page-Turn Wipe Reveal
+        // CH 03 (6 alternating seasonal layouts)
+        if (sceneLayout === 0) {
+          // 1. Animated Magazine Page-Turn Wipe Reveal
           drawMagBg('magPaper');
           drawMasthead('OUR SEASONS');
           const wipeX = 112 + 1120 * trEase;
           drawMagPlate(curPhoto, 112, 92, 1120, 468, 1, baseScale, 'right', false);
           if (trEase < 0.98) {
-            // Subtle crisp paper page-turn edge shadow
             const pg = fmCtx.createLinearGradient(wipeX - 36, 0, wipeX + 12, 0);
             pg.addColorStop(0, 'rgba(14,14,15,0)');
             pg.addColorStop(0.85, 'rgba(14,14,15,0.16)');
@@ -5062,7 +5162,6 @@
             fmCtx.fillStyle = pg;
             fmCtx.fillRect(wipeX - 36, 92, 48, 468);
           }
-          // Left vertical rotated folio
           fmCtx.save();
           fmCtx.translate(76, 330);
           fmCtx.rotate(-Math.PI / 2);
@@ -5075,8 +5174,8 @@
           fmDrawBilingualSub(fmCtx, chEn, chObj.caption || '함께 웃고 걸어온 모든 날들이 영화였습니다', cw / 2, 594, 860, 'center', style, false);
           fmCtx.restore();
 
-        } else if (layout === 1) {
-          // Swiss 3-Plate Lookbook Grid
+        } else if (sceneLayout === 1) {
+          // 2. Swiss 3-Plate Lookbook Grid
           drawMagBg('magPaper');
           drawMasthead('LOOKBOOK');
           drawMagPlate(curPhoto, 48, 86, 676, 476, contentAlpha, baseScale, 'up', false);
@@ -5087,11 +5186,11 @@
           fmDrawBilingualSub(fmCtx, chEn, chObj.caption || '함께 웃고 걸어온 모든 날들이 영화였습니다', cw / 2, 594, 860, 'center', style, false);
           fmCtx.restore();
 
-        } else {
-          // Open Art-Magazine Double-Spread
+        } else if (sceneLayout === 2) {
+          // 3. Open Art-Magazine Double-Spread
           drawMagBg('magSpread');
           drawMagPlate(curPhoto, 266, 128, 336, 404, contentAlpha, baseScale, 'up', false);
-          drawMagPlate(photos.length >= 2 ? nextPhoto : curPhoto, 678, 128, 336, 404, contentAlpha, baseScale, 'up', false);
+          drawMagPlate(nextPhoto, 678, 128, 336, 404, contentAlpha, baseScale, 'up', false);
           fmCtx.save();
           fmCtx.globalAlpha = contentAlpha;
           fmCtx.fillStyle = '#52525B';
@@ -5100,12 +5199,55 @@
           fmDrawSpacedText(fmCtx, '09', 1014, 560, 2, 'right');
           fmDrawBilingualSub(fmCtx, chEn, chObj.caption || '함께 웃고 걸어온 모든 날들이 영화였습니다', cw / 2, 636, 860, 'center', style, false);
           fmCtx.restore();
+
+        } else if (sceneLayout === 3) {
+          // 4. 3-Column Runway Triptych (Center color, flanking B&W)
+          drawMagBg('magPaper');
+          drawMasthead('ANTHOLOGY');
+          const cw3 = 368, ch3 = 468, gap = 28, sx = 60, sy = 90;
+          drawMagPlate(curPhoto, sx, sy, cw3, ch3, contentAlpha, baseScale, 'up', true);
+          drawMagPlate(nextPhoto, sx + cw3 + gap, sy, cw3, ch3, contentAlpha, baseScale, 'up', false);
+          drawMagPlate(next2Photo, sx + (cw3 + gap) * 2, sy, cw3, ch3, contentAlpha, baseScale, 'up', true);
+          fmCtx.save();
+          fmCtx.globalAlpha = contentAlpha;
+          fmDrawBilingualSub(fmCtx, chEn, chObj.caption || '함께 웃고 걸어온 모든 날들이 영화였습니다', cw / 2, 594, 860, 'center', style, false);
+          fmCtx.restore();
+
+        } else if (sceneLayout === 4) {
+          // 5. Diagonal Offset Twin Plates
+          drawMagBg('magPaper');
+          drawMasthead('SEASONAL');
+          drawMagPlate(curPhoto, 76, 88, 592, 396, contentAlpha, baseScale, 'right', false);
+          drawMagPlate(nextPhoto, 646, 224, 558, 344, contentAlpha, baseScale, 'up', true);
+          fmCtx.save();
+          fmCtx.globalAlpha = contentAlpha;
+          fmCtx.fillStyle = '#0E0E0F';
+          fmCtx.fillRect(720, 118, 48, 1.5);
+          fmCtx.font = `600 22px ${BASIC_SANS}`;
+          fmCtx.textAlign = 'left';
+          fmCtx.fillText('함께한 계절', 720, 156);
+          fmCtx.fillStyle = '#6E6E73';
+          fmCtx.font = `500 11px ${BASIC_SANS}`;
+          fmDrawSpacedText(fmCtx, 'OUR SEASONS', 720, 182, 2.4, 'left');
+          fmDrawBilingualSub(fmCtx, chEn, chObj.caption || '함께 웃고 걸어온 모든 날들이 영화였습니다', 76, 566, 520, 'left', style, false);
+          fmCtx.restore();
+
+        } else {
+          // 6. Inverted Matte-Black Seasonal Spread
+          drawDarkMagBg();
+          drawMasthead('NOIR ARCHIVE', true);
+          drawMagPlate(curPhoto, 68, 92, 556, 468, contentAlpha, baseScale, 'up', true, true);
+          drawMagPlate(nextPhoto, 656, 92, 556, 468, contentAlpha, baseScale, 'right', false, true);
+          fmCtx.save();
+          fmCtx.globalAlpha = contentAlpha;
+          fmDrawBilingualSub(fmCtx, chEn, chObj.caption || '함께 웃고 걸어온 모든 날들이 영화였습니다', cw / 2, 598, 860, 'center', style, true);
+          fmCtx.restore();
         }
 
       } else if (ci === 3) {
-        const layout = pi % 3;
-        if (layout === 0) {
-          // 62/38 Full-Height Editorial Bleed Spread
+        // CH 04 (5 alternating climax spreads)
+        if (sceneLayout === 0) {
+          // 1. 62/38 Full-Height Editorial Bleed Spread
           drawMagBg('magPaper');
           drawMagPlate(curPhoto, 0, 0, 790, ch, contentAlpha, baseScale, 'right', false);
           fmCtx.save();
@@ -5124,8 +5266,8 @@
           fmDrawBilingualSub(fmCtx, chEn, chObj.caption || '가장 찬란하게 빛나는 오늘의 두 사람', 838, 422, 392, 'left', style, false);
           fmCtx.restore();
 
-        } else if (layout === 1) {
-          // Full-Bleed Centerfold Climax
+        } else if (sceneLayout === 1) {
+          // 2. Full-Bleed Centerfold Climax
           if (curPhoto && curPhoto.img) {
             if (curPhoto.img.tagName === 'VIDEO') fmFrameVideos.add(curPhoto.img);
             fmCover(curPhoto.img, curPhoto.focusY, baseScale + 0.02, contentAlpha, 0);
@@ -5140,8 +5282,8 @@
           fmDrawBilingualSub(fmCtx, chEn, chObj.caption || '가장 찬란하게 빛나는 오늘의 두 사람', cw / 2, ch - 96, 860, 'center', style, true);
           fmCtx.restore();
 
-        } else {
-          // 2.2:1 Widescreen Gallery Plate
+        } else if (sceneLayout === 2) {
+          // 3. 2.2:1 Widescreen Portfolio Plate
           drawMagBg('magPaper');
           drawMasthead('PORTFOLIO');
           const pw = 1080, ph = Math.round(pw / 2.2);
@@ -5150,65 +5292,101 @@
           fmCtx.globalAlpha = contentAlpha;
           fmDrawBilingualSub(fmCtx, chEn, chObj.caption || '가장 찬란하게 빛나는 오늘의 두 사람', cw / 2, 102 + ph + 44, 860, 'center', style, false);
           fmCtx.restore();
+
+        } else if (sceneLayout === 3) {
+          // 4. 50/50 B&W vs. Color Mirror Split
+          drawMagPlate(curPhoto, 0, 0, cw / 2 - 2, ch, contentAlpha, baseScale, 'up', true);
+          drawMagPlate(nextPhoto, cw / 2 + 2, 0, cw / 2 - 2, ch, contentAlpha, baseScale, 'up', false);
+          fmCtx.fillStyle = '#FFFFFF';
+          fmCtx.fillRect(cw / 2 - 2, 0, 4, ch);
+          const g = fmCtx.createLinearGradient(0, ch - 190, 0, ch);
+          g.addColorStop(0, 'rgba(14,14,15,0)');
+          g.addColorStop(1, 'rgba(14,14,15,0.68)');
+          fmCtx.fillStyle = g;
+          fmCtx.fillRect(0, ch - 190, cw, 190);
+          fmCtx.save();
+          fmCtx.globalAlpha = contentAlpha;
+          fmDrawBilingualSub(fmCtx, chEn, chObj.caption || '가장 찬란하게 빛나는 오늘의 두 사람', cw / 2, ch - 92, 860, 'center', style, true);
+          fmCtx.restore();
+
+        } else {
+          // 5. Inverted Matte-Black Hero Centerfold
+          drawDarkMagBg();
+          drawMasthead('CENTERFOLD', true);
+          drawMagPlate(curPhoto, 196, 88, 888, 476, contentAlpha, baseScale, 'up', false, true);
+          fmCtx.save();
+          fmCtx.globalAlpha = contentAlpha;
+          fmDrawBilingualSub(fmCtx, chEn, chObj.caption || '가장 찬란하게 빛나는 오늘의 두 사람', cw / 2, 598, 860, 'center', style, true);
+          fmCtx.restore();
         }
 
       } else {
-        // CH 05: Magazine Back-Cover Colophon
-        drawMagBg('magPaper');
-        const enter = fmEaseOut(Math.min(1, chRel / 1100));
-        const riseY = (1 - enter) * 22;
-        const cardW = 740, cardH = 560;
-        const cxC = (cw - cardW) / 2, cyC = (ch - cardH) / 2 + riseY;
+        // CH 05: Finale Portrait Beat + Back-Cover Colophon
+        if (chRel < chDur * 0.35) {
+          drawMagBg('magPaper');
+          drawMasthead('FINALE');
+          drawMagPlate(curPhoto, 260, 92, 760, 464, contentAlpha, baseScale, 'up', true);
+          fmCtx.save();
+          fmCtx.globalAlpha = contentAlpha;
+          fmDrawBilingualSub(fmCtx, `${fm.groom}  &  ${fm.bride}`, chObj.caption || '잠시 후 예식이 시작됩니다 · 휴대폰은 진동으로 전환해 주세요', cw / 2, 594, 860, 'center', style, false);
+          fmCtx.restore();
+        } else {
+          drawMagBg('magPaper');
+          const enter = fmEaseOut(Math.min(1, (chRel - chDur * 0.35) / 900));
+          const riseY = (1 - enter) * 20;
+          const cardW = 740, cardH = 560;
+          const cxC = (cw - cardW) / 2, cyC = (ch - cardH) / 2 + riseY;
 
-        fmCtx.save();
-        fmCtx.globalAlpha = enter;
-        fmCtx.fillStyle = '#FFFFFF';
-        fmCtx.fillRect(cxC, cyC, cardW, cardH);
-        fmCtx.strokeStyle = 'rgba(14,14,15,0.22)';
-        fmCtx.lineWidth = 1;
-        fmCtx.strokeRect(cxC + 0.5, cyC + 0.5, cardW - 1, cardH - 1);
-        fmCtx.strokeRect(cxC + 10.5, cyC + 10.5, cardW - 21, cardH - 21);
-        fmCtx.restore();
+          fmCtx.save();
+          fmCtx.globalAlpha = enter;
+          fmCtx.fillStyle = '#FFFFFF';
+          fmCtx.fillRect(cxC, cyC, cardW, cardH);
+          fmCtx.strokeStyle = 'rgba(14,14,15,0.22)';
+          fmCtx.lineWidth = 1;
+          fmCtx.strokeRect(cxC + 0.5, cyC + 0.5, cardW - 1, cardH - 1);
+          fmCtx.strokeRect(cxC + 10.5, cyC + 10.5, cardW - 21, cardH - 21);
+          fmCtx.restore();
 
-        drawMagPlate(curPhoto, (cw - 350) / 2, cyC + 42, 350, 198, enter, 1.03, 'up', false);
+          drawMagPlate(nextPhoto, (cw - 350) / 2, cyC + 42, 350, 198, enter, 1.03, 'up', false);
 
-        fmCtx.save();
-        fmCtx.globalAlpha = enter;
-        fmCtx.fillStyle = '#52525B';
-        fmCtx.font = `600 11.5px ${BASIC_SANS}`;
-        fmDrawSpacedText(fmCtx, 'THANK YOU FOR COMING', cw / 2, cyC + 292, 4.2, 'center');
-        fmCtx.fillStyle = '#0E0E0F';
-        fmCtx.fillRect((cw - 64 * enter) / 2, cyC + 314, 64 * enter, 1.5);
-        fmCtx.font = `700 44px ${BASIC_SANS}`;
-        fmCtx.textAlign = 'center';
-        fmCtx.fillText(`${fm.groom}  &  ${fm.bride}`, cw / 2, cyC + 372);
-        fmCtx.fillStyle = '#52525B';
-        fmCtx.font = `500 16.5px ${BASIC_SANS}`;
-        fmCtx.fillText(`${fm.venue}   |   ${fm.date}`, cw / 2, cyC + 414);
-        fmCtx.fillStyle = '#0E0E0F';
-        fmCtx.font = `400 15.5px ${BASIC_SANS}`;
-        fmCtx.fillText(chObj.caption || '잠시 후 예식이 시작됩니다 · 휴대폰은 진동으로 전환해 주세요', cw / 2, cyC + 458);
-        fmCtx.fillStyle = '#71717A';
-        fmCtx.font = `600 10.5px ${BASIC_SANS}`;
-        fmDrawSpacedText(fmCtx, 'PUBLISHED BY  pledio', cw / 2, cyC + 518, 3.2, 'center');
-        fmCtx.restore();
+          fmCtx.save();
+          fmCtx.globalAlpha = enter;
+          fmCtx.fillStyle = '#52525B';
+          fmCtx.font = `600 11.5px ${BASIC_SANS}`;
+          fmDrawSpacedText(fmCtx, 'THANK YOU FOR COMING', cw / 2, cyC + 292, 4.2, 'center');
+          fmCtx.fillStyle = '#0E0E0F';
+          fmCtx.fillRect((cw - 64 * enter) / 2, cyC + 314, 64 * enter, 1.5);
+          fmCtx.font = `700 44px ${BASIC_SANS}`;
+          fmCtx.textAlign = 'center';
+          fmCtx.fillText(`${fm.groom}  &  ${fm.bride}`, cw / 2, cyC + 372);
+          fmCtx.fillStyle = '#52525B';
+          fmCtx.font = `500 16.5px ${BASIC_SANS}`;
+          fmCtx.fillText(`${fm.venue}   |   ${fm.date}`, cw / 2, cyC + 414);
+          fmCtx.fillStyle = '#0E0E0F';
+          fmCtx.font = `400 15.5px ${BASIC_SANS}`;
+          fmCtx.fillText(chObj.caption || '잠시 후 예식이 시작됩니다 · 휴대폰은 진동으로 전환해 주세요', cw / 2, cyC + 458);
+          fmCtx.fillStyle = '#71717A';
+          fmCtx.font = `600 10.5px ${BASIC_SANS}`;
+          fmDrawSpacedText(fmCtx, 'PUBLISHED BY  pledio', cw / 2, cyC + 518, 3.2, 'center');
+          fmCtx.restore();
+        }
       }
 
       if (fm.transition === 'flash' && trP < 1 && ci > 0) {
         fmCtx.fillStyle = `rgba(255,255,255,${Math.sin(trP * Math.PI) * 0.55})`;
         fmCtx.fillRect(0, 0, cw, ch);
       }
-      if (ci < 4) {
+      if (ci < 4 || chRel < chDur * 0.35) {
         fmCtx.save();
-        fmCtx.fillStyle = isFullBleed ? 'rgba(255,255,255,0.75)' : '#52525B';
+        fmCtx.fillStyle = (isFullBleed || isDarkScene) ? 'rgba(255,255,255,0.75)' : '#52525B';
         fmCtx.font = `600 11px ${BASIC_SANS}`;
         fmDrawSpacedText(fmCtx, 'pledio', cw - 42, ch - 26, 2.2, 'right');
         fmCtx.restore();
       }
       const prog = Math.max(0, Math.min(1, t / Math.max(1, fm.duration)));
-      fmCtx.fillStyle = 'rgba(14,14,15,0.14)';
+      fmCtx.fillStyle = (isFullBleed || isDarkScene) ? 'rgba(255,255,255,0.18)' : 'rgba(14,14,15,0.14)';
       fmCtx.fillRect(0, ch - 3, cw, 3);
-      fmCtx.fillStyle = '#0E0E0F';
+      fmCtx.fillStyle = (isFullBleed || isDarkScene) ? '#FFFFFF' : '#0E0E0F';
       fmCtx.fillRect(0, ch - 3, cw * prog, 3);
 
       document.getElementById('fm-scrubber').value = Math.floor(t);
