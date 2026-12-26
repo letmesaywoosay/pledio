@@ -1285,8 +1285,10 @@
                 </div>
               </div>
               <div class="flex items-center gap-1 shrink-0">
-                <button type="button" onclick="fmMoveChapterPhoto(${chIdx}, ${pi}, -1)" ${pi === 0 ? 'disabled' : ''} title="앞으로" class="px-1.5 py-1 text-[11px] border border-neutral-300 rounded-md bg-white hover:border-neutral-950 disabled:opacity-30 cursor-pointer">◀</button>
-                <button type="button" onclick="fmMoveChapterPhoto(${chIdx}, ${pi}, 1)" ${pi === photos.length - 1 ? 'disabled' : ''} title="뒤로" class="px-1.5 py-1 text-[11px] border border-neutral-300 rounded-md bg-white hover:border-neutral-950 disabled:opacity-30 cursor-pointer">▶</button>
+                <div class="flex flex-col gap-0.5">
+                  <button type="button" onclick="fmMoveChapterPhoto(${chIdx}, ${pi}, -1)" ${pi === 0 ? 'disabled' : ''} title="위로" aria-label="위로 이동" class="px-1.5 py-0.5 text-[9px] leading-none border border-neutral-300 rounded-md bg-white hover:border-neutral-950 disabled:opacity-30 cursor-pointer">▲</button>
+                  <button type="button" onclick="fmMoveChapterPhoto(${chIdx}, ${pi}, 1)" ${pi === photos.length - 1 ? 'disabled' : ''} title="아래로" aria-label="아래로 이동" class="px-1.5 py-0.5 text-[9px] leading-none border border-neutral-300 rounded-md bg-white hover:border-neutral-950 disabled:opacity-30 cursor-pointer">▼</button>
+                </div>
                 <label class="px-2 py-1 text-[11px] font-bold border border-neutral-300 rounded-md bg-[#F7F5F2] hover:bg-neutral-950 hover:text-white cursor-pointer transition">
                   변경
                   <input type="file" accept="image/*" onchange="fmReplaceChapterPhoto(${chIdx}, ${pi}, event)" class="hidden" />
