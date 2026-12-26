@@ -131,8 +131,13 @@ a[class*="border-b"] {
 }
 
 /* Exclude plain text-only close/inline buttons that have no padding or border */
-button:not([class*="px-"]):not([class*="p-"]):not([class*="py-"]):not(.border) {
+button:not([class*="px-"]):not([class*="p-"]):not([class*="py-"]):not(.border):not([class*="rounded-"]):not(.g-tab) {
   border-radius: 8px !important;
+}
+
+.g-seg,
+.g-seg .g-tab {
+  border-radius: 9999px !important;
 }
 
 /* Nested option cards / timeline jump buttons inside grids */
