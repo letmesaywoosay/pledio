@@ -415,6 +415,9 @@
             </label></div>
           </div>
 
+          <!-- BASIC Ideal Photo Count Reference Guide -->
+          <div id="basic-photo-guide" class="hidden bg-[#FAF8F5] border border-neutral-200 rounded-2xl p-4 space-y-2.5 text-xs"></div>
+
           <!-- BASIC Auto-Placement Engine Dropzone -->
           <div id="basic-auto-box"
             ondragenter="fmDragOverAutoBox(event)"
@@ -916,6 +919,60 @@
       }
     }
 
+    const BASIC_PHOTO_GUIDES = {
+      3: { min: 30, max: 36, ideal: 32, pace: '약 5.0초', chapters: ['CH 01 오프닝 1장', 'CH 02 두 사람의 이야기 10장', 'CH 03 함께한 계절 10장', 'CH 04 웨딩 화보 10장', 'CH 05 엔딩·안내 1장'] },
+      4: { min: 40, max: 48, ideal: 44, pace: '약 5.0초', chapters: ['CH 01 오프닝 1~2장', 'CH 02 두 사람의 이야기 14장', 'CH 03 함께한 계절 14장', 'CH 04 웨딩 화보 13장', 'CH 05 엔딩·안내 1~2장'] },
+      5: { min: 50, max: 60, ideal: 54, pace: '약 5.0초', chapters: ['CH 01 오프닝 2장', 'CH 02 두 사람의 이야기 17장', 'CH 03 함께한 계절 17장', 'CH 04 웨딩 화보 16장', 'CH 05 엔딩·안내 2장'] }
+    };
+
+    function fmRenderBasicPhotoGuide() {
+      const el = document.getElementById('basic-photo-guide');
+      if (!el || fm.grade !== 'basic') return;
+      const curMin = [3, 4, 5].includes(fm.basicRuntimeMin) ? fm.basicRuntimeMin : 3;
+      const g = BASIC_PHOTO_GUIDES[curMin];
+      const userCount = fm.basicChapters.reduce((sum, ch) => sum + (ch.photos || []).filter(p => !p.isSample).length, 0);
+
+      let statusText = `사진 등록 전 · ${g.min}~${g.max}장 권장`;
+      let statusCls = 'bg-white text-neutral-600 border-neutral-300';
+      if (userCount > 0) {
+        const avgSec = ((curMin * 60) / userCount).toFixed(1);
+        if (userCount < g.min) {
+          statusText = `현재 ${userCount}장 · 조금 여유 있게 재생 (장당 약 ${avgSec}초)`;
+          statusCls = 'bg-[#FAF6EE] text-[#8C6A3A] border-[#8C6A3A]/40';
+        } else if (userCount > g.max) {
+          statusText = `현재 ${userCount}장 · 다소 빠르게 전환 (장당 약 ${avgSec}초)`;
+          statusCls = 'bg-amber-50 text-amber-800 border-amber-300';
+        } else {
+          statusText = `현재 ${userCount}장 · 적정 매수 (장당 약 ${avgSec}초)`;
+          statusCls = 'bg-emerald-50 text-emerald-800 border-emerald-200';
+        }
+      }
+
+      const cards = [3, 4, 5].map(m => {
+        const info = BASIC_PHOTO_GUIDES[m];
+        const active = m === curMin;
+        return `
+          <button type="button" onclick="fmSetBasicRuntime(${m})"
+            class="text-left rounded-xl border px-3 py-2 transition cursor-pointer ${active ? 'bg-neutral-950 text-white border-neutral-950' : 'bg-white text-neutral-700 border-neutral-200 hover:border-neutral-950'}">
+            <div class="flex items-center justify-between gap-1">
+              <span class="font-bold text-[11.5px]">${m}분 (0${m}:00)</span>
+              <span class="text-[10px] font-semibold ${active ? 'text-[#E6C78E]' : 'text-[#8C6A3A]'}">베스트 ${info.ideal}장</span>
+            </div>
+            <div class="text-[11px] mt-0.5 ${active ? 'text-neutral-200' : 'text-neutral-500'}">권장 ${info.min}~${info.max}장</div>
+          </button>`;
+      }).join('');
+
+      el.innerHTML = `
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div class="text-[11.5px] font-bold text-neutral-900">사진 등록 참고 가이드 · 현재 선택 ${curMin}분 (${fmFmtTime(curMin * 60000)})</div>
+          <span class="inline-flex items-center px-2.5 py-0.5 rounded-full border text-[10.5px] font-bold ${statusCls}">${statusText}</span>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">${cards}</div>
+        <div class="text-[11px] text-neutral-600 leading-relaxed">
+          <strong class="text-neutral-800">권장 챕터 배분 (${curMin}분 기준):</strong> ${g.chapters.join(' · ')} <span class="text-neutral-400">(장당 ${g.pace} 기준)</span>
+        </div>`;
+    }
+
     function fmRecalcBasicTimeline() {
       const total = fm.basicRuntimeMin * 60000;
       let cursor = 0;
@@ -935,6 +992,7 @@
         if (fm.elapsed >= total) fm.elapsed = 0;
         const mt = document.getElementById('fm-media-title');
         if (mt) mt.textContent = `02 · 챕터별 이미지 & 자동 배치 (5챕터 · ${fmFmtTime(total)})`;
+        fmRenderBasicPhotoGuide();
         fmRenderJumpBar();
         fmRenderThumbs();
       }
@@ -1407,6 +1465,7 @@
         document.getElementById('hall-controls').classList.add('hidden');
         document.getElementById('basic-hall-hint').classList.remove('hidden');
         document.getElementById('basic-engine-bar').classList.remove('hidden');
+        document.getElementById('basic-photo-guide').classList.remove('hidden');
         document.getElementById('basic-auto-box').classList.remove('hidden');
         document.getElementById('sig-theme-bar').classList.add('hidden');
         document.getElementById('lut-lock-note').classList.remove('hidden');
@@ -1436,6 +1495,7 @@
         document.getElementById('hall-controls').classList.remove('hidden');
         document.getElementById('basic-hall-hint').classList.add('hidden');
         document.getElementById('basic-engine-bar').classList.add('hidden');
+        document.getElementById('basic-photo-guide').classList.add('hidden');
         document.getElementById('basic-auto-box').classList.add('hidden');
         const chDet = document.getElementById('basic-chapter-detail');
         if (chDet) chDet.classList.add('hidden');
@@ -1541,6 +1601,7 @@
         } else {
           alertBox.classList.add('hidden');
         }
+        fmRenderBasicPhotoGuide();
         fmRenderBasicChapterDetail();
         return;
       }
