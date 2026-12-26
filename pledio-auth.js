@@ -710,7 +710,7 @@
         html: `
           <div class="space-y-5 text-center">
             <h2 class="font-serif-lux text-2xl sm:text-3xl font-bold text-neutral-950 leading-snug">
-              ${esc(userName)}님,<br/>플레디오에 오신 것을 환영합니다
+              ${esc(userName)}님,<br/>pledio에 오신 것을 환영합니다
             </h2>
             <p class="text-xs sm:text-sm text-neutral-600 leading-relaxed max-w-md mx-auto">
               웨딩 식전영상·모바일 청첩장·실물 식권·커스텀 웨딩송까지<br/>결혼 준비를 한곳에서 간편하게 완성할 수 있습니다.
