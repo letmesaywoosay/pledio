@@ -795,7 +795,7 @@
     }
 
     const cinemaAssets = { bg: null, ticket: null, grainPattern: null };
-    const basicAssets = { silk: null, cotton: null, linen: null, floral: null };
+    const basicAssets = { silk: null, cotton: null, linen: null, floral: null, envelope: null, waxSeal: null, clip: null, pearl: null };
     function fmLoadImg(src) {
       return new Promise(res => {
         const i = new Image();
@@ -818,14 +818,18 @@
     }
 
     async function fmInit() {
-      const [loaded, bgImg, ticketImg, silkImg, cottonImg, linenImg, floralImg] = await Promise.all([
+      const [loaded, bgImg, ticketImg, silkImg, cottonImg, linenImg, floralImg, envImg, sealImg, clipImg, pearlImg] = await Promise.all([
         Promise.all(SAMPLE_SRCS.map(fmLoadImg)),
         fmLoadImg('./assets/cinema/cinema-projector-bg.jpg'),
         fmLoadImg('./assets/cinema/cinema-gold-ticket.jpg'),
         fmLoadImg('./assets/basic/ivory-silk-bg.jpg'),
         fmLoadImg('./assets/basic/ivory-cotton-shadow-bg.jpg'),
         fmLoadImg('./assets/basic/ivory-linen-bg.jpg'),
-        fmLoadImg('./assets/basic/ivory-floral-desk-bg.jpg')
+        fmLoadImg('./assets/basic/ivory-floral-desk-bg.jpg'),
+        fmLoadImg('./assets/basic/props/ivory-envelope.png'),
+        fmLoadImg('./assets/basic/props/wax-seal.png'),
+        fmLoadImg('./assets/basic/props/bulldog-clip.png'),
+        fmLoadImg('./assets/basic/props/pearl-pin.png')
       ]);
       cinemaAssets.bg = bgImg;
       cinemaAssets.ticket = ticketImg;
@@ -834,6 +838,10 @@
       basicAssets.cotton = cottonImg;
       basicAssets.linen = linenImg;
       basicAssets.floral = floralImg;
+      basicAssets.envelope = envImg;
+      basicAssets.waxSeal = sealImg;
+      basicAssets.clip = clipImg;
+      basicAssets.pearl = pearlImg;
       fm.scenes = DEFAULT_SCENES.map((sc, i) => {
         const img = loaded[i % loaded.length];
         return {
@@ -2696,16 +2704,18 @@
         ctx.drawImage(img, (cw - dw) / 2, (ch - dh) / 2, dw, dh);
         ctx.restore();
 
-        // Cohesive theme glaze
+        // Cohesive theme glaze (crisp studio clarity for b1 pure white/ivory!)
         ctx.save();
         if (style.dark) {
           ctx.fillStyle = 'rgba(10,10,10,0.42)';
+          ctx.fillRect(0, 0, cw, ch);
         } else if (style.bg === '#F4ECE1') {
-          ctx.fillStyle = 'rgba(232,216,194,0.22)';
+          ctx.fillStyle = 'rgba(232,216,194,0.20)';
+          ctx.fillRect(0, 0, cw, ch);
         } else {
-          ctx.fillStyle = 'rgba(255,253,249,0.14)';
+          ctx.fillStyle = 'rgba(255,253,249,0.03)';
+          ctx.fillRect(0, 0, cw, ch);
         }
-        ctx.fillRect(0, 0, cw, ch);
         ctx.restore();
       } else {
         fmDrawPaperCanvas(ctx, cw, ch, style, false);
@@ -2730,6 +2740,17 @@
     }
 
     function fmDrawWaxSeal(ctx, cx, cy, r, label = 'P') {
+      if (basicAssets.waxSeal && basicAssets.waxSeal.naturalWidth > 0) {
+        const size = r * 2.55;
+        ctx.save();
+        ctx.shadowColor = 'rgba(52,38,20,0.34)';
+        ctx.shadowBlur = 14;
+        ctx.shadowOffsetX = 2;
+        ctx.shadowOffsetY = 6;
+        ctx.drawImage(basicAssets.waxSeal, cx - size / 2, cy - size / 2, size, size);
+        ctx.restore();
+        return;
+      }
       ctx.save();
       ctx.translate(cx, cy);
 
@@ -2843,88 +2864,124 @@
         ctx.fillText(captionText, 0, cardH / 2 - 20);
       }
 
-      // Optional 3D-shaded physical prop
+      // Optional 3D-shaded / photorealistic physical prop
       if (propType === 'clip') {
-        // Brushed champagne-silver metallic bulldog binder clip
-        ctx.save();
-        ctx.translate(0, -cardH / 2 + 2);
-        // Wire handle loop above
-        ctx.strokeStyle = '#9D9385';
-        ctx.lineWidth = 2.6;
-        ctx.beginPath();
-        ctx.arc(0, -18, 12, Math.PI * 0.15, Math.PI * 0.85, true);
-        ctx.lineTo(-10, -2);
-        ctx.moveTo(10, -2);
-        ctx.stroke();
-        // Clip body
-        ctx.shadowColor = 'rgba(0,0,0,0.28)';
-        ctx.shadowBlur = 10;
-        ctx.shadowOffsetY = 5;
-        const cg = ctx.createLinearGradient(-22, -10, 22, 16);
-        cg.addColorStop(0, '#E8E2D8');
-        cg.addColorStop(0.35, '#C9BDA9');
-        cg.addColorStop(0.65, '#EFECE6');
-        cg.addColorStop(1, '#9E907C');
-        ctx.fillStyle = cg;
-        ctx.fillRect(-20, -8, 40, 22);
-        ctx.shadowColor = 'transparent';
-        // Bottom clamp lip
-        ctx.fillStyle = 'rgba(70,58,42,0.26)';
-        ctx.fillRect(-22, 11, 44, 4);
-        // Center rivet hole
-        ctx.fillStyle = '#FFFFFF';
-        ctx.beginPath();
-        ctx.arc(0, -13, 3.4, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.strokeStyle = '#9B8E7A';
-        ctx.lineWidth = 1;
-        ctx.stroke();
-        ctx.restore();
+        if (basicAssets.clip && basicAssets.clip.naturalWidth > 0) {
+          ctx.save();
+          ctx.shadowColor = 'rgba(32,24,14,0.36)';
+          ctx.shadowBlur = 12;
+          ctx.shadowOffsetX = 3;
+          ctx.shadowOffsetY = 7;
+          const cSize = 72;
+          ctx.drawImage(basicAssets.clip, -cSize / 2, -cardH / 2 - 36, cSize, cSize);
+          ctx.restore();
+        } else {
+          // Fallback brushed champagne-silver metallic bulldog binder clip
+          ctx.save();
+          ctx.translate(0, -cardH / 2 + 2);
+          ctx.strokeStyle = '#9D9385';
+          ctx.lineWidth = 2.6;
+          ctx.beginPath();
+          ctx.arc(0, -18, 12, Math.PI * 0.15, Math.PI * 0.85, true);
+          ctx.lineTo(-10, -2);
+          ctx.moveTo(10, -2);
+          ctx.stroke();
+          ctx.shadowColor = 'rgba(0,0,0,0.28)';
+          ctx.shadowBlur = 10;
+          ctx.shadowOffsetY = 5;
+          const cg = ctx.createLinearGradient(-22, -10, 22, 16);
+          cg.addColorStop(0, '#E8E2D8');
+          cg.addColorStop(0.35, '#C9BDA9');
+          cg.addColorStop(0.65, '#EFECE6');
+          cg.addColorStop(1, '#9E907C');
+          ctx.fillStyle = cg;
+          ctx.fillRect(-20, -8, 40, 22);
+          ctx.shadowColor = 'transparent';
+          ctx.fillStyle = 'rgba(70,58,42,0.26)';
+          ctx.fillRect(-22, 11, 44, 4);
+          ctx.fillStyle = '#FFFFFF';
+          ctx.beginPath();
+          ctx.arc(0, -13, 3.4, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.strokeStyle = '#9B8E7A';
+          ctx.lineWidth = 1;
+          ctx.stroke();
+          ctx.restore();
+        }
       } else if (propType === 'pearl') {
-        // Luminous 3D ivory pearl-head pushpin
-        ctx.save();
-        ctx.translate(0, -cardH / 2 + 12);
-        // Pin needle shadow
-        ctx.fillStyle = 'rgba(42,33,22,0.28)';
-        ctx.beginPath();
-        ctx.ellipse(6, 7, 10, 7, 0.25, 0, Math.PI * 2);
-        ctx.fill();
-        // Metallic shaft hint
-        ctx.strokeStyle = '#8C8173';
-        ctx.lineWidth = 2;
-        ctx.beginPath();
-        ctx.moveTo(0, 0); ctx.lineTo(2, 6);
-        ctx.stroke();
-        // Pearl sphere
-        const pg = ctx.createRadialGradient(-4, -5, 1.5, 0, 0, 11);
-        pg.addColorStop(0, '#FFFFFF');
-        pg.addColorStop(0.55, '#F5EEE3');
-        pg.addColorStop(1, '#CBBBA2');
-        ctx.fillStyle = pg;
-        ctx.beginPath();
-        ctx.arc(0, 0, 10.5, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.strokeStyle = 'rgba(155,134,104,0.35)';
-        ctx.lineWidth = 0.8;
-        ctx.stroke();
-        ctx.restore();
+        if (basicAssets.pearl && basicAssets.pearl.naturalWidth > 0) {
+          ctx.save();
+          ctx.shadowColor = 'rgba(42,33,22,0.34)';
+          ctx.shadowBlur = 9;
+          ctx.shadowOffsetX = 4;
+          ctx.shadowOffsetY = 7;
+          const pSize = 42;
+          ctx.drawImage(basicAssets.pearl, -pSize / 2, -cardH / 2 - 4, pSize, pSize);
+          ctx.restore();
+        } else {
+          // Fallback luminous 3D ivory pearl-head pushpin
+          ctx.save();
+          ctx.translate(0, -cardH / 2 + 12);
+          ctx.fillStyle = 'rgba(42,33,22,0.28)';
+          ctx.beginPath();
+          ctx.ellipse(6, 7, 10, 7, 0.25, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.strokeStyle = '#8C8173';
+          ctx.lineWidth = 2;
+          ctx.beginPath();
+          ctx.moveTo(0, 0); ctx.lineTo(2, 6);
+          ctx.stroke();
+          const pg = ctx.createRadialGradient(-4, -5, 1.5, 0, 0, 11);
+          pg.addColorStop(0, '#FFFFFF');
+          pg.addColorStop(0.55, '#F5EEE3');
+          pg.addColorStop(1, '#CBBBA2');
+          ctx.fillStyle = pg;
+          ctx.beginPath();
+          ctx.arc(0, 0, 10.5, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.strokeStyle = 'rgba(155,134,104,0.35)';
+          ctx.lineWidth = 0.8;
+          ctx.stroke();
+          ctx.restore();
+        }
       } else if (propType === 'tape') {
-        // Translucent frosted ivory/champagne washi silk strip angled at bottom-right
+        // Handmade torn-edge translucent Japanese washi silk tape strip
         ctx.save();
-        ctx.translate(cardW / 2 - 48, cardH / 2 - 22);
+        ctx.translate(cardW / 2 - 46, cardH / 2 - 20);
         ctx.rotate(-0.18);
-        const tw = tapeLabel ? 148 : 88;
-        ctx.shadowColor = 'rgba(42,33,22,0.14)';
-        ctx.shadowBlur = 8;
+        const tw = tapeLabel ? 156 : 94;
+        const th = 34;
+        ctx.beginPath();
+        ctx.moveTo(-tw / 2, -th / 2);
+        ctx.lineTo(tw / 2, -th / 2);
+        // Right torn serrated edge
+        for (let ty = -th / 2 + 5; ty <= th / 2; ty += 5.5) {
+          ctx.lineTo(tw / 2 + ((Math.round(ty) % 2 === 0) ? 2.5 : -2.5), ty);
+        }
+        ctx.lineTo(-tw / 2, th / 2);
+        // Left torn serrated edge
+        for (let ty = th / 2 - 5; ty >= -th / 2; ty -= 5.5) {
+          ctx.lineTo(-tw / 2 + ((Math.round(ty) % 2 === 0) ? -2.5 : 2.5), ty);
+        }
+        ctx.closePath();
+        ctx.shadowColor = 'rgba(42,33,22,0.16)';
+        ctx.shadowBlur = 9;
         ctx.shadowOffsetY = 3;
-        ctx.fillStyle = 'rgba(246,238,225,0.88)';
-        ctx.fillRect(-tw / 2, -16, tw, 32);
+        ctx.fillStyle = 'rgba(247,240,228,0.88)';
+        ctx.fill();
         ctx.shadowColor = 'transparent';
-        ctx.strokeStyle = 'rgba(166,138,91,0.35)';
+        ctx.strokeStyle = 'rgba(166,138,91,0.30)';
         ctx.lineWidth = 0.8;
-        ctx.strokeRect(-tw / 2 + 0.5, -15.5, tw - 1, 31);
+        ctx.stroke();
+        // Delicate paper fiber sheen lines
+        ctx.strokeStyle = 'rgba(255,255,255,0.45)';
+        ctx.lineWidth = 0.6;
+        ctx.beginPath();
+        ctx.moveTo(-tw / 2 + 8, -7); ctx.lineTo(tw / 2 - 12, -5);
+        ctx.moveTo(-tw / 2 + 12, 8); ctx.lineTo(tw / 2 - 8, 6);
+        ctx.stroke();
         if (tapeLabel) {
-          ctx.fillStyle = '#3F352A';
+          ctx.fillStyle = '#3B3126';
           ctx.font = `500 13px ${BASIC_SANS}`;
           ctx.textAlign = 'center';
           ctx.textBaseline = 'middle';
@@ -2974,111 +3031,103 @@
       ctx.fillStyle = style.rule;
       ctx.fillRect(94, 512, 230, 1);
       ctx.fillStyle = style.sub;
-      ctx.font = `500 15px ${BASIC_SANS}`;
-      ctx.fillText(chObj.caption || fm.date, 94, 542);
-      ctx.font = `400 14.5px ${BASIC_SANS}`;
-      ctx.fillText(fm.venue, 94, 568);
+      ctx.font = `500 16px ${BASIC_SANS}`;
+      ctx.fillText(chObj.caption || fm.date, 94, 544);
+      ctx.font = `400 15.5px ${BASIC_SANS}`;
+      ctx.fillText(fm.venue, 94, 572);
       ctx.restore();
 
-      // Right Tilted Luxury Ivory Linen Envelope Assembly
-      const ecx = 886;
-      const ecy = 446;
-      const envW = 470;
-      const envH = 310;
-      ctx.save();
-      ctx.translate(ecx, ecy);
-      ctx.rotate(-0.085); // graceful -5° tilt
+      // Right Tilted Photorealistic Euro-Flap Ivory Cotton Envelope (2-Layer Sandwich!)
+      const envImg = basicAssets.envelope;
+      if (envImg && envImg.naturalWidth > 0) {
+        const ew = 630;
+        const eh = Math.round(ew * (envImg.naturalHeight / envImg.naturalWidth)); // ~840 for 3:4
+        const ex = -ew / 2;
+        const ey = -eh * 0.56;
+        ctx.save();
+        ctx.translate(888, 396);
+        ctx.rotate(-0.075); // graceful -4.3° editorial tilt
 
-      // 1. Envelope Drop Shadow & Back Pocket
-      ctx.save();
-      ctx.shadowColor = style.dark ? 'rgba(0,0,0,0.6)' : 'rgba(55,44,30,0.18)';
-      ctx.shadowBlur = 38;
-      ctx.shadowOffsetY = 18;
-      ctx.fillStyle = style.dark ? '#232220' : '#ECE3D5';
-      ctx.fillRect(-envW / 2, -envH / 2, envW, envH);
-      ctx.restore();
+        // 1. Full envelope (back + open rounded Euro-flap) with studio shadow
+        ctx.save();
+        ctx.shadowColor = style.dark ? 'rgba(0,0,0,0.62)' : 'rgba(52,40,26,0.22)';
+        ctx.shadowBlur = 40;
+        ctx.shadowOffsetX = 6;
+        ctx.shadowOffsetY = 20;
+        if (style.dark) ctx.filter = 'grayscale(1) brightness(0.28) contrast(1.08)';
+        ctx.drawImage(envImg, ex, ey, ew, eh);
+        ctx.restore();
 
-      // 2. Open Top Triangular Flap (behind photo & vellum)
-      ctx.beginPath();
-      ctx.moveTo(-envW / 2, -envH / 2);
-      ctx.lineTo(0, -envH / 2 - 146);
-      ctx.lineTo(envW / 2, -envH / 2);
-      ctx.closePath();
-      const flapG = ctx.createLinearGradient(0, -envH / 2 - 146, 0, -envH / 2);
-      flapG.addColorStop(0, style.dark ? '#2C2A27' : '#F3ECE0');
-      flapG.addColorStop(1, style.dark ? '#1F1E1C' : '#E2D6C3');
-      ctx.fillStyle = flapG;
-      ctx.fill();
-      ctx.strokeStyle = style.dark ? 'rgba(255,255,255,0.12)' : 'rgba(130,110,80,0.18)';
-      ctx.lineWidth = 1;
-      ctx.stroke();
+        // 2. Translucent frosted vellum letter peeking right
+        ctx.save();
+        ctx.translate(148, -110 - slideP * 18);
+        ctx.rotate(0.24);
+        ctx.shadowColor = 'rgba(42,33,22,0.10)';
+        ctx.shadowBlur = 14;
+        ctx.shadowOffsetY = 5;
+        ctx.fillStyle = style.dark ? 'rgba(255,255,255,0.09)' : 'rgba(255,253,249,0.72)';
+        ctx.fillRect(-102, -134, 204, 268);
+        ctx.shadowColor = 'transparent';
+        ctx.strokeStyle = style.dark ? 'rgba(255,255,255,0.20)' : 'rgba(166,138,91,0.26)';
+        ctx.lineWidth = 1;
+        ctx.strokeRect(-101.5, -133.5, 203, 267);
+        ctx.fillStyle = style.dark ? 'rgba(255,255,255,0.52)' : 'rgba(68,58,44,0.66)';
+        ctx.font = `italic 400 10.5px Georgia, serif`;
+        ctx.textAlign = 'left';
+        [
+          "What we're keeping:",
+          'ordinary days, quiet laughs,',
+          'and every moment that',
+          'brought us here together.'
+        ].forEach((ln, i) => ctx.fillText(ln, -84, -84 + i * 19));
+        ctx.restore();
 
-      // 3. Translucent Frosted Vellum Insert angled on right
-      ctx.save();
-      ctx.translate(122, -138 - slideP * 18);
-      ctx.rotate(0.28);
-      ctx.fillStyle = style.dark ? 'rgba(255,255,255,0.08)' : 'rgba(255,253,249,0.66)';
-      ctx.fillRect(-105, -135, 210, 270);
-      ctx.strokeStyle = style.dark ? 'rgba(255,255,255,0.2)' : 'rgba(166,138,91,0.24)';
-      ctx.lineWidth = 1;
-      ctx.strokeRect(-104.5, -134.5, 209, 269);
-      ctx.fillStyle = style.dark ? 'rgba(255,255,255,0.48)' : 'rgba(72,62,49,0.60)';
-      ctx.font = `italic 400 10.5px Georgia, serif`;
-      ctx.textAlign = 'left';
-      const vLines = [
-        "What we're keeping:",
-        'ordinary days, quiet laughs,',
-        'and every moment that',
-        'brought us here together.'
-      ];
-      vLines.forEach((ln, i) => ctx.fillText(ln, -86, -86 + i * 19));
-      ctx.restore();
+        // 3. Couple's Polaroid sliding UP out of the pocket (caption sits cleanly ABOVE wax seal!)
+        if (curPhoto && curPhoto.img) {
+          const py = 28 - slideP * 168;
+          fmDrawPolaroid(ctx, curPhoto.img, -4, py, 272, 248, 0.045, curPhoto.focusY, 1.03 + slideP * 0.03, enter, style, 'Getting Married', 'none');
+        }
 
-      // 4. Couple's Polaroid Print smoothly sliding UP out of the envelope
-      if (curPhoto && curPhoto.img) {
-        const py = -12 - slideP * 136;
-        fmDrawPolaroid(ctx, curPhoto.img, 0, py, 264, 248, 0.055, curPhoto.focusY, 1.03 + slideP * 0.03, enter, style, 'Getting Married', 'none');
+        // 4. Front V-fold pocket clipped from exact seam coordinates of ivory-envelope.png
+        ctx.save();
+        ctx.beginPath();
+        ctx.moveTo(ex + ew * 0.135, ey + eh * 0.448);
+        ctx.lineTo(ex + ew * 0.400, ey + eh * 0.656);
+        ctx.lineTo(ex + ew * 0.600, ey + eh * 0.656);
+        ctx.lineTo(ex + ew * 0.865, ey + eh * 0.448);
+        ctx.lineTo(ex + ew * 0.865, ey + eh * 0.854);
+        ctx.lineTo(ex + ew * 0.135, ey + eh * 0.854);
+        ctx.closePath();
+        ctx.clip();
+        if (style.dark) ctx.filter = 'grayscale(1) brightness(0.28) contrast(1.08)';
+        ctx.drawImage(envImg, ex, ey, ew, eh);
+        // Subtle inner-pocket ambient occlusion shadow along top seam
+        const aoG = ctx.createLinearGradient(0, ey + eh * 0.62, 0, ey + eh * 0.72);
+        aoG.addColorStop(0, 'rgba(48,36,20,0.16)');
+        aoG.addColorStop(1, 'rgba(48,36,20,0)');
+        ctx.fillStyle = aoG;
+        ctx.fillRect(ex + ew * 0.13, ey + eh * 0.62, ew * 0.74, eh * 0.10);
+        ctx.restore();
+
+        // 5. Photorealistic champagne-gold wax seal at front lip center
+        fmDrawWaxSeal(ctx, 0, ey + eh * 0.692, 30, 'P');
+        ctx.restore();
+      } else {
+        // Fallback procedural envelope if PNG isn't loaded yet
+        const ecx = 886, ecy = 446, envW = 470, envH = 310;
+        ctx.save();
+        ctx.translate(ecx, ecy);
+        ctx.rotate(-0.085);
+        ctx.fillStyle = style.dark ? '#232220' : '#ECE3D5';
+        ctx.fillRect(-envW / 2, -envH / 2, envW, envH);
+        if (curPhoto && curPhoto.img) {
+          fmDrawPolaroid(ctx, curPhoto.img, 0, -12 - slideP * 136, 264, 248, 0.055, curPhoto.focusY, 1.03, enter, style, 'Getting Married', 'none');
+        }
+        ctx.fillStyle = style.dark ? '#2A2926' : '#E7DCCB';
+        ctx.fillRect(-envW / 2, 0, envW, envH / 2);
+        fmDrawWaxSeal(ctx, 0, -4, 32, 'P');
+        ctx.restore();
       }
-
-      // 5. Front Envelope V-Fold Flaps (drawn IN FRONT of bottom of photo!)
-      // Left triangle
-      ctx.beginPath();
-      ctx.moveTo(-envW / 2, -envH / 2);
-      ctx.lineTo(0, 12);
-      ctx.lineTo(-envW / 2, envH / 2);
-      ctx.closePath();
-      ctx.fillStyle = style.dark ? '#252422' : '#E7DCCB';
-      ctx.fill();
-      ctx.strokeStyle = style.dark ? 'rgba(255,255,255,0.1)' : 'rgba(130,110,80,0.15)';
-      ctx.stroke();
-
-      // Right triangle
-      ctx.beginPath();
-      ctx.moveTo(envW / 2, -envH / 2);
-      ctx.lineTo(0, 12);
-      ctx.lineTo(envW / 2, envH / 2);
-      ctx.closePath();
-      ctx.fillStyle = style.dark ? '#22211F' : '#E2D5C1';
-      ctx.fill();
-      ctx.stroke();
-
-      // Bottom V-flap
-      ctx.beginPath();
-      ctx.moveTo(-envW / 2, envH / 2);
-      ctx.lineTo(0, -14);
-      ctx.lineTo(envW / 2, envH / 2);
-      ctx.closePath();
-      const botG = ctx.createLinearGradient(0, -14, 0, envH / 2);
-      botG.addColorStop(0, style.dark ? '#2A2926' : '#F0E7D9');
-      botG.addColorStop(1, style.dark ? '#1C1B19' : '#DFD2BC');
-      ctx.fillStyle = botG;
-      ctx.fill();
-      ctx.stroke();
-
-      // 6. Embossed Champagne-Gold Wax Seal at the envelope crease
-      fmDrawWaxSeal(ctx, 0, -4, 34, 'P');
-
-      ctx.restore();
     }
 
     function fmDrawFilmstripScene(ctx, cw, ch, t, pLocal, photos, pi, style, chObj, padCounter) {
@@ -3124,15 +3173,15 @@
         ctx.fill();
       }
 
-      // Film frame numbers along rails
+      // Film frame numbers along rails (authentic analog stock markings)
       const frameLabels = ['17', '17A', '18', '18A', '19', '50'];
-      ctx.fillStyle = 'rgba(218,194,145,0.78)';
-      ctx.font = `600 12px monospace`;
+      ctx.fillStyle = 'rgba(222,196,142,0.82)';
+      ctx.font = `600 11.5px monospace`;
       ctx.textAlign = 'center';
       for (let k = -1; k <= 1; k++) {
         const fx = k * (frameW + gap) - glide;
-        ctx.fillText(frameLabels[(pi + k + 6) % frameLabels.length], fx - frameW * 0.25, -stripH / 2 + 52);
-        ctx.fillText(frameLabels[(pi + k + 7) % frameLabels.length], fx + frameW * 0.25, stripH / 2 - 4);
+        ctx.fillText(`PORTRA 400  ·  ${frameLabels[(pi + k + 6) % frameLabels.length]}`, fx - frameW * 0.14, -stripH / 2 + 52);
+        ctx.fillText(`▷ ${frameLabels[(pi + k + 7) % frameLabels.length]}`, fx + frameW * 0.25, stripH / 2 - 4);
       }
 
       // Draw 3 consecutive photos inside filmstrip
