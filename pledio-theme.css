@@ -1,6 +1,6 @@
-/* pledio Soft Luxury Editorial Theme (v4)
+/* pledio Soft Luxury Editorial Theme (v7)
  * Harmonizes card, button, input, media, and modal rounding across all pages,
- * and adds a subtle champagne-gold atelier background pattern.
+ * adds the bespoke champagne-weave background pattern and editorial motion system.
  */
 :root {
   --pledio-r-card: 20px;
@@ -276,4 +276,299 @@ details p {
 .scenes p,
 .paths li {
   line-height: 1.72;
+}
+
+/* 10. Luxury Editorial Motion System */
+:root {
+  --pledio-ease-lux: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@keyframes pledioHeroUp {
+  from { opacity: 0; transform: translate3d(0, 22px, 0); }
+  to { opacity: 1; transform: translate3d(0, 0, 0); }
+}
+
+@keyframes pledioPanelIn {
+  from { opacity: 0; transform: translate3d(0, 16px, 0); }
+  to { opacity: 1; transform: translate3d(0, 0, 0); }
+}
+
+@keyframes pledioFadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes pledioModalIn {
+  from { opacity: 0; transform: translate3d(0, 16px, 0) scale(0.96); }
+  to { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
+}
+
+@keyframes pledioDrawerIn {
+  from { opacity: 0; transform: translate3d(0, -14px, 0); }
+  to { opacity: 1; transform: translate3d(0, 0, 0); }
+}
+
+@keyframes pledioToastIn {
+  from { opacity: 0; transform: translate3d(0, 18px, 0) scale(0.96); }
+  to { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
+}
+
+@keyframes pledioGoldGlow {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(230, 199, 142, 0); }
+  50% { box-shadow: 0 0 18px 2px rgba(230, 199, 142, 0.32); }
+}
+
+@keyframes pledioDetailsOpen {
+  from { opacity: 0; transform: translate3d(0, -6px, 0); }
+  to { opacity: 1; transform: translate3d(0, 0, 0); }
+}
+
+/* 10a. Top champagne-gold scroll progress bar */
+#pledio-scroll-progress {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 2.5px;
+  z-index: 9999;
+  pointer-events: none;
+  transform-origin: left center;
+  transform: scaleX(0);
+  background: linear-gradient(90deg, #8C6A3A 0%, #E6C78E 52%, #C9A56A 100%);
+  box-shadow: 0 0 10px rgba(201, 165, 106, 0.45);
+  will-change: transform;
+}
+
+/* 10b. Sticky header scroll elevation & smooth nav underline */
+header {
+  transition: box-shadow 0.32s var(--pledio-ease-lux), background-color 0.32s var(--pledio-ease-lux), border-color 0.32s var(--pledio-ease-lux);
+}
+
+header.pledio-scrolled {
+  background-color: rgba(255, 255, 255, 0.96) !important;
+  border-color: rgba(140, 106, 58, 0.24) !important;
+  box-shadow: 0 8px 28px rgba(24, 21, 17, 0.065);
+}
+
+header nav a {
+  position: relative;
+}
+
+header nav a:not(.nav-active)::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -4px;
+  height: 1.5px;
+  background: linear-gradient(90deg, #8C6A3A, #D8B77A);
+  transform: scaleX(0);
+  transform-origin: left center;
+  transition: transform 0.34s var(--pledio-ease-lux);
+}
+
+header nav a:not(.nav-active):hover::after {
+  transform: scaleX(1);
+}
+
+header button[onclick*="openLoginModal"] {
+  transition: transform 0.28s var(--pledio-ease-lux), opacity 0.22s ease;
+}
+
+header button[onclick*="openLoginModal"]:hover {
+  transform: scale(1.07);
+}
+
+/* 10c. Cinematic hero entrance on load */
+#hero-title {
+  animation: pledioHeroUp 0.92s var(--pledio-ease-lux) 0.08s both;
+}
+
+#hero-sub {
+  animation: pledioHeroUp 0.92s var(--pledio-ease-lux) 0.22s both;
+}
+
+#hero-slides {
+  will-change: transform;
+}
+
+body > section:not(#hero):not(.hidden) h1 {
+  animation: pledioHeroUp 0.86s var(--pledio-ease-lux) 0.06s both;
+}
+
+body > section:not(#hero):not(.hidden) > div > p,
+body > section:not(#hero):not(.hidden) > div > div > p {
+  animation: pledioHeroUp 0.88s var(--pledio-ease-lux) 0.16s both;
+}
+
+/* 10d. Scroll-triggered reveals (hidden only when JS attaches .pledio-reveal) */
+.pledio-reveal {
+  opacity: 0;
+  transform: translate3d(0, 26px, 0);
+  transition:
+    opacity 0.78s var(--pledio-ease-lux) var(--pledio-delay, 0ms),
+    transform 0.78s var(--pledio-ease-lux) var(--pledio-delay, 0ms),
+    border-color 0.24s ease,
+    box-shadow 0.28s var(--pledio-ease-lux);
+  will-change: opacity, transform;
+}
+
+.pledio-reveal.is-in {
+  opacity: 1;
+  transform: translate3d(0, 0, 0);
+}
+
+/* 10e. Dynamic tab & filtered-card smooth entrance */
+.obj-panel:not(.hidden),
+.my-panel:not(.hidden) {
+  animation: pledioPanelIn 0.46s var(--pledio-ease-lux) both;
+}
+
+#collection-grid > article,
+#lookbook-grid > article,
+#objet-options-section > div {
+  animation: pledioPanelIn 0.56s var(--pledio-ease-lux) var(--pledio-delay, 0ms) both;
+}
+
+/* 10f. Luxury card lift & silky thumbnail zoom on hover */
+main article.border,
+main article.border-2,
+main a.border:not([class*="py-"]),
+main a.border-2:not([class*="py-"]),
+.scenes li,
+.genres li:not(.g-fairy) {
+  transition:
+    transform 0.42s var(--pledio-ease-lux),
+    border-color 0.26s ease,
+    box-shadow 0.34s var(--pledio-ease-lux),
+    opacity 0.72s var(--pledio-ease-lux);
+}
+
+main article.border:hover,
+main article.border-2:hover,
+main a.border:not([class*="py-"]):hover,
+main a.border-2:not([class*="py-"]):hover {
+  transition-delay: 0s !important;
+  transform: translate3d(0, -5px, 0) !important;
+}
+
+main article img,
+main a.border img,
+.film-stills img,
+.film-others img {
+  transition: transform 0.72s var(--pledio-ease-lux), filter 0.45s ease;
+}
+
+main article:hover img,
+main a.border:hover img,
+.film-stills figure:hover img,
+.film-others a:hover img {
+  transform: scale(1.055);
+}
+
+/* 10g. Primary CTA shimmer sheen & tactile press */
+main a[class*="bg-neutral-950"],
+main button[class*="bg-neutral-950"],
+main a[class*="bg-[#E6C78E]"],
+main button[class*="bg-[#E6C78E]"],
+body > section a[class*="bg-[#E6C78E]"],
+body > section a[class*="bg-white text-neutral-950"],
+.film-btn {
+  position: relative;
+  overflow: hidden;
+  transition: transform 0.26s var(--pledio-ease-lux), background-color 0.26s ease, color 0.26s ease, box-shadow 0.28s var(--pledio-ease-lux);
+}
+
+main a[class*="bg-neutral-950"]::after,
+main button[class*="bg-neutral-950"]::after,
+main a[class*="bg-[#E6C78E]"]::after,
+main button[class*="bg-[#E6C78E]"]::after,
+body > section a[class*="bg-[#E6C78E]"]::after,
+body > section a[class*="bg-white text-neutral-950"]::after,
+.film-btn::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: -130%;
+  width: 65%;
+  height: 100%;
+  background: linear-gradient(115deg, rgba(255, 255, 255, 0) 0%, rgba(255, 255, 255, 0.26) 50%, rgba(255, 255, 255, 0) 100%);
+  transform: skewX(-20deg);
+  pointer-events: none;
+  transition: left 0.68s var(--pledio-ease-lux);
+}
+
+main a[class*="bg-neutral-950"]:hover::after,
+main button[class*="bg-neutral-950"]:hover::after,
+main a[class*="bg-[#E6C78E]"]:hover::after,
+main button[class*="bg-[#E6C78E]"]:hover::after,
+body > section a[class*="bg-[#E6C78E]"]:hover::after,
+body > section a[class*="bg-white text-neutral-950"]:hover::after,
+.film-btn:hover::after {
+  left: 135%;
+}
+
+main a[class*="bg-neutral-950"]:active,
+main button[class*="bg-neutral-950"]:active,
+main a[class*="bg-[#E6C78E]"]:active,
+main button[class*="bg-[#E6C78E]"]:active,
+.film-btn:active {
+  transform: scale(0.98);
+}
+
+/* 10h. Ambient soft glow on signature/limited gold badges */
+main span[class*="bg-[#E6C78E]"],
+body > section span[class*="bg-[#E6C78E]"] {
+  animation: pledioGoldGlow 4.4s ease-in-out infinite;
+}
+
+/* 10i. Modals, drawer, toast & FAQ accordion motion */
+[id$="-modal"].flex {
+  animation: pledioFadeIn 0.24s ease both;
+}
+
+[id$="-modal"].flex > div {
+  animation: pledioModalIn 0.36s var(--pledio-ease-lux) both;
+}
+
+#mobile-drawer.flex {
+  animation: pledioDrawerIn 0.32s var(--pledio-ease-lux) both;
+}
+
+#pledio-toast.flex {
+  animation: pledioToastIn 0.34s var(--pledio-ease-lux) both;
+}
+
+details[open] > *:not(summary) {
+  animation: pledioDetailsOpen 0.32s var(--pledio-ease-lux) both;
+}
+
+/* 10j. Accessibility: Respect reduced-motion preference */
+@media (prefers-reduced-motion: reduce) {
+  #pledio-scroll-progress {
+    display: none !important;
+  }
+  .pledio-reveal,
+  .pledio-reveal.is-in,
+  #hero-title,
+  #hero-sub,
+  #hero-slides,
+  body > section h1,
+  body > section p,
+  .obj-panel,
+  .my-panel,
+  #collection-grid > article,
+  #lookbook-grid > article,
+  #objet-options-section > div,
+  main span[class*="bg-[#E6C78E]"],
+  [id$="-modal"].flex,
+  [id$="-modal"].flex > div,
+  #mobile-drawer.flex,
+  #pledio-toast.flex,
+  details[open] > *:not(summary) {
+    opacity: 1 !important;
+    transform: none !important;
+    animation: none !important;
+    transition: none !important;
+  }
 }

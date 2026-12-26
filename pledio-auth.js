@@ -518,8 +518,142 @@
     });
   }
 
+  function setupLuxuryMotion() {
+    if (window.__pledioMotionReady) return;
+    window.__pledioMotionReady = true;
+
+    const reduceMotion = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (reduceMotion) return;
+
+    // 1. Top champagne-gold scroll progress bar
+    let bar = document.getElementById("pledio-scroll-progress");
+    if (!bar) {
+      bar = document.createElement("div");
+      bar.id = "pledio-scroll-progress";
+      bar.setAttribute("aria-hidden", "true");
+      document.body.prepend(bar);
+    }
+
+    const header = document.querySelector("header");
+    const heroSlides = document.getElementById("hero-slides");
+
+    // 2. Skip scroll-hiding on interactive editor/checkout/mypage/studio pages so forms stay immediate
+    const pName = (location.pathname.split("/").pop() || "").toLowerCase();
+    const skipRevealPage = /(pledio_checkout|pledio_mypage|pledio_invitation_editor|pledio_filmmaker)/.test(pName);
+
+    let observer = null;
+    const revealedSet = new WeakSet();
+
+    function revealEl(el) {
+      if (!el || revealedSet.has(el)) return;
+      revealedSet.add(el);
+      el.classList.add("is-in");
+      if (observer) observer.unobserve(el);
+    }
+
+    function isHiddenOrModal(el) {
+      if (!el) return true;
+      if (el.closest("[id$='-modal'], #mobile-drawer, .hidden, .obj-panel, .my-panel, #fm-stage-wrap")) return true;
+      return false;
+    }
+
+    function attachReveals(root) {
+      if (skipRevealPage || !("IntersectionObserver" in window)) return;
+      if (!observer) {
+        observer = new IntersectionObserver((entries) => {
+          entries.forEach((entry) => {
+            if (entry.isIntersecting) revealEl(entry.target);
+          });
+        }, { threshold: 0.04, rootMargin: "0px 0px -4% 0px" });
+      }
+
+      const scope = root || document;
+      const candidates = scope.querySelectorAll(
+        "main > section, main article, main details, .film-part, .film-stills figure, .scenes li, .genres li:not(.g-fairy)"
+      );
+      const siblingIndex = new Map();
+      const vh = window.innerHeight || 800;
+
+      candidates.forEach((el) => {
+        if (el.classList.contains("pledio-reveal") || revealedSet.has(el)) return;
+        if (isHiddenOrModal(el)) return;
+        // Avoid double-fading sections that wrap multiple animated article cards
+        if (el.tagName === "SECTION" && el.querySelectorAll("article").length >= 2) return;
+        // Never hide a parent section that already contains a hidden/visible interactive form panel
+        if (el.id === "objet-options-section") return;
+        // Skip dynamic card grids that already animate via CSS pledioPanelIn on render/tab switch
+        if (el.closest("#collection-grid, #lookbook-grid")) return;
+
+        const parent = el.parentElement;
+        const idx = siblingIndex.get(parent) || 0;
+        siblingIndex.set(parent, idx + 1);
+        el.style.setProperty("--pledio-delay", `${Math.min(idx, 5) * 65}ms`);
+        el.classList.add("pledio-reveal");
+
+        const rect = el.getBoundingClientRect();
+        if (rect.top < vh * 0.96) {
+          requestAnimationFrame(() => revealEl(el));
+        } else {
+          observer.observe(el);
+        }
+      });
+    }
+
+    function sweepVisibleReveals() {
+      if (skipRevealPage) return;
+      const vh = window.innerHeight || 800;
+      document.querySelectorAll(".pledio-reveal:not(.is-in)").forEach((el) => {
+        const rect = el.getBoundingClientRect();
+        if (rect.top < vh * 1.12) revealEl(el);
+      });
+    }
+
+    let rafPending = false;
+    function onScroll() {
+      if (rafPending) return;
+      rafPending = true;
+      requestAnimationFrame(() => {
+        rafPending = false;
+        const y = window.scrollY || window.pageYOffset || 0;
+        const max = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
+        bar.style.transform = `scaleX(${Math.min(1, Math.max(0, y / max)).toFixed(4)})`;
+        if (header) header.classList.toggle("pledio-scrolled", y > 18);
+        if (heroSlides && y < 950) {
+          heroSlides.style.transform = `translate3d(0, ${Math.min(y * 0.14, 120).toFixed(1)}px, 0)`;
+        }
+        sweepVisibleReveals();
+      });
+    }
+
+    window.addEventListener("scroll", onScroll, { passive: true });
+    window.addEventListener("resize", sweepVisibleReveals, { passive: true });
+
+    attachReveals(document);
+    onScroll();
+
+    // Re-stagger dynamic card grids when tabs change (collection / lookbook)
+    if ("MutationObserver" in window && !skipRevealPage) {
+      ["collection-grid", "lookbook-grid"].forEach((id) => {
+        const grid = document.getElementById(id);
+        if (!grid) return;
+        const mo = new MutationObserver(() => {
+          Array.from(grid.children).forEach((child, i) => {
+            if (child && child.style) {
+              child.style.setProperty("--pledio-delay", `${Math.min(i, 5) * 60}ms`);
+            }
+          });
+        });
+        mo.observe(grid, { childList: true });
+      });
+    }
+
+    // Safety net: ensure nothing in/above view stays hidden on slow loads or headless capture
+    setTimeout(sweepVisibleReveals, 900);
+  }
+
   async function initAuth() {
     ensureToastHelper();
+    setupLuxuryMotion();
     setupInvitationPreviewModal();
     ensureLoginModalExists();
     renderLoginModalContent();
