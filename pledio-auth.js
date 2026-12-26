@@ -686,7 +686,7 @@
           <div class="h-1 bg-neutral-100 w-full">
             <div id="ob-progress" class="h-full bg-[#8C6A3A] transition-all duration-300" style="width:25%"></div>
           </div>
-          <div id="ob-body" class="px-6 sm:px-8 py-6 sm:py-7 min-h-[270px] flex flex-col justify-center"></div>
+          <div id="ob-body" class="px-6 sm:px-8 py-6 sm:py-7 h-[440px] sm:h-[420px] max-h-[68vh] overflow-y-auto flex flex-col"></div>
           <div class="flex items-center justify-between px-6 sm:px-8 py-4 bg-[#FAF8F5] border-t border-neutral-200">
             <div id="ob-dots" class="flex items-center gap-1.5"></div>
             <div class="flex items-center gap-2">
@@ -845,7 +845,7 @@
       const s = steps[stepIdx];
       eyebrow.textContent = s.eyebrow;
       progress.style.width = `${((stepIdx + 1) / steps.length) * 100}%`;
-      body.innerHTML = s.html;
+      body.innerHTML = `<div class="my-auto">${s.html}</div>`;
       dots.innerHTML = steps.map((_, i) =>
         `<span class="h-2 rounded-full transition-all ${i === stepIdx ? 'bg-[#8C6A3A] w-5' : 'bg-neutral-300 w-2'}"></span>`
       ).join("");
