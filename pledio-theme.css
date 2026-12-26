@@ -11,15 +11,15 @@
   --pledio-r-pill: 9999px;
 }
 
-/* 0. Luxury Atelier Subtle Background Pattern (Fine Dense Jacquard Lattice) */
+/* 0. Luxury Atelier Subtle Background Pattern (Bespoke Isometric Champagne Weave) */
 body {
   background-color: #FAF8F4 !important;
   background-image:
-    radial-gradient(circle at 50% 0%, rgba(230, 199, 142, 0.14) 0%, rgba(250, 248, 244, 0) 58%),
-    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='28' height='28' viewBox='0 0 28 28'%3E%3Cg fill='none' stroke='%238C6A3A' stroke-opacity='0.085' stroke-width='0.6'%3E%3Cpath d='M14 0L28 14L14 28L0 14Z'/%3E%3Cpath d='M14 5L23 14L14 23L5 14Z' stroke-opacity='0.05'/%3E%3Ccircle cx='14' cy='14' r='0.95' fill='%238C6A3A' fill-opacity='0.11' stroke='none'/%3E%3Ccircle cx='0' cy='0' r='0.8' fill='%238C6A3A' fill-opacity='0.09' stroke='none'/%3E%3Ccircle cx='28' cy='0' r='0.8' fill='%238C6A3A' fill-opacity='0.09' stroke='none'/%3E%3Ccircle cx='0' cy='28' r='0.8' fill='%238C6A3A' fill-opacity='0.09' stroke='none'/%3E%3Ccircle cx='28' cy='28' r='0.8' fill='%238C6A3A' fill-opacity='0.09' stroke='none'/%3E%3C/g%3E%3C/svg%3E") !important;
+    linear-gradient(rgba(250, 248, 244, 0.72), rgba(250, 248, 244, 0.72)),
+    url("./assets/bg-pattern.jpg") !important;
   background-repeat: no-repeat, repeat;
-  background-size: 100% 720px, 28px 28px;
-  background-attachment: scroll, fixed;
+  background-size: 100% 100%, 340px 340px;
+  background-attachment: fixed, fixed;
 }
 
 /* Keep sticky header translucent ivory over patterned background */
