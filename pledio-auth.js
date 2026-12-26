@@ -8,6 +8,7 @@
     loaded: false,
     authenticated: false,
     user: null,
+    onboardingDone: true,
     providers: { google: false, kakao: false },
     callbacks: {
       google: location.origin + "/api/auth/google/callback",
@@ -651,6 +652,223 @@
     setTimeout(sweepVisibleReveals, 900);
   }
 
+  function onboardingLocalKey(uid) {
+    return "pledio_onboarding_done_" + uid;
+  }
+
+  function markOnboardingDone() {
+    authState.onboardingDone = true;
+    try {
+      if (authState.user && authState.user.id) {
+        localStorage.setItem(onboardingLocalKey(authState.user.id), "true");
+      }
+    } catch (e) {}
+    if (authState.authenticated) {
+      fetch("/api/auth/onboarding", { method: "POST", credentials: "same-origin" }).catch(() => {});
+    }
+  }
+
+  function openPledioOnboarding(force) {
+    if (!force && authState.onboardingDone) return;
+    let modal = document.getElementById("pledio-onboarding-modal");
+    if (!modal) {
+      modal = document.createElement("div");
+      modal.id = "pledio-onboarding-modal";
+      modal.className = "fixed inset-0 z-[70] bg-black/65 backdrop-blur-xs hidden items-center justify-center p-4";
+      modal.setAttribute("role", "dialog");
+      modal.setAttribute("aria-modal", "true");
+      modal.innerHTML = `
+        <div class="bg-white max-w-xl w-full rounded-2xl border border-neutral-200 shadow-2xl overflow-hidden flex flex-col">
+          <div class="flex items-center justify-between px-6 pt-5 pb-3 border-b border-neutral-100">
+            <span id="ob-eyebrow" class="text-[11px] font-bold tracking-[0.22em] uppercase text-[#8C6A3A]">WELCOME TO PLEDIO</span>
+            <button type="button" id="ob-skip" class="text-xs font-semibold text-neutral-400 hover:text-neutral-900 cursor-pointer transition">건너뛰기</button>
+          </div>
+          <div class="h-1 bg-neutral-100 w-full">
+            <div id="ob-progress" class="h-full bg-[#8C6A3A] transition-all duration-300" style="width:25%"></div>
+          </div>
+          <div id="ob-body" class="px-6 sm:px-8 py-6 sm:py-7 min-h-[270px] flex flex-col justify-center"></div>
+          <div class="flex items-center justify-between px-6 sm:px-8 py-4 bg-[#FAF8F5] border-t border-neutral-200">
+            <div id="ob-dots" class="flex items-center gap-1.5"></div>
+            <div class="flex items-center gap-2">
+              <button type="button" id="ob-prev" class="px-4 py-2 text-xs font-bold border border-neutral-300 bg-white text-neutral-700 hover:border-neutral-950 rounded-lg cursor-pointer transition hidden">이전</button>
+              <button type="button" id="ob-next" class="px-5 py-2 text-xs font-bold bg-neutral-950 text-white hover:bg-[#8C6A3A] rounded-lg cursor-pointer transition">다음</button>
+            </div>
+          </div>
+        </div>
+      `;
+      document.body.appendChild(modal);
+    }
+
+    const userName = (authState.user && authState.user.name) ? authState.user.name : "회원";
+    const esc = (s) => String(s).replace(/[&<>"']/g, ch => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[ch]));
+
+    const steps = [
+      {
+        eyebrow: "WELCOME TO PLEDIO",
+        html: `
+          <div class="space-y-5 text-center">
+            <h2 class="font-serif-lux text-2xl sm:text-3xl font-bold text-neutral-950 leading-snug">
+              ${esc(userName)}님,<br/>플레디오에 오신 것을 환영합니다
+            </h2>
+            <p class="text-xs sm:text-sm text-neutral-600 leading-relaxed max-w-md mx-auto">
+              웨딩 식전영상·모바일 청첩장·실물 식권·커스텀 웨딩송까지<br/>결혼 준비를 한곳에서 간편하게 완성할 수 있습니다.
+            </p>
+            <div class="grid grid-cols-3 gap-2.5 pt-2 text-left">
+              <div class="p-3.5 rounded-xl bg-[#FAF8F5] border border-neutral-200 space-y-1">
+                <div class="text-[10px] font-bold tracking-wider text-[#8C6A3A]">STEP 01</div>
+                <div class="text-xs font-bold text-neutral-950">무료 시안 제작</div>
+                <div class="text-[11px] text-neutral-500 leading-snug">사진으로 즉시 미리보기</div>
+              </div>
+              <div class="p-3.5 rounded-xl bg-[#FAF8F5] border border-neutral-200 space-y-1">
+                <div class="text-[10px] font-bold tracking-wider text-[#8C6A3A]">STEP 02</div>
+                <div class="text-xs font-bold text-neutral-950">120일 보관</div>
+                <div class="text-[11px] text-neutral-500 leading-snug">내 작업실에 안전 저장</div>
+              </div>
+              <div class="p-3.5 rounded-xl bg-[#FAF8F5] border border-neutral-200 space-y-1">
+                <div class="text-[10px] font-bold tracking-wider text-[#8C6A3A]">STEP 03</div>
+                <div class="text-xs font-bold text-neutral-950">선택 완성</div>
+                <div class="text-[11px] text-neutral-500 leading-snug">원하는 옵션만 더해 주문</div>
+              </div>
+            </div>
+          </div>
+        `
+      },
+      {
+        eyebrow: "3 GRADES GUIDE",
+        html: `
+          <div class="space-y-4">
+            <div class="space-y-1">
+              <h2 class="font-serif-lux text-xl sm:text-2xl font-bold text-neutral-950">나에게 맞는 웨딩 그레이드 한눈에 보기</h2>
+              <p class="text-xs text-neutral-600">예식 분위기와 원하는 구성에 맞춰 3가지 그레이드 중 자유롭게 고를 수 있습니다.</p>
+            </div>
+            <div class="space-y-2.5 text-xs">
+              <div class="p-4 rounded-xl border border-neutral-200 bg-white space-y-1">
+                <div class="flex items-center justify-between">
+                  <span class="font-bold text-neutral-950">01 · BASIC</span>
+                  <span class="font-bold text-[#8C6A3A]">19,000원~</span>
+                </div>
+                <p class="text-neutral-600 leading-relaxed">사진만 한꺼번에 올리면 <strong>3~5분 러닝타임에 맞춰 자동 배치</strong>되는 셀프 식전영상입니다. 모청·식권 등 원하는 옵션만 자유롭게 추가합니다.</p>
+              </div>
+              <div class="p-4 rounded-xl border-2 border-neutral-950 bg-[#FAF8F5] space-y-1">
+                <div class="flex items-center justify-between">
+                  <span class="font-bold text-neutral-950">02 · SIGNATURE ★</span>
+                  <span class="font-bold text-neutral-950">149,000원</span>
+                </div>
+                <p class="text-neutral-700 leading-relaxed">시네마·로열 무도회·런웨이 등 <strong>6대 테마 세계관 영상 + 300g 실물 식권 100매</strong>가 일관되게 적용됩니다. 모바일 청첩장·NFC 미니 CD는 옵션으로 선택합니다.</p>
+              </div>
+              <div class="p-4 rounded-xl border border-[#8C6A3A] bg-neutral-950 text-white space-y-1">
+                <div class="flex items-center justify-between">
+                  <span class="font-bold text-[#E6C78E]">03 · PREMIUM (월 10팀 한정)</span>
+                  <span class="font-bold text-[#E6C78E]">350,000원~</span>
+                </div>
+                <p class="text-neutral-300 leading-relaxed">1:1 전담 디렉터 맞춤 스토리·<strong>커스텀 웨딩송·모청·식권 100매·NFC 2개·AI 화질 복원</strong>이 전량 포함된 올인원 패키지입니다.</p>
+              </div>
+            </div>
+          </div>
+        `
+      },
+      {
+        eyebrow: "MY STUDIO GUIDE",
+        html: `
+          <div class="space-y-4">
+            <div class="space-y-1">
+              <h2 class="font-serif-lux text-xl sm:text-2xl font-bold text-neutral-950">내 작업실에서 할 수 있는 것들</h2>
+              <p class="text-xs text-neutral-600">우측 상단 <strong>내 작업실</strong>에서 시안 관리부터 하객 답장 집계까지 한 번에 처리할 수 있습니다.</p>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+              <div class="p-4 rounded-xl bg-[#FAF8F5] border border-neutral-200 space-y-1">
+                <div class="font-bold text-neutral-950">120일 무료 보관 &amp; 이어서 수정</div>
+                <p class="text-neutral-600 leading-relaxed">만든 식전영상 시안을 결제 부담 없이 저장하고 언제든 다시 편집합니다.</p>
+              </div>
+              <div class="p-4 rounded-xl bg-[#FAF8F5] border border-neutral-200 space-y-1">
+                <div class="font-bold text-neutral-950">모바일 청첩장 직접 편집</div>
+                <p class="text-neutral-600 leading-relaxed">커플 정보·식장·답장 항목을 꾸미고 전용 공유 링크를 바로 복사합니다.</p>
+              </div>
+              <div class="p-4 rounded-xl bg-[#FAF8F5] border border-neutral-200 space-y-1">
+                <div class="font-bold text-neutral-950">실시간 답장(RSVP) 대시보드</div>
+                <p class="text-neutral-600 leading-relaxed">하객 참석 여부·식사·동반 인원·축하 메시지를 실시간으로 집계합니다.</p>
+              </div>
+              <div class="p-4 rounded-xl bg-[#FAF8F5] border border-neutral-200 space-y-1">
+                <div class="font-bold text-neutral-950">오브제 통합 담기 &amp; 주문</div>
+                <p class="text-neutral-600 leading-relaxed">300g 식권·NFC 미니 CD·커스텀 웨딩송·AI 복원을 골라 한 번에 견적을 확인합니다.</p>
+              </div>
+            </div>
+          </div>
+        `
+      },
+      {
+        eyebrow: "GET STARTED",
+        html: `
+          <div class="space-y-4">
+            <div class="space-y-1 text-center">
+              <h2 class="font-serif-lux text-xl sm:text-2xl font-bold text-neutral-950">지금 바로 시작해 보세요</h2>
+              <p class="text-xs text-neutral-600">원하시는 메뉴를 선택하면 해당 화면으로 바로 이동합니다.</p>
+            </div>
+            <div class="space-y-2.5 text-xs sm:text-sm font-bold">
+              <a href="./pledio_filmmaker.html?grade=basic" data-ob-go class="w-full px-5 py-3.5 rounded-xl bg-neutral-950 text-white hover:bg-[#8C6A3A] transition flex items-center justify-between">
+                <span>BASIC 자동 배치로 시작하기</span><span>→</span>
+              </a>
+              <a href="./pledio_collection.html#signature" data-ob-go class="w-full px-5 py-3.5 rounded-xl bg-[#FAF8F5] border border-[#8C6A3A]/60 text-neutral-950 hover:border-neutral-950 transition flex items-center justify-between">
+                <span>SIGNATURE 테마 세계관 보기</span><span>→</span>
+              </a>
+              <a href="./pledio_mypage.html" data-ob-go class="w-full px-5 py-3.5 rounded-xl bg-white border border-neutral-300 text-neutral-950 hover:border-neutral-950 transition flex items-center justify-between">
+                <span>내 작업실 둘러보기</span><span>→</span>
+              </a>
+            </div>
+            <p class="text-[11px] text-neutral-500 text-center pt-1">
+              언제든 <strong>내 작업실 &gt; 이용 가이드 다시 보기</strong>에서 다시 확인하실 수 있습니다.
+            </p>
+          </div>
+        `
+      }
+    ];
+
+    let stepIdx = 0;
+    const eyebrow = modal.querySelector("#ob-eyebrow");
+    const progress = modal.querySelector("#ob-progress");
+    const body = modal.querySelector("#ob-body");
+    const dots = modal.querySelector("#ob-dots");
+    const btnPrev = modal.querySelector("#ob-prev");
+    const btnNext = modal.querySelector("#ob-next");
+    const btnSkip = modal.querySelector("#ob-skip");
+
+    const closeModal = () => {
+      markOnboardingDone();
+      modal.classList.add("hidden");
+      modal.classList.remove("flex");
+      document.removeEventListener("keydown", onKey);
+    };
+
+    const onKey = (e) => { if (e.key === "Escape") closeModal(); };
+
+    const renderStep = () => {
+      const s = steps[stepIdx];
+      eyebrow.textContent = s.eyebrow;
+      progress.style.width = `${((stepIdx + 1) / steps.length) * 100}%`;
+      body.innerHTML = s.html;
+      dots.innerHTML = steps.map((_, i) =>
+        `<span class="h-2 rounded-full transition-all ${i === stepIdx ? 'bg-[#8C6A3A] w-5' : 'bg-neutral-300 w-2'}"></span>`
+      ).join("");
+      btnPrev.classList.toggle("hidden", stepIdx === 0);
+      btnNext.textContent = stepIdx === steps.length - 1 ? "시작하기" : "다음";
+      body.querySelectorAll("[data-ob-go]").forEach(a => {
+        a.addEventListener("click", () => { markOnboardingDone(); });
+      });
+    };
+
+    btnPrev.onclick = () => { if (stepIdx > 0) { stepIdx--; renderStep(); } };
+    btnNext.onclick = () => { if (stepIdx < steps.length - 1) { stepIdx++; renderStep(); } else { closeModal(); } };
+    btnSkip.onclick = closeModal;
+    modal.onclick = (e) => { if (e.target === modal) closeModal(); };
+    document.addEventListener("keydown", onKey);
+
+    renderStep();
+    modal.classList.remove("hidden");
+    modal.classList.add("flex");
+  }
+
+  window.openPledioOnboarding = openPledioOnboarding;
+
   async function initAuth() {
     ensureToastHelper();
     setupLuxuryMotion();
@@ -674,6 +892,7 @@
         authState.loaded = true;
         authState.authenticated = Boolean(data.authenticated);
         authState.user = data.user || null;
+        authState.onboardingDone = data.onboardingDone !== false;
         if (data.providers) authState.providers = data.providers;
         if (data.callbacks) authState.callbacks = data.callbacks;
 
@@ -719,6 +938,16 @@
       cleanUrl.searchParams.delete("auth_setup");
       cleanUrl.searchParams.delete("auth_error");
       history.replaceState({}, "", cleanUrl.pathname + cleanUrl.search + cleanUrl.hash);
+    }
+
+    if (authState.authenticated && authState.user) {
+      const p = location.pathname;
+      const isGuestView = p.includes("pledio_invitation_demo") || p.startsWith("/i/");
+      let localDone = false;
+      try { localDone = localStorage.getItem(onboardingLocalKey(authState.user.id)) === "true"; } catch (e) {}
+      if (!isGuestView && !authState.onboardingDone && !localDone) {
+        setTimeout(() => openPledioOnboarding(false), 350);
+      }
     }
   }
 

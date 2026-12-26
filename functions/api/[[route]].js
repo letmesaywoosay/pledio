@@ -50,6 +50,11 @@ const CREATE_INVITATIONS = `CREATE TABLE IF NOT EXISTS invitations (
 const CREATE_INVITATIONS_SLUG_IDX = `CREATE INDEX IF NOT EXISTS idx_invitations_slug
   ON invitations(slug)`;
 
+const CREATE_USER_ONBOARDING = `CREATE TABLE IF NOT EXISTS user_onboarding (
+  user_id TEXT PRIMARY KEY,
+  completed_at TEXT NOT NULL
+)`;
+
 const MAX_RSVP_PER_INV_HOUR = 60;
 const MAX_RSVP_TOTAL_HOUR = 400;
 
@@ -889,6 +894,7 @@ export async function onRequest(context) {
     if (!sess) return Response.json(signedOut());
 
     let studioBag = null;
+    let onboardingDone = false;
     if (env.DB) {
       let row;
       try {
@@ -902,6 +908,11 @@ export async function onRequest(context) {
           headers: { "Set-Cookie": makeCookie(SESSION_COOKIE, "", 0, isSecure) }
         });
       }
+      try {
+        await env.DB.prepare(CREATE_USER_ONBOARDING).run();
+        const ob = await env.DB.prepare("SELECT completed_at FROM user_onboarding WHERE user_id = ?1").bind(sess.sub).first();
+        onboardingDone = Boolean(ob);
+      } catch {}
     }
 
     return Response.json({
@@ -914,6 +925,7 @@ export async function onRequest(context) {
         avatarUrl: sess.pic
       },
       studioBag,
+      onboardingDone,
       providers: { google: googleReady, kakao: kakaoReady },
       callbacks: {
         google: `${origin}/api/auth/google/callback`,
@@ -929,6 +941,24 @@ export async function onRequest(context) {
     return new Response(JSON.stringify({ ok: true }), { status: 200, headers });
   }
 
+  // 2-0. POST /api/auth/onboarding (Mark first-time member onboarding complete in D1)
+  if (path === "/api/auth/onboarding" && method === "POST") {
+    if (request.headers.get("Origin") !== origin) return Response.json({ error: "forbidden" }, { status: 403 });
+    const sess = await verifyToken(cookies[SESSION_COOKIE], secret);
+    if (!sess) return Response.json({ error: "unauthorized" }, { status: 401 });
+    if (env.DB) {
+      try {
+        await env.DB.prepare(CREATE_USER_ONBOARDING).run();
+        await env.DB.prepare("INSERT OR REPLACE INTO user_onboarding (user_id, completed_at) VALUES (?1, ?2)")
+          .bind(sess.sub, new Date().toISOString()).run();
+      } catch (err) {
+        console.error(JSON.stringify({ event: "onboarding_error", message: String(err) }));
+        return Response.json({ error: "failed" }, { status: 500 });
+      }
+    }
+    return Response.json({ ok: true, onboardingDone: true });
+  }
+
   // 2-1. POST /api/auth/withdraw (delete the member; their inquiries stay, no longer linked to the member)
   if (path === "/api/auth/withdraw" && method === "POST") {
     if (request.headers.get("Origin") !== origin) return Response.json({ error: "forbidden" }, { status: 403 });
@@ -942,6 +972,9 @@ export async function onRequest(context) {
         ...unlinkRsvp(env.DB, sess.sub),
         env.DB.prepare("DELETE FROM users WHERE id = ?1").bind(sess.sub)
       ]);
+      try {
+        await env.DB.prepare("DELETE FROM user_onboarding WHERE user_id = ?1").bind(sess.sub).run();
+      } catch {}
     } catch (err) {
       console.error(JSON.stringify({ event: "withdraw_error", message: String(err) }));
       return Response.json({ error: "failed" }, { status: 500 });
