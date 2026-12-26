@@ -1,0 +1,11 @@
+@font-face {
+  font-family: 'SUIT Variable';
+  font-weight: 100 900;
+  font-style: normal;
+  font-display: swap;
+  src: url('./SUIT-Variable.woff2') format('woff2-variations'),
+       url('./SUIT-Variable.woff2') format('woff2');
+}
+html, body, button, input, select, textarea, .font-serif-lux {
+  font-family: 'SUIT Variable', -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif !important;
+}
