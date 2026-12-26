@@ -138,7 +138,7 @@
       <div class="flex items-start justify-between gap-4 border-b border-neutral-200 pb-4">
         <div class="space-y-1">
           <div class="text-xs font-bold tracking-[0.2em] uppercase text-[#8C6A3A]">AI IMAGE RESTORATION · 실제 화질 복원 스튜디오</div>
-          <h3 class="font-serif-lux text-xl sm:text-2xl font-bold text-neutral-950">저화질 사진 감지 &amp; 2배 업스케일 비교</h3>
+          <h3 class="font-serif-lux text-xl sm:text-2xl font-bold text-neutral-950">저화질 사진 감지 &amp; FHD 화질 복원 비교</h3>
           <div class="flex flex-wrap items-center gap-2 pt-1">
             <span id="upscale-provider-badge" class="inline-flex items-center px-2.5 py-0.5 text-[11px] font-bold bg-[#F7F5F2] text-neutral-700 border border-neutral-200 rounded-full">API 상태 확인 중...</span>
             <span id="upscale-res-info" class="text-[11px] font-semibold text-neutral-600 tabular-nums"></span>
@@ -153,24 +153,25 @@
         <div id="upscale-list" class="flex flex-wrap gap-2"></div>
       </div>
 
-      <!-- Before / After comparison stage -->
-      <div class="relative w-full aspect-[16/10] bg-neutral-950 rounded-2xl overflow-hidden border border-neutral-200 select-none">
-        <img id="upscale-before-img" alt="원본" class="absolute inset-0 w-full h-full object-contain" />
-        <div id="upscale-after-wrap" class="absolute inset-0 overflow-hidden" style="clip-path: inset(0 0 0 50%);">
-          <img id="upscale-after-img" alt="복원 결과" class="w-full h-full object-contain" />
+      <!-- Before / After comparison stage (direct drag divider) -->
+      <div id="upscale-stage"
+        onpointerdown="fmUpscaleDragStart(event)"
+        onpointermove="fmUpscaleDragMove(event)"
+        onpointerup="fmUpscaleDragEnd(event)"
+        onpointercancel="fmUpscaleDragEnd(event)"
+        class="relative w-full aspect-[16/10] bg-neutral-950 rounded-2xl overflow-hidden border border-neutral-200 select-none cursor-ew-resize touch-none">
+        <img id="upscale-before-img" alt="원본" draggable="false" class="absolute inset-0 w-full h-full object-contain pointer-events-none" />
+        <div id="upscale-after-wrap" class="absolute inset-0 overflow-hidden pointer-events-none" style="clip-path: inset(0 0 0 50%);">
+          <img id="upscale-after-img" alt="복원 결과" draggable="false" class="w-full h-full object-contain pointer-events-none" />
         </div>
-        <div id="upscale-divider" class="absolute top-0 bottom-0 w-0.5 bg-[#E6C78E] shadow pointer-events-none" style="left: 50%;"></div>
-        <span class="absolute top-3 left-3 px-2.5 py-1 text-[10px] font-bold bg-black/75 text-white rounded-full">원본 (Before)</span>
-        <span class="absolute top-3 right-3 px-2.5 py-1 text-[10px] font-bold bg-[#8C6A3A] text-white rounded-full">복원 (After)</span>
-        <div id="upscale-loading" class="hidden absolute inset-0 bg-black/60 items-center justify-center text-white text-sm font-bold">
-          업스케일 처리 중...
+        <div id="upscale-divider" class="absolute top-0 bottom-0 w-0.5 bg-[#E6C78E] shadow-md pointer-events-none" style="left: 50%;">
+          <div class="w-9 h-9 rounded-full bg-white/95 border-2 border-[#8C6A3A] shadow-lg flex items-center justify-center text-neutral-950 text-xs font-extrabold absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2">↔</div>
         </div>
-      </div>
-
-      <div class="flex items-center gap-3 text-xs font-bold text-neutral-700">
-        <span>원본</span>
-        <input id="upscale-compare-slider" type="range" min="0" max="100" value="50" oninput="updateUpscaleSlider(this.value)" class="flex-1 accent-[#8C6A3A]" />
-        <span>복원</span>
+        <span class="absolute top-3 left-3 px-2.5 py-1 text-[10px] font-bold bg-black/75 text-white rounded-full pointer-events-none">원본 (Before)</span>
+        <span class="absolute top-3 right-3 px-2.5 py-1 text-[10px] font-bold bg-[#8C6A3A] text-white rounded-full pointer-events-none">복원 (After)</span>
+        <div id="upscale-loading" class="hidden absolute inset-0 bg-black/60 items-center justify-center text-white text-sm font-bold pointer-events-none">
+          FHD 화질 복원 처리 중...
+        </div>
       </div>
 
       <p id="upscale-status-msg" class="text-xs text-neutral-600 leading-relaxed bg-[#F7F5F2] border border-neutral-200 p-3 rounded-xl"></p>
@@ -1686,6 +1687,36 @@
       m.classList.add('hidden'); m.classList.remove('flex');
     }
 
+    let fmUpscaleDragging = false;
+    function fmUpscaleSetPosFromEvent(e) {
+      const stage = document.getElementById('upscale-stage');
+      if (!stage) return;
+      const rect = stage.getBoundingClientRect();
+      if (!rect.width) return;
+      const pct = Math.max(0, Math.min(100, ((e.clientX - rect.left) / rect.width) * 100));
+      updateUpscaleSlider(pct);
+    }
+    function fmUpscaleDragStart(e) {
+      fmUpscaleDragging = true;
+      const stage = document.getElementById('upscale-stage');
+      if (stage && stage.setPointerCapture) {
+        try { stage.setPointerCapture(e.pointerId); } catch {}
+      }
+      fmUpscaleSetPosFromEvent(e);
+    }
+    function fmUpscaleDragMove(e) {
+      if (!fmUpscaleDragging) return;
+      fmUpscaleSetPosFromEvent(e);
+    }
+    function fmUpscaleDragEnd(e) {
+      if (!fmUpscaleDragging) return;
+      fmUpscaleDragging = false;
+      const stage = document.getElementById('upscale-stage');
+      if (stage && stage.releasePointerCapture) {
+        try { stage.releasePointerCapture(e.pointerId); } catch {}
+      }
+    }
+
     function updateUpscaleSlider(val) {
       const wrap = document.getElementById('upscale-after-wrap');
       const div = document.getElementById('upscale-divider');
@@ -1715,16 +1746,14 @@
       document.getElementById('upscale-revert-btn').disabled = !p.originalSrc;
       document.getElementById('upscale-status-msg').textContent =
         upscaleState.candidateDataUrl
-          ? '복원 결과를 좌우 슬라이더로 비교한 뒤 [복원 이미지 적용]을 눌러 주세요.'
-          : (p.upscaled ? '이미 복원이 적용된 이미지입니다. [원본 되돌리기]로 복구할 수 있습니다.' : '[AI 업스케일 실행] 버튼을 누르면 실제 2배 업스케일을 진행합니다.');
+          ? '가운데 선을 좌우로 드래그해 비교한 뒤 [복원 이미지 적용]을 눌러 주세요.'
+          : (p.upscaled ? '이미 복원이 적용된 이미지입니다. [원본 되돌리기]로 복구할 수 있습니다.' : '[AI 업스케일 실행] 버튼을 누르면 FHD급 화질 복원을 진행합니다. 가운데 선을 좌우로 드래그해 비교해 보세요.');
     }
 
     function selectUpscaleItem(idx) {
       upscaleState.selIdx = idx;
       upscaleState.candidateDataUrl = null;
       updateUpscaleSlider(50);
-      const sl = document.getElementById('upscale-compare-slider');
-      if (sl) sl.value = 50;
       renderUpscaleModal();
     }
 
@@ -1794,7 +1823,8 @@
       const srcW = img.naturalWidth || img.width || 480;
       const srcH = img.naturalHeight || img.height || 300;
       const maxDim = 2560;
-      const ratio = Math.min(scale, maxDim / Math.max(srcW, srcH));
+      const fhdScale = Math.max(scale, 1920 / Math.max(srcW, srcH), 1080 / Math.min(srcW, srcH));
+      const ratio = Math.min(fhdScale, maxDim / Math.max(srcW, srcH));
       const targetW = Math.max(srcW, Math.round(srcW * ratio));
       const targetH = Math.max(srcH, Math.round(srcH * ratio));
 
@@ -1837,10 +1867,10 @@
 
       // Stage 3 & 4: Multi-scale unsharp mask + local clarity + subtle S-curve & saturation
       const isStrong = strength !== 'normal';
-      const amount = isStrong ? 1.65 : 1.05;
-      const clarity = isStrong ? 0.35 : 0.18;
-      const threshold = 3;
-      const satBoost = isStrong ? 1.07 : 1.03;
+      const amount = isStrong ? 2.0 : 1.15;
+      const clarity = isStrong ? 0.42 : 0.22;
+      const threshold = isStrong ? 2 : 3;
+      const satBoost = isStrong ? 1.08 : 1.03;
 
       for (let i = 0; i < w * h; i++) {
         const p = i * 4;
