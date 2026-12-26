@@ -289,7 +289,7 @@
             <video id="fm-cinema-video" src="https://media.pledio.studio/ticket%20pakage_Hands_tearing_movie_ticket_23596ce5_1080p.mp4?v=2" muted playsinline preload="auto" class="hidden absolute inset-0 w-full h-full object-cover pointer-events-none z-0"></video>
             <canvas id="fm-stage" width="1280" height="720" class="relative z-10 w-full h-auto block"></canvas>
           </div>
-          <audio id="fm-cinema-bgm" src="https://media.pledio.studio/bgm/ivory-piano.mp3" loop preload="metadata" crossorigin="anonymous"></audio>
+          <audio id="fm-cinema-bgm" src="https://media.pledio.studio/bgm/ivory-piano.mp3" loop preload="metadata"></audio>
           <div id="fm-hall-bot" class="hidden text-center py-2.5 text-xs font-medium opacity-80"></div>
         </div>
 
@@ -794,15 +794,18 @@
     }
 
     function fmSyncBgmSource() {
-      if (!fmCinemaBgm) return;
+      if (!fmCinemaBgm) return false;
       const desired = (fm.bgmTrack === 'custom' && fm.bgmCustomUrl)
         ? fm.bgmCustomUrl
         : (FM_BGM_TRACKS[fm.bgmTrack] || FM_BGM_TRACKS.ivory_piano);
-      if (fmCinemaBgm.getAttribute('src') !== desired) {
-        fmCinemaBgm.setAttribute('src', desired);
+      const changed = fmCinemaBgm.dataset.activeSrc !== desired;
+      if (changed) {
+        fmCinemaBgm.dataset.activeSrc = desired;
+        fmCinemaBgm.src = desired;
         fmCinemaBgm.load();
       }
       fmCinemaBgm.volume = fm.bgmVolume;
+      return changed;
     }
 
     function fmStopActiveBgm() {
@@ -810,13 +813,16 @@
     }
 
     function fmStartActiveBgm() {
-      if (!fm.bgmOn || !fm.playing) return;
-      fmSyncBgmSource();
-      if (fmCinemaBgm) {
-        if (fmCinemaBgm.duration) {
-          fmCinemaBgm.currentTime = (fm.elapsed / 1000) % fmCinemaBgm.duration;
-        }
-        fmCinemaBgm.play().catch(() => {
+      if (!fm.bgmOn || !fm.playing || !fmCinemaBgm) return;
+      const changed = fmSyncBgmSource();
+      if (!changed && !fmCinemaBgm.paused) return;
+      if (fmCinemaBgm.duration && isFinite(fmCinemaBgm.duration)) {
+        fmCinemaBgm.currentTime = (fm.elapsed / 1000) % fmCinemaBgm.duration;
+      }
+      const p = fmCinemaBgm.play();
+      if (p && typeof p.catch === 'function') {
+        p.catch((err) => {
+          if (err && err.name === 'AbortError') return;
           fm.bgmOn = false;
           fmSyncBgmButton();
         });
