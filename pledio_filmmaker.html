@@ -235,12 +235,12 @@
               <div class="text-xs text-[#E6C78E] font-bold">00:00</div>
               <div class="text-xs font-bold text-white mt-0.5">01. 오프닝</div>
             </button>
-            <button type="button" onclick="fmJump(3500)" class="p-3 bg-white/5 border border-white/15 hover:border-[#E6C78E] text-left cursor-pointer transition">
-              <div class="text-xs text-[#E6C78E] font-bold">00:03</div>
+            <button type="button" onclick="fmJump(4000)" class="p-3 bg-white/5 border border-white/15 hover:border-[#E6C78E] text-left cursor-pointer transition">
+              <div class="text-xs text-[#E6C78E] font-bold">00:04</div>
               <div class="text-xs font-bold text-white mt-0.5">02. 스토리 컷</div>
             </button>
-            <button type="button" onclick="fmJump(8000)" class="p-3 bg-white/5 border border-white/15 hover:border-[#E6C78E] text-left cursor-pointer transition">
-              <div class="text-xs text-[#E6C78E] font-bold">00:08</div>
+            <button type="button" onclick="fmJump(8800)" class="p-3 bg-white/5 border border-white/15 hover:border-[#E6C78E] text-left cursor-pointer transition">
+              <div class="text-xs text-[#E6C78E] font-bold">00:09</div>
               <div class="text-xs font-bold text-white mt-0.5">03. 웨딩 화보</div>
             </button>
             <button type="button" onclick="fmJump(12500)" class="p-3 bg-white/5 border border-white/15 hover:border-[#E6C78E] text-left cursor-pointer transition">
@@ -618,17 +618,46 @@
     const fmCanvas = document.getElementById('fm-stage');
     const fmCtx = fmCanvas.getContext('2d');
 
-    function fmLoadImg(src) { return new Promise(res => { const i = new Image(); i.onload = () => res(i); i.src = src; }); }
+    const cinemaAssets = { bg: null, ticket: null, grainPattern: null };
+    function fmLoadImg(src) {
+      return new Promise(res => {
+        const i = new Image();
+        i.onload = () => res(i);
+        i.onerror = () => res(null);
+        i.src = src;
+      });
+    }
+    function fmBuildGrainPattern() {
+      const c = document.createElement('canvas');
+      c.width = 128; c.height = 128;
+      const g = c.getContext('2d');
+      const img = g.createImageData(128, 128);
+      for (let i = 0; i < img.data.length; i += 4) {
+        const v = (Math.random() * 255) | 0;
+        img.data[i] = v; img.data[i + 1] = v; img.data[i + 2] = v; img.data[i + 3] = 28;
+      }
+      g.putImageData(img, 0, 0);
+      return fmCtx.createPattern(c, 'repeat');
+    }
 
     async function fmInit() {
-      const loaded = await Promise.all(SAMPLE_SRCS.map(fmLoadImg));
+      const [loaded, bgImg, ticketImg] = await Promise.all([
+        Promise.all(SAMPLE_SRCS.map(fmLoadImg)),
+        fmLoadImg('./assets/cinema/cinema-projector-bg.jpg'),
+        fmLoadImg('./assets/cinema/cinema-gold-ticket.jpg')
+      ]);
+      cinemaAssets.bg = bgImg;
+      cinemaAssets.ticket = ticketImg;
+      cinemaAssets.grainPattern = fmBuildGrainPattern();
       fm.photos = loaded.map((img, i) => ({ img, src: SAMPLE_SRCS[i], focusY: 40, lowRes: (i === 1 || i === 3) })); // 샘플 2·4번 저화질 시연 기본 표시
       fmRenderThumbs();
       renderPremSamples();
 
-      // Check URL ?grade= param
+      // Check URL ?grade= & ?theme= params
       const params = new URLSearchParams(window.location.search);
       const initG = params.get('grade');
+      const initT = params.get('theme');
+      if (['cinema', 'royal', 'runway'].includes(initT)) fm.theme = initT;
       setGrade(['basic', 'signature', 'premium'].includes(initG) ? initG : 'basic');
       if (location.hash === '#samples') document.getElementById('samples').scrollIntoView();
       requestAnimationFrame(fmLoop);
@@ -881,8 +910,286 @@
       fmCtx.save(); fmCtx.globalAlpha = alpha; fmCtx.filter = fmFilter();
       fmCtx.drawImage(img, (cw - dw) / 2, (ch - dh) * (fy / 100), dw, dh); fmCtx.restore();
     }
+    function fmEaseOut(x) { const c = Math.max(0, Math.min(1, x)); return 1 - Math.pow(1 - c, 3); }
+
+    function fmDrawCinema(t, cw, ch) {
+      const barH = Math.round(ch * 0.115); // 2.39:1 Cinemascope letterbox
+      const GOLD = '#D4AF37';
+      const CREAM = '#FAF6EC';
+      fmCtx.fillStyle = '#0D0D0D';
+      fmCtx.fillRect(0, 0, cw, ch);
+
+      // Helper to draw dark projector backdrop with optional flicker
+      const drawProjectorBg = (alpha, zoom = 1.0) => {
+        if (!cinemaAssets.bg) return;
+        const dw = cw * zoom, dh = ch * zoom;
+        fmCtx.save();
+        fmCtx.globalAlpha = alpha;
+        fmCtx.drawImage(cinemaAssets.bg, (cw - dw) / 2, (ch - dh) / 2, dw, dh);
+        fmCtx.restore();
+      };
+
+      if (t < 1500) {
+        // ACT 1A (0..1500ms): Projector 3 - 2 - 1 Leader Countdown
+        const flicker = 0.78 + 0.08 * Math.sin(t * 0.045);
+        drawProjectorBg(flicker, 1.02);
+        const step = Math.floor(t / 500);
+        const num = String(3 - Math.min(2, step));
+        const subP = (t % 500) / 500;
+        const cx = cw / 2, cy = ch / 2;
+
+        fmCtx.save();
+        fmCtx.strokeStyle = 'rgba(212,175,55,0.48)';
+        fmCtx.lineWidth = 2;
+        fmCtx.beginPath(); fmCtx.arc(cx, cy, 132, 0, Math.PI * 2); fmCtx.stroke();
+        fmCtx.strokeStyle = 'rgba(212,175,55,0.26)';
+        fmCtx.lineWidth = 1.5;
+        fmCtx.beginPath(); fmCtx.arc(cx, cy, 168, 0, Math.PI * 2); fmCtx.stroke();
+        // Crosshairs
+        fmCtx.beginPath();
+        fmCtx.moveTo(cx - 210, cy); fmCtx.lineTo(cx + 210, cy);
+        fmCtx.moveTo(cx, cy - 210); fmCtx.lineTo(cx, cy + 210);
+        fmCtx.stroke();
+        // Rotating radar sweep
+        const ang = -Math.PI / 2 + subP * Math.PI * 2;
+        fmCtx.fillStyle = 'rgba(212,175,55,0.16)';
+        fmCtx.beginPath(); fmCtx.moveTo(cx, cy); fmCtx.arc(cx, cy, 132, -Math.PI / 2, ang); fmCtx.closePath(); fmCtx.fill();
+        // Eyebrow & large serif numeral
+        fmCtx.textAlign = 'center';
+        fmCtx.fillStyle = GOLD;
+        fmCtx.font = '700 18px sans-serif';
+        fmCtx.fillText('PLEDIO PREMIERE · REEL 01', cx, cy - 196);
+        fmCtx.fillStyle = CREAM;
+        fmCtx.font = '700 128px Georgia, serif';
+        fmCtx.fillText(num, cx, cy + 44);
+        fmCtx.restore();
+
+      } else if (t < 3100) {
+        // ACT 1B (1500..3100ms): Golden Ticket Tear-off Motion
+        drawProjectorBg(0.42, 1.04);
+        const tk = cinemaAssets.ticket;
+        const pIn = fmEaseOut((t - 1500) / 380);
+        const tearRaw = Math.max(0, (t - 2150) / 950);
+        const tear = fmEaseOut(tearRaw);
+        const tw = Math.round(cw * 0.78);
+        const th = Math.round(tw * (9 / 16));
+        const tx = Math.round((cw - tw) / 2);
+        const ty = Math.round((ch - th) / 2);
+        const splitX = tx + Math.round(tw * 0.658); // exact perforation column
+
+        if (tk) {
+          // Left main ticket body
+          fmCtx.save();
+          fmCtx.globalAlpha = pIn;
+          fmCtx.beginPath(); fmCtx.rect(tx, ty, splitX - tx, th); fmCtx.clip();
+          fmCtx.drawImage(tk, tx, ty, tw, th);
+          // Overlay custom couple names & date inside main ticket center
+          const mainCx = tx + Math.round((splitX - tx) * 0.52);
+          fmCtx.textAlign = 'center';
+          fmCtx.fillStyle = '#8C6A3A';
+          fmCtx.font = '700 15px sans-serif';
+          fmCtx.fillText('ADMIT ONE · WEDDING PREMIERE', mainCx, ty + th * 0.36);
+          fmCtx.fillStyle = '#1E1A16';
+          fmCtx.font = '700 44px Georgia, serif';
+          fmCtx.fillText(`${fm.groom}  &  ${fm.bride}`, mainCx, ty + th * 0.53);
+          fmCtx.fillStyle = '#5C5042';
+          fmCtx.font = '600 16px sans-serif';
+          fmCtx.fillText(fm.date, mainCx, ty + th * 0.66);
+          fmCtx.restore();
+
+          // Right perforated stub detaching & rotating away
+          fmCtx.save();
+          fmCtx.globalAlpha = pIn * (1 - tear * 0.65);
+          fmCtx.translate(splitX + tear * 74, ty + th * 0.5 + tear * 38);
+          fmCtx.rotate(tear * 0.19);
+          fmCtx.translate(-splitX, -(ty + th * 0.5));
+          fmCtx.beginPath(); fmCtx.rect(splitX, ty, tx + tw - splitX, th); fmCtx.clip();
+          fmCtx.drawImage(tk, tx, ty, tw, th);
+          fmCtx.textAlign = 'center';
+          fmCtx.fillStyle = '#8C6A3A';
+          fmCtx.font = '700 14px sans-serif';
+          fmCtx.fillText('VIP PASS', splitX + (tx + tw - splitX) * 0.48, ty + th * 0.46);
+          fmCtx.fillStyle = '#1E1A16';
+          fmCtx.font = '700 16px Georgia, serif';
+          fmCtx.fillText('No. 01', splitX + (tx + tw - splitX) * 0.48, ty + th * 0.57);
+          fmCtx.restore();
+
+          // Golden spark along perforation tear line
+          if (tearRaw > 0 && tearRaw < 0.7) {
+            fmCtx.save();
+            const sparkA = Math.sin((tearRaw / 0.7) * Math.PI);
+            const grad = fmCtx.createLinearGradient(splitX - 24, ty, splitX + 24, ty + th);
+            grad.addColorStop(0, `rgba(212,175,55,0)`);
+            grad.addColorStop(0.5, `rgba(255,232,163,${0.65 * sparkA})`);
+            grad.addColorStop(1, `rgba(212,175,55,0)`);
+            fmCtx.fillStyle = grad;
+            fmCtx.fillRect(splitX - 3, ty + th * 0.18, 6, th * 0.64);
+            fmCtx.restore();
+          }
+        }
+
+      } else if (t < 4000) {
+        // ACT 1C (3100..4000ms): NOW SHOWING Title Card
+        const p = (t - 3100) / 900;
+        drawProjectorBg(0.55, 1.05 + p * 0.03);
+        if (fm.photos[0]) fmCover(fm.photos[0].img, fm.photos[0].focusY, 1.03 + p * 0.04, 0.28 * fmEaseOut(p));
+        fmCtx.save();
+        fmCtx.globalAlpha = fmEaseOut(p * 1.4);
+        fmCtx.textAlign = 'center';
+        fmCtx.fillStyle = GOLD;
+        fmCtx.font = '700 20px sans-serif';
+        fmCtx.fillText('NOW SHOWING  ·  WEDDING PREMIERE', cw / 2, ch / 2 - 72);
+        fmCtx.fillStyle = CREAM;
+        fmCtx.font = '400 76px Georgia, serif';
+        fmCtx.fillText(`${fm.groom}  &  ${fm.bride}`, cw / 2, ch / 2 + 16);
+        fmCtx.fillStyle = 'rgba(250,246,236,0.82)';
+        fmCtx.font = '600 24px sans-serif';
+        fmCtx.fillText(fm.date, cw / 2, ch / 2 + 82);
+        fmCtx.restore();
+
+      } else if (t < 8800) {
+        // ACT 2 (4000..8800ms): Trailer Cut Editing + Chapter Subtitles
+        const rel = t - 4000;
+        const cut = rel < 2400 ? 0 : 1;
+        const cp = cut === 0 ? rel / 2400 : (rel - 2400) / 2400;
+        const po = fm.photos[cut + 1] || fm.photos[0];
+        // Quick shutter flash at cut boundary
+        const fade = cp < 0.12 ? cp / 0.12 : (cp > 0.9 ? (1 - cp) / 0.1 : 1);
+        if (po) fmCover(po.img, po.focusY, 1.04 + cp * 0.09, fade);
+
+        // Dark cinematic gradient floor
+        const grad = fmCtx.createLinearGradient(0, ch - 250, 0, ch);
+        grad.addColorStop(0, 'rgba(13,13,13,0)');
+        grad.addColorStop(1, 'rgba(13,13,13,0.88)');
+        fmCtx.fillStyle = grad;
+        fmCtx.fillRect(0, ch - 250, cw, 250);
+
+        // Top-left chapter badge
+        fmCtx.save();
+        fmCtx.globalAlpha = fade;
+        fmCtx.fillStyle = GOLD;
+        fmCtx.font = '700 16px sans-serif';
+        fmCtx.textAlign = 'left';
+        fmCtx.fillText(cut === 0 ? 'PROLOGUE  ·  SCENE 01' : 'SCENE 02  ·  OUR STORY', 56, barH + 46);
+        // Bottom trailer quote
+        fmCtx.textAlign = 'center';
+        fmCtx.fillStyle = CREAM;
+        fmCtx.font = '600 30px sans-serif';
+        const cap = cut === 0 ? fm.quote : `${fm.groom} & ${fm.bride} · 가장 찬란한 순간`;
+        fmCtx.fillText(cap, cw / 2, ch - barH - 36);
+        fmCtx.restore();
+
+      } else if (t < 12500) {
+        // ACT 3 (8800..12500ms): Wedding Climax Slow Zoom + Anamorphic Gold Flare
+        const p = (t - 8800) / 3700;
+        const po = fm.photos[3] || fm.photos[0];
+        const fade = p < 0.1 ? p / 0.1 : 1;
+        if (po) fmCover(po.img, po.focusY, 1.02 + p * 0.12, fade);
+
+        // Anamorphic horizontal gold lens flare sweep
+        fmCtx.save();
+        fmCtx.globalCompositeOperation = 'screen';
+        const fx = cw * (0.15 + p * 0.72);
+        const fy = ch * 0.36;
+        const flare = fmCtx.createRadialGradient(fx, fy, 4, fx, fy, 380);
+        flare.addColorStop(0, 'rgba(255,235,175,0.42)');
+        flare.addColorStop(0.35, 'rgba(212,175,55,0.18)');
+        flare.addColorStop(1, 'rgba(212,175,55,0)');
+        fmCtx.fillStyle = flare;
+        fmCtx.fillRect(0, 0, cw, ch);
+        // Thin horizontal streak
+        const streak = fmCtx.createLinearGradient(0, fy, cw, fy);
+        streak.addColorStop(0, 'rgba(212,175,55,0)');
+        streak.addColorStop(Math.max(0.05, Math.min(0.95, fx / cw)), 'rgba(255,235,175,0.45)');
+        streak.addColorStop(1, 'rgba(212,175,55,0)');
+        fmCtx.fillStyle = streak;
+        fmCtx.fillRect(0, fy - 2, cw, 4);
+        fmCtx.restore();
+
+        const grad = fmCtx.createLinearGradient(0, ch - 230, 0, ch);
+        grad.addColorStop(0, 'rgba(13,13,13,0)');
+        grad.addColorStop(1, 'rgba(13,13,13,0.86)');
+        fmCtx.fillStyle = grad;
+        fmCtx.fillRect(0, ch - 230, cw, 230);
+
+        fmCtx.save();
+        fmCtx.globalAlpha = fade;
+        fmCtx.textAlign = 'center';
+        fmCtx.fillStyle = GOLD;
+        fmCtx.font = '700 16px sans-serif';
+        fmCtx.fillText('THE CLIMAX  ·  FINALE', cw / 2, ch - barH - 76);
+        fmCtx.fillStyle = CREAM;
+        fmCtx.font = '600 30px sans-serif';
+        fmCtx.fillText(`오늘, ${fm.venue}에서 본편이 시작됩니다`, cw / 2, ch - barH - 34);
+        fmCtx.restore();
+
+      } else {
+        // ACT 4 (12500..16000ms): Movie Ending Credit Roll
+        const p = (t - 12500) / 3500;
+        drawProjectorBg(0.32, 1.04);
+        if (fm.photos[0]) fmCover(fm.photos[0].img, fm.photos[0].focusY, 1.06, 0.16);
+
+        fmCtx.save();
+        fmCtx.beginPath();
+        fmCtx.rect(0, barH, cw, ch - barH * 2);
+        fmCtx.clip();
+
+        const rollProgress = fmEaseOut(Math.min(1, p / 0.85));
+        const startY = ch - barH + 70;
+        const endY = barH + 100;
+        const baseY = startY + (endY - startY) * rollProgress;
+
+        fmCtx.textAlign = 'center';
+        const rows = [
+          { dy: 0, color: GOLD, font: '700 18px sans-serif', text: 'A PLEDIO ORIGINAL WEDDING FILM' },
+          { dy: 64, color: GOLD, font: '700 15px sans-serif', text: 'DIRECTED BY' },
+          { dy: 108, color: CREAM, font: '400 44px Georgia, serif', text: `${fm.groom}  &  ${fm.bride}` },
+          { dy: 174, color: GOLD, font: '700 15px sans-serif', text: 'PREMIERE VENUE & DATE' },
+          { dy: 210, color: CREAM, font: '600 24px sans-serif', text: `${fm.venue}  |  ${fm.date}` },
+          { dy: 288, color: CREAM, font: '400 54px Georgia, serif', text: 'THANK YOU FOR COMING' },
+          { dy: 334, color: GOLD, font: '600 20px sans-serif', text: '잠시 후 예식이 시작됩니다 · 휴대폰은 진동으로 전환해 주세요' }
+        ];
+        rows.forEach(r => {
+          fmCtx.fillStyle = r.color;
+          fmCtx.font = r.font;
+          fmCtx.fillText(r.text, cw / 2, baseY + r.dy);
+        });
+        fmCtx.restore();
+      }
+
+      // Subtle 35mm film grain overlay
+      if (cinemaAssets.grainPattern) {
+        fmCtx.save();
+        fmCtx.fillStyle = cinemaAssets.grainPattern;
+        fmCtx.translate(((t * 0.23) % 128) - 64, ((t * 0.17) % 128) - 64);
+        fmCtx.fillRect(-64, -64, cw + 128, ch + 128);
+        fmCtx.restore();
+      }
+
+      // 2.39:1 Cinemascope Letterbox bars with subtle aged-gold hairline
+      fmCtx.fillStyle = '#000000';
+      fmCtx.fillRect(0, 0, cw, barH);
+      fmCtx.fillRect(0, ch - barH, cw, barH);
+      fmCtx.fillStyle = 'rgba(212,175,55,0.42)';
+      fmCtx.fillRect(0, barH - 1, cw, 1);
+      fmCtx.fillRect(0, ch - barH, cw, 1);
+
+      fmCtx.save();
+      fmCtx.fillStyle = 'rgba(255,255,255,0.34)';
+      fmCtx.font = '700 16px sans-serif';
+      fmCtx.textAlign = 'right';
+      fmCtx.fillText('pledio PREMIERE', cw - 32, ch - barH - 14);
+      fmCtx.restore();
+
+      document.getElementById('fm-scrubber').value = Math.floor(t);
+      document.getElementById('fm-time').textContent = `00:${String(Math.floor(t / 1000)).padStart(2, '0')} / 00:16`;
+    }
+
     function fmDraw(t) {
       const cw = fmCanvas.width, ch = fmCanvas.height;
+      if (fm.grade === 'signature' && fm.theme === 'cinema') {
+        return fmDrawCinema(t, cw, ch);
+      }
       const isRoyal = fm.grade === 'signature' && fm.theme === 'royal';
       const isRunway = fm.grade === 'signature' && fm.theme === 'runway';
       fmCtx.fillStyle = isRoyal ? '#F6F1E9' : '#0c0b0a'; fmCtx.fillRect(0, 0, cw, ch);
