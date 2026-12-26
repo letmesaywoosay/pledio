@@ -305,7 +305,7 @@
           </label>
         </section>
 
-        <!-- 02 씬별 이미지 등록 & 색감 · 초점 -->
+        <!-- 02 씬별 이미지 등록 & 색감 -->
         <section class="bg-white border border-neutral-300 p-6 sm:p-7 space-y-5">
           <div class="flex items-center justify-between gap-2 pb-3 border-b border-neutral-200">
             <span class="text-xs tracking-[0.2em] uppercase text-[#8C6A3A] font-bold">02 · 씬별 이미지 등록 (8씬 · 01:45)</span>
@@ -337,11 +337,6 @@
             <div class="space-y-1.5 pb-2.5 border-b border-neutral-200">
               <div id="fm-sel-scene-label" class="text-[11px] font-bold text-[#8C6A3A]">S01 · 오프닝 타이틀 (00:00 ~ 00:12)</div>
               <input id="fm-scene-caption" type="text" oninput="fmSyncSceneCaption(this.value)" placeholder="이 씬에 표시될 자막을 입력하세요" class="w-full px-3 py-1.5 bg-white border border-neutral-300 text-neutral-950 text-xs font-semibold focus:outline-none focus:border-neutral-950" />
-            </div>
-            <div class="flex items-center gap-3">
-              <span class="font-bold text-neutral-800 shrink-0">얼굴 초점</span>
-              <input id="fm-focus-y" type="range" min="0" max="100" value="40" oninput="fmFocus(this.value)" class="flex-1 accent-neutral-950" />
-              <span id="fm-focus-val" class="w-10 text-right tabular-nums font-bold text-neutral-950">40%</span>
             </div>
             <div class="space-y-2">
               <div class="flex items-center justify-between">
@@ -829,8 +824,6 @@
       `).join('');
       const c = fm.scenes[fm.sel];
       if (c) {
-        document.getElementById('fm-focus-y').value = c.focusY;
-        document.getElementById('fm-focus-val').textContent = c.focusY + '%';
         const lbl = document.getElementById('fm-sel-scene-label');
         const capInp = document.getElementById('fm-scene-caption');
         if (lbl) lbl.textContent = `${c.code} · ${c.title} (${fmFmtTime(c.start)} ~ ${fmFmtTime(c.end)})`;
@@ -867,7 +860,6 @@
       }
       fmRenderThumbs();
     }
-    function fmFocus(v) { if (fm.scenes[fm.sel]) { fm.scenes[fm.sel].focusY = +v; document.getElementById('fm-focus-val').textContent = v + '%'; } }
     function fmSyncSceneCaption(val) {
       if (!fm.scenes[fm.sel]) return;
       fm.scenes[fm.sel].caption = val;
