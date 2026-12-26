@@ -1074,17 +1074,17 @@
           const rep = (ch.photos && ch.photos[0]) || { src: SAMPLE_SRCS[0], lowRes: false };
           const hasLow = (ch.photos || []).some(p => p.lowRes);
           return `
-          <div class="border-2 p-1.5 bg-white transition ${i === fm.basicSelCh ? 'border-neutral-950 shadow-sm' : 'border-neutral-200 hover:border-neutral-400'}">
+          <div class="border-2 p-2 rounded-2xl bg-white transition ${i === fm.basicSelCh ? 'border-neutral-950 shadow-sm' : 'border-neutral-200 hover:border-neutral-400'}">
             <div class="flex items-center justify-between gap-1 mb-1">
               <span class="text-[10px] font-bold text-[#8C6A3A] truncate">${ch.code} · ${fmFmtTime(ch.start)}</span>
               <span class="text-[10px] font-bold text-neutral-600 shrink-0">${(ch.photos || []).length}장</span>
             </div>
-            <button type="button" onclick="fmSelectPhoto(${i})" class="relative w-full aspect-[16/10] overflow-hidden bg-neutral-100 block cursor-pointer">
+            <button type="button" onclick="fmSelectPhoto(${i})" class="relative w-full aspect-[16/10] rounded-lg overflow-hidden bg-neutral-100 block cursor-pointer">
               <img src="${rep.src}" class="w-full h-full object-cover" />
               <span class="absolute bottom-1 left-1 text-[10px] px-1.5 py-0.5 bg-black/70 text-white font-bold">${ch.title}</span>
               ${hasLow ? '<span class="absolute top-1 right-1 text-[10px] px-1.5 py-0.5 bg-[#8C6A3A] text-white font-bold">저화질</span>' : ''}
             </button>
-            <label class="mt-1.5 w-full py-1 border border-neutral-300 bg-[#F7F5F2] hover:bg-neutral-950 hover:text-white hover:border-neutral-950 text-neutral-800 text-[11px] font-bold text-center block cursor-pointer transition">
+            <label class="mt-2 w-full py-1.5 rounded-lg border border-neutral-300 bg-[#F7F5F2] hover:bg-neutral-950 hover:text-white hover:border-neutral-950 text-neutral-800 text-[11px] font-bold text-center block cursor-pointer transition">
               사진 등록/변경
               <input type="file" accept="image/*" multiple onchange="fmUploadChapter(${i}, event)" class="hidden" />
             </label>
@@ -1111,16 +1111,16 @@
 
       box.className = 'grid grid-cols-2 sm:grid-cols-4 gap-2.5';
       box.innerHTML = fm.scenes.map((sc, i) => `
-        <div class="border-2 p-1.5 bg-white transition ${i === fm.sel ? 'border-neutral-950 shadow-sm' : 'border-neutral-200 hover:border-neutral-400'}">
+        <div class="border-2 p-2 rounded-2xl bg-white transition ${i === fm.sel ? 'border-neutral-950 shadow-sm' : 'border-neutral-200 hover:border-neutral-400'}">
           <div class="flex items-center justify-between gap-1 mb-1">
             <span class="text-[10px] font-bold text-[#8C6A3A] truncate">${sc.code} · ${fmFmtTime(sc.start)}</span>
             <span class="text-[10px] font-bold text-neutral-700 truncate">${sc.title}</span>
           </div>
-          <button type="button" onclick="fmSelectPhoto(${i})" class="relative w-full aspect-[16/10] overflow-hidden bg-neutral-100 block cursor-pointer">
+          <button type="button" onclick="fmSelectPhoto(${i})" class="relative w-full aspect-[16/10] rounded-lg overflow-hidden bg-neutral-100 block cursor-pointer">
             <img src="${sc.src}" class="w-full h-full object-cover" />
             ${sc.lowRes ? '<span class="absolute top-1 right-1 text-[10px] px-1.5 py-0.5 bg-[#8C6A3A] text-white font-bold">저화질</span>' : ''}
           </button>
-          <label class="mt-1.5 w-full py-1 border border-neutral-300 bg-[#F7F5F2] hover:bg-neutral-950 hover:text-white hover:border-neutral-950 text-neutral-800 text-[11px] font-bold text-center block cursor-pointer transition">
+          <label class="mt-2 w-full py-1.5 rounded-lg border border-neutral-300 bg-[#F7F5F2] hover:bg-neutral-950 hover:text-white hover:border-neutral-950 text-neutral-800 text-[11px] font-bold text-center block cursor-pointer transition">
             이미지 등록
             <input type="file" accept="image/*" onchange="fmUploadScene(${i}, event)" class="hidden" />
           </label>
