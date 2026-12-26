@@ -3148,6 +3148,7 @@
 
     // Editorial minimal helpers (whitespace, gallery mats, clean sans-serif typography)
     const BASIC_SANS = "'SUIT Variable', -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif";
+    const BASIC_SERIF = "'Gowun Batang', 'Nanum Myeongjo', Georgia, 'Times New Roman', serif";
 
     function fmDrawSpacedText(ctx, text, x, y, tracking, align) {
       const str = String(text || '');
@@ -5726,10 +5727,10 @@
       // ================= 10 DYNAMIC BOTANICAL SCENES =================
       if (sid === 0) {
         // Scene 1 (0:00~0:15): Intro - Garden Awakening
-        const bloom = fmEaseOut(Math.min(1, sp / 0.45));
+        const bloom = fmEaseOut(Math.min(1, 0.15 + sp / 0.45));
         // Soft sage watercolor bleed behind arch
         fmCtx.save();
-        const wg = fmCtx.createRadialGradient(cw / 2, ch / 2, 20, cw / 2, ch / 2, 340 * bloom);
+        const wg = fmCtx.createRadialGradient(cw / 2, ch / 2, 20, cw / 2, ch / 2, Math.max(24, 340 * bloom));
         wg.addColorStop(0, 'rgba(168,181,162,0.28)');
         wg.addColorStop(0.55, 'rgba(216,180,180,0.12)');
         wg.addColorStop(1, 'rgba(249,247,242,0)');
