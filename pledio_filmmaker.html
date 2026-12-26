@@ -44,6 +44,8 @@
     }
   </style>
   <link rel="stylesheet" href="./pledio-theme.css?v=8" />
+  <link rel="preload" href="./assets/fonts/SUIT-Variable.woff2" as="font" type="font/woff2" crossorigin />
+  <link rel="stylesheet" href="./assets/fonts/suit.css?v=1" />
 </head>
 <body class="antialiased m-0 p-0">
 
@@ -1912,7 +1914,7 @@
 
     fmInit();
   </script>
-  <script src="./pledio-auth.js?v=10" defer></script>
+  <script src="./pledio-auth.js?v=11" defer></script>
   <script>
     function pledioBagCount() {
       try { return JSON.parse(localStorage.getItem('pledio_studio_bag_v1') || '[]').filter(x => x.id !== 'draft-royal-1').length; } catch (e) { return 0; }
