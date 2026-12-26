@@ -216,16 +216,19 @@
         <!-- Large 16:9 Canvas Stage -->
         <div id="fm-stage-wrap" class="relative overflow-hidden transition-all duration-300 bg-black border border-white/10">
           <div id="fm-hall-top" class="hidden text-center py-2.5 text-xs tracking-[0.2em] uppercase font-bold"></div>
-          <div id="fm-canvas-holder" class="w-full transition-all duration-300">
-            <canvas id="fm-stage" width="1280" height="720" class="w-full h-auto block"></canvas>
+          <div id="fm-canvas-holder" class="relative w-full transition-all duration-300">
+            <video id="fm-cinema-video" src="https://media.pledio.studio/ticket%20pakage_Hands_tearing_movie_ticket_23596ce5_1080p.mp4" muted playsinline preload="auto" class="hidden absolute inset-0 w-full h-full object-cover pointer-events-none z-0"></video>
+            <canvas id="fm-stage" width="1280" height="720" class="relative z-10 w-full h-auto block"></canvas>
           </div>
+          <audio id="fm-cinema-bgm" src="https://media.pledio.studio/ticket%20pakage_Grand%20Premiere.wav" loop preload="metadata"></audio>
           <div id="fm-hall-bot" class="hidden text-center py-2.5 text-xs font-medium opacity-80"></div>
         </div>
 
         <!-- Transport + Save Draft CTA (Zero Payment Pressure!) -->
         <div class="space-y-4">
-          <div class="flex items-center gap-4">
+          <div class="flex items-center gap-3 sm:gap-4">
             <button type="button" id="fm-play" onclick="fmTogglePlay()" class="px-5 py-2 bg-white text-neutral-950 text-xs font-bold cursor-pointer shrink-0 hover:bg-[#E6C78E] transition">일시정지</button>
+            <button type="button" id="fm-bgm-btn" onclick="fmToggleBgm()" class="hidden px-3.5 py-2 border border-[#E6C78E]/60 text-[#E6C78E] text-xs font-bold cursor-pointer shrink-0 hover:bg-[#E6C78E] hover:text-neutral-950 transition">🔇 BGM 켜기</button>
             <input id="fm-scrubber" type="range" min="0" max="16000" value="0" oninput="fmScrub(this.value)" class="flex-1 accent-[#E6C78E]" />
             <span id="fm-time" class="text-xs sm:text-sm tabular-nums font-semibold text-neutral-300 w-24 text-right">00:00 / 00:16</span>
           </div>
@@ -617,6 +620,32 @@
 
     const fmCanvas = document.getElementById('fm-stage');
     const fmCtx = fmCanvas.getContext('2d');
+    const fmCinemaVideo = document.getElementById('fm-cinema-video');
+    const fmCinemaBgm = document.getElementById('fm-cinema-bgm');
+    fm.bgmOn = false;
+
+    function fmSyncBgmButton() {
+      const btn = document.getElementById('fm-bgm-btn');
+      const isCinema = fm.grade === 'signature' && fm.theme === 'cinema';
+      if (btn) {
+        btn.classList.toggle('hidden', !isCinema);
+        btn.textContent = fm.bgmOn ? '🔊 Grand Premiere 재생 중' : '🔇 BGM 켜기';
+      }
+      if (!isCinema) {
+        if (fmCinemaVideo) { fmCinemaVideo.classList.add('hidden'); if (!fmCinemaVideo.paused) fmCinemaVideo.pause(); }
+        if (fmCinemaBgm && !fmCinemaBgm.paused) { fmCinemaBgm.pause(); fm.bgmOn = false; }
+      }
+    }
+    function fmToggleBgm() {
+      if (!fmCinemaBgm) return;
+      fm.bgmOn = !fm.bgmOn;
+      if (fm.bgmOn) {
+        fmCinemaBgm.play().catch(() => { fm.bgmOn = false; fmSyncBgmButton(); });
+      } else {
+        fmCinemaBgm.pause();
+      }
+      fmSyncBgmButton();
+    }
 
     const cinemaAssets = { bg: null, ticket: null, grainPattern: null };
     function fmLoadImg(src) {
@@ -676,6 +705,7 @@
       if (g === 'premium') {
         document.getElementById('view-editor').classList.add('hidden');
         document.getElementById('view-premium').classList.remove('hidden');
+        fmSyncBgmButton();
         window.scrollTo({ top: 0, behavior: 'smooth' });
         return;
       }
@@ -801,6 +831,7 @@
           ? 'st-btn px-4 py-2 border border-neutral-950 bg-neutral-950 text-white cursor-pointer'
           : 'st-btn px-4 py-2 border border-neutral-300 bg-white text-neutral-700 hover:text-neutral-950 cursor-pointer';
       });
+      fmSyncBgmButton();
     }
     function fmSetLut(l) {
       if (fm.grade === 'basic' && (l === 'bw' || l === 'warm')) {
@@ -876,26 +907,43 @@
       const top = document.getElementById('fm-hall-top'), bot = document.getElementById('fm-hall-bot');
       if (h === 'plain') {
         wrap.className = 'relative overflow-hidden transition-all duration-300 bg-black border border-white/10';
-        hold.className = 'w-full transition-all duration-300';
+        hold.className = 'relative w-full transition-all duration-300';
         top.classList.add('hidden'); bot.classList.add('hidden');
       } else if (h === 'dark') {
         wrap.className = 'relative overflow-hidden transition-all duration-300 px-8 sm:px-14 py-4 bg-gradient-to-b from-black via-neutral-900 to-stone-900 text-[#E6C78E] border border-[#E6C78E]/30';
-        hold.className = 'w-[86%] mx-auto ring-2 ring-[#E6C78E]/40 transition-all duration-300';
+        hold.className = 'relative w-[86%] mx-auto ring-2 ring-[#E6C78E]/40 transition-all duration-300';
         top.textContent = hallObj ? ('LIVE HALL SIMULATION · ' + hallObj.name + ' (' + hallObj.label + ')') : 'DARK HOTEL BALLROOM · 대형 LED 시뮬레이션';
         bot.textContent = hallObj ? hallObj.info : '어두운 호텔홀 조명 환경 미리보기';
         top.classList.remove('hidden'); bot.classList.remove('hidden');
       } else {
         wrap.className = 'relative overflow-hidden transition-all duration-300 px-8 sm:px-14 py-4 bg-gradient-to-b from-stone-100 via-amber-50/70 to-stone-200 text-neutral-900 border border-stone-300';
-        hold.className = 'w-[84%] mx-auto ring-4 ring-white shadow-xl transition-all duration-300';
+        hold.className = 'relative w-[84%] mx-auto ring-4 ring-white shadow-xl transition-all duration-300';
         top.textContent = hallObj ? ('LIVE HALL SIMULATION · ' + hallObj.name + ' (' + hallObj.label + ')') : 'BRIGHT CHAPEL HALL · 자연광 채플홀 시뮬레이션';
         bot.textContent = hallObj ? hallObj.info : '밝은 채플홀 환경 · 자막 가독성 확인';
         top.classList.remove('hidden'); bot.classList.remove('hidden');
       }
     }
 
-    function fmTogglePlay() { fm.playing = !fm.playing; document.getElementById('fm-play').textContent = fm.playing ? '일시정지' : '재생'; }
-    function fmScrub(v) { fm.elapsed = +v; fmDraw(fm.elapsed); }
-    function fmJump(ms) { fm.elapsed = ms; document.getElementById('fm-scrubber').value = ms; fmDraw(ms); }
+    function fmTogglePlay() {
+      fm.playing = !fm.playing;
+      document.getElementById('fm-play').textContent = fm.playing ? '일시정지' : '재생';
+      if (fmCinemaVideo && fm.grade === 'signature' && fm.theme === 'cinema' && fm.elapsed < 4000) {
+        if (fm.playing) fmCinemaVideo.play().catch(() => {});
+        else fmCinemaVideo.pause();
+      }
+      if (fmCinemaBgm && fm.bgmOn) {
+        if (fm.playing) fmCinemaBgm.play().catch(() => {});
+        else fmCinemaBgm.pause();
+      }
+    }
+    function fmSyncCinemaVideoTime(ms) {
+      if (fmCinemaVideo && fmCinemaVideo.readyState >= 2 && ms < 4000) {
+        const dur = fmCinemaVideo.duration || 5;
+        fmCinemaVideo.currentTime = Math.min(dur - 0.05, Math.max(0, ms / 1000));
+      }
+    }
+    function fmScrub(v) { fm.elapsed = +v; fmSyncCinemaVideoTime(fm.elapsed); fmDraw(fm.elapsed); }
+    function fmJump(ms) { fm.elapsed = ms; document.getElementById('fm-scrubber').value = ms; fmSyncCinemaVideoTime(ms); fmDraw(ms); }
     function fmFilter() {
       if (fm.lut === 'cinema') return 'contrast(1.08) saturate(0.92) brightness(0.94)';
       if (fm.lut === 'bw') return 'grayscale(1) contrast(1.18) brightness(0.95)';
@@ -916,8 +964,24 @@
       const barH = Math.round(ch * 0.115); // 2.39:1 Cinemascope letterbox
       const GOLD = '#D4AF37';
       const CREAM = '#FAF6EC';
-      fmCtx.fillStyle = '#0D0D0D';
-      fmCtx.fillRect(0, 0, cw, ch);
+      const useRealVideo = fmCinemaVideo && fmCinemaVideo.readyState >= 2 && t < 4000;
+      if (useRealVideo) {
+        fmCtx.clearRect(0, 0, cw, ch);
+        fmCinemaVideo.classList.remove('hidden');
+        const targetSec = Math.min((fmCinemaVideo.duration || 5) - 0.05, t / 1000);
+        if (Math.abs(fmCinemaVideo.currentTime - targetSec) > 0.35) {
+          fmCinemaVideo.currentTime = targetSec;
+        }
+        if (fm.playing && fmCinemaVideo.paused) fmCinemaVideo.play().catch(() => {});
+        else if (!fm.playing && !fmCinemaVideo.paused) fmCinemaVideo.pause();
+      } else {
+        if (fmCinemaVideo) {
+          fmCinemaVideo.classList.add('hidden');
+          if (!fmCinemaVideo.paused) fmCinemaVideo.pause();
+        }
+        fmCtx.fillStyle = '#0D0D0D';
+        fmCtx.fillRect(0, 0, cw, ch);
+      }
 
       // Helper to draw dark projector backdrop with optional flicker
       const drawProjectorBg = (alpha, zoom = 1.0) => {
@@ -929,7 +993,43 @@
         fmCtx.restore();
       };
 
-      if (t < 1500) {
+      if (useRealVideo) {
+        // ACT 1 with Real Veo 1080p Ticket-Tearing Clip + NOW SHOWING Title Overlay
+        const gTop = fmCtx.createLinearGradient(0, barH, 0, barH + 130);
+        gTop.addColorStop(0, 'rgba(13,13,13,0.68)');
+        gTop.addColorStop(1, 'rgba(13,13,13,0)');
+        fmCtx.fillStyle = gTop;
+        fmCtx.fillRect(0, barH, cw, 130);
+
+        if (t >= 2300) {
+          const p = (t - 2300) / 1700;
+          const ease = fmEaseOut(p);
+          fmCtx.fillStyle = `rgba(13,13,13,${0.62 * ease})`;
+          fmCtx.fillRect(0, barH, cw, ch - barH * 2);
+          fmCtx.save();
+          fmCtx.globalAlpha = ease;
+          fmCtx.textAlign = 'center';
+          fmCtx.fillStyle = GOLD;
+          fmCtx.font = '700 20px sans-serif';
+          fmCtx.fillText('NOW SHOWING  ·  WEDDING PREMIERE', cw / 2, ch / 2 - 72);
+          fmCtx.fillStyle = CREAM;
+          fmCtx.font = '400 76px Georgia, serif';
+          fmCtx.fillText(`${fm.groom}  &  ${fm.bride}`, cw / 2, ch / 2 + 16);
+          fmCtx.fillStyle = 'rgba(250,246,236,0.88)';
+          fmCtx.font = '600 24px sans-serif';
+          fmCtx.fillText(fm.date, cw / 2, ch / 2 + 82);
+          fmCtx.restore();
+        } else {
+          fmCtx.save();
+          fmCtx.globalAlpha = fmEaseOut(t / 500);
+          fmCtx.textAlign = 'center';
+          fmCtx.fillStyle = GOLD;
+          fmCtx.font = '700 17px sans-serif';
+          fmCtx.fillText('PLEDIO PREMIERE  ·  ADMIT ONE', cw / 2, barH + 46);
+          fmCtx.restore();
+        }
+
+      } else if (t < 1500) {
         // ACT 1A (0..1500ms): Projector 3 - 2 - 1 Leader Countdown
         const flicker = 0.78 + 0.08 * Math.sin(t * 0.045);
         drawProjectorBg(flicker, 1.02);
