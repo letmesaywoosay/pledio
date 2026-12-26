@@ -403,12 +403,17 @@
           </div>
 
           <!-- BASIC Auto-Placement Engine Dropzone -->
-          <div id="basic-auto-box" class="hidden bg-[#FAF8F5] border border-dashed border-[#8C6A3A] p-4 space-y-2 text-center">
+          <div id="basic-auto-box"
+            ondragenter="fmDragOverAutoBox(event)"
+            ondragover="fmDragOverAutoBox(event)"
+            ondragleave="fmDragLeaveAutoBox(event)"
+            ondrop="fmDropAutoBox(event)"
+            class="hidden bg-[#FAF8F5] border border-dashed border-[#8C6A3A] p-4 space-y-2 text-center transition-all duration-150">
             <label class="inline-flex items-center justify-center gap-2 w-full sm:w-auto px-5 py-2.5 bg-neutral-950 text-white text-xs font-bold hover:bg-[#8C6A3A] transition cursor-pointer">
               ⚡ 사진 한꺼번에 올리고 자동 배치하기 (여러 장 선택)
               <input type="file" accept="image/*" multiple onchange="fmAutoArrangeBasic(event)" class="hidden" />
             </label>
-            <div id="basic-auto-status" class="text-[11px] text-neutral-600 leading-relaxed">사진을 한꺼번에 올리면 해상도·구도·밝기를 분석해 5개 챕터와 선택한 러닝타임에 맞춰 자동 배치합니다.</div>
+            <div id="basic-auto-status" class="text-[11px] text-neutral-600 leading-relaxed">이미지 파일 여러 장 또는 사진 폴더를 여기로 드래그 앤 드롭하거나 버튼을 눌러 선택하면 5개 챕터에 자동 배치합니다.</div>
           </div>
 
           <div id="fm-thumbs" class="grid grid-cols-2 sm:grid-cols-4 gap-2.5"></div>
@@ -949,8 +954,95 @@
       return { width: w, height: h, ratio, isLandscape, brightness, contrast, score: resScore + ratioScore + brightScore };
     }
 
+    function fmIsImageFile(f) {
+      return f && ((f.type && f.type.startsWith('image/')) || /\.(jpe?g|png|webp|gif|bmp|avif)$/i.test(f.name || ''));
+    }
+
+    function fmReadEntryFiles(entry) {
+      return new Promise((resolve) => {
+        if (!entry) return resolve([]);
+        if (entry.isFile) {
+          entry.file((file) => resolve(fmIsImageFile(file) ? [file] : []), () => resolve([]));
+        } else if (entry.isDirectory) {
+          const reader = entry.createReader();
+          const collected = [];
+          const readBatch = () => {
+            reader.readEntries(async (entries) => {
+              if (!entries.length) {
+                resolve(collected);
+                return;
+              }
+              for (const ent of entries) {
+                const sub = await fmReadEntryFiles(ent);
+                collected.push(...sub);
+              }
+              readBatch();
+            }, () => resolve(collected));
+          };
+          readBatch();
+        } else {
+          resolve([]);
+        }
+      });
+    }
+
+    function fmDragOverAutoBox(e) {
+      e.preventDefault();
+      e.stopPropagation();
+      const box = document.getElementById('basic-auto-box');
+      if (box) box.classList.add('bg-[#F3EBD8]', 'border-neutral-950', 'ring-2', 'ring-[#8C6A3A]/30');
+    }
+
+    function fmDragLeaveAutoBox(e) {
+      e.preventDefault();
+      e.stopPropagation();
+      const box = document.getElementById('basic-auto-box');
+      if (box && !box.contains(e.relatedTarget)) {
+        box.classList.remove('bg-[#F3EBD8]', 'border-neutral-950', 'ring-2', 'ring-[#8C6A3A]/30');
+      }
+    }
+
+    async function fmDropAutoBox(e) {
+      e.preventDefault();
+      e.stopPropagation();
+      const box = document.getElementById('basic-auto-box');
+      if (box) box.classList.remove('bg-[#F3EBD8]', 'border-neutral-950', 'ring-2', 'ring-[#8C6A3A]/30');
+
+      const status = document.getElementById('basic-auto-status');
+      const dt = e.dataTransfer;
+      let files = [];
+
+      if (dt && dt.items && dt.items.length) {
+        const entries = Array.from(dt.items)
+          .map(item => (typeof item.webkitGetAsEntry === 'function' ? item.webkitGetAsEntry() : null))
+          .filter(Boolean);
+        if (entries.length) {
+          for (const ent of entries) {
+            const sub = await fmReadEntryFiles(ent);
+            files.push(...sub);
+          }
+          files.sort((a, b) => (a.name || '').localeCompare(b.name || '', undefined, { numeric: true }));
+        }
+      }
+      if (!files.length && dt && dt.files && dt.files.length) {
+        files = Array.from(dt.files).filter(fmIsImageFile);
+      }
+      if (!files.length) {
+        if (status) status.textContent = '이미지 파일(.jpg, .png, .webp 등)이 감지되지 않았습니다.';
+        return;
+      }
+      await fmAutoArrangeBasicFiles(files);
+    }
+
     async function fmAutoArrangeBasic(e) {
-      const files = Array.from(e.target.files || []).slice(0, 40);
+      const files = Array.from(e.target.files || []).filter(fmIsImageFile);
+      if (!files.length) return;
+      await fmAutoArrangeBasicFiles(files);
+      e.target.value = '';
+    }
+
+    async function fmAutoArrangeBasicFiles(fileList) {
+      const files = Array.from(fileList || []).filter(fmIsImageFile).slice(0, 40);
       if (!files.length) return;
       const status = document.getElementById('basic-auto-status');
       if (status) status.textContent = `총 ${files.length}장 분석 중... 잠시만 기다려 주세요.`;
@@ -1007,7 +1099,6 @@
       if (status) {
         status.textContent = `자동 배치 완료 · 총 ${items.length}장 → 5개 챕터 배정 (장당 약 ${avgSec}초 · ${fmFmtTime(fm.basicRuntimeMin * 60000)})`;
       }
-      e.target.value = '';
     }
 
     async function fmUploadChapter(chIdx, e) {
