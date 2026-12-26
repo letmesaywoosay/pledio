@@ -346,13 +346,15 @@
     const withdrawRow = document.getElementById("member-withdraw");
     if (withdrawRow) withdrawRow.classList.toggle("hidden", !authState.authenticated);
 
-    const loginBtns = document.querySelectorAll('button[onclick*="openLoginModal"]');
+    const loginBtns = document.querySelectorAll('header button[onclick*="openLoginModal"]');
     loginBtns.forEach(btn => {
       if (authState.authenticated && authState.user) {
-        btn.className = "inline-flex items-center justify-center p-0.5 transition cursor-pointer hover:opacity-75";
-        btn.setAttribute("aria-label", "내 계정 열기");
-        btn.title = "내 계정";
-        btn.innerHTML = memberIcon("w-9 h-9", 9);
+        // Signed-in users already have full account/studio access inside 내 작업실;
+        // hide the redundant ring "MY" icon next to it in the header.
+        btn.className = "hidden";
+        btn.removeAttribute("aria-label");
+        btn.removeAttribute("title");
+        btn.innerHTML = "";
       } else {
         btn.removeAttribute("aria-label");
         btn.removeAttribute("title");
