@@ -244,7 +244,7 @@
           </div>
 
           <div class="flex items-center gap-4 p-4 bg-[#F7F5F2] border border-neutral-200">
-            ${memberIcon("w-12 h-12")}
+            ${memberIcon("w-12 h-12", 12)}
             <div class="min-w-0 flex-1">
               <div class="font-bold text-sm text-neutral-950">${badgeText}</div>
               ${u.email ? `<div class="text-xs text-neutral-600 truncate">${u.email}</div>` : ""}
@@ -331,10 +331,12 @@
     };
   }
 
-  // Signed-in mark: uploaded pledio diamond ring image, consistent with the site favicon.
-  function memberIcon(sizeClass) {
-    return `<span class="${sizeClass} rounded-full bg-white ring-1 ring-inset ring-[#C9A56A]/70 shadow-xs inline-flex items-center justify-center shrink-0 overflow-hidden">
-      <img src="./favicon.png?v=2" alt="" aria-hidden="true" class="w-[74%] h-[74%] object-contain" />
+  // Signed-in mark: borderless pledio diamond ring with centered "MY" inside the ring hole.
+  function memberIcon(sizeClass, fontPx) {
+    const fs = fontPx || 9;
+    return `<span class="${sizeClass} relative inline-flex items-center justify-center shrink-0 select-none">
+      <img src="./favicon.png?v=2" alt="" aria-hidden="true" class="w-full h-full object-contain block" />
+      <span aria-hidden="true" style="position:absolute;left:50%;top:61.5%;transform:translate(-50%,-50%);font-size:${fs}px;line-height:1;font-weight:800;letter-spacing:-0.03em;color:#3F3930;">MY</span>
     </span>`;
   }
 
@@ -346,10 +348,10 @@
     const loginBtns = document.querySelectorAll('button[onclick*="openLoginModal"]');
     loginBtns.forEach(btn => {
       if (authState.authenticated && authState.user) {
-        btn.className = "inline-flex items-center justify-center p-1 rounded-full transition cursor-pointer hover:opacity-80";
+        btn.className = "inline-flex items-center justify-center p-0.5 transition cursor-pointer hover:opacity-75";
         btn.setAttribute("aria-label", "내 계정 열기");
         btn.title = "내 계정";
-        btn.innerHTML = memberIcon("w-8 h-8");
+        btn.innerHTML = memberIcon("w-9 h-9", 9);
       } else {
         btn.removeAttribute("aria-label");
         btn.removeAttribute("title");
