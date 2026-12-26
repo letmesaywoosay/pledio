@@ -229,8 +229,8 @@
           <div class="flex items-center gap-3 sm:gap-4">
             <button type="button" id="fm-play" onclick="fmTogglePlay()" class="px-5 py-2 bg-white text-neutral-950 text-xs font-bold cursor-pointer shrink-0 hover:bg-[#E6C78E] transition">일시정지</button>
             <button type="button" id="fm-bgm-btn" onclick="fmToggleBgm()" class="hidden px-3.5 py-2 border border-[#E6C78E]/60 text-[#E6C78E] text-xs font-bold cursor-pointer shrink-0 hover:bg-[#E6C78E] hover:text-neutral-950 transition">🔇 BGM 켜기</button>
-            <input id="fm-scrubber" type="range" min="0" max="16000" value="0" oninput="fmScrub(this.value)" class="flex-1 accent-[#E6C78E]" />
-            <span id="fm-time" class="text-xs sm:text-sm tabular-nums font-semibold text-neutral-300 w-24 text-right">00:00 / 00:16</span>
+            <input id="fm-scrubber" type="range" min="0" max="105000" value="0" oninput="fmScrub(this.value)" class="flex-1 accent-[#E6C78E]" />
+            <span id="fm-time" class="text-xs sm:text-sm tabular-nums font-semibold text-neutral-300 w-24 text-right">00:00 / 01:45</span>
           </div>
 
           <div class="grid grid-cols-2 sm:grid-cols-5 gap-2.5 items-stretch">
@@ -238,16 +238,16 @@
               <div class="text-xs text-[#E6C78E] font-bold">00:00</div>
               <div class="text-xs font-bold text-white mt-0.5">01. 오프닝</div>
             </button>
-            <button type="button" onclick="fmJump(4000)" class="p-3 bg-white/5 border border-white/15 hover:border-[#E6C78E] text-left cursor-pointer transition">
-              <div class="text-xs text-[#E6C78E] font-bold">00:04</div>
-              <div class="text-xs font-bold text-white mt-0.5">02. 스토리 컷</div>
-            </button>
-            <button type="button" onclick="fmJump(8800)" class="p-3 bg-white/5 border border-white/15 hover:border-[#E6C78E] text-left cursor-pointer transition">
-              <div class="text-xs text-[#E6C78E] font-bold">00:09</div>
-              <div class="text-xs font-bold text-white mt-0.5">03. 웨딩 화보</div>
-            </button>
-            <button type="button" onclick="fmJump(12500)" class="p-3 bg-white/5 border border-white/15 hover:border-[#E6C78E] text-left cursor-pointer transition">
+            <button type="button" onclick="fmJump(12000)" class="p-3 bg-white/5 border border-white/15 hover:border-[#E6C78E] text-left cursor-pointer transition">
               <div class="text-xs text-[#E6C78E] font-bold">00:12</div>
+              <div class="text-xs font-bold text-white mt-0.5">02. 스토리 컷 (4씬)</div>
+            </button>
+            <button type="button" onclick="fmJump(64000)" class="p-3 bg-white/5 border border-white/15 hover:border-[#E6C78E] text-left cursor-pointer transition">
+              <div class="text-xs text-[#E6C78E] font-bold">01:04</div>
+              <div class="text-xs font-bold text-white mt-0.5">03. 웨딩 화보 (2씬)</div>
+            </button>
+            <button type="button" onclick="fmJump(91000)" class="p-3 bg-white/5 border border-white/15 hover:border-[#E6C78E] text-left cursor-pointer transition">
+              <div class="text-xs text-[#E6C78E] font-bold">01:31</div>
               <div class="text-xs font-bold text-white mt-0.5">04. 엔딩·안내</div>
             </button>
             <button type="button" onclick="openSaveModal()" class="col-span-2 sm:col-span-1 p-3 bg-[#E6C78E] text-neutral-950 font-extrabold text-xs text-center cursor-pointer hover:bg-white transition">
@@ -305,17 +305,17 @@
           </label>
         </section>
 
-        <!-- 02 사진 & 색감 · 초점 -->
+        <!-- 02 씬별 이미지 등록 & 색감 · 초점 -->
         <section class="bg-white border border-neutral-300 p-6 sm:p-7 space-y-5">
           <div class="flex items-center justify-between gap-2 pb-3 border-b border-neutral-200">
-            <span class="text-xs tracking-[0.2em] uppercase text-[#8C6A3A] font-bold">02 · 사진 &amp; 색감 · 초점</span>
+            <span class="text-xs tracking-[0.2em] uppercase text-[#8C6A3A] font-bold">02 · 씬별 이미지 등록 (8씬 · 01:45)</span>
             <div class="flex items-center gap-1.5"><button type="button" onclick="simulateLowRes()" class="px-2.5 py-1.5 border border-neutral-300 bg-white text-neutral-700 text-xs font-semibold hover:border-neutral-950 cursor-pointer">저화질 감지 테스트</button><label class="px-3.5 py-1.5 bg-neutral-950 text-white text-xs font-bold cursor-pointer hover:bg-[#8C6A3A] transition">
-              + 내 사진 올리기
+              + 일괄 등록
               <input type="file" accept="image/*" multiple onchange="fmUpload(event)" class="hidden" />
             </label></div>
           </div>
 
-          <div id="fm-thumbs" class="grid grid-cols-4 gap-2.5"></div>
+          <div id="fm-thumbs" class="grid grid-cols-2 sm:grid-cols-4 gap-2.5"></div>
 
           <!-- Friendly Low-Res Photo Detection & Upscaling Nudge -->
           <div id="lowres-alert" class="hidden bg-[#FAF6EE] border border-[#8C6A3A]/60 p-4 space-y-2.5 text-xs">
@@ -334,6 +334,10 @@
           </div>
 
           <div class="bg-[#F7F5F2] border border-neutral-200 p-4 space-y-3.5 text-xs">
+            <div class="space-y-1.5 pb-2.5 border-b border-neutral-200">
+              <div id="fm-sel-scene-label" class="text-[11px] font-bold text-[#8C6A3A]">S01 · 오프닝 타이틀 (00:00 ~ 00:12)</div>
+              <input id="fm-scene-caption" type="text" oninput="fmSyncSceneCaption(this.value)" placeholder="이 씬에 표시될 자막을 입력하세요" class="w-full px-3 py-1.5 bg-white border border-neutral-300 text-neutral-950 text-xs font-semibold focus:outline-none focus:border-neutral-950" />
+            </div>
             <div class="flex items-center gap-3">
               <span class="font-bold text-neutral-800 shrink-0">얼굴 초점</span>
               <input id="fm-focus-y" type="range" min="0" max="100" value="40" oninput="fmFocus(this.value)" class="flex-1 accent-neutral-950" />
@@ -614,9 +618,20 @@
       date: '2026. 10. 24 SAT 12:30',
       venue: '더채플 앳 청담 그랜드홀',
       quote: '서로의 계절이 되어줄 두 사람의 첫 장면에 초대합니다',
-      photos: [], sel: 0, playing: true, elapsed: 0, duration: 16000, lastTs: 0,
+      photos: [], scenes: [], sel: 0, playing: true, elapsed: 0, duration: 105000, lastTs: 0,
       saved: false, checkedAddons: new Set()
     };
+
+    const DEFAULT_SCENES = [
+      { id: 'opening',  code: 'S01', title: '오프닝 타이틀', badge: 'NOW SHOWING  ·  WEDDING PREMIERE', start: 0,     end: 12000,  caption: '', motion: 'zoom-in' },
+      { id: 'prologue', code: 'S02', title: '프롤로그',      badge: 'PROLOGUE  ·  SCENE 01',          start: 12000, end: 25000,  caption: '서로의 계절이 되어줄 두 사람의 첫 장면에 초대합니다', motion: 'zoom-in' },
+      { id: 'story1',   code: 'S03', title: '첫 만남',       badge: 'SCENE 02  ·  FIRST MEETING',     start: 25000, end: 38000,  caption: '처음 마주했던 그날의 설렘을 기억합니다', motion: 'pan-right' },
+      { id: 'story2',   code: 'S04', title: '우리의 계절',   badge: 'SCENE 03  ·  OUR SEASONS',       start: 38000, end: 51000,  caption: '함께 걸어온 사계절, 모든 순간이 영화였습니다', motion: 'zoom-out' },
+      { id: 'story3',   code: 'S05', title: '약속의 순간',   badge: 'SCENE 04  ·  THE PROMISE',       start: 51000, end: 64000,  caption: '평생을 함께하기로 약속한 가장 따뜻한 기억', motion: 'pan-left' },
+      { id: 'climax1',  code: 'S06', title: '웨딩 화보 1',   badge: 'THE CLIMAX  ·  SCENE 05',        start: 64000, end: 78000,  caption: '가장 찬란하게 빛나는 오늘의 주인공', motion: 'zoom-in' },
+      { id: 'climax2',  code: 'S07', title: '웨딩 화보 2',   badge: 'FINALE  ·  SCENE 06',            start: 78000, end: 91000,  caption: '', motion: 'zoom-in' },
+      { id: 'ending',   code: 'S08', title: '엔딩 크레딧',   badge: 'ENDING CREDITS  ·  FINALE',      start: 91000, end: 105000, caption: '잠시 후 예식이 시작됩니다 · 휴대폰은 진동으로 전환해 주세요', motion: 'zoom-out' }
+    ];
 
     const fmCanvas = document.getElementById('fm-stage');
     const fmCtx = fmCanvas.getContext('2d');
@@ -678,7 +693,14 @@
       cinemaAssets.bg = bgImg;
       cinemaAssets.ticket = ticketImg;
       cinemaAssets.grainPattern = fmBuildGrainPattern();
-      fm.photos = loaded.map((img, i) => ({ img, src: SAMPLE_SRCS[i], focusY: 40, lowRes: (i === 1 || i === 3) })); // 샘플 2·4번 저화질 시연 기본 표시
+      fm.scenes = DEFAULT_SCENES.map((sc, i) => ({
+        ...sc,
+        img: loaded[i % loaded.length],
+        src: SAMPLE_SRCS[i % SAMPLE_SRCS.length],
+        focusY: 40,
+        lowRes: (i === 1 || i === 5)
+      }));
+      fm.photos = fm.scenes; // keep fm.photos alias for studio/thumbnail compatibility
       fmRenderThumbs();
       renderPremSamples();
 
@@ -775,46 +797,113 @@
       `).join('');
     }
 
+    function fmFmtTime(ms) {
+      const totalSec = Math.max(0, Math.floor(ms / 1000));
+      const m = String(Math.floor(totalSec / 60)).padStart(2, '0');
+      const s = String(totalSec % 60).padStart(2, '0');
+      return `${m}:${s}`;
+    }
+    function fmFindSceneIndex(t) {
+      for (let i = 0; i < fm.scenes.length; i++) {
+        if (t >= fm.scenes[i].start && t < fm.scenes[i].end) return i;
+      }
+      return Math.max(0, fm.scenes.length - 1);
+    }
+
     function fmRenderThumbs() {
-      document.getElementById('fm-thumbs').innerHTML = fm.photos.map((p, i) => `
-        <button type="button" onclick="fmSelectPhoto(${i})" class="relative aspect-[16/10] overflow-hidden border-2 cursor-pointer ${i === fm.sel ? 'border-neutral-950' : 'border-neutral-200 opacity-80 hover:opacity-100'}">
-          <img src="${p.src}" class="w-full h-full object-cover" />
-          <span class="absolute bottom-1 left-1 text-[11px] px-1.5 bg-black/75 text-white font-bold">${i + 1}</span>
-          ${p.lowRes ? '<span class="absolute top-1 right-1 text-[10px] px-1.5 py-0.5 bg-[#8C6A3A] text-white font-bold">저화질</span>' : ''}
-        </button>
+      document.getElementById('fm-thumbs').innerHTML = fm.scenes.map((sc, i) => `
+        <div class="border-2 p-1.5 bg-white transition ${i === fm.sel ? 'border-neutral-950 shadow-sm' : 'border-neutral-200 hover:border-neutral-400'}">
+          <div class="flex items-center justify-between gap-1 mb-1">
+            <span class="text-[10px] font-bold text-[#8C6A3A] truncate">${sc.code} · ${fmFmtTime(sc.start)}</span>
+            <span class="text-[10px] font-bold text-neutral-700 truncate">${sc.title}</span>
+          </div>
+          <button type="button" onclick="fmSelectPhoto(${i})" class="relative w-full aspect-[16/10] overflow-hidden bg-neutral-100 block cursor-pointer">
+            <img src="${sc.src}" class="w-full h-full object-cover" />
+            ${sc.lowRes ? '<span class="absolute top-1 right-1 text-[10px] px-1.5 py-0.5 bg-[#8C6A3A] text-white font-bold">저화질</span>' : ''}
+          </button>
+          <label class="mt-1.5 w-full py-1 border border-neutral-300 bg-[#F7F5F2] hover:bg-neutral-950 hover:text-white hover:border-neutral-950 text-neutral-800 text-[11px] font-bold text-center block cursor-pointer transition">
+            이미지 등록
+            <input type="file" accept="image/*" onchange="fmUploadScene(${i}, event)" class="hidden" />
+          </label>
+        </div>
       `).join('');
-      const c = fm.photos[fm.sel];
-      if (c) { document.getElementById('fm-focus-y').value = c.focusY; document.getElementById('fm-focus-val').textContent = c.focusY + '%'; }
+      const c = fm.scenes[fm.sel];
+      if (c) {
+        document.getElementById('fm-focus-y').value = c.focusY;
+        document.getElementById('fm-focus-val').textContent = c.focusY + '%';
+        const lbl = document.getElementById('fm-sel-scene-label');
+        const capInp = document.getElementById('fm-scene-caption');
+        if (lbl) lbl.textContent = `${c.code} · ${c.title} (${fmFmtTime(c.start)} ~ ${fmFmtTime(c.end)})`;
+        if (capInp) capInp.value = c.caption || '';
+      }
 
       // Update friendly low-res alert
-      const lowIdxs = fm.photos.map((p, i) => p.lowRes ? (i + 1) : null).filter(Boolean);
+      const lowCodes = fm.scenes.map(sc => sc.lowRes ? sc.code : null).filter(Boolean);
       const alertBox = document.getElementById('lowres-alert');
-      if (lowIdxs.length > 0) {
+      if (lowCodes.length > 0) {
         document.getElementById('lowres-msg').innerHTML =
-          `예식장 대형 스크린에서 흐릿해 보일 수 있는 저화질 사진이 <strong>${lowIdxs.length}장 (${lowIdxs.map(n => n + '번').join(', ')})</strong> 감지되었습니다.`;
+          `예식장 대형 스크린에서 흐릿해 보일 수 있는 저화질 사진이 <strong>${lowCodes.length}장 (${lowCodes.join(', ')})</strong> 감지되었습니다.`;
         alertBox.classList.remove('hidden');
       } else {
         alertBox.classList.add('hidden');
       }
     }
     function simulateLowRes() {
-      fm.photos.forEach((p, i) => { p.lowRes = (i === 0 || i === 1 || i === 3); });
+      fm.scenes.forEach((p, i) => { p.lowRes = (i === 0 || i === 1 || i === 5); });
       fmRenderThumbs();
     }
     function triggerUpscaleFlow() {
       if (fm.grade === 'basic') fm.checkedAddons.add('upscale');
       openSaveModal('AI 화질 복원 적용을 위해 간편 저장 후 진행해 주세요');
     }
-    function fmSelectPhoto(i) { fm.sel = i; fmRenderThumbs(); }
-    function fmFocus(v) { if (fm.photos[fm.sel]) { fm.photos[fm.sel].focusY = +v; document.getElementById('fm-focus-val').textContent = v + '%'; } }
-    async function fmUpload(e) {
-      const files = Array.from(e.target.files || []).slice(0, 4);
-      if (!files.length) return;
-      for (let i = 0; i < files.length; i++) {
-        const url = URL.createObjectURL(files[i]);
-        const loadedImg = await fmLoadImg(url); fm.photos[i] = { img: loadedImg, src: url, focusY: 40, lowRes: (loadedImg.naturalWidth < 1200) };
+    function fmSelectPhoto(i) {
+      fm.sel = i;
+      const sc = fm.scenes[i];
+      if (sc) {
+        const previewT = sc.start + (i === 0 ? 4500 : 800);
+        fm.elapsed = previewT;
+        fmSyncCinemaVideoTime(previewT);
+        fmDraw(previewT);
       }
-      fm.sel = 0; fmRenderThumbs();
+      fmRenderThumbs();
+    }
+    function fmFocus(v) { if (fm.scenes[fm.sel]) { fm.scenes[fm.sel].focusY = +v; document.getElementById('fm-focus-val').textContent = v + '%'; } }
+    function fmSyncSceneCaption(val) {
+      if (!fm.scenes[fm.sel]) return;
+      fm.scenes[fm.sel].caption = val;
+      if (fm.sel === 1) {
+        fm.quote = val;
+        const q = document.getElementById('fm-quote');
+        if (q) q.value = val;
+      }
+    }
+    async function fmUploadScene(idx, e) {
+      const file = (e.target.files || [])[0];
+      if (!file || !fm.scenes[idx]) return;
+      const url = URL.createObjectURL(file);
+      const loadedImg = await fmLoadImg(url);
+      fm.scenes[idx].img = loadedImg;
+      fm.scenes[idx].src = url;
+      fm.scenes[idx].focusY = 40;
+      fm.scenes[idx].lowRes = (loadedImg ? loadedImg.naturalWidth < 1200 : false);
+      fmSelectPhoto(idx);
+      e.target.value = '';
+    }
+    async function fmUpload(e) {
+      const files = Array.from(e.target.files || []).slice(0, fm.scenes.length);
+      if (!files.length) return;
+      const startIdx = files.length >= 2 ? 0 : fm.sel;
+      for (let i = 0; i < files.length; i++) {
+        const targetIdx = (startIdx + i) % fm.scenes.length;
+        const url = URL.createObjectURL(files[i]);
+        const loadedImg = await fmLoadImg(url);
+        fm.scenes[targetIdx].img = loadedImg;
+        fm.scenes[targetIdx].src = url;
+        fm.scenes[targetIdx].focusY = 40;
+        fm.scenes[targetIdx].lowRes = (loadedImg ? loadedImg.naturalWidth < 1200 : false);
+      }
+      fmSelectPhoto(startIdx);
+      e.target.value = '';
     }
     function fmSyncText() {
       fm.groom = document.getElementById('fm-groom').value || '신랑';
@@ -822,6 +911,13 @@
       fm.date = document.getElementById('fm-date').value || '';
       fm.venue = document.getElementById('fm-venue').value || '';
       fm.quote = document.getElementById('fm-quote').value || '';
+      if (fm.scenes[1]) {
+        fm.scenes[1].caption = fm.quote;
+        if (fm.sel === 1) {
+          const capInp = document.getElementById('fm-scene-caption');
+          if (capInp) capInp.value = fm.quote;
+        }
+      }
     }
     function fmSetTheme(t) {
       fm.theme = t;
@@ -938,8 +1034,11 @@
     }
     function fmSyncCinemaVideoTime(ms) {
       if (fmCinemaVideo && fmCinemaVideo.readyState >= 2 && ms < 4000) {
-        const dur = fmCinemaVideo.duration || 5;
+        const dur = fmCinemaVideo.duration || 4;
         fmCinemaVideo.currentTime = Math.min(dur - 0.05, Math.max(0, ms / 1000));
+      }
+      if (fmCinemaBgm && fm.bgmOn && fmCinemaBgm.duration) {
+        fmCinemaBgm.currentTime = (ms / 1000) % fmCinemaBgm.duration;
       }
     }
     function fmScrub(v) { fm.elapsed = +v; fmSyncCinemaVideoTime(fm.elapsed); fmDraw(fm.elapsed); }
@@ -950,13 +1049,20 @@
       if (fm.lut === 'warm') return 'sepia(0.22) contrast(1.04) saturate(1.08)';
       return 'none';
     }
-    function fmCover(img, fy, scale, alpha) {
+    function fmCover(img, fy, scale, alpha, panX = 0) {
       if (!img) return;
       const cw = fmCanvas.width, ch = fmCanvas.height, ir = img.width / img.height, cr = cw / ch;
       let dw, dh;
       if (ir > cr) { dh = ch * scale; dw = dh * ir; } else { dw = cw * scale; dh = dw / ir; }
       fmCtx.save(); fmCtx.globalAlpha = alpha; fmCtx.filter = fmFilter();
-      fmCtx.drawImage(img, (cw - dw) / 2, (ch - dh) * (fy / 100), dw, dh); fmCtx.restore();
+      fmCtx.drawImage(img, (cw - dw) / 2 + panX, (ch - dh) * (fy / 100), dw, dh); fmCtx.restore();
+    }
+    function fmCoverMotion(img, fy, motion, p, alpha) {
+      let scale = 1.02 + p * 0.1, panX = 0;
+      if (motion === 'zoom-out') scale = 1.12 - p * 0.1;
+      else if (motion === 'pan-right') { scale = 1.08; panX = -24 + p * 48; }
+      else if (motion === 'pan-left') { scale = 1.08; panX = 24 - p * 48; }
+      fmCover(img, fy, scale, alpha, panX);
     }
     function fmEaseOut(x) { const c = Math.max(0, Math.min(1, x)); return 1 - Math.pow(1 - c, 3); }
 
@@ -994,43 +1100,23 @@
       };
 
       if (useRealVideo) {
-        // ACT 1 with Real Veo 1080p Ticket-Tearing Clip + NOW SHOWING Title Overlay
+        // ACT 1A (0..4000ms) with Real Veo 1080p Ticket-Tearing Clip
         const gTop = fmCtx.createLinearGradient(0, barH, 0, barH + 130);
         gTop.addColorStop(0, 'rgba(13,13,13,0.68)');
         gTop.addColorStop(1, 'rgba(13,13,13,0)');
         fmCtx.fillStyle = gTop;
         fmCtx.fillRect(0, barH, cw, 130);
 
-        if (t >= 2300) {
-          const p = (t - 2300) / 1700;
-          const ease = fmEaseOut(p);
-          fmCtx.fillStyle = `rgba(13,13,13,${0.62 * ease})`;
-          fmCtx.fillRect(0, barH, cw, ch - barH * 2);
-          fmCtx.save();
-          fmCtx.globalAlpha = ease;
-          fmCtx.textAlign = 'center';
-          fmCtx.fillStyle = GOLD;
-          fmCtx.font = '700 20px sans-serif';
-          fmCtx.fillText('NOW SHOWING  ·  WEDDING PREMIERE', cw / 2, ch / 2 - 72);
-          fmCtx.fillStyle = CREAM;
-          fmCtx.font = '400 76px Georgia, serif';
-          fmCtx.fillText(`${fm.groom}  &  ${fm.bride}`, cw / 2, ch / 2 + 16);
-          fmCtx.fillStyle = 'rgba(250,246,236,0.88)';
-          fmCtx.font = '600 24px sans-serif';
-          fmCtx.fillText(fm.date, cw / 2, ch / 2 + 82);
-          fmCtx.restore();
-        } else {
-          fmCtx.save();
-          fmCtx.globalAlpha = fmEaseOut(t / 500);
-          fmCtx.textAlign = 'center';
-          fmCtx.fillStyle = GOLD;
-          fmCtx.font = '700 17px sans-serif';
-          fmCtx.fillText('PLEDIO PREMIERE  ·  ADMIT ONE', cw / 2, barH + 46);
-          fmCtx.restore();
-        }
+        fmCtx.save();
+        fmCtx.globalAlpha = fmEaseOut(t / 500);
+        fmCtx.textAlign = 'center';
+        fmCtx.fillStyle = GOLD;
+        fmCtx.font = '700 17px sans-serif';
+        fmCtx.fillText('PLEDIO PREMIERE  ·  ADMIT ONE', cw / 2, barH + 46);
+        fmCtx.restore();
 
       } else if (t < 1500) {
-        // ACT 1A (0..1500ms): Projector 3 - 2 - 1 Leader Countdown
+        // ACT 1A Fallback (0..1500ms): Projector 3 - 2 - 1 Leader Countdown
         const flicker = 0.78 + 0.08 * Math.sin(t * 0.045);
         drawProjectorBg(flicker, 1.02);
         const step = Math.floor(t / 500);
@@ -1045,16 +1131,13 @@
         fmCtx.strokeStyle = 'rgba(212,175,55,0.26)';
         fmCtx.lineWidth = 1.5;
         fmCtx.beginPath(); fmCtx.arc(cx, cy, 168, 0, Math.PI * 2); fmCtx.stroke();
-        // Crosshairs
         fmCtx.beginPath();
         fmCtx.moveTo(cx - 210, cy); fmCtx.lineTo(cx + 210, cy);
         fmCtx.moveTo(cx, cy - 210); fmCtx.lineTo(cx, cy + 210);
         fmCtx.stroke();
-        // Rotating radar sweep
         const ang = -Math.PI / 2 + subP * Math.PI * 2;
         fmCtx.fillStyle = 'rgba(212,175,55,0.16)';
         fmCtx.beginPath(); fmCtx.moveTo(cx, cy); fmCtx.arc(cx, cy, 132, -Math.PI / 2, ang); fmCtx.closePath(); fmCtx.fill();
-        // Eyebrow & large serif numeral
         fmCtx.textAlign = 'center';
         fmCtx.fillStyle = GOLD;
         fmCtx.font = '700 18px sans-serif';
@@ -1064,26 +1147,24 @@
         fmCtx.fillText(num, cx, cy + 44);
         fmCtx.restore();
 
-      } else if (t < 3100) {
-        // ACT 1B (1500..3100ms): Golden Ticket Tear-off Motion
+      } else if (t < 4000) {
+        // ACT 1A Fallback (1500..4000ms): Golden Ticket Tear-off Motion
         drawProjectorBg(0.42, 1.04);
         const tk = cinemaAssets.ticket;
-        const pIn = fmEaseOut((t - 1500) / 380);
-        const tearRaw = Math.max(0, (t - 2150) / 950);
+        const pIn = fmEaseOut((t - 1500) / 450);
+        const tearRaw = Math.max(0, (t - 2350) / 1400);
         const tear = fmEaseOut(tearRaw);
         const tw = Math.round(cw * 0.78);
         const th = Math.round(tw * (9 / 16));
         const tx = Math.round((cw - tw) / 2);
         const ty = Math.round((ch - th) / 2);
-        const splitX = tx + Math.round(tw * 0.658); // exact perforation column
+        const splitX = tx + Math.round(tw * 0.658);
 
         if (tk) {
-          // Left main ticket body
           fmCtx.save();
           fmCtx.globalAlpha = pIn;
           fmCtx.beginPath(); fmCtx.rect(tx, ty, splitX - tx, th); fmCtx.clip();
           fmCtx.drawImage(tk, tx, ty, tw, th);
-          // Overlay custom couple names & date inside main ticket center
           const mainCx = tx + Math.round((splitX - tx) * 0.52);
           fmCtx.textAlign = 'center';
           fmCtx.fillStyle = '#8C6A3A';
@@ -1097,7 +1178,6 @@
           fmCtx.fillText(fm.date, mainCx, ty + th * 0.66);
           fmCtx.restore();
 
-          // Right perforated stub detaching & rotating away
           fmCtx.save();
           fmCtx.globalAlpha = pIn * (1 - tear * 0.65);
           fmCtx.translate(splitX + tear * 74, ty + th * 0.5 + tear * 38);
@@ -1114,7 +1194,6 @@
           fmCtx.fillText('No. 01', splitX + (tx + tw - splitX) * 0.48, ty + th * 0.57);
           fmCtx.restore();
 
-          // Golden spark along perforation tear line
           if (tearRaw > 0 && tearRaw < 0.7) {
             fmCtx.save();
             const sparkA = Math.sin((tearRaw / 0.7) * Math.PI);
@@ -1128,65 +1207,60 @@
           }
         }
 
-      } else if (t < 4000) {
-        // ACT 1C (3100..4000ms): NOW SHOWING Title Card
-        const p = (t - 3100) / 900;
-        drawProjectorBg(0.55, 1.05 + p * 0.03);
-        if (fm.photos[0]) fmCover(fm.photos[0].img, fm.photos[0].focusY, 1.03 + p * 0.04, 0.28 * fmEaseOut(p));
+      } else if (t < 12000) {
+        // ACT 1B (4000..12000ms, Scene S01): NOW SHOWING Title Card over S01 image
+        const p = (t - 4000) / 8000;
+        const sc = fm.scenes[0];
+        drawProjectorBg(0.52, 1.03 + p * 0.03);
+        if (sc && sc.img) fmCoverMotion(sc.img, sc.focusY, sc.motion, p, 0.34 * fmEaseOut(Math.min(1, p * 2.5)));
         fmCtx.save();
-        fmCtx.globalAlpha = fmEaseOut(p * 1.4);
+        fmCtx.globalAlpha = fmEaseOut(Math.min(1, p * 3.2));
         fmCtx.textAlign = 'center';
         fmCtx.fillStyle = GOLD;
         fmCtx.font = '700 20px sans-serif';
-        fmCtx.fillText('NOW SHOWING  ·  WEDDING PREMIERE', cw / 2, ch / 2 - 72);
+        fmCtx.fillText((sc && sc.badge) || 'NOW SHOWING  ·  WEDDING PREMIERE', cw / 2, ch / 2 - 72);
         fmCtx.fillStyle = CREAM;
         fmCtx.font = '400 76px Georgia, serif';
         fmCtx.fillText(`${fm.groom}  &  ${fm.bride}`, cw / 2, ch / 2 + 16);
-        fmCtx.fillStyle = 'rgba(250,246,236,0.82)';
+        fmCtx.fillStyle = 'rgba(250,246,236,0.86)';
         fmCtx.font = '600 24px sans-serif';
-        fmCtx.fillText(fm.date, cw / 2, ch / 2 + 82);
+        fmCtx.fillText((sc && sc.caption) || fm.date, cw / 2, ch / 2 + 82);
         fmCtx.restore();
 
-      } else if (t < 8800) {
-        // ACT 2 (4000..8800ms): Trailer Cut Editing + Chapter Subtitles
-        const rel = t - 4000;
-        const cut = rel < 2400 ? 0 : 1;
-        const cp = cut === 0 ? rel / 2400 : (rel - 2400) / 2400;
-        const po = fm.photos[cut + 1] || fm.photos[0];
-        // Quick shutter flash at cut boundary
-        const fade = cp < 0.12 ? cp / 0.12 : (cp > 0.9 ? (1 - cp) / 0.1 : 1);
-        if (po) fmCover(po.img, po.focusY, 1.04 + cp * 0.09, fade);
+      } else if (t < 64000) {
+        // ACT 2 (12000..64000ms, Scenes S02..S05, 13s each): Story Cut Editing
+        const scIdx = fmFindSceneIndex(t);
+        const sc = fm.scenes[scIdx] || fm.scenes[1];
+        const cp = (t - sc.start) / (sc.end - sc.start);
+        const fade = cp < 0.08 ? cp / 0.08 : (cp > 0.92 ? (1 - cp) / 0.08 : 1);
+        if (sc && sc.img) fmCoverMotion(sc.img, sc.focusY, sc.motion, cp, fade);
 
-        // Dark cinematic gradient floor
         const grad = fmCtx.createLinearGradient(0, ch - 250, 0, ch);
         grad.addColorStop(0, 'rgba(13,13,13,0)');
         grad.addColorStop(1, 'rgba(13,13,13,0.88)');
         fmCtx.fillStyle = grad;
         fmCtx.fillRect(0, ch - 250, cw, 250);
 
-        // Top-left chapter badge
         fmCtx.save();
         fmCtx.globalAlpha = fade;
         fmCtx.fillStyle = GOLD;
         fmCtx.font = '700 16px sans-serif';
         fmCtx.textAlign = 'left';
-        fmCtx.fillText(cut === 0 ? 'PROLOGUE  ·  SCENE 01' : 'SCENE 02  ·  OUR STORY', 56, barH + 46);
-        // Bottom trailer quote
+        fmCtx.fillText(sc.badge, 56, barH + 46);
         fmCtx.textAlign = 'center';
         fmCtx.fillStyle = CREAM;
         fmCtx.font = '600 30px sans-serif';
-        const cap = cut === 0 ? fm.quote : `${fm.groom} & ${fm.bride} · 가장 찬란한 순간`;
-        fmCtx.fillText(cap, cw / 2, ch - barH - 36);
+        fmCtx.fillText(sc.caption || `${fm.groom} & ${fm.bride}`, cw / 2, ch - barH - 36);
         fmCtx.restore();
 
-      } else if (t < 12500) {
-        // ACT 3 (8800..12500ms): Wedding Climax Slow Zoom + Anamorphic Gold Flare
-        const p = (t - 8800) / 3700;
-        const po = fm.photos[3] || fm.photos[0];
-        const fade = p < 0.1 ? p / 0.1 : 1;
-        if (po) fmCover(po.img, po.focusY, 1.02 + p * 0.12, fade);
+      } else if (t < 91000) {
+        // ACT 3 (64000..91000ms, Scenes S06..S07): Wedding Climax Slow Zoom + Anamorphic Gold Flare
+        const scIdx = fmFindSceneIndex(t);
+        const sc = fm.scenes[scIdx] || fm.scenes[5];
+        const p = (t - sc.start) / (sc.end - sc.start);
+        const fade = p < 0.08 ? p / 0.08 : (p > 0.92 ? (1 - p) / 0.08 : 1);
+        if (sc && sc.img) fmCoverMotion(sc.img, sc.focusY, sc.motion, p, fade);
 
-        // Anamorphic horizontal gold lens flare sweep
         fmCtx.save();
         fmCtx.globalCompositeOperation = 'screen';
         const fx = cw * (0.15 + p * 0.72);
@@ -1197,7 +1271,6 @@
         flare.addColorStop(1, 'rgba(212,175,55,0)');
         fmCtx.fillStyle = flare;
         fmCtx.fillRect(0, 0, cw, ch);
-        // Thin horizontal streak
         const streak = fmCtx.createLinearGradient(0, fy, cw, fy);
         streak.addColorStop(0, 'rgba(212,175,55,0)');
         streak.addColorStop(Math.max(0.05, Math.min(0.95, fx / cw)), 'rgba(255,235,175,0.45)');
@@ -1217,24 +1290,26 @@
         fmCtx.textAlign = 'center';
         fmCtx.fillStyle = GOLD;
         fmCtx.font = '700 16px sans-serif';
-        fmCtx.fillText('THE CLIMAX  ·  FINALE', cw / 2, ch - barH - 76);
+        fmCtx.fillText(sc.badge, cw / 2, ch - barH - 76);
         fmCtx.fillStyle = CREAM;
         fmCtx.font = '600 30px sans-serif';
-        fmCtx.fillText(`오늘, ${fm.venue}에서 본편이 시작됩니다`, cw / 2, ch - barH - 34);
+        const cap = sc.caption || `오늘, ${fm.venue}에서 본편이 시작됩니다`;
+        fmCtx.fillText(cap, cw / 2, ch - barH - 34);
         fmCtx.restore();
 
       } else {
-        // ACT 4 (12500..16000ms): Movie Ending Credit Roll
-        const p = (t - 12500) / 3500;
+        // ACT 4 (91000..105000ms, Scene S08): Movie Ending Credit Roll
+        const sc = fm.scenes[7];
+        const p = (t - sc.start) / (sc.end - sc.start);
         drawProjectorBg(0.32, 1.04);
-        if (fm.photos[0]) fmCover(fm.photos[0].img, fm.photos[0].focusY, 1.06, 0.16);
+        if (sc && sc.img) fmCoverMotion(sc.img, sc.focusY, sc.motion, p, 0.22);
 
         fmCtx.save();
         fmCtx.beginPath();
         fmCtx.rect(0, barH, cw, ch - barH * 2);
         fmCtx.clip();
 
-        const rollProgress = fmEaseOut(Math.min(1, p / 0.85));
+        const rollProgress = fmEaseOut(Math.min(1, p / 0.72));
         const startY = ch - barH + 70;
         const endY = barH + 100;
         const baseY = startY + (endY - startY) * rollProgress;
@@ -1247,7 +1322,7 @@
           { dy: 174, color: GOLD, font: '700 15px sans-serif', text: 'PREMIERE VENUE & DATE' },
           { dy: 210, color: CREAM, font: '600 24px sans-serif', text: `${fm.venue}  |  ${fm.date}` },
           { dy: 288, color: CREAM, font: '400 54px Georgia, serif', text: 'THANK YOU FOR COMING' },
-          { dy: 334, color: GOLD, font: '600 20px sans-serif', text: '잠시 후 예식이 시작됩니다 · 휴대폰은 진동으로 전환해 주세요' }
+          { dy: 334, color: GOLD, font: '600 20px sans-serif', text: sc.caption || '잠시 후 예식이 시작됩니다 · 휴대폰은 진동으로 전환해 주세요' }
         ];
         rows.forEach(r => {
           fmCtx.fillStyle = r.color;
@@ -1282,7 +1357,7 @@
       fmCtx.restore();
 
       document.getElementById('fm-scrubber').value = Math.floor(t);
-      document.getElementById('fm-time').textContent = `00:${String(Math.floor(t / 1000)).padStart(2, '0')} / 00:16`;
+      document.getElementById('fm-time').textContent = `${fmFmtTime(t)} / ${fmFmtTime(fm.duration)}`;
     }
 
     function fmDraw(t) {
@@ -1293,34 +1368,35 @@
       const isRoyal = fm.grade === 'signature' && fm.theme === 'royal';
       const isRunway = fm.grade === 'signature' && fm.theme === 'runway';
       fmCtx.fillStyle = isRoyal ? '#F6F1E9' : '#0c0b0a'; fmCtx.fillRect(0, 0, cw, ch);
-      if (t < 3500) {
-        const p = t / 3500;
-        if (fm.photos[0]) fmCover(fm.photos[0].img, fm.photos[0].focusY, 1.04 + p * 0.06, isRoyal ? 0.28 : 0.38);
-        fmCtx.save(); fmCtx.globalAlpha = Math.min(1, p * 2.2); fmCtx.textAlign = 'center';
+
+      const scIdx = fmFindSceneIndex(t);
+      const sc = fm.scenes[scIdx] || fm.scenes[0];
+      const p = sc ? (t - sc.start) / (sc.end - sc.start) : 0;
+
+      if (t < 12000) {
+        if (sc && sc.img) fmCoverMotion(sc.img, sc.focusY, sc.motion, p, isRoyal ? 0.28 : 0.38);
+        fmCtx.save(); fmCtx.globalAlpha = Math.min(1, p * 3.0); fmCtx.textAlign = 'center';
         fmCtx.fillStyle = isRoyal ? '#7C2D2D' : '#E6C78E'; fmCtx.font = '700 22px sans-serif';
         const topTxt = isRoyal ? 'DEAREST GUESTS · THE ROYAL SOCIETY' : (isRunway ? '2026 F/W COLLECTION · FRONT ROW' : 'PLEDIO WEDDING FILM · NOW SHOWING');
         fmCtx.fillText(topTxt, cw / 2, ch / 2 - 70);
         fmCtx.fillStyle = isRoyal ? '#111111' : '#FFFFFF'; fmCtx.font = '400 72px Georgia, serif';
         fmCtx.fillText(`${fm.groom}  &  ${fm.bride}`, cw / 2, ch / 2 + 16);
         fmCtx.fillStyle = isRoyal ? '#4E4842' : '#E4E4E7'; fmCtx.font = '600 26px sans-serif';
-        fmCtx.fillText(fm.date, cw / 2, ch / 2 + 82); fmCtx.restore();
-      } else if (t < 12500) {
-        const rel = t - 3500, idx = Math.min(2, Math.floor(rel / 3000)), lp = (rel % 3000) / 3000;
-        const po = fm.photos[(idx + 1) % fm.photos.length] || fm.photos[0];
-        const fade = lp < 0.15 ? lp / 0.15 : (lp > 0.85 ? (1 - lp) / 0.15 : 1);
-        if (po) fmCover(po.img, po.focusY, 1.03 + lp * 0.08, fade);
+        fmCtx.fillText((sc && sc.caption) || fm.date, cw / 2, ch / 2 + 82); fmCtx.restore();
+      } else if (t < 91000) {
+        const fade = p < 0.08 ? p / 0.08 : (p > 0.92 ? (1 - p) / 0.08 : 1);
+        if (sc && sc.img) fmCoverMotion(sc.img, sc.focusY, sc.motion, p, fade);
         const grad = fmCtx.createLinearGradient(0, ch - 220, 0, ch);
         grad.addColorStop(0, 'rgba(0,0,0,0)'); grad.addColorStop(1, 'rgba(0,0,0,0.82)');
         fmCtx.fillStyle = grad; fmCtx.fillRect(0, ch - 220, cw, 220);
         fmCtx.save(); fmCtx.globalAlpha = fade; fmCtx.textAlign = 'center'; fmCtx.fillStyle = '#FFFFFF'; fmCtx.font = '600 30px sans-serif';
-        const caps = [fm.quote, `${fm.groom} & ${fm.bride} · 가장 빛나는 순간`, `오늘, ${fm.venue}에서 본편이 시작됩니다`];
-        fmCtx.fillText(caps[idx], cw / 2, ch - 82); fmCtx.restore();
+        const cap = (sc && sc.caption) || (scIdx === 6 ? `오늘, ${fm.venue}에서 본편이 시작됩니다` : `${fm.groom} & ${fm.bride}`);
+        fmCtx.fillText(cap, cw / 2, ch - 82); fmCtx.restore();
       } else {
-        const p = (t - 12500) / 3500;
-        if (fm.photos[0]) fmCover(fm.photos[0].img, fm.photos[0].focusY, 1.08 - p * 0.04, isRoyal ? 0.22 : 0.3);
-        fmCtx.save(); fmCtx.globalAlpha = Math.min(1, p * 2.5); fmCtx.textAlign = 'center';
+        if (sc && sc.img) fmCoverMotion(sc.img, sc.focusY, sc.motion, p, isRoyal ? 0.22 : 0.3);
+        fmCtx.save(); fmCtx.globalAlpha = Math.min(1, p * 3.0); fmCtx.textAlign = 'center';
         fmCtx.fillStyle = isRoyal ? '#7C2D2D' : '#E6C78E'; fmCtx.font = '700 24px sans-serif';
-        fmCtx.fillText('잠시 후 예식이 시작됩니다 · 휴대폰은 진동으로 전환해 주세요', cw / 2, ch / 2 - 56);
+        fmCtx.fillText((sc && sc.caption) || '잠시 후 예식이 시작됩니다 · 휴대폰은 진동으로 전환해 주세요', cw / 2, ch / 2 - 56);
         fmCtx.fillStyle = isRoyal ? '#111111' : '#FFFFFF'; fmCtx.font = '400 58px Georgia, serif';
         fmCtx.fillText('THANK YOU FOR COMING', cw / 2, ch / 2 + 20);
         fmCtx.fillStyle = isRoyal ? '#4E4842' : '#E4E4E7'; fmCtx.font = '600 26px sans-serif';
@@ -1335,7 +1411,7 @@
       fmCtx.save(); fmCtx.fillStyle = 'rgba(255,255,255,0.32)'; fmCtx.font = '700 16px sans-serif'; fmCtx.textAlign = 'right';
       fmCtx.fillText('pledio PREVIEW', cw - 32, ch - 68); fmCtx.restore();
       document.getElementById('fm-scrubber').value = Math.floor(t);
-      document.getElementById('fm-time').textContent = `00:${String(Math.floor(t / 1000)).padStart(2, '0')} / 00:16`;
+      document.getElementById('fm-time').textContent = `${fmFmtTime(t)} / ${fmFmtTime(fm.duration)}`;
     }
     function fmLoop(ts) {
       if (!fm.lastTs) fm.lastTs = ts;
