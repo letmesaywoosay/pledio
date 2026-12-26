@@ -347,14 +347,12 @@
       <div id="basic-engine-bar" class="hidden bg-white border border-neutral-300 p-5 sm:p-6 space-y-4">
         <div class="flex flex-wrap items-center justify-between gap-3">
           <div class="space-y-0.5">
-            <div class="text-xs font-bold tracking-[0.2em] uppercase text-[#8C6A3A]">BASIC · 미니멀 템플릿 &amp; 러닝타임 설정</div>
-            <div class="text-sm font-bold text-neutral-950">여백과 산세리프 타이포 중심으로 5개 챕터가 컨셉에 맞게 자동 배치됩니다</div>
+            <div class="text-xs font-bold tracking-[0.2em] uppercase text-[#8C6A3A]">BASIC · 러닝타임 &amp; 트랜지션 설정</div>
+            <div id="basic-tpl-desc" class="text-sm font-bold text-neutral-950">여백과 산세리프 타이포, 실사 아이보리 오브제로 완성하는 정갈한 식전영상</div>
           </div>
-          <div class="flex flex-wrap items-center gap-1.5 text-xs font-bold">
-            <span class="text-neutral-500 mr-1">템플릿</span>
-            <button type="button" data-btpl="b1" onclick="fmSetBasicTpl('b1')" class="btpl-btn px-3 py-1.5 border cursor-pointer">미니멀 화이트·아이보리</button>
-            <button type="button" data-btpl="b2" onclick="fmSetBasicTpl('b2')" class="btpl-btn px-3 py-1.5 border cursor-pointer">웜 베이지</button>
-            <button type="button" data-btpl="b3" onclick="fmSetBasicTpl('b3')" class="btpl-btn px-3 py-1.5 border cursor-pointer">모노 느와르</button>
+          <div class="flex flex-wrap items-center gap-2 text-xs font-bold">
+            <span id="basic-active-tpl-badge" class="inline-flex items-center px-3 py-1.5 rounded-full bg-neutral-950 text-white">미니멀 화이트 · 아이보리</span>
+            <a href="./pledio_collection.html#basic" class="inline-flex items-center px-3 py-1.5 rounded-full border border-neutral-300 bg-white text-neutral-700 hover:border-neutral-950 hover:text-neutral-950 transition">다른 템플릿 보기 →</a>
           </div>
         </div>
         <div class="flex flex-wrap items-center gap-4 pt-3 border-t border-neutral-100 text-xs font-bold">
@@ -1022,7 +1020,14 @@
     }
 
     const cinemaAssets = { bg: null, ticket: null, grainPattern: null };
-    const basicAssets = { silk: null, cotton: null, linen: null, floral: null, envelope: null, waxSeal: null, clip: null, pearl: null };
+    const basicAssets = {
+      silk: null, cotton: null, linen: null, floral: null,
+      envelope: null, waxSeal: null, clip: null, pearl: null,
+      beigeTravertine: null, beigeRibbon: null, beigeParchment: null, beigeOak: null,
+      brassClip: null, amberSeal: null,
+      noirSilk: null, noirShadow: null, noirLinen: null, noirSpotlight: null,
+      silverClip: null, noirSeal: null
+    };
     function fmLoadImg(src) {
       return new Promise(res => {
         const i = new Image();
@@ -1045,7 +1050,15 @@
     }
 
     async function fmInit() {
-      const [loaded, bgImg, ticketImg, silkImg, cottonImg, linenImg, floralImg, envImg, sealImg, clipImg, pearlImg] = await Promise.all([
+      const [
+        loaded, bgImg, ticketImg,
+        silkImg, cottonImg, linenImg, floralImg,
+        envImg, sealImg, clipImg, pearlImg,
+        beigeTravImg, beigeRibImg, beigeParchImg, beigeOakImg,
+        brassClipImg, amberSealImg,
+        noirSilkImg, noirShadowImg, noirLinenImg, noirSpotImg,
+        silverClipImg, noirSealImg
+      ] = await Promise.all([
         Promise.all(SAMPLE_SRCS.map(fmLoadImg)),
         fmLoadImg('./assets/cinema/cinema-projector-bg.jpg'),
         fmLoadImg('./assets/cinema/cinema-gold-ticket.jpg'),
@@ -1056,7 +1069,19 @@
         fmLoadImg('./assets/basic/props/ivory-envelope.png'),
         fmLoadImg('./assets/basic/props/wax-seal.png'),
         fmLoadImg('./assets/basic/props/bulldog-clip.png'),
-        fmLoadImg('./assets/basic/props/pearl-pin.png')
+        fmLoadImg('./assets/basic/props/pearl-pin.png'),
+        fmLoadImg('./assets/basic/beige/beige-travertine-bg.jpg'),
+        fmLoadImg('./assets/basic/beige/beige-linen-ribbon-bg.jpg'),
+        fmLoadImg('./assets/basic/beige/beige-parchment-botanical-bg.jpg'),
+        fmLoadImg('./assets/basic/beige/beige-wood-sunlight-bg.jpg'),
+        fmLoadImg('./assets/basic/props/brass-clip.png'),
+        fmLoadImg('./assets/basic/props/amber-wax-seal.png'),
+        fmLoadImg('./assets/basic/noir/noir-silk-bg.jpg'),
+        fmLoadImg('./assets/basic/noir/noir-shadow-bg.jpg'),
+        fmLoadImg('./assets/basic/noir/noir-linen-bg.jpg'),
+        fmLoadImg('./assets/basic/noir/noir-spotlight-bg.jpg'),
+        fmLoadImg('./assets/basic/props/silver-clip.png'),
+        fmLoadImg('./assets/basic/props/noir-wax-seal.png')
       ]);
       cinemaAssets.bg = bgImg;
       cinemaAssets.ticket = ticketImg;
@@ -1069,6 +1094,18 @@
       basicAssets.waxSeal = sealImg;
       basicAssets.clip = clipImg;
       basicAssets.pearl = pearlImg;
+      basicAssets.beigeTravertine = beigeTravImg;
+      basicAssets.beigeRibbon = beigeRibImg;
+      basicAssets.beigeParchment = beigeParchImg;
+      basicAssets.beigeOak = beigeOakImg;
+      basicAssets.brassClip = brassClipImg;
+      basicAssets.amberSeal = amberSealImg;
+      basicAssets.noirSilk = noirSilkImg;
+      basicAssets.noirShadow = noirShadowImg;
+      basicAssets.noirLinen = noirLinenImg;
+      basicAssets.noirSpotlight = noirSpotImg;
+      basicAssets.silverClip = silverClipImg;
+      basicAssets.noirSeal = noirSealImg;
       fm.scenes = DEFAULT_SCENES.map((sc, i) => {
         const img = loaded[i % loaded.length];
         return {
@@ -1124,21 +1161,25 @@
       requestAnimationFrame(fmLoop);
     }
 
+    const BASIC_TPL_DESCS = {
+      b1: '여백과 산세리프 타이포, 실사 아이보리 오브제로 완성하는 정갈한 식전영상',
+      b2: '따뜻한 채플홀 햇살·아치 프레임·오픈 리넨 앨범으로 완성하는 웜 베이지 식전영상',
+      b3: '어두운 호텔홀에서 인물이 또렷하게 빛나는 하이패션 흑백 모노 느와르 오프닝'
+    };
+
     function fmSetBasicTpl(tplId, silent) {
       const id = BASIC_TPL_STYLES[tplId] ? tplId : 'b1';
       fm.basicTpl = id;
       const st = BASIC_TPL_STYLES[id];
-      document.querySelectorAll('.btpl-btn').forEach(b => {
-        const active = b.dataset.btpl === id;
-        b.className = active
-          ? 'btpl-btn px-3 py-1.5 border border-neutral-950 bg-neutral-950 text-white cursor-pointer'
-          : 'btpl-btn px-3 py-1.5 border border-neutral-300 bg-white text-neutral-700 hover:border-neutral-950 cursor-pointer';
-      });
+      const badge = document.getElementById('basic-active-tpl-badge');
+      if (badge) badge.textContent = st.name;
+      const desc = document.getElementById('basic-tpl-desc');
+      if (desc) desc.textContent = BASIC_TPL_DESCS[id] || BASIC_TPL_DESCS.b1;
       if (fm.grade === 'basic') {
         const eb = document.getElementById('ed-eyebrow');
         const et = document.getElementById('ed-title');
         if (eb) eb.textContent = `01 · BASIC · ${id.toUpperCase()} (${id === 'b3' ? '24,000원' : '19,000원'})`;
-        if (et) et.textContent = `${st.name} · 식전영상 프리뷰`;
+        if (et) et.textContent = `${st.name} · ${id === 'b3' ? '오프닝 프리뷰' : '식전영상 프리뷰'}`;
         if (!silent) fmDraw(fm.elapsed);
       }
     }
@@ -3902,7 +3943,899 @@
       fmCtx.restore();
     }
 
+    // ===== BASIC b2: WARM BEIGE (Sunlit Chapel & Travertine Atelier) =====
+    function fmDrawCustomSeal(ctx, cx, cy, r, assetKey) {
+      const img = basicAssets[assetKey];
+      if (img && img.naturalWidth > 0) {
+        const size = r * 2.55;
+        ctx.save();
+        ctx.shadowColor = assetKey === 'noirSeal' ? 'rgba(0,0,0,0.58)' : 'rgba(58,40,18,0.34)';
+        ctx.shadowBlur = 14;
+        ctx.shadowOffsetX = 2;
+        ctx.shadowOffsetY = 6;
+        ctx.drawImage(img, cx - size / 2, cy - size / 2, size, size);
+        ctx.restore();
+      } else {
+        fmDrawWaxSeal(ctx, cx, cy, r, 'P');
+      }
+    }
+
+    function fmDrawArchPhoto(ctx, img, cx, cy, w, h, focusY, scale, alpha, style, reveal = 1, borderCol = '#FBF6EE', innerShadow = false) {
+      if (!img) return;
+      if (img.tagName === 'VIDEO') fmFrameVideos.add(img);
+      const r = w / 2;
+      const x = cx - w / 2;
+      const y = cy - h / 2;
+      const mat = 14;
+      const rv = fmEaseOut(Math.max(0, Math.min(1, reveal)));
+
+      const archPath = (ox, oy, ow, oh) => {
+        const or = ow / 2;
+        ctx.beginPath();
+        ctx.moveTo(ox, oy + oh);
+        ctx.lineTo(ox, oy + or);
+        ctx.arc(ox + or, oy + or, or, Math.PI, 0, false);
+        ctx.lineTo(ox + ow, oy + oh);
+        ctx.closePath();
+      };
+
+      ctx.save();
+      ctx.globalAlpha = Math.max(0, Math.min(1, alpha));
+      // Outer warm-parchment arch mat with studio shadow
+      ctx.shadowColor = style.dark ? 'rgba(0,0,0,0.58)' : 'rgba(62,46,28,0.18)';
+      ctx.shadowBlur = 32;
+      ctx.shadowOffsetY = 14;
+      archPath(x - mat, y - mat, w + mat * 2, h + mat * 2);
+      ctx.fillStyle = borderCol;
+      ctx.fill();
+      ctx.shadowColor = 'transparent';
+      ctx.strokeStyle = style.rule;
+      ctx.lineWidth = 1.2;
+      ctx.stroke();
+
+      // Double recessed architectural arch hairline
+      archPath(x - mat + 6, y - mat + 6, w + mat * 2 - 12, h + mat * 2 - 12);
+      ctx.strokeStyle = style.accent;
+      ctx.globalAlpha *= 0.45;
+      ctx.stroke();
+      ctx.globalAlpha = Math.max(0, Math.min(1, alpha));
+
+      // Clip inside inner arch (with optional vertical reveal)
+      ctx.save();
+      archPath(x, y, w, h);
+      ctx.clip();
+      if (rv < 1) {
+        const chH = h * (0.20 + 0.80 * rv);
+        ctx.beginPath();
+        ctx.rect(x, y + (h - chH), w, chH);
+        ctx.clip();
+      }
+      const dims = fmMediaDims(img);
+      const ir = dims.w / dims.h;
+      const cr = w / h;
+      let dw, dh;
+      if (ir > cr) { dh = h * scale; dw = dh * ir; } else { dw = w * scale; dh = dw / ir; }
+      const fy = (focusY == null ? 38 : focusY) / 100;
+      const bf = fmFilter();
+      ctx.filter = style.dark ? 'grayscale(1) contrast(1.16) brightness(0.98)' : (bf === 'none' ? 'sepia(0.08) contrast(1.03) saturate(0.96)' : bf);
+      ctx.drawImage(img, cx - dw / 2, y + (h - dh) * fy, dw, dh);
+      if (innerShadow) {
+        const g = ctx.createLinearGradient(0, y, 0, y + 60);
+        g.addColorStop(0, 'rgba(38,26,14,0.16)');
+        g.addColorStop(1, 'rgba(38,26,14,0)');
+        ctx.fillStyle = g;
+        ctx.fillRect(x, y, w, 60);
+      }
+      ctx.restore();
+      ctx.restore();
+    }
+
+    function fmDrawClippedPostcard(ctx, img, cx, cy, w, h, angleRad, focusY, scale, alpha, style, captionText, clipKey) {
+      if (!img) return;
+      if (img.tagName === 'VIDEO') fmFrameVideos.add(img);
+      const pad = 15;
+      const bot = captionText ? 48 : 34;
+      const cw = w + pad * 2;
+      const ch = h + pad + bot;
+
+      ctx.save();
+      ctx.globalAlpha = Math.max(0, Math.min(1, alpha));
+      ctx.translate(cx, cy);
+      ctx.rotate(angleRad);
+
+      ctx.shadowColor = style.dark ? 'rgba(0,0,0,0.68)' : 'rgba(54,40,22,0.22)';
+      ctx.shadowBlur = 32;
+      ctx.shadowOffsetX = 6;
+      ctx.shadowOffsetY = 16;
+      ctx.fillStyle = style.dark ? '#171717' : '#FBF7F0';
+      ctx.fillRect(-cw / 2, -ch / 2, cw, ch);
+      ctx.shadowColor = 'transparent';
+      ctx.strokeStyle = style.dark ? 'rgba(255,255,255,0.18)' : 'rgba(130,104,70,0.18)';
+      ctx.lineWidth = 1;
+      ctx.strokeRect(-cw / 2 + 0.5, -ch / 2 + 0.5, cw - 1, ch - 1);
+
+      const ix = -cw / 2 + pad;
+      const iy = -ch / 2 + pad;
+      ctx.save();
+      ctx.beginPath();
+      ctx.rect(ix, iy, w, h);
+      ctx.clip();
+      const dims = fmMediaDims(img);
+      const ir = dims.w / dims.h;
+      const cr = w / h;
+      let dw, dh;
+      if (ir > cr) { dh = h * scale; dw = dh * ir; } else { dw = w * scale; dh = dw / ir; }
+      const fy = (focusY == null ? 40 : focusY) / 100;
+      const bf = fmFilter();
+      ctx.filter = style.dark ? 'grayscale(1) contrast(1.16) brightness(0.98)' : (bf === 'none' ? 'sepia(0.08) contrast(1.03)' : bf);
+      ctx.drawImage(img, ix + (w - dw) / 2, iy + (h - dh) * fy, dw, dh);
+      ctx.restore();
+
+      if (captionText) {
+        ctx.fillStyle = style.dark ? '#D6D3D1' : '#574A3A';
+        ctx.font = `italic 500 16px Georgia, ${BASIC_SANS}`;
+        ctx.textAlign = 'center';
+        ctx.fillText(captionText, 0, ch / 2 - 18);
+      }
+
+      const clipImg = basicAssets[clipKey];
+      if (clipImg && clipImg.naturalWidth > 0) {
+        ctx.save();
+        ctx.shadowColor = style.dark ? 'rgba(0,0,0,0.6)' : 'rgba(42,30,14,0.34)';
+        ctx.shadowBlur = 11;
+        ctx.shadowOffsetX = 3;
+        ctx.shadowOffsetY = 7;
+        ctx.drawImage(clipImg, -36, -ch / 2 - 36, 72, 72);
+        ctx.restore();
+      }
+      ctx.restore();
+    }
+
+    function fmDrawOpenAlbum(ctx, leftPhoto, rightPhoto, cx, cy, pageW, pageH, pLocal, alpha, style) {
+      const totalW = pageW * 2;
+      const x = cx - totalW / 2;
+      const y = cy - pageH / 2;
+      ctx.save();
+      ctx.globalAlpha = Math.max(0, Math.min(1, alpha));
+
+      // Linen hardcover outer base with stacked page edges
+      ctx.shadowColor = 'rgba(48,34,18,0.28)';
+      ctx.shadowBlur = 40;
+      ctx.shadowOffsetY = 20;
+      ctx.fillStyle = '#D7CBB8';
+      ctx.fillRect(x - 16, y - 12, totalW + 32, pageH + 24);
+      ctx.shadowColor = 'transparent';
+
+      // Page stack bevel edges
+      ctx.fillStyle = '#EFE6D7';
+      ctx.fillRect(x - 6, y + 3, totalW + 12, pageH + 3);
+      ctx.fillStyle = '#F7F0E4';
+      ctx.fillRect(x - 2, y + 1, totalW + 4, pageH + 1);
+
+      // Left & right ivory rag pages
+      const pgG = ctx.createLinearGradient(x, y, x + totalW, y);
+      pgG.addColorStop(0, '#F5EDE0');
+      pgG.addColorStop(0.45, '#FBF6EE');
+      pgG.addColorStop(0.50, '#E3D5C0');
+      pgG.addColorStop(0.55, '#FBF6EE');
+      pgG.addColorStop(1, '#F3E9DA');
+      ctx.fillStyle = pgG;
+      ctx.fillRect(x, y, totalW, pageH);
+
+      // Spine center gutter crease shadow
+      const spG = ctx.createLinearGradient(cx - 28, 0, cx + 28, 0);
+      spG.addColorStop(0, 'rgba(60,44,24,0)');
+      spG.addColorStop(0.48, 'rgba(60,44,24,0.18)');
+      spG.addColorStop(0.52, 'rgba(60,44,24,0.22)');
+      spG.addColorStop(1, 'rgba(60,44,24,0)');
+      ctx.fillStyle = spG;
+      ctx.fillRect(cx - 28, y, 56, pageH);
+
+      // Render left & right matted photos inside album spread
+      const drawPageMedia = (ph, px, py, pw, phH, zoomDir) => {
+        if (!ph || !ph.img) return;
+        if (ph.img.tagName === 'VIDEO') fmFrameVideos.add(ph.img);
+        ctx.save();
+        ctx.fillStyle = '#FFFFFF';
+        ctx.fillRect(px - 8, py - 8, pw + 16, phH + 16);
+        ctx.strokeStyle = 'rgba(140,114,82,0.22)';
+        ctx.lineWidth = 1;
+        ctx.strokeRect(px - 8.5, py - 8.5, pw + 17, phH + 17);
+        ctx.beginPath();
+        ctx.rect(px, py, pw, phH);
+        ctx.clip();
+        const dims = fmMediaDims(ph.img);
+        const ir = dims.w / dims.h;
+        const cr = pw / phH;
+        const sc = zoomDir > 0 ? 1.02 + pLocal * 0.05 : 1.07 - pLocal * 0.05;
+        let dw, dh;
+        if (ir > cr) { dh = phH * sc; dw = dh * ir; } else { dw = pw * sc; dh = dw / ir; }
+        const fy = (ph.focusY == null ? 40 : ph.focusY) / 100;
+        const bf = fmFilter();
+        ctx.filter = bf === 'none' ? 'sepia(0.08) contrast(1.03)' : bf;
+        ctx.drawImage(ph.img, px + (pw - dw) / 2, py + (phH - dh) * fy, dw, dh);
+        ctx.restore();
+      };
+
+      const padX = 34, padY = 42;
+      drawPageMedia(leftPhoto, x + padX, y + padY, pageW - padX * 2, pageH - padY * 2 - 22, 1);
+      drawPageMedia(rightPhoto || leftPhoto, cx + padX, y + padY, pageW - padX * 2, pageH - padY * 2 - 22, -1);
+
+      // Delicate bottom folio caption lines inside album
+      ctx.fillStyle = '#8C7A63';
+      ctx.font = `italic 400 11.5px Georgia, serif`;
+      ctx.textAlign = 'center';
+      ctx.fillText(`${fm.groom}  &  ${fm.bride}`, x + pageW / 2, y + pageH - 22);
+      ctx.fillText(fm.date, cx + pageW / 2, y + pageH - 22);
+
+      ctx.restore();
+    }
+
+    function fmDrawBasicWarmBeige(t, cw, ch) {
+      const style = BASIC_TPL_STYLES.b2;
+      const chapters = fm.basicChapters;
+      if (!chapters || !chapters.length) return;
+      let ci = chapters.findIndex(c => t >= c.start && t < c.end);
+      if (ci === -1) ci = chapters.length - 1;
+      const chObj = chapters[ci];
+      const photos = (chObj.photos && chObj.photos.length) ? chObj.photos : (fm.scenes[0] ? [fm.scenes[0]] : []);
+      const chDur = Math.max(1000, chObj.end - chObj.start);
+      const chRel = Math.max(0, t - chObj.start);
+      const slotDur = chDur / Math.max(1, photos.length);
+      const pi = Math.min(photos.length - 1, Math.floor(chRel / slotDur));
+      const pLocal = (chRel - pi * slotDur) / slotDur;
+      const curPhoto = photos[pi];
+      const nextPhoto = photos[(pi + 1) % photos.length] || curPhoto;
+      const prevPhoto = pi > 0 ? photos[pi - 1] : (ci > 0 && chapters[ci - 1].photos.length ? chapters[ci - 1].photos[chapters[ci - 1].photos.length - 1] : null);
+      const trP = Math.min(1, (chRel - pi * slotDur) / 900);
+      const trEase = fmEaseOut(trP);
+      const contentAlpha = trP < 1 ? trEase : 1;
+      const baseScale = (pi % 2 === 0 ? 1.02 + pLocal * 0.055 : 1.075 - pLocal * 0.055);
+      const chEn = chObj.enSub || 'SUNLIT CHAPEL MEMORIES';
+      const isFullBleed = (ci === 3 && (pi % 3) === 1);
+
+      const drawBg = (key) => {
+        const img = basicAssets[key];
+        if (img && img.naturalWidth > 0) {
+          const breathe = 1.01 + 0.02 * (0.5 + 0.5 * Math.sin(t * 0.00032));
+          const ir = img.naturalWidth / img.naturalHeight;
+          const cr = cw / ch;
+          let dw, dh;
+          if (ir > cr) { dh = ch * breathe; dw = dh * ir; } else { dw = cw * breathe; dh = dw / ir; }
+          fmCtx.save();
+          fmCtx.drawImage(img, (cw - dw) / 2, (ch - dh) / 2, dw, dh);
+          fmCtx.restore();
+        } else {
+          fmDrawPaperCanvas(fmCtx, cw, ch, style, false);
+        }
+        // Subtle warm architectural frame
+        if (!isFullBleed) {
+          fmCtx.save();
+          fmCtx.strokeStyle = 'rgba(130,104,70,0.20)';
+          fmCtx.lineWidth = 1;
+          fmCtx.strokeRect(24.5, 24.5, cw - 49, ch - 49);
+          fmCtx.restore();
+        }
+      };
+
+      if (ci === 0) {
+        // CH 01: Sunlit Chapel Arch Cover + Amber Wax Seal
+        drawBg('beigeTravertine');
+        fmDrawSunlitMotes(fmCtx, cw, ch, t, false);
+        const enter = fmEaseOut(Math.min(1, chRel / 1200));
+        const ruleW = 72 * fmEaseOut(Math.min(1, chRel / 1000));
+
+        fmCtx.save();
+        fmCtx.globalAlpha = enter;
+        fmCtx.fillStyle = style.accent;
+        fmCtx.font = `600 11.5px ${BASIC_SANS}`;
+        fmDrawSpacedText(fmCtx, 'SUNLIT CHAPEL WEDDING FILM', 98, 206, 3.2, 'left');
+        fmCtx.fillStyle = style.accent;
+        fmCtx.fillRect(98, 232, ruleW, 1.5);
+        fmCtx.fillStyle = style.ink;
+        fmCtx.font = `600 58px ${BASIC_SANS}`;
+        fmCtx.textAlign = 'left';
+        fmCtx.fillText(fm.groom, 98, 324);
+        fmCtx.fillStyle = style.accent;
+        fmCtx.font = `300 32px ${BASIC_SANS}`;
+        fmCtx.fillText('&', 98, 374);
+        fmCtx.fillStyle = style.ink;
+        fmCtx.font = `600 58px ${BASIC_SANS}`;
+        fmCtx.fillText(fm.bride, 98, 438);
+        fmCtx.fillStyle = style.subEn;
+        fmCtx.font = `600 10.5px ${BASIC_SANS}`;
+        fmDrawSpacedText(fmCtx, chEn, 98, 490, 2.4, 'left');
+        fmCtx.fillStyle = 'rgba(130,104,70,0.28)';
+        fmCtx.fillRect(98, 510, 230, 1);
+        fmCtx.fillStyle = style.sub;
+        fmCtx.font = `500 16px ${BASIC_SANS}`;
+        fmCtx.fillText(chObj.caption || fm.date, 98, 542);
+        fmCtx.font = `400 15px ${BASIC_SANS}`;
+        fmCtx.fillText(fm.venue, 98, 568);
+        fmCtx.restore();
+
+        fmDrawArchPhoto(fmCtx, curPhoto.img, 892, 360, 412, 524, curPhoto.focusY, baseScale, enter, style, enter, '#FBF6EE', true);
+        fmCtx.save();
+        fmCtx.globalAlpha = fmEaseOut(Math.min(1, Math.max(0, (chRel - 450) / 800)));
+        fmDrawCustomSeal(fmCtx, 692, 588, 30, 'amberSeal');
+        fmCtx.restore();
+
+      } else if (ci === 1) {
+        const layout = pi % 3;
+        if (layout === 0) {
+          // Open 2-Page Linen Wedding Album on Sunlit White Oak
+          drawBg('beigeOak');
+          fmDrawSunlitMotes(fmCtx, cw, ch, t, false);
+          fmDrawOpenAlbum(fmCtx, curPhoto, photos.length >= 2 ? nextPhoto : curPhoto, cw / 2, 326, 446, 466, pLocal, contentAlpha, style);
+          fmCtx.save();
+          fmCtx.globalAlpha = contentAlpha;
+          fmDrawBilingualSub(fmCtx, chEn, chObj.caption || '소중한 두 가정이 만나 하나의 이야기가 시작됩니다', cw / 2, 616, 860, 'center', style, false);
+          fmCtx.restore();
+        } else if (layout === 1) {
+          // Tall Roman Arch + Brass-Clipped Postcard on Warm Botanical Parchment
+          drawBg('beigeParchment');
+          fmDrawArchPhoto(fmCtx, curPhoto.img, 360, 336, 336, 444, curPhoto.focusY, baseScale, contentAlpha, style, trP, '#FBF6EE', true);
+          fmDrawClippedPostcard(fmCtx, nextPhoto.img, 840, 364, 342, 276, 0.048, nextPhoto.focusY, baseScale, contentAlpha, style, `${fm.groom} & ${fm.bride}`, 'brassClip');
+          fmCtx.save();
+          fmCtx.globalAlpha = contentAlpha;
+          fmDrawBilingualSub(fmCtx, chEn, chObj.caption || '소중한 두 가정이 만나 하나의 이야기가 시작됩니다', cw / 2, 618, 860, 'center', style, false);
+          fmCtx.restore();
+        } else {
+          // Wide Travertine Gallery Frame
+          drawBg('beigeTravertine');
+          fmDrawSunlitMotes(fmCtx, cw, ch, t, false);
+          fmDrawClippedPostcard(fmCtx, curPhoto.img, cw / 2, 322, 740, 412, -0.012, curPhoto.focusY, baseScale, contentAlpha, style, 'Family & Beginning', 'none');
+          fmCtx.save();
+          fmCtx.globalAlpha = contentAlpha;
+          fmDrawBilingualSub(fmCtx, chEn, chObj.caption || '소중한 두 가정이 만나 하나의 이야기가 시작됩니다', cw / 2, 614, 860, 'center', style, false);
+          fmCtx.restore();
+        }
+
+      } else if (ci === 2) {
+        const layout = pi % 3;
+        if (layout === 0 && photos.length >= 2) {
+          // Warm Archival Beige Contact Sheet Strip gliding R->L over Linen Ribbon
+          drawBg('beigeRibbon');
+          fmDrawSunlitMotes(fmCtx, cw, ch, t, false);
+          const glide = (pLocal - 0.5) * 90;
+          const cardW = 410, cardH = 300, gap = 28;
+          const trio = [prevPhoto && prevPhoto.img ? prevPhoto : nextPhoto, curPhoto, nextPhoto];
+          fmCtx.save();
+          fmCtx.translate(cw / 2, 318);
+          fmCtx.rotate(-0.028);
+          trio.forEach((ph, k) => {
+            if (!ph || !ph.img) return;
+            const fx = (k - 1) * (cardW + gap) - glide;
+            const isC = k === 1;
+            fmDrawClippedPostcard(fmCtx, ph.img, fx, 0, cardW, cardH, 0, ph.focusY, isC ? 1.05 : 1.02, contentAlpha * (isC ? 1 : 0.78), style, isC ? 'Our Seasons' : '', 'none');
+          });
+          fmCtx.restore();
+          fmCtx.save();
+          fmCtx.globalAlpha = contentAlpha;
+          fmDrawBilingualSub(fmCtx, chEn, chObj.caption || '함께 웃고 걸어온 모든 날들이 영화였습니다', cw / 2, 608, 860, 'center', style, false);
+          fmCtx.restore();
+        } else if (layout === 1) {
+          // Open 2-Page Album Spread on Sunlit Oak
+          drawBg('beigeOak');
+          fmDrawOpenAlbum(fmCtx, curPhoto, photos.length >= 2 ? nextPhoto : curPhoto, cw / 2, 326, 446, 466, pLocal, contentAlpha, style);
+          fmCtx.save();
+          fmCtx.globalAlpha = contentAlpha;
+          fmDrawBilingualSub(fmCtx, chEn, chObj.caption || '함께 웃고 걸어온 모든 날들이 영화였습니다', cw / 2, 616, 860, 'center', style, false);
+          fmCtx.restore();
+        } else {
+          // Dual Brass-Clipped Postcards on Warm Botanical Parchment
+          drawBg('beigeParchment');
+          fmDrawClippedPostcard(fmCtx, curPhoto.img, 408, 336, 360, 294, -0.052, curPhoto.focusY, baseScale, contentAlpha, style, 'Warm Days', 'brassClip');
+          fmDrawClippedPostcard(fmCtx, nextPhoto.img, 868, 348, 346, 282, 0.044, nextPhoto.focusY, baseScale, contentAlpha, style, 'Always Together', 'brassClip');
+          fmCtx.save();
+          fmCtx.globalAlpha = contentAlpha;
+          fmDrawBilingualSub(fmCtx, chEn, chObj.caption || '함께 웃고 걸어온 모든 날들이 영화였습니다', cw / 2, 616, 860, 'center', style, false);
+          fmCtx.restore();
+        }
+
+      } else if (ci === 3) {
+        const layout = pi % 3;
+        if (layout === 0) {
+          // Twin Roman Chapel Arch Diptych
+          drawBg('beigeTravertine');
+          fmDrawSunlitMotes(fmCtx, cw, ch, t, false);
+          fmDrawArchPhoto(fmCtx, curPhoto.img, 398, 330, 356, 468, curPhoto.focusY, baseScale, contentAlpha, style, trP, '#FBF6EE', true);
+          fmDrawArchPhoto(fmCtx, nextPhoto.img, 882, 330, 356, 468, nextPhoto.focusY, baseScale, contentAlpha, style, trP, '#FBF6EE', true);
+          fmCtx.save();
+          fmCtx.globalAlpha = contentAlpha;
+          fmDrawBilingualSub(fmCtx, chEn, chObj.caption || '가장 찬란하게 빛나는 오늘의 두 사람', cw / 2, 616, 860, 'center', style, false);
+          fmCtx.restore();
+        } else if (layout === 1) {
+          // Full-Bleed Golden Hour Climax
+          if (curPhoto && curPhoto.img) {
+            if (curPhoto.img.tagName === 'VIDEO') fmFrameVideos.add(curPhoto.img);
+            fmCover(curPhoto.img, curPhoto.focusY, baseScale + 0.02, contentAlpha, (pi % 2 === 0 ? -4 + pLocal * 8 : 4 - pLocal * 8));
+          }
+          fmDrawSunlitMotes(fmCtx, cw, ch, t, true);
+          const g = fmCtx.createLinearGradient(0, ch - 236, 0, ch);
+          g.addColorStop(0, 'rgba(32,22,12,0)');
+          g.addColorStop(1, 'rgba(32,22,12,0.62)');
+          fmCtx.fillStyle = g;
+          fmCtx.fillRect(0, ch - 236, cw, 236);
+          fmCtx.save();
+          fmCtx.globalAlpha = contentAlpha;
+          fmDrawBilingualSub(fmCtx, chEn, chObj.caption || '가장 찬란하게 빛나는 오늘의 두 사람', cw / 2, ch - 96, 860, 'center', style, true);
+          fmCtx.restore();
+        } else {
+          // Panoramic 2:1 Print above Champagne Silk Ribbon
+          drawBg('beigeRibbon');
+          fmDrawClippedPostcard(fmCtx, curPhoto.img, cw / 2 + 24, 304, 860, 410, 0.012, curPhoto.focusY, baseScale, contentAlpha, style, '', 'none');
+          fmCtx.save();
+          fmCtx.globalAlpha = contentAlpha;
+          fmDrawBilingualSub(fmCtx, chEn, chObj.caption || '가장 찬란하게 빛나는 오늘의 두 사람', cw / 2, 614, 860, 'center', style, false);
+          fmCtx.restore();
+        }
+
+      } else {
+        // CH 05: Arch-Topped Keepsake Epilogue Card + Amber Wax Seal
+        drawBg('beigeTravertine');
+        fmDrawSunlitMotes(fmCtx, cw, ch, t, false);
+        const enter = fmEaseOut(Math.min(1, chRel / 1200));
+        const riseY = (1 - enter) * 24;
+        const cardW = 720, cardH = 560;
+        const cxCard = (cw - cardW) / 2, cyCard = (ch - cardH) / 2 - 6 + riseY;
+
+        fmCtx.save();
+        fmCtx.globalAlpha = enter;
+        fmCtx.shadowColor = 'rgba(58,42,22,0.18)';
+        fmCtx.shadowBlur = 42;
+        fmCtx.shadowOffsetY = 18;
+        fmCtx.fillStyle = 'rgba(252,247,239,0.92)';
+        fmCtx.beginPath();
+        fmCtx.moveTo(cxCard, cyCard + cardH);
+        fmCtx.lineTo(cxCard, cyCard + 130);
+        fmCtx.quadraticCurveTo(cw / 2, cyCard - 28, cxCard + cardW, cyCard + 130);
+        fmCtx.lineTo(cxCard + cardW, cyCard + cardH);
+        fmCtx.closePath();
+        fmCtx.fill();
+        fmCtx.shadowColor = 'transparent';
+        fmCtx.strokeStyle = 'rgba(156,123,75,0.34)';
+        fmCtx.lineWidth = 1.2;
+        fmCtx.stroke();
+        fmCtx.restore();
+
+        fmDrawArchPhoto(fmCtx, curPhoto.img, cw / 2, cyCard + 194, 210, 224, curPhoto.focusY, 1.03, enter, style, enter, '#FFFFFF', false);
+
+        fmCtx.save();
+        fmCtx.globalAlpha = enter;
+        fmCtx.fillStyle = style.accent;
+        fmCtx.font = `600 12px ${BASIC_SANS}`;
+        fmDrawSpacedText(fmCtx, 'THANK YOU FOR COMING', cw / 2, cyCard + 356, 4.2, 'center');
+        fmCtx.fillStyle = style.ink;
+        fmCtx.font = `600 42px ${BASIC_SANS}`;
+        fmCtx.textAlign = 'center';
+        fmCtx.fillText(`${fm.groom}  &  ${fm.bride}`, cw / 2, cyCard + 414);
+        fmCtx.fillStyle = style.sub;
+        fmCtx.font = `500 16.5px ${BASIC_SANS}`;
+        fmCtx.fillText(`${fm.venue}   |   ${fm.date}`, cw / 2, cyCard + 452);
+        fmCtx.fillStyle = style.ink;
+        fmCtx.font = `400 15.5px ${BASIC_SANS}`;
+        fmCtx.fillText(chObj.caption || '잠시 후 예식이 시작됩니다 · 휴대폰은 진동으로 전환해 주세요', cw / 2, cyCard + 492);
+        fmCtx.restore();
+
+        fmCtx.save();
+        fmCtx.globalAlpha = enter;
+        fmDrawCustomSeal(fmCtx, cw / 2, cyCard + cardH - 18, 28, 'amberSeal');
+        fmCtx.restore();
+      }
+
+      if (fm.transition === 'flash' && trP < 1 && ci > 0) {
+        fmCtx.fillStyle = `rgba(255,248,236,${Math.sin(trP * Math.PI) * 0.5})`;
+        fmCtx.fillRect(0, 0, cw, ch);
+      }
+      if (ci < 4) {
+        fmCtx.save();
+        fmCtx.fillStyle = isFullBleed ? 'rgba(255,255,255,0.72)' : style.sub;
+        fmCtx.globalAlpha = 0.68;
+        fmCtx.font = `600 11.5px ${BASIC_SANS}`;
+        fmDrawSpacedText(fmCtx, 'pledio', cw - 42, ch - 34, 2.2, 'right');
+        fmCtx.restore();
+      }
+      const prog = Math.max(0, Math.min(1, t / Math.max(1, fm.duration)));
+      fmCtx.fillStyle = style.rule;
+      fmCtx.fillRect(0, ch - 3, cw, 3);
+      fmCtx.fillStyle = style.accent;
+      fmCtx.fillRect(0, ch - 3, cw * prog, 3);
+
+      document.getElementById('fm-scrubber').value = Math.floor(t);
+      document.getElementById('fm-time').textContent = `${fmFmtTime(t)} / ${fmFmtTime(fm.duration)}`;
+      fmFlushActiveVideos();
+    }
+
+    // ===== BASIC b3: MONO NOIR (Haute Couture Obsidian & Silver Gallery) =====
+    function fmDrawBasicMonoNoir(t, cw, ch) {
+      const style = BASIC_TPL_STYLES.b3;
+      const chapters = fm.basicChapters;
+      if (!chapters || !chapters.length) return;
+      let ci = chapters.findIndex(c => t >= c.start && t < c.end);
+      if (ci === -1) ci = chapters.length - 1;
+      const chObj = chapters[ci];
+      const photos = (chObj.photos && chObj.photos.length) ? chObj.photos : (fm.scenes[0] ? [fm.scenes[0]] : []);
+      const chDur = Math.max(1000, chObj.end - chObj.start);
+      const chRel = Math.max(0, t - chObj.start);
+      const slotDur = chDur / Math.max(1, photos.length);
+      const pi = Math.min(photos.length - 1, Math.floor(chRel / slotDur));
+      const pLocal = (chRel - pi * slotDur) / slotDur;
+      const curPhoto = photos[pi];
+      const nextPhoto = photos[(pi + 1) % photos.length] || curPhoto;
+      const prevPhoto = pi > 0 ? photos[pi - 1] : (ci > 0 && chapters[ci - 1].photos.length ? chapters[ci - 1].photos[chapters[ci - 1].photos.length - 1] : null);
+      const next2Photo = photos[(pi + 2) % photos.length] || nextPhoto;
+      const trP = Math.min(1, (chRel - pi * slotDur) / 880);
+      const trEase = fmEaseOut(trP);
+      const contentAlpha = trP < 1 ? trEase : 1;
+      const baseScale = (pi % 2 === 0 ? 1.02 + pLocal * 0.055 : 1.075 - pLocal * 0.055);
+      const chEn = chObj.enSub || 'TIMELESS IN MONOCHROME';
+      const isFullBleed = (ci === 3 && (pi % 3) === 1);
+
+      const drawNoirBg = (key) => {
+        const img = basicAssets[key];
+        if (img && img.naturalWidth > 0) {
+          const breathe = 1.01 + 0.02 * (0.5 + 0.5 * Math.sin(t * 0.0003));
+          const ir = img.naturalWidth / img.naturalHeight;
+          const cr = cw / ch;
+          let dw, dh;
+          if (ir > cr) { dh = ch * breathe; dw = dh * ir; } else { dw = cw * breathe; dh = dw / ir; }
+          fmCtx.save();
+          fmCtx.drawImage(img, (cw - dw) / 2, (ch - dh) / 2, dw, dh);
+          fmCtx.restore();
+        } else {
+          fmCtx.fillStyle = '#0C0C0E';
+          fmCtx.fillRect(0, 0, cw, ch);
+        }
+        if (!isFullBleed) {
+          fmCtx.save();
+          fmCtx.strokeStyle = 'rgba(255,255,255,0.12)';
+          fmCtx.lineWidth = 1;
+          fmCtx.strokeRect(24.5, 24.5, cw - 49, ch - 49);
+          fmCtx.restore();
+        }
+      };
+
+      const drawNoirPhoto = (ph, x, y, w, h, alpha = contentAlpha, sc = baseScale, revealDir = 'up') => {
+        if (!ph || !ph.img) return;
+        if (ph.img.tagName === 'VIDEO') fmFrameVideos.add(ph.img);
+        fmCtx.save();
+        fmCtx.globalAlpha = Math.max(0, Math.min(1, alpha));
+        fmCtx.shadowColor = 'rgba(0,0,0,0.72)';
+        fmCtx.shadowBlur = 36;
+        fmCtx.shadowOffsetY = 16;
+        fmCtx.fillStyle = '#141416';
+        fmCtx.fillRect(x - 10, y - 10, w + 20, h + 20);
+        fmCtx.shadowColor = 'transparent';
+        fmCtx.strokeStyle = 'rgba(255,255,255,0.24)';
+        fmCtx.lineWidth = 1;
+        fmCtx.strokeRect(x - 10.5, y - 10.5, w + 21, h + 21);
+
+        fmCtx.beginPath();
+        if (revealDir === 'up' && trEase < 1) {
+          const chH = h * (0.20 + 0.80 * trEase);
+          fmCtx.rect(x, y + (h - chH), w, chH);
+        } else if (revealDir === 'right' && trEase < 1) {
+          fmCtx.rect(x, y, w * (0.20 + 0.80 * trEase), h);
+        } else {
+          fmCtx.rect(x, y, w, h);
+        }
+        fmCtx.clip();
+
+        const dims = fmMediaDims(ph.img);
+        const ir = dims.w / dims.h;
+        const cr = w / h;
+        let dw, dh;
+        if (ir > cr) { dh = h * sc; dw = dh * ir; } else { dw = w * sc; dh = dw / ir; }
+        const fy = (ph.focusY == null ? 38 : ph.focusY) / 100;
+        fmCtx.filter = 'grayscale(1) contrast(1.18) brightness(0.98)';
+        fmCtx.drawImage(ph.img, x + (w - dw) / 2, y + (h - dh) * fy, dw, dh);
+        fmCtx.restore();
+      };
+
+      if (ci === 0) {
+        // CH 01: EDITION NOIR Haute-Couture Monolith Cover + Obsidian Wax Seal
+        drawNoirBg('noirSpotlight');
+        fmDrawSunlitMotes(fmCtx, cw, ch, t, true);
+        const enter = fmEaseOut(Math.min(1, chRel / 1200));
+        const ruleW = 86 * fmEaseOut(Math.min(1, chRel / 1000));
+
+        fmCtx.save();
+        fmCtx.globalAlpha = enter;
+        fmCtx.fillStyle = 'rgba(214,185,133,0.92)';
+        fmCtx.font = `600 12px ${BASIC_SANS}`;
+        fmDrawSpacedText(fmCtx, 'EDITION NOIR  ·  OPENING', 96, 206, 3.6, 'left');
+        fmCtx.fillStyle = 'rgba(255,255,255,0.72)';
+        fmCtx.fillRect(96, 232, ruleW, 1.5);
+        fmCtx.fillStyle = '#FFFFFF';
+        fmCtx.font = `600 60px ${BASIC_SANS}`;
+        fmCtx.textAlign = 'left';
+        fmCtx.fillText(fm.groom, 96, 326);
+        fmCtx.fillStyle = '#D6B985';
+        fmCtx.font = `300 32px ${BASIC_SANS}`;
+        fmCtx.fillText('&', 96, 376);
+        fmCtx.fillStyle = '#FFFFFF';
+        fmCtx.font = `600 60px ${BASIC_SANS}`;
+        fmCtx.fillText(fm.bride, 96, 442);
+        fmCtx.fillStyle = 'rgba(255,255,255,0.58)';
+        fmCtx.font = `600 10.5px ${BASIC_SANS}`;
+        fmDrawSpacedText(fmCtx, chEn, 96, 492, 2.5, 'left');
+        fmCtx.fillStyle = 'rgba(255,255,255,0.22)';
+        fmCtx.fillRect(96, 512, 240, 1);
+        fmCtx.fillStyle = 'rgba(255,255,255,0.78)';
+        fmCtx.font = `500 16px ${BASIC_SANS}`;
+        fmCtx.fillText(chObj.caption || fm.date, 96, 544);
+        fmCtx.fillStyle = 'rgba(255,255,255,0.58)';
+        fmCtx.font = `400 15px ${BASIC_SANS}`;
+        fmCtx.fillText(fm.venue, 96, 572);
+        fmCtx.restore();
+
+        drawNoirPhoto(curPhoto, 650, 74, 526, 572, enter, baseScale, 'up');
+        fmCtx.save();
+        fmCtx.globalAlpha = fmEaseOut(Math.min(1, Math.max(0, (chRel - 450) / 800)));
+        fmDrawCustomSeal(fmCtx, 650, 616, 30, 'noirSeal');
+        fmCtx.restore();
+
+      } else if (ci === 1) {
+        const layout = pi % 3;
+        if (layout === 0) {
+          // Dark Obsidian Linen + Two Platinum-Clipped B&W Prints
+          drawNoirBg('noirLinen');
+          fmDrawSunlitMotes(fmCtx, cw, ch, t, true);
+          fmDrawClippedPostcard(fmCtx, curPhoto.img, 404, 336, 360, 300, -0.048, curPhoto.focusY, baseScale, contentAlpha, style, `${fm.groom} & ${fm.bride}`, 'silverClip');
+          fmDrawClippedPostcard(fmCtx, nextPhoto.img, 876, 348, 348, 290, 0.042, nextPhoto.focusY, baseScale, contentAlpha, style, 'Noir Anthology', 'silverClip');
+          fmCtx.save();
+          fmCtx.globalAlpha = contentAlpha;
+          fmDrawBilingualSub(fmCtx, chEn, chObj.caption || '소중한 두 가정이 만나 하나의 이야기가 시작됩니다', cw / 2, 616, 860, 'center', style, true);
+          fmCtx.restore();
+        } else if (layout === 1) {
+          // Chiaroscuro Shadow Paper Asymmetric Diptych
+          drawNoirBg('noirShadow');
+          drawNoirPhoto(curPhoto, 88, 92, 656, 480, contentAlpha, baseScale, 'right');
+          fmCtx.save();
+          fmCtx.globalAlpha = contentAlpha;
+          fmCtx.fillStyle = '#D6B985';
+          fmCtx.fillRect(804, 214, 52, 1.5);
+          fmCtx.fillStyle = '#FFFFFF';
+          fmCtx.font = `600 32px ${BASIC_SANS}`;
+          fmCtx.textAlign = 'left';
+          fmCtx.fillText('두 사람의 이야기', 804, 266);
+          fmCtx.fillStyle = 'rgba(255,255,255,0.22)';
+          fmCtx.fillRect(804, 294, 372, 1);
+          fmDrawBilingualSub(fmCtx, chEn, chObj.caption || '소중한 두 가정이 만나 하나의 이야기가 시작됩니다', 804, 334, 372, 'left', style, true);
+          fmCtx.restore();
+        } else {
+          // Sculptural Black Silk Centered Silver-Gelatin Print
+          drawNoirBg('noirSilk');
+          fmDrawSunlitMotes(fmCtx, cw, ch, t, true);
+          drawNoirPhoto(curPhoto, 224, 96, 832, 468, contentAlpha, baseScale, 'up');
+          fmCtx.save();
+          fmCtx.globalAlpha = contentAlpha;
+          fmDrawBilingualSub(fmCtx, chEn, chObj.caption || '소중한 두 가정이 만나 하나의 이야기가 시작됩니다', cw / 2, 614, 860, 'center', style, true);
+          fmCtx.restore();
+        }
+
+      } else if (ci === 2) {
+        const layout = pi % 3;
+        if (layout === 0 && photos.length >= 2) {
+          // Jet-Black TRI-X 400 Monochrome 35mm Filmstrip + Platinum Spotlight Circle
+          drawNoirBg('noirSpotlight');
+          const glide = (pLocal - 0.5) * 94;
+          const frameW = 420, frameH = 294, gap = 22, stripH = frameH + 92, stripW = 2400;
+
+          fmCtx.save();
+          fmCtx.translate(cw / 2, ch / 2 - 22);
+          fmCtx.rotate(-0.048);
+          fmCtx.shadowColor = 'rgba(0,0,0,0.82)';
+          fmCtx.shadowBlur = 36;
+          fmCtx.fillStyle = '#09090B';
+          fmCtx.fillRect(-stripW / 2, -stripH / 2, stripW, stripH);
+          fmCtx.shadowColor = 'transparent';
+
+          const holeStep = 56, offsetX = (-glide) % holeStep;
+          fmCtx.fillStyle = 'rgba(255,255,255,0.16)';
+          for (let hx = -stripW / 2 - holeStep + offsetX; hx < stripW / 2 + holeStep; hx += holeStep) {
+            fmCtx.beginPath(); fmCtx.roundRect(hx, -stripH / 2 + 12, 24, 30, 5); fmCtx.fill();
+            fmCtx.beginPath(); fmCtx.roundRect(hx, stripH / 2 - 42, 24, 30, 5); fmCtx.fill();
+          }
+
+          fmCtx.fillStyle = 'rgba(214,185,133,0.75)';
+          fmCtx.font = '600 11px monospace';
+          fmCtx.textAlign = 'center';
+          const labels = ['32', '32A', '33', '33A', '34', '35'];
+          for (let k = -1; k <= 1; k++) {
+            const fx = k * (frameW + gap) - glide;
+            fmCtx.fillText(`TRI-X 400  ·  ${labels[(pi + k + 6) % 6]}`, fx - frameW * 0.14, -stripH / 2 + 52);
+          }
+
+          [prevPhoto && prevPhoto.img ? prevPhoto : nextPhoto, curPhoto, nextPhoto].forEach((ph, idx) => {
+            if (!ph || !ph.img) return;
+            if (ph.img.tagName === 'VIDEO') fmFrameVideos.add(ph.img);
+            const fx = (idx - 1) * (frameW + gap) - glide - frameW / 2;
+            const fy = -frameH / 2;
+            fmCtx.save();
+            fmCtx.beginPath(); fmCtx.rect(fx, fy, frameW, frameH); fmCtx.clip();
+            const dims = fmMediaDims(ph.img);
+            const ir = dims.w / dims.h, cr = frameW / frameH, sc = idx === 1 ? 1.06 : 1.02;
+            let dw, dh;
+            if (ir > cr) { dh = frameH * sc; dw = dh * ir; } else { dw = frameW * sc; dh = dw / ir; }
+            fmCtx.filter = 'grayscale(1) contrast(1.20) brightness(0.98)';
+            fmCtx.globalAlpha = idx === 1 ? 1 : 0.62;
+            fmCtx.drawImage(ph.img, fx + (frameW - dw) / 2, fy + (frameH - dh) * ((ph.focusY == null ? 40 : ph.focusY) / 100), dw, dh);
+            fmCtx.restore();
+          });
+
+          const circleP = fmEaseOut(Math.min(1, Math.max(0, (pLocal - 0.14) / 0.52)));
+          if (circleP > 0.01) {
+            fmCtx.save();
+            fmCtx.strokeStyle = 'rgba(214,185,133,0.92)';
+            fmCtx.lineWidth = 4;
+            fmCtx.lineCap = 'round';
+            fmCtx.beginPath();
+            fmCtx.arc(-glide, 0, 166, -Math.PI * 0.65, -Math.PI * 0.65 + Math.PI * 1.96 * circleP);
+            fmCtx.stroke();
+            fmCtx.restore();
+          }
+          fmCtx.restore();
+
+          fmCtx.save();
+          fmCtx.globalAlpha = contentAlpha;
+          fmDrawBilingualSub(fmCtx, chEn, chObj.caption || '함께 웃고 걸어온 모든 날들이 영화였습니다', cw / 2, 608, 860, 'center', style, true);
+          fmCtx.restore();
+        } else if (layout === 1) {
+          // 3-Frame Swiss Monochrome Triptych on Dark Shadow Paper
+          drawNoirBg('noirShadow');
+          drawNoirPhoto(curPhoto, 88, 92, 598, 476, contentAlpha, baseScale, 'up');
+          drawNoirPhoto(nextPhoto, 718, 92, 474, 224, contentAlpha, baseScale, 'right');
+          drawNoirPhoto(next2Photo, 718, 344, 474, 224, contentAlpha, baseScale, 'up');
+          fmCtx.save();
+          fmCtx.globalAlpha = contentAlpha;
+          fmDrawBilingualSub(fmCtx, chEn, chObj.caption || '함께 웃고 걸어온 모든 날들이 영화였습니다', cw / 2, 616, 860, 'center', style, true);
+          fmCtx.restore();
+        } else {
+          // Obsidian Silk Stacked Silver-Gelatin Prints
+          drawNoirBg('noirSilk');
+          fmDrawSunlitMotes(fmCtx, cw, ch, t, true);
+          if (prevPhoto && prevPhoto.img) {
+            fmDrawClippedPostcard(fmCtx, prevPhoto.img, cw / 2 - 26, ch / 2 - 18, 520, 356, -0.068, prevPhoto.focusY, 1.02, contentAlpha * 0.85, style, '', 'none');
+          }
+          fmDrawClippedPostcard(fmCtx, curPhoto.img, cw / 2 + 8, ch / 2 - 22 + (1 - trEase) * 28, 536, 368, 0.022, curPhoto.focusY, baseScale, contentAlpha, style, 'Timeless Moments', 'none');
+          fmCtx.save();
+          fmCtx.globalAlpha = contentAlpha;
+          fmDrawBilingualSub(fmCtx, chEn, chObj.caption || '함께 웃고 걸어온 모든 날들이 영화였습니다', cw / 2, 616, 860, 'center', style, true);
+          fmCtx.restore();
+        }
+
+      } else if (ci === 3) {
+        const layout = pi % 3;
+        if (layout === 0) {
+          // Haute Couture 60/40 Asymmetric B&W Split Spread
+          drawNoirBg('noirSpotlight');
+          drawNoirPhoto(curPhoto, 44, 44, 718, ch - 88, contentAlpha, baseScale, 'right');
+          fmCtx.save();
+          fmCtx.globalAlpha = contentAlpha;
+          fmCtx.fillStyle = '#D6B985';
+          fmCtx.fillRect(816, 250, 62, 1.5);
+          fmCtx.fillStyle = '#FFFFFF';
+          fmCtx.font = `600 40px ${BASIC_SANS}`;
+          fmCtx.textAlign = 'left';
+          fmCtx.fillText(`${fm.groom} & ${fm.bride}`, 816, 316);
+          fmDrawBilingualSub(fmCtx, chEn, chObj.caption || '가장 찬란하게 빛나는 오늘의 두 사람', 816, 372, 384, 'left', style, true);
+          fmCtx.restore();
+        } else if (layout === 1) {
+          // Full-Bleed Silver-Gelatin Ballroom Climax
+          if (curPhoto && curPhoto.img) {
+            if (curPhoto.img.tagName === 'VIDEO') fmFrameVideos.add(curPhoto.img);
+            fmCtx.save();
+            fmCtx.filter = 'grayscale(1) contrast(1.18) brightness(0.96)';
+            const cw2 = cw, ch2 = ch;
+            const dims = fmMediaDims(curPhoto.img);
+            const ir = dims.w / dims.h, cr = cw2 / ch2;
+            const sc = baseScale + 0.02;
+            let dw, dh;
+            if (ir > cr) { dh = ch2 * sc; dw = dh * ir; } else { dw = cw2 * sc; dh = dw / ir; }
+            fmCtx.globalAlpha = contentAlpha;
+            fmCtx.drawImage(curPhoto.img, (cw2 - dw) / 2, (ch2 - dh) * ((curPhoto.focusY == null ? 38 : curPhoto.focusY) / 100), dw, dh);
+            fmCtx.restore();
+          }
+          fmDrawSunlitMotes(fmCtx, cw, ch, t, true);
+          const g = fmCtx.createLinearGradient(0, ch - 236, 0, ch);
+          g.addColorStop(0, 'rgba(0,0,0,0)');
+          g.addColorStop(1, 'rgba(0,0,0,0.78)');
+          fmCtx.fillStyle = g;
+          fmCtx.fillRect(0, ch - 236, cw, 236);
+          fmCtx.save();
+          fmCtx.globalAlpha = contentAlpha;
+          fmDrawBilingualSub(fmCtx, chEn, chObj.caption || '가장 찬란하게 빛나는 오늘의 두 사람', cw / 2, ch - 96, 860, 'center', style, true);
+          fmCtx.restore();
+        } else {
+          // Widescreen 2.35:1 Monochrome Gallery Frame on Black Silk
+          drawNoirBg('noirSilk');
+          fmDrawSunlitMotes(fmCtx, cw, ch, t, true);
+          const pw = 1044, ph = Math.round(pw / 2.35);
+          drawNoirPhoto(curPhoto, (cw - pw) / 2, 114, pw, ph, contentAlpha, baseScale, 'right');
+          fmCtx.save();
+          fmCtx.globalAlpha = contentAlpha;
+          fmDrawBilingualSub(fmCtx, chEn, chObj.caption || '가장 찬란하게 빛나는 오늘의 두 사람', cw / 2, 114 + ph + 54, 860, 'center', style, true);
+          fmCtx.restore();
+        }
+
+      } else {
+        // CH 05: Matte Obsidian Epilogue Plaque + Noir Wax Seal
+        drawNoirBg('noirSilk');
+        fmDrawSunlitMotes(fmCtx, cw, ch, t, true);
+        const enter = fmEaseOut(Math.min(1, chRel / 1200));
+        const ruleW = 78 * fmEaseOut(Math.min(1, chRel / 1100));
+        const cardW = 760, cardH = 548;
+        const cxCard = (cw - cardW) / 2, cyCard = (ch - cardH) / 2 - 6 + (1 - enter) * 24;
+
+        fmCtx.save();
+        fmCtx.globalAlpha = enter;
+        fmCtx.shadowColor = 'rgba(0,0,0,0.72)';
+        fmCtx.shadowBlur = 46;
+        fmCtx.shadowOffsetY = 20;
+        fmCtx.fillStyle = 'rgba(12,12,14,0.88)';
+        fmCtx.fillRect(cxCard, cyCard, cardW, cardH);
+        fmCtx.shadowColor = 'transparent';
+        fmCtx.strokeStyle = 'rgba(255,255,255,0.22)';
+        fmCtx.lineWidth = 1;
+        fmCtx.strokeRect(cxCard + 0.5, cyCard + 0.5, cardW - 1, cardH - 1);
+        fmCtx.strokeStyle = 'rgba(214,185,133,0.42)';
+        fmCtx.strokeRect(cxCard + 10.5, cyCard + 10.5, cardW - 21, cardH - 21);
+        fmCtx.restore();
+
+        drawNoirPhoto(curPhoto, (cw - 350) / 2, cyCard + 42, 350, 192, enter, 1.03, 'up');
+
+        fmCtx.save();
+        fmCtx.globalAlpha = enter;
+        fmCtx.fillStyle = '#D6B985';
+        fmCtx.font = `600 12px ${BASIC_SANS}`;
+        fmDrawSpacedText(fmCtx, 'THANK YOU FOR COMING', cw / 2, cyCard + 292, 4.4, 'center');
+        fmCtx.fillStyle = 'rgba(255,255,255,0.72)';
+        fmCtx.fillRect((cw - ruleW) / 2, cyCard + 314, ruleW, 1.5);
+        fmCtx.fillStyle = '#FFFFFF';
+        fmCtx.font = `600 44px ${BASIC_SANS}`;
+        fmCtx.textAlign = 'center';
+        fmCtx.fillText(`${fm.groom}  &  ${fm.bride}`, cw / 2, cyCard + 372);
+        fmCtx.fillStyle = 'rgba(255,255,255,0.72)';
+        fmCtx.font = `500 17px ${BASIC_SANS}`;
+        fmCtx.fillText(`${fm.venue}   |   ${fm.date}`, cw / 2, cyCard + 414);
+        fmCtx.fillStyle = 'rgba(255,255,255,0.62)';
+        fmCtx.font = `400 15.5px ${BASIC_SANS}`;
+        fmCtx.fillText(chObj.caption || '잠시 후 예식이 시작됩니다 · 휴대폰은 진동으로 전환해 주세요', cw / 2, cyCard + 456);
+        fmCtx.restore();
+
+        fmCtx.save();
+        fmCtx.globalAlpha = enter;
+        fmDrawCustomSeal(fmCtx, cw / 2, cyCard + cardH - 22, 28, 'noirSeal');
+        fmCtx.restore();
+      }
+
+      if (fm.transition === 'flash' && trP < 1 && ci > 0) {
+        fmCtx.fillStyle = `rgba(255,255,255,${Math.sin(trP * Math.PI) * 0.35})`;
+        fmCtx.fillRect(0, 0, cw, ch);
+      }
+      if (ci < 4) {
+        fmCtx.save();
+        fmCtx.fillStyle = 'rgba(255,255,255,0.58)';
+        fmCtx.font = `600 11.5px ${BASIC_SANS}`;
+        fmDrawSpacedText(fmCtx, 'pledio', cw - 42, ch - 34, 2.2, 'right');
+        fmCtx.restore();
+      }
+      const prog = Math.max(0, Math.min(1, t / Math.max(1, fm.duration)));
+      fmCtx.fillStyle = 'rgba(255,255,255,0.14)';
+      fmCtx.fillRect(0, ch - 3, cw, 3);
+      fmCtx.fillStyle = '#D6B985';
+      fmCtx.fillRect(0, ch - 3, cw * prog, 3);
+
+      document.getElementById('fm-scrubber').value = Math.floor(t);
+      document.getElementById('fm-time').textContent = `${fmFmtTime(t)} / ${fmFmtTime(fm.duration)}`;
+      fmFlushActiveVideos();
+    }
+
     function fmDrawBasic(t, cw, ch) {
+      if (fm.basicTpl === 'b2') return fmDrawBasicWarmBeige(t, cw, ch);
+      if (fm.basicTpl === 'b3') return fmDrawBasicMonoNoir(t, cw, ch);
       const style = BASIC_TPL_STYLES[fm.basicTpl] || BASIC_TPL_STYLES.b1;
       const chapters = fm.basicChapters;
       if (!chapters || !chapters.length) return;
