@@ -757,7 +757,8 @@
     const BASIC_TPL_STYLES = {
       b1: { name: '미니멀 화이트 · 아이보리', bg: '#FBF9F5', bgGlow: '#FFFFFF', bgEdge: '#F3EFE6', mat: '#FFFFFF', ink: '#1B1917', sub: '#78716C', subEn: '#9C8A6E', accent: '#A68A5B', pillBg: '#FBF9F5', pillInk: '#1B1917', rule: 'rgba(27,25,23,0.13)', shadow: 'rgba(27,25,23,0.09)', dark: false },
       b2: { name: '미니멀 화이트 · 웜 베이지', bg: '#F4ECE1', bgGlow: '#FAF5EC', bgEdge: '#EAE0D0', mat: '#FBF8F3', ink: '#2B241D', sub: '#7A6E61', subEn: '#8F7755', accent: '#9C7B4B', pillBg: '#F4ECE1', pillInk: '#2B241D', rule: 'rgba(43,36,29,0.14)', shadow: 'rgba(43,36,29,0.10)', dark: false },
-      b3: { name: '미니멀 모노 · 느와르', bg: '#0E0E0E', bgGlow: '#1A1A1A', bgEdge: '#090909', mat: '#171717', ink: '#F5F5F4', sub: '#A8A29E', subEn: '#D6B985', accent: '#D6B985', pillBg: '#171717', pillInk: '#F5F5F4', rule: 'rgba(255,255,255,0.18)', shadow: 'rgba(0,0,0,0.52)', dark: true }
+      b3: { name: '미니멀 모노 · 느와르', bg: '#0E0E0E', bgGlow: '#1A1A1A', bgEdge: '#090909', mat: '#171717', ink: '#F5F5F4', sub: '#A8A29E', subEn: '#D6B985', accent: '#D6B985', pillBg: '#171717', pillInk: '#F5F5F4', rule: 'rgba(255,255,255,0.18)', shadow: 'rgba(0,0,0,0.52)', dark: true },
+      b4: { name: '에디토리얼 매거진 · 모노', bg: '#FAF9F7', bgGlow: '#FFFFFF', bgEdge: '#F2F0EC', mat: '#FFFFFF', ink: '#0E0E0F', sub: '#6E6E73', subEn: '#52525B', accent: '#18181B', pillBg: '#0E0E0F', pillInk: '#FFFFFF', rule: 'rgba(14,14,15,0.16)', shadow: 'rgba(14,14,15,0.10)', dark: false }
     };
 
     const BASIC_CHAPTER_DEFS = [
@@ -1026,7 +1027,8 @@
       beigeTravertine: null, beigeRibbon: null, beigeParchment: null, beigeOak: null,
       brassClip: null, amberSeal: null,
       noirSilk: null, noirShadow: null, noirLinen: null, noirSpotlight: null,
-      silverClip: null, noirSeal: null
+      silverClip: null, noirSeal: null,
+      magPaper: null, magSpread: null
     };
     function fmLoadImg(src) {
       return new Promise(res => {
@@ -1057,7 +1059,8 @@
         beigeTravImg, beigeRibImg, beigeParchImg, beigeOakImg,
         brassClipImg, amberSealImg,
         noirSilkImg, noirShadowImg, noirLinenImg, noirSpotImg,
-        silverClipImg, noirSealImg
+        silverClipImg, noirSealImg,
+        magPaperImg, magSpreadImg
       ] = await Promise.all([
         Promise.all(SAMPLE_SRCS.map(fmLoadImg)),
         fmLoadImg('./assets/cinema/cinema-projector-bg.jpg'),
@@ -1081,7 +1084,9 @@
         fmLoadImg('./assets/basic/noir/noir-linen-bg.jpg'),
         fmLoadImg('./assets/basic/noir/noir-spotlight-bg.jpg'),
         fmLoadImg('./assets/basic/props/silver-clip.png'),
-        fmLoadImg('./assets/basic/props/noir-wax-seal.png')
+        fmLoadImg('./assets/basic/props/noir-wax-seal.png'),
+        fmLoadImg('./assets/basic/magazine/magazine-artpaper-bg.jpg'),
+        fmLoadImg('./assets/basic/magazine/magazine-spread-bg.jpg')
       ]);
       cinemaAssets.bg = bgImg;
       cinemaAssets.ticket = ticketImg;
@@ -1106,6 +1111,8 @@
       basicAssets.noirSpotlight = noirSpotImg;
       basicAssets.silverClip = silverClipImg;
       basicAssets.noirSeal = noirSealImg;
+      basicAssets.magPaper = magPaperImg;
+      basicAssets.magSpread = magSpreadImg;
       fm.scenes = DEFAULT_SCENES.map((sc, i) => {
         const img = loaded[i % loaded.length];
         return {
@@ -1164,7 +1171,8 @@
     const BASIC_TPL_DESCS = {
       b1: '여백과 산세리프 타이포, 실사 아이보리 오브제로 완성하는 정갈한 식전영상',
       b2: '따뜻한 채플홀 햇살·아치 프레임·오픈 리넨 앨범으로 완성하는 웜 베이지 식전영상',
-      b3: '어두운 호텔홀에서 인물이 또렷하게 빛나는 하이패션 흑백 모노 느와르 오프닝'
+      b3: '어두운 호텔홀에서 인물이 또렷하게 빛나는 하이패션 흑백 모노 느와르 오프닝',
+      b4: '순백 아트지와 볼드 매거진 타이포, 페이지 리빌 스프레드로 완성하는 하이패션 화보 식전영상'
     };
 
     function fmSetBasicTpl(tplId, silent) {
@@ -1178,7 +1186,7 @@
       if (fm.grade === 'basic') {
         const eb = document.getElementById('ed-eyebrow');
         const et = document.getElementById('ed-title');
-        if (eb) eb.textContent = `01 · BASIC · ${id.toUpperCase()} (${id === 'b3' ? '24,000원' : '19,000원'})`;
+        if (eb) eb.textContent = `01 · BASIC · ${id.toUpperCase()} (${(id === 'b3' || id === 'b4') ? '24,000원' : '19,000원'})`;
         if (et) et.textContent = `${st.name} · ${id === 'b3' ? '오프닝 프리뷰' : '식전영상 프리뷰'}`;
         if (!silent) fmDraw(fm.elapsed);
       }
@@ -4833,9 +4841,385 @@
       fmFlushActiveVideos();
     }
 
+    // ===== BASIC b4: EDITORIAL MAGAZINE · MONO (High-Fashion Art Book & Spreads) =====
+    function fmDrawBasicMagazine(t, cw, ch) {
+      const style = BASIC_TPL_STYLES.b4;
+      const chapters = fm.basicChapters;
+      if (!chapters || !chapters.length) return;
+      let ci = chapters.findIndex(c => t >= c.start && t < c.end);
+      if (ci === -1) ci = chapters.length - 1;
+      const chObj = chapters[ci];
+      const photos = (chObj.photos && chObj.photos.length) ? chObj.photos : (fm.scenes[0] ? [fm.scenes[0]] : []);
+      const chDur = Math.max(1000, chObj.end - chObj.start);
+      const chRel = Math.max(0, t - chObj.start);
+      const slotDur = chDur / Math.max(1, photos.length);
+      const pi = Math.min(photos.length - 1, Math.floor(chRel / slotDur));
+      const pLocal = (chRel - pi * slotDur) / slotDur;
+      const curPhoto = photos[pi];
+      const nextPhoto = photos[(pi + 1) % photos.length] || curPhoto;
+      const next2Photo = photos[(pi + 2) % photos.length] || nextPhoto;
+      const trP = Math.min(1, (chRel - pi * slotDur) / 860);
+      const trEase = fmEaseOut(trP);
+      const contentAlpha = trP < 1 ? trEase : 1;
+      const baseScale = (pi % 2 === 0 ? 1.02 + pLocal * 0.05 : 1.07 - pLocal * 0.05);
+      const chEn = chObj.enSub || 'THE WEDDING ISSUE';
+      const isFullBleed = (ci === 3 && (pi % 3) === 1);
+
+      const drawMagBg = (key) => {
+        const img = basicAssets[key];
+        if (img && img.naturalWidth > 0) {
+          const ir = img.naturalWidth / img.naturalHeight;
+          const cr = cw / ch;
+          let dw, dh;
+          if (ir > cr) { dh = ch; dw = dh * ir; } else { dw = cw; dh = dw / ir; }
+          fmCtx.drawImage(img, (cw - dw) / 2, (ch - dh) / 2, dw, dh);
+        } else {
+          fmCtx.fillStyle = style.bg;
+          fmCtx.fillRect(0, 0, cw, ch);
+        }
+      };
+
+      const drawMagPlate = (ph, x, y, w, h, alpha = contentAlpha, sc = baseScale, revealDir = 'none', mono = false) => {
+        if (!ph || !ph.img) return;
+        if (ph.img.tagName === 'VIDEO') fmFrameVideos.add(ph.img);
+        fmCtx.save();
+        fmCtx.globalAlpha = Math.max(0, Math.min(1, alpha));
+        fmCtx.beginPath();
+        if (revealDir === 'up' && trEase < 1) {
+          const chH = h * (0.16 + 0.84 * trEase);
+          fmCtx.rect(x, y + (h - chH), w, chH);
+        } else if (revealDir === 'right' && trEase < 1) {
+          fmCtx.rect(x, y, w * (0.16 + 0.84 * trEase), h);
+        } else {
+          fmCtx.rect(x, y, w, h);
+        }
+        fmCtx.clip();
+
+        const dims = fmMediaDims(ph.img);
+        const ir = dims.w / dims.h;
+        const cr = w / h;
+        let dw, dh;
+        if (ir > cr) { dh = h * sc; dw = dh * ir; } else { dw = w * sc; dh = dw / ir; }
+        const fy = (ph.focusY == null ? 38 : ph.focusY) / 100;
+        const bf = fmFilter();
+        fmCtx.filter = mono ? 'grayscale(1) contrast(1.12)' : (bf === 'none' ? 'contrast(1.04) saturate(0.95)' : bf);
+        fmCtx.drawImage(ph.img, x + (w - dw) / 2, y + (h - dh) * fy, dw, dh);
+        fmCtx.restore();
+
+        // Crisp 1px architectural gallery border
+        fmCtx.save();
+        fmCtx.globalAlpha = Math.max(0, Math.min(1, alpha));
+        fmCtx.strokeStyle = 'rgba(14,14,15,0.22)';
+        fmCtx.lineWidth = 1;
+        fmCtx.strokeRect(x + 0.5, y + 0.5, w - 1, h - 1);
+        fmCtx.restore();
+      };
+
+      const drawMasthead = (rightTxt) => {
+        fmCtx.save();
+        fmCtx.fillStyle = '#0E0E0F';
+        fmCtx.font = `700 10.5px ${BASIC_SANS}`;
+        fmDrawSpacedText(fmCtx, 'ISSUE NO. 01', 48, 44, 2.6, 'left');
+        fmDrawSpacedText(fmCtx, 'pledio  EDITION', cw / 2, 44, 3.2, 'center');
+        fmDrawSpacedText(fmCtx, rightTxt || fm.date, cw - 48, 44, 2.0, 'right');
+        fmCtx.fillStyle = 'rgba(14,14,15,0.22)';
+        fmCtx.fillRect(48, 58, cw - 96, 1);
+        fmCtx.restore();
+      };
+
+      if (ci === 0) {
+        // CH 01: Haute Magazine Cover (THE WEDDING ISSUE)
+        drawMagBg('magPaper');
+        drawMasthead(fm.date);
+        const enter = fmEaseOut(Math.min(1, chRel / 1100));
+
+        fmCtx.save();
+        fmCtx.globalAlpha = enter;
+        fmCtx.fillStyle = '#0E0E0F';
+        fmCtx.font = `400 18px Georgia, serif`;
+        fmCtx.textAlign = 'left';
+        fmCtx.fillText('THE WEDDING ISSUE', 56, 154);
+
+        fmCtx.font = `700 66px ${BASIC_SANS}`;
+        fmCtx.fillText(fm.groom, 54, 246);
+        fmCtx.fillStyle = '#71717A';
+        fmCtx.font = `italic 400 38px Georgia, serif`;
+        fmCtx.fillText('&', 56, 298);
+        fmCtx.fillStyle = '#0E0E0F';
+        fmCtx.font = `700 66px ${BASIC_SANS}`;
+        fmCtx.fillText(fm.bride, 54, 372);
+
+        fmCtx.fillStyle = '#0E0E0F';
+        fmCtx.fillRect(56, 404, 72 * enter, 2);
+
+        fmCtx.fillStyle = '#52525B';
+        fmCtx.font = `600 11px ${BASIC_SANS}`;
+        fmDrawSpacedText(fmCtx, chEn, 56, 442, 2.4, 'left');
+
+        fmCtx.fillStyle = '#0E0E0F';
+        fmCtx.font = `500 16px ${BASIC_SANS}`;
+        fmCtx.textAlign = 'left';
+        fmCtx.fillText(chObj.caption || fm.date, 56, 594);
+        fmCtx.fillStyle = '#6E6E73';
+        fmCtx.font = `400 15px ${BASIC_SANS}`;
+        fmCtx.fillText(fm.venue, 56, 622);
+        fmCtx.restore();
+
+        drawMagPlate(curPhoto, 544, 86, 688, 568, enter, baseScale, 'up', false);
+
+      } else if (ci === 1) {
+        const layout = pi % 3;
+        if (layout === 0) {
+          // 2-Column Editorial Feature Spread
+          drawMagBg('magPaper');
+          drawMasthead('FEATURE');
+          drawMagPlate(curPhoto, 48, 86, 696, 568, contentAlpha, baseScale, 'right', false);
+
+          fmCtx.save();
+          fmCtx.globalAlpha = contentAlpha;
+          const rx = 790;
+          fmCtx.fillStyle = '#71717A';
+          fmCtx.font = `600 11px ${BASIC_SANS}`;
+          fmDrawSpacedText(fmCtx, 'THE STORY', rx, 198, 3.0, 'left');
+          fmCtx.fillStyle = '#0E0E0F';
+          fmCtx.font = `700 32px ${BASIC_SANS}`;
+          fmCtx.textAlign = 'left';
+          fmCtx.fillText('두 사람의 이야기', rx, 244);
+
+          const ty = 286;
+          fmCtx.fillStyle = 'rgba(14,14,15,0.22)';
+          fmCtx.fillRect(rx, ty, 442, 1);
+          fmCtx.fillStyle = '#71717A';
+          fmCtx.font = `600 10.5px ${BASIC_SANS}`;
+          fmDrawSpacedText(fmCtx, 'COUPLE', rx, ty + 28, 2.0, 'left');
+          fmCtx.fillStyle = '#0E0E0F';
+          fmCtx.font = `500 15px ${BASIC_SANS}`;
+          fmCtx.textAlign = 'right';
+          fmCtx.fillText(`${fm.groom}  ·  ${fm.bride}`, rx + 442, ty + 28);
+
+          fmCtx.fillStyle = 'rgba(14,14,15,0.16)';
+          fmCtx.fillRect(rx, ty + 46, 442, 1);
+          fmCtx.fillStyle = '#71717A';
+          fmCtx.font = `600 10.5px ${BASIC_SANS}`;
+          fmDrawSpacedText(fmCtx, 'VENUE', rx, ty + 74, 2.0, 'left');
+          fmCtx.fillStyle = '#0E0E0F';
+          fmCtx.font = `500 14.5px ${BASIC_SANS}`;
+          fmCtx.textAlign = 'right';
+          fmCtx.fillText(fm.venue, rx + 442, ty + 74);
+          fmCtx.fillStyle = 'rgba(14,14,15,0.22)';
+          fmCtx.fillRect(rx, ty + 92, 442, 1);
+
+          fmDrawBilingualSub(fmCtx, chEn, chObj.caption || '소중한 두 가정이 만나 하나의 이야기가 시작됩니다', rx, 434, 442, 'left', style, false);
+          fmCtx.restore();
+
+        } else if (layout === 1) {
+          // Open Art-Magazine Double-Spread (magazine-spread-bg.jpg)
+          drawMagBg('magSpread');
+          // Left & right printed editorial plates aligned inside open white book pages
+          drawMagPlate(curPhoto, 266, 128, 336, 404, contentAlpha, baseScale, 'up', false);
+          drawMagPlate(photos.length >= 2 ? nextPhoto : curPhoto, 678, 128, 336, 404, contentAlpha, baseScale, 'up', true);
+          fmCtx.save();
+          fmCtx.globalAlpha = contentAlpha;
+          fmCtx.fillStyle = '#52525B';
+          fmCtx.font = `600 10px ${BASIC_SANS}`;
+          fmDrawSpacedText(fmCtx, '04', 266, 560, 2, 'left');
+          fmDrawSpacedText(fmCtx, '05', 1014, 560, 2, 'right');
+          fmDrawBilingualSub(fmCtx, chEn, chObj.caption || '소중한 두 가정이 만나 하나의 이야기가 시작됩니다', cw / 2, 636, 860, 'center', style, false);
+          fmCtx.restore();
+
+        } else {
+          // Asymmetric Plate + Editorial Serif Pull-Quote
+          drawMagBg('magPaper');
+          drawMasthead('MONOGRAPH');
+          drawMagPlate(curPhoto, 464, 86, 768, 456, contentAlpha, baseScale, 'right', false);
+          fmCtx.save();
+          fmCtx.globalAlpha = contentAlpha;
+          fmCtx.fillStyle = '#0E0E0F';
+          fmCtx.font = `italic 400 24px Georgia, serif`;
+          fmCtx.textAlign = 'left';
+          fmCtx.fillText('"Two families,', 54, 240);
+          fmCtx.fillText('one quiet story."', 54, 274);
+          fmCtx.fillStyle = '#0E0E0F';
+          fmCtx.fillRect(54, 304, 48, 1.5);
+          fmDrawBilingualSub(fmCtx, chEn, chObj.caption || '소중한 두 가정이 만나 하나의 이야기가 시작됩니다', 54, 586, 860, 'left', style, false);
+          fmCtx.restore();
+        }
+
+      } else if (ci === 2) {
+        const layout = pi % 3;
+        if (layout === 0) {
+          // Animated Magazine Page-Turn Wipe Reveal
+          drawMagBg('magPaper');
+          drawMasthead('OUR SEASONS');
+          const wipeX = 112 + 1120 * trEase;
+          drawMagPlate(curPhoto, 112, 92, 1120, 468, 1, baseScale, 'right', false);
+          if (trEase < 0.98) {
+            // Subtle crisp paper page-turn edge shadow
+            const pg = fmCtx.createLinearGradient(wipeX - 36, 0, wipeX + 12, 0);
+            pg.addColorStop(0, 'rgba(14,14,15,0)');
+            pg.addColorStop(0.85, 'rgba(14,14,15,0.16)');
+            pg.addColorStop(1, 'rgba(14,14,15,0)');
+            fmCtx.fillStyle = pg;
+            fmCtx.fillRect(wipeX - 36, 92, 48, 468);
+          }
+          // Left vertical rotated folio
+          fmCtx.save();
+          fmCtx.translate(76, 330);
+          fmCtx.rotate(-Math.PI / 2);
+          fmCtx.fillStyle = '#71717A';
+          fmCtx.font = `600 10px ${BASIC_SANS}`;
+          fmDrawSpacedText(fmCtx, 'OUR SEASONS  ·  pledio', 0, 0, 2.8, 'center');
+          fmCtx.restore();
+          fmCtx.save();
+          fmCtx.globalAlpha = contentAlpha;
+          fmDrawBilingualSub(fmCtx, chEn, chObj.caption || '함께 웃고 걸어온 모든 날들이 영화였습니다', cw / 2, 594, 860, 'center', style, false);
+          fmCtx.restore();
+
+        } else if (layout === 1) {
+          // Swiss 3-Plate Lookbook Grid
+          drawMagBg('magPaper');
+          drawMasthead('LOOKBOOK');
+          drawMagPlate(curPhoto, 48, 86, 676, 476, contentAlpha, baseScale, 'up', false);
+          drawMagPlate(nextPhoto, 748, 86, 484, 226, contentAlpha, baseScale, 'right', true);
+          drawMagPlate(next2Photo, 748, 336, 484, 226, contentAlpha, baseScale, 'up', false);
+          fmCtx.save();
+          fmCtx.globalAlpha = contentAlpha;
+          fmDrawBilingualSub(fmCtx, chEn, chObj.caption || '함께 웃고 걸어온 모든 날들이 영화였습니다', cw / 2, 594, 860, 'center', style, false);
+          fmCtx.restore();
+
+        } else {
+          // Open Art-Magazine Double-Spread
+          drawMagBg('magSpread');
+          drawMagPlate(curPhoto, 266, 128, 336, 404, contentAlpha, baseScale, 'up', false);
+          drawMagPlate(photos.length >= 2 ? nextPhoto : curPhoto, 678, 128, 336, 404, contentAlpha, baseScale, 'up', false);
+          fmCtx.save();
+          fmCtx.globalAlpha = contentAlpha;
+          fmCtx.fillStyle = '#52525B';
+          fmCtx.font = `600 10px ${BASIC_SANS}`;
+          fmDrawSpacedText(fmCtx, '08', 266, 560, 2, 'left');
+          fmDrawSpacedText(fmCtx, '09', 1014, 560, 2, 'right');
+          fmDrawBilingualSub(fmCtx, chEn, chObj.caption || '함께 웃고 걸어온 모든 날들이 영화였습니다', cw / 2, 636, 860, 'center', style, false);
+          fmCtx.restore();
+        }
+
+      } else if (ci === 3) {
+        const layout = pi % 3;
+        if (layout === 0) {
+          // 62/38 Full-Height Editorial Bleed Spread
+          drawMagBg('magPaper');
+          drawMagPlate(curPhoto, 0, 0, 790, ch, contentAlpha, baseScale, 'right', false);
+          fmCtx.save();
+          fmCtx.globalAlpha = contentAlpha;
+          fmCtx.fillStyle = '#0E0E0F';
+          fmCtx.fillRect(838, 224, 58, 2);
+          fmCtx.font = `700 40px ${BASIC_SANS}`;
+          fmCtx.textAlign = 'left';
+          fmCtx.fillText(`${fm.groom}`, 838, 286);
+          fmCtx.fillStyle = '#71717A';
+          fmCtx.font = `italic 400 24px Georgia, serif`;
+          fmCtx.fillText('&', 838, 322);
+          fmCtx.fillStyle = '#0E0E0F';
+          fmCtx.font = `700 40px ${BASIC_SANS}`;
+          fmCtx.fillText(`${fm.bride}`, 838, 370);
+          fmDrawBilingualSub(fmCtx, chEn, chObj.caption || '가장 찬란하게 빛나는 오늘의 두 사람', 838, 422, 392, 'left', style, false);
+          fmCtx.restore();
+
+        } else if (layout === 1) {
+          // Full-Bleed Centerfold Climax
+          if (curPhoto && curPhoto.img) {
+            if (curPhoto.img.tagName === 'VIDEO') fmFrameVideos.add(curPhoto.img);
+            fmCover(curPhoto.img, curPhoto.focusY, baseScale + 0.02, contentAlpha, 0);
+          }
+          const g = fmCtx.createLinearGradient(0, ch - 230, 0, ch);
+          g.addColorStop(0, 'rgba(14,14,15,0)');
+          g.addColorStop(1, 'rgba(14,14,15,0.72)');
+          fmCtx.fillStyle = g;
+          fmCtx.fillRect(0, ch - 230, cw, 230);
+          fmCtx.save();
+          fmCtx.globalAlpha = contentAlpha;
+          fmDrawBilingualSub(fmCtx, chEn, chObj.caption || '가장 찬란하게 빛나는 오늘의 두 사람', cw / 2, ch - 96, 860, 'center', style, true);
+          fmCtx.restore();
+
+        } else {
+          // 2.2:1 Widescreen Gallery Plate
+          drawMagBg('magPaper');
+          drawMasthead('PORTFOLIO');
+          const pw = 1080, ph = Math.round(pw / 2.2);
+          drawMagPlate(curPhoto, (cw - pw) / 2, 102, pw, ph, contentAlpha, baseScale, 'right', false);
+          fmCtx.save();
+          fmCtx.globalAlpha = contentAlpha;
+          fmDrawBilingualSub(fmCtx, chEn, chObj.caption || '가장 찬란하게 빛나는 오늘의 두 사람', cw / 2, 102 + ph + 44, 860, 'center', style, false);
+          fmCtx.restore();
+        }
+
+      } else {
+        // CH 05: Magazine Back-Cover Colophon
+        drawMagBg('magPaper');
+        const enter = fmEaseOut(Math.min(1, chRel / 1100));
+        const riseY = (1 - enter) * 22;
+        const cardW = 740, cardH = 560;
+        const cxC = (cw - cardW) / 2, cyC = (ch - cardH) / 2 + riseY;
+
+        fmCtx.save();
+        fmCtx.globalAlpha = enter;
+        fmCtx.fillStyle = '#FFFFFF';
+        fmCtx.fillRect(cxC, cyC, cardW, cardH);
+        fmCtx.strokeStyle = 'rgba(14,14,15,0.22)';
+        fmCtx.lineWidth = 1;
+        fmCtx.strokeRect(cxC + 0.5, cyC + 0.5, cardW - 1, cardH - 1);
+        fmCtx.strokeRect(cxC + 10.5, cyC + 10.5, cardW - 21, cardH - 21);
+        fmCtx.restore();
+
+        drawMagPlate(curPhoto, (cw - 350) / 2, cyC + 42, 350, 198, enter, 1.03, 'up', false);
+
+        fmCtx.save();
+        fmCtx.globalAlpha = enter;
+        fmCtx.fillStyle = '#52525B';
+        fmCtx.font = `600 11.5px ${BASIC_SANS}`;
+        fmDrawSpacedText(fmCtx, 'THANK YOU FOR COMING', cw / 2, cyC + 292, 4.2, 'center');
+        fmCtx.fillStyle = '#0E0E0F';
+        fmCtx.fillRect((cw - 64 * enter) / 2, cyC + 314, 64 * enter, 1.5);
+        fmCtx.font = `700 44px ${BASIC_SANS}`;
+        fmCtx.textAlign = 'center';
+        fmCtx.fillText(`${fm.groom}  &  ${fm.bride}`, cw / 2, cyC + 372);
+        fmCtx.fillStyle = '#52525B';
+        fmCtx.font = `500 16.5px ${BASIC_SANS}`;
+        fmCtx.fillText(`${fm.venue}   |   ${fm.date}`, cw / 2, cyC + 414);
+        fmCtx.fillStyle = '#0E0E0F';
+        fmCtx.font = `400 15.5px ${BASIC_SANS}`;
+        fmCtx.fillText(chObj.caption || '잠시 후 예식이 시작됩니다 · 휴대폰은 진동으로 전환해 주세요', cw / 2, cyC + 458);
+        fmCtx.fillStyle = '#71717A';
+        fmCtx.font = `600 10.5px ${BASIC_SANS}`;
+        fmDrawSpacedText(fmCtx, 'PUBLISHED BY  pledio', cw / 2, cyC + 518, 3.2, 'center');
+        fmCtx.restore();
+      }
+
+      if (fm.transition === 'flash' && trP < 1 && ci > 0) {
+        fmCtx.fillStyle = `rgba(255,255,255,${Math.sin(trP * Math.PI) * 0.55})`;
+        fmCtx.fillRect(0, 0, cw, ch);
+      }
+      if (ci < 4) {
+        fmCtx.save();
+        fmCtx.fillStyle = isFullBleed ? 'rgba(255,255,255,0.75)' : '#52525B';
+        fmCtx.font = `600 11px ${BASIC_SANS}`;
+        fmDrawSpacedText(fmCtx, 'pledio', cw - 42, ch - 26, 2.2, 'right');
+        fmCtx.restore();
+      }
+      const prog = Math.max(0, Math.min(1, t / Math.max(1, fm.duration)));
+      fmCtx.fillStyle = 'rgba(14,14,15,0.14)';
+      fmCtx.fillRect(0, ch - 3, cw, 3);
+      fmCtx.fillStyle = '#0E0E0F';
+      fmCtx.fillRect(0, ch - 3, cw * prog, 3);
+
+      document.getElementById('fm-scrubber').value = Math.floor(t);
+      document.getElementById('fm-time').textContent = `${fmFmtTime(t)} / ${fmFmtTime(fm.duration)}`;
+      fmFlushActiveVideos();
+    }
+
     function fmDrawBasic(t, cw, ch) {
       if (fm.basicTpl === 'b2') return fmDrawBasicWarmBeige(t, cw, ch);
       if (fm.basicTpl === 'b3') return fmDrawBasicMonoNoir(t, cw, ch);
+      if (fm.basicTpl === 'b4') return fmDrawBasicMagazine(t, cw, ch);
       const style = BASIC_TPL_STYLES[fm.basicTpl] || BASIC_TPL_STYLES.b1;
       const chapters = fm.basicChapters;
       if (!chapters || !chapters.length) return;
