@@ -286,8 +286,8 @@
         <h1 id="hero-title" class="font-serif-lux text-3xl sm:text-5xl md:text-6xl font-normal leading-[1.18] tracking-tight drop-shadow-md">
           세상에 단 하나뿐인,<br/>우리 둘의 서사 <span class="whitespace-nowrap">웨딩송 &amp; 필름</span>
         </h1>
-        <p id="hero-sub" class="text-sm sm:text-base text-white/90 leading-relaxed max-w-xl font-normal">
-          사진만 바꾸는 공장형 템플릿이 아닌, Ableton 마스터링 커스텀 웨딩송·실물 티켓 식권·NFC 영구 앨범까지 하나의 세계관으로 완성합니다.
+        <p id="hero-sub" class="text-sm sm:text-base text-white/90 leading-relaxed max-w-2xl font-normal">
+          사진만 바꾸는 공장형 템플릿이 아닌,<br class="hidden sm:inline" /> 커스텀 웨딩송·실물 티켓 식권·NFC 영구 앨범까지 하나의 세계관으로 완성합니다.
         </p>
 
         <div class="pt-3 flex flex-wrap items-center gap-4">
@@ -599,10 +599,10 @@
 
     // HERO SLIDESHOW (PRADA-STYLE AUTO MOTION)
     const HERO_META = [
-      { tag: '01 / 04 · SIGNATURE · THE ROYAL BALL', title: '세상에 단 하나뿐인,<br/>우리 둘의 서사 <span class="whitespace-nowrap">웨딩송 &amp; 필름</span>', sub: '사진만 바꾸는 공장형 템플릿이 아닌, Ableton 마스터링 커스텀 웨딩송·실물 티켓 식권·NFC 영구 앨범까지 하나의 세계관으로 완성합니다.' },
-      { tag: '02 / 04 · SIGNATURE · RUNWAY FRONT ROW', title: '화보가 영화가 되는 순간,<br/>프론트 로우 초대장', sub: '흑백 에디토리얼 색감 보정과 패션쇼 출입 패스 실물 식권으로 가장 세련된 웨딩 무드를 연출합니다.' },
-      { tag: '03 / 04 · SIGNATURE · CINEMA TICKET', title: '예고편으로 시작해<br/>예식장에서 완성되는 본편', sub: '모바일 청첩장 10초 예고편과 하객 이름 티켓 발급, 300g 절취선 영화표 식권까지 완벽하게 이어집니다.' },
-      { tag: '04 / 04 · PREMIUM · AI DIRECTED STORY', title: '두 번째 삶에서도,<br/>내 선택은 당신이었다', sub: '어린 시절부터 웨딩까지 5가지 장르(현대 웹툰·3D 동화·조선 사극·유럽 로판·레트로)로 완성하는 AI 스토리 숏드라마.' }
+      { tag: '01 / 04 · SIGNATURE · THE ROYAL BALL', title: '세상에 단 하나뿐인,<br/>우리 둘의 서사 <span class="whitespace-nowrap">웨딩송 &amp; 필름</span>', sub: '사진만 바꾸는 공장형 템플릿이 아닌,<br class="hidden sm:inline" /> 커스텀 웨딩송·실물 티켓 식권·NFC 영구 앨범까지 하나의 세계관으로 완성합니다.' },
+      { tag: '02 / 04 · SIGNATURE · RUNWAY FRONT ROW', title: '화보가 영화가 되는 순간,<br/>프론트 로우 초대장', sub: '흑백 에디토리얼 색감 보정과 패션쇼 출입 패스 실물 식권으로<br class="hidden sm:inline" /> 가장 세련된 웨딩 무드를 연출합니다.' },
+      { tag: '03 / 04 · SIGNATURE · CINEMA TICKET', title: '예고편으로 시작해<br/>예식장에서 완성되는 본편', sub: '모바일 청첩장 10초 예고편과 하객 이름 티켓 발급,<br class="hidden sm:inline" /> 300g 절취선 영화표 식권까지 완벽하게 이어집니다.' },
+      { tag: '04 / 04 · PREMIUM · AI DIRECTED STORY', title: '두 번째 삶에서도,<br/>내 선택은 당신이었다', sub: '어린 시절부터 웨딩까지 5가지 장르(현대 웹툰·3D 동화·조선 사극·유럽 로판·레트로)로<br class="hidden sm:inline" /> 완성하는 AI 스토리 숏드라마입니다.' }
     ];
     let heroIdx = 0;
     let heroTimer = setInterval(() => goHero((heroIdx + 1) % 4), 5200);
@@ -619,7 +619,7 @@
       });
       document.getElementById('hero-tag').textContent = HERO_META[idx].tag;
       document.getElementById('hero-title').innerHTML = HERO_META[idx].title;
-      document.getElementById('hero-sub').textContent = HERO_META[idx].sub;
+      document.getElementById('hero-sub').innerHTML = HERO_META[idx].sub;
     }
     function nextHero() { goHero((heroIdx + 1) % 4); }
 
