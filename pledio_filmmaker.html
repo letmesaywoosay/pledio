@@ -795,6 +795,7 @@
     }
 
     const cinemaAssets = { bg: null, ticket: null, grainPattern: null };
+    const basicAssets = { silk: null, cotton: null, linen: null, floral: null };
     function fmLoadImg(src) {
       return new Promise(res => {
         const i = new Image();
@@ -817,14 +818,22 @@
     }
 
     async function fmInit() {
-      const [loaded, bgImg, ticketImg] = await Promise.all([
+      const [loaded, bgImg, ticketImg, silkImg, cottonImg, linenImg, floralImg] = await Promise.all([
         Promise.all(SAMPLE_SRCS.map(fmLoadImg)),
         fmLoadImg('./assets/cinema/cinema-projector-bg.jpg'),
-        fmLoadImg('./assets/cinema/cinema-gold-ticket.jpg')
+        fmLoadImg('./assets/cinema/cinema-gold-ticket.jpg'),
+        fmLoadImg('./assets/basic/ivory-silk-bg.jpg'),
+        fmLoadImg('./assets/basic/ivory-cotton-shadow-bg.jpg'),
+        fmLoadImg('./assets/basic/ivory-linen-bg.jpg'),
+        fmLoadImg('./assets/basic/ivory-floral-desk-bg.jpg')
       ]);
       cinemaAssets.bg = bgImg;
       cinemaAssets.ticket = ticketImg;
       cinemaAssets.grainPattern = fmBuildGrainPattern();
+      basicAssets.silk = silkImg;
+      basicAssets.cotton = cottonImg;
+      basicAssets.linen = linenImg;
+      basicAssets.floral = floralImg;
       fm.scenes = DEFAULT_SCENES.map((sc, i) => {
         const img = loaded[i % loaded.length];
         return {
@@ -2640,6 +2649,562 @@
       return lines.length;
     }
 
+    // Deterministic sunlit dust motes / soft ivory bokeh (zero per-frame allocation)
+    const BASIC_MOTES = Array.from({ length: 14 }, (_, i) => ({
+      bx: (i * 97 + 53) % 1280,
+      by: (i * 61 + 41) % 720,
+      r: 2.2 + (i % 4) * 2.4,
+      sx: 0.00018 + (i % 5) * 0.00004,
+      sy: 0.00012 + (i % 3) * 0.00005,
+      phase: i * 1.37
+    }));
+
+    function fmDrawSunlitMotes(ctx, cw, ch, t, onDark = false) {
+      ctx.save();
+      for (let i = 0; i < BASIC_MOTES.length; i++) {
+        const m = BASIC_MOTES[i];
+        const x = (m.bx + Math.sin(t * m.sx + m.phase) * 34 + cw) % cw;
+        const y = (m.by - (t * 0.012 + m.phase * 40) % ch + ch) % ch;
+        const pulse = 0.25 + 0.35 * (0.5 + 0.5 * Math.sin(t * 0.0012 + m.phase));
+        const g = ctx.createRadialGradient(x, y, 0, x, y, m.r * 3.2);
+        if (onDark) {
+          g.addColorStop(0, `rgba(255,248,232,${(pulse * 0.52).toFixed(3)})`);
+          g.addColorStop(1, 'rgba(255,248,232,0)');
+        } else {
+          g.addColorStop(0, `rgba(255,253,246,${(pulse * 0.72).toFixed(3)})`);
+          g.addColorStop(0.5, `rgba(218,196,154,${(pulse * 0.24).toFixed(3)})`);
+          g.addColorStop(1, 'rgba(255,253,246,0)');
+        }
+        ctx.fillStyle = g;
+        ctx.beginPath();
+        ctx.arc(x, y, m.r * 3.2, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      ctx.restore();
+    }
+
+    function fmDrawBasicBackdrop(ctx, cw, ch, style, assetKey, t, showFrame = true) {
+      const img = basicAssets[assetKey];
+      if (img && img.naturalWidth > 0) {
+        const breathe = 1.01 + 0.02 * (0.5 + 0.5 * Math.sin(t * 0.00035));
+        const ir = img.naturalWidth / img.naturalHeight;
+        const cr = cw / ch;
+        let dw, dh;
+        if (ir > cr) { dh = ch * breathe; dw = dh * ir; } else { dw = cw * breathe; dh = dw / ir; }
+        ctx.save();
+        if (style.dark) ctx.filter = 'grayscale(1) brightness(0.24) contrast(1.1)';
+        ctx.drawImage(img, (cw - dw) / 2, (ch - dh) / 2, dw, dh);
+        ctx.restore();
+
+        // Cohesive theme glaze
+        ctx.save();
+        if (style.dark) {
+          ctx.fillStyle = 'rgba(10,10,10,0.42)';
+        } else if (style.bg === '#F4ECE1') {
+          ctx.fillStyle = 'rgba(232,216,194,0.22)';
+        } else {
+          ctx.fillStyle = 'rgba(255,253,249,0.14)';
+        }
+        ctx.fillRect(0, 0, cw, ch);
+        ctx.restore();
+      } else {
+        fmDrawPaperCanvas(ctx, cw, ch, style, false);
+      }
+
+      if (!showFrame) return;
+      const m = 22;
+      ctx.save();
+      ctx.strokeStyle = style.rule;
+      ctx.lineWidth = 1;
+      ctx.strokeRect(m + 0.5, m + 0.5, cw - m * 2 - 1, ch - m * 2 - 1);
+      const tick = 10;
+      ctx.strokeStyle = style.accent;
+      ctx.globalAlpha = 0.55;
+      ctx.beginPath();
+      ctx.moveTo(m, m + tick); ctx.lineTo(m, m); ctx.lineTo(m + tick, m);
+      ctx.moveTo(cw - m - tick, m); ctx.lineTo(cw - m, m); ctx.lineTo(cw - m, m + tick);
+      ctx.moveTo(m, ch - m - tick); ctx.lineTo(m, ch - m); ctx.lineTo(m + tick, ch - m);
+      ctx.moveTo(cw - m - tick, ch - m); ctx.lineTo(cw - m, ch - m); ctx.lineTo(cw - m, ch - m - tick);
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    function fmDrawWaxSeal(ctx, cx, cy, r, label = 'P') {
+      ctx.save();
+      ctx.translate(cx, cy);
+
+      // Soft cast shadow
+      ctx.shadowColor = 'rgba(62,48,28,0.30)';
+      ctx.shadowBlur = 14;
+      ctx.shadowOffsetY = 6;
+
+      // Organic scalloped wax rim
+      ctx.beginPath();
+      const pts = 24;
+      for (let i = 0; i <= pts; i++) {
+        const a = (i / pts) * Math.PI * 2;
+        const wob = r * (0.97 + 0.06 * Math.sin(a * 5 + 0.4) + 0.03 * Math.cos(a * 7));
+        const px = Math.cos(a) * wob;
+        const py = Math.sin(a) * wob;
+        if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+      }
+      ctx.closePath();
+      const rimGrad = ctx.createRadialGradient(-r * 0.3, -r * 0.35, r * 0.1, 0, 0, r * 1.1);
+      rimGrad.addColorStop(0, '#E8D6B3');
+      rimGrad.addColorStop(0.55, '#C4A56E');
+      rimGrad.addColorStop(1, '#8F7140');
+      ctx.fillStyle = rimGrad;
+      ctx.fill();
+
+      ctx.shadowColor = 'transparent';
+      // Pressed inner basin ring
+      ctx.beginPath();
+      ctx.arc(0, 0, r * 0.72, 0, Math.PI * 2);
+      const innerGrad = ctx.createRadialGradient(r * 0.2, r * 0.22, r * 0.05, 0, 0, r * 0.78);
+      innerGrad.addColorStop(0, '#DFC89B');
+      innerGrad.addColorStop(1, '#A4854E');
+      ctx.fillStyle = innerGrad;
+      ctx.fill();
+      ctx.strokeStyle = 'rgba(255,248,230,0.55)';
+      ctx.lineWidth = 1.2;
+      ctx.stroke();
+
+      // Specular rim highlight
+      ctx.beginPath();
+      ctx.arc(-r * 0.12, -r * 0.12, r * 0.54, Math.PI * 1.05, Math.PI * 1.72);
+      ctx.strokeStyle = 'rgba(255,255,255,0.45)';
+      ctx.lineWidth = 2;
+      ctx.stroke();
+
+      // Embossed monogram
+      ctx.fillStyle = 'rgba(255,250,238,0.92)';
+      ctx.font = label.length > 2 ? `600 ${Math.round(r * 0.30)}px ${BASIC_SANS}` : `italic 600 ${Math.round(r * 0.85)}px Georgia, serif`;
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.shadowColor = 'rgba(72,54,28,0.42)';
+      ctx.shadowBlur = 2;
+      ctx.shadowOffsetY = 1;
+      ctx.fillText(label, 0, 1);
+      ctx.restore();
+    }
+
+    function fmDrawPolaroid(ctx, img, cx, cy, imgW, imgH, angleRad, focusY, scale, alpha, style, captionText = '', propType = 'none', tapeLabel = '') {
+      if (!img) return;
+      const padSide = 16;
+      const padTop = 16;
+      const padBot = captionText ? 54 : 44;
+      const cardW = imgW + padSide * 2;
+      const cardH = imgH + padTop + padBot;
+
+      ctx.save();
+      ctx.globalAlpha = Math.max(0, Math.min(1, alpha));
+      ctx.translate(cx, cy);
+      ctx.rotate(angleRad);
+
+      // Realistic layered shadow on tactile surface
+      ctx.shadowColor = style.dark ? 'rgba(0,0,0,0.62)' : 'rgba(42,33,22,0.20)';
+      ctx.shadowBlur = 32;
+      ctx.shadowOffsetX = 6;
+      ctx.shadowOffsetY = 16;
+      ctx.fillStyle = style.mat || '#FFFFFF';
+      ctx.fillRect(-cardW / 2, -cardH / 2, cardW, cardH);
+
+      ctx.shadowColor = 'transparent';
+      ctx.strokeStyle = style.dark ? 'rgba(255,255,255,0.16)' : 'rgba(42,33,22,0.09)';
+      ctx.lineWidth = 1;
+      ctx.strokeRect(-cardW / 2 + 0.5, -cardH / 2 + 0.5, cardW - 1, cardH - 1);
+
+      // Clipped photo inside Polaroid frame
+      const ix = -cardW / 2 + padSide;
+      const iy = -cardH / 2 + padTop;
+      ctx.save();
+      ctx.beginPath();
+      ctx.rect(ix, iy, imgW, imgH);
+      ctx.clip();
+      const ir = (img.width || img.naturalWidth || 16) / (img.height || img.naturalHeight || 9);
+      const cr = imgW / imgH;
+      let dw, dh;
+      if (ir > cr) { dh = imgH * scale; dw = dh * ir; } else { dw = imgW * scale; dh = dw / ir; }
+      const fy = (focusY == null ? 40 : focusY) / 100;
+      const baseFilter = fmFilter();
+      ctx.filter = style.dark ? (baseFilter === 'none' ? 'grayscale(1) contrast(1.08)' : `grayscale(1) ${baseFilter}`) : baseFilter;
+      ctx.drawImage(img, ix + (imgW - dw) / 2, iy + (imgH - dh) * fy, dw, dh);
+      ctx.restore();
+
+      // Inner photo recess hairline
+      ctx.strokeStyle = style.dark ? 'rgba(255,255,255,0.08)' : 'rgba(42,33,22,0.08)';
+      ctx.strokeRect(ix + 0.5, iy + 0.5, imgW - 1, imgH - 1);
+
+      // Chin caption
+      if (captionText) {
+        ctx.fillStyle = style.dark ? '#E7E5E4' : '#3F372E';
+        ctx.font = `italic 500 17px Georgia, ${BASIC_SANS}`;
+        ctx.textAlign = 'center';
+        ctx.fillText(captionText, 0, cardH / 2 - 20);
+      }
+
+      // Optional 3D-shaded physical prop
+      if (propType === 'clip') {
+        // Brushed champagne-silver metallic bulldog binder clip
+        ctx.save();
+        ctx.translate(0, -cardH / 2 + 2);
+        // Wire handle loop above
+        ctx.strokeStyle = '#9D9385';
+        ctx.lineWidth = 2.6;
+        ctx.beginPath();
+        ctx.arc(0, -18, 12, Math.PI * 0.15, Math.PI * 0.85, true);
+        ctx.lineTo(-10, -2);
+        ctx.moveTo(10, -2);
+        ctx.stroke();
+        // Clip body
+        ctx.shadowColor = 'rgba(0,0,0,0.28)';
+        ctx.shadowBlur = 10;
+        ctx.shadowOffsetY = 5;
+        const cg = ctx.createLinearGradient(-22, -10, 22, 16);
+        cg.addColorStop(0, '#E8E2D8');
+        cg.addColorStop(0.35, '#C9BDA9');
+        cg.addColorStop(0.65, '#EFECE6');
+        cg.addColorStop(1, '#9E907C');
+        ctx.fillStyle = cg;
+        ctx.fillRect(-20, -8, 40, 22);
+        ctx.shadowColor = 'transparent';
+        // Bottom clamp lip
+        ctx.fillStyle = 'rgba(70,58,42,0.26)';
+        ctx.fillRect(-22, 11, 44, 4);
+        // Center rivet hole
+        ctx.fillStyle = '#FFFFFF';
+        ctx.beginPath();
+        ctx.arc(0, -13, 3.4, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.strokeStyle = '#9B8E7A';
+        ctx.lineWidth = 1;
+        ctx.stroke();
+        ctx.restore();
+      } else if (propType === 'pearl') {
+        // Luminous 3D ivory pearl-head pushpin
+        ctx.save();
+        ctx.translate(0, -cardH / 2 + 12);
+        // Pin needle shadow
+        ctx.fillStyle = 'rgba(42,33,22,0.28)';
+        ctx.beginPath();
+        ctx.ellipse(6, 7, 10, 7, 0.25, 0, Math.PI * 2);
+        ctx.fill();
+        // Metallic shaft hint
+        ctx.strokeStyle = '#8C8173';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(0, 0); ctx.lineTo(2, 6);
+        ctx.stroke();
+        // Pearl sphere
+        const pg = ctx.createRadialGradient(-4, -5, 1.5, 0, 0, 11);
+        pg.addColorStop(0, '#FFFFFF');
+        pg.addColorStop(0.55, '#F5EEE3');
+        pg.addColorStop(1, '#CBBBA2');
+        ctx.fillStyle = pg;
+        ctx.beginPath();
+        ctx.arc(0, 0, 10.5, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.strokeStyle = 'rgba(155,134,104,0.35)';
+        ctx.lineWidth = 0.8;
+        ctx.stroke();
+        ctx.restore();
+      } else if (propType === 'tape') {
+        // Translucent frosted ivory/champagne washi silk strip angled at bottom-right
+        ctx.save();
+        ctx.translate(cardW / 2 - 48, cardH / 2 - 22);
+        ctx.rotate(-0.18);
+        const tw = tapeLabel ? 148 : 88;
+        ctx.shadowColor = 'rgba(42,33,22,0.14)';
+        ctx.shadowBlur = 8;
+        ctx.shadowOffsetY = 3;
+        ctx.fillStyle = 'rgba(246,238,225,0.88)';
+        ctx.fillRect(-tw / 2, -16, tw, 32);
+        ctx.shadowColor = 'transparent';
+        ctx.strokeStyle = 'rgba(166,138,91,0.35)';
+        ctx.lineWidth = 0.8;
+        ctx.strokeRect(-tw / 2 + 0.5, -15.5, tw - 1, 31);
+        if (tapeLabel) {
+          ctx.fillStyle = '#3F352A';
+          ctx.font = `500 13px ${BASIC_SANS}`;
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          ctx.fillText(tapeLabel, 0, 1);
+        }
+        ctx.restore();
+      }
+
+      ctx.restore();
+    }
+
+    function fmDrawTiltedEnvelopeOpening(ctx, cw, ch, t, chRel, curPhoto, style, chObj) {
+      fmDrawBasicBackdrop(ctx, cw, ch, style, 'cotton', t, true);
+      fmDrawSunlitMotes(ctx, cw, ch, t, style.dark);
+
+      const enter = fmEaseOut(Math.min(1, chRel / 1100));
+      const slideP = fmEaseOut(Math.min(1, Math.max(0, (chRel - 180) / 1700)));
+      const ruleW = 76 * fmEaseOut(Math.min(1, chRel / 1000));
+
+      // Left Editorial Typography Column
+      ctx.save();
+      ctx.fillStyle = style.rule;
+      ctx.fillRect(68, 134, 1, 452);
+
+      ctx.globalAlpha = enter;
+      ctx.fillStyle = style.accent;
+      ctx.font = `600 12px ${BASIC_SANS}`;
+      fmDrawSpacedText(ctx, 'WEDDING PRE-CEREMONY FILM', 94, 210, 3.0, 'left');
+      ctx.fillStyle = style.accent;
+      ctx.fillRect(94, 236, ruleW, 1.5);
+
+      ctx.fillStyle = style.ink;
+      ctx.font = `600 58px ${BASIC_SANS}`;
+      ctx.textAlign = 'left';
+      ctx.fillText(fm.groom, 94, 328);
+      ctx.fillStyle = style.accent;
+      ctx.font = `300 32px ${BASIC_SANS}`;
+      ctx.fillText('&', 94, 376);
+      ctx.fillStyle = style.ink;
+      ctx.font = `600 58px ${BASIC_SANS}`;
+      ctx.fillText(fm.bride, 94, 440);
+
+      ctx.fillStyle = style.subEn || style.accent;
+      ctx.font = `600 10.5px ${BASIC_SANS}`;
+      fmDrawSpacedText(ctx, chObj.enSub || 'A QUIET BEGINNING OF FOREVER', 94, 492, 2.3, 'left');
+
+      ctx.fillStyle = style.rule;
+      ctx.fillRect(94, 512, 230, 1);
+      ctx.fillStyle = style.sub;
+      ctx.font = `500 15px ${BASIC_SANS}`;
+      ctx.fillText(chObj.caption || fm.date, 94, 542);
+      ctx.font = `400 14.5px ${BASIC_SANS}`;
+      ctx.fillText(fm.venue, 94, 568);
+      ctx.restore();
+
+      // Right Tilted Luxury Ivory Linen Envelope Assembly
+      const ecx = 886;
+      const ecy = 446;
+      const envW = 470;
+      const envH = 310;
+      ctx.save();
+      ctx.translate(ecx, ecy);
+      ctx.rotate(-0.085); // graceful -5° tilt
+
+      // 1. Envelope Drop Shadow & Back Pocket
+      ctx.save();
+      ctx.shadowColor = style.dark ? 'rgba(0,0,0,0.6)' : 'rgba(55,44,30,0.18)';
+      ctx.shadowBlur = 38;
+      ctx.shadowOffsetY = 18;
+      ctx.fillStyle = style.dark ? '#232220' : '#ECE3D5';
+      ctx.fillRect(-envW / 2, -envH / 2, envW, envH);
+      ctx.restore();
+
+      // 2. Open Top Triangular Flap (behind photo & vellum)
+      ctx.beginPath();
+      ctx.moveTo(-envW / 2, -envH / 2);
+      ctx.lineTo(0, -envH / 2 - 146);
+      ctx.lineTo(envW / 2, -envH / 2);
+      ctx.closePath();
+      const flapG = ctx.createLinearGradient(0, -envH / 2 - 146, 0, -envH / 2);
+      flapG.addColorStop(0, style.dark ? '#2C2A27' : '#F3ECE0');
+      flapG.addColorStop(1, style.dark ? '#1F1E1C' : '#E2D6C3');
+      ctx.fillStyle = flapG;
+      ctx.fill();
+      ctx.strokeStyle = style.dark ? 'rgba(255,255,255,0.12)' : 'rgba(130,110,80,0.18)';
+      ctx.lineWidth = 1;
+      ctx.stroke();
+
+      // 3. Translucent Frosted Vellum Insert angled on right
+      ctx.save();
+      ctx.translate(122, -138 - slideP * 18);
+      ctx.rotate(0.28);
+      ctx.fillStyle = style.dark ? 'rgba(255,255,255,0.08)' : 'rgba(255,253,249,0.66)';
+      ctx.fillRect(-105, -135, 210, 270);
+      ctx.strokeStyle = style.dark ? 'rgba(255,255,255,0.2)' : 'rgba(166,138,91,0.24)';
+      ctx.lineWidth = 1;
+      ctx.strokeRect(-104.5, -134.5, 209, 269);
+      ctx.fillStyle = style.dark ? 'rgba(255,255,255,0.48)' : 'rgba(72,62,49,0.60)';
+      ctx.font = `italic 400 10.5px Georgia, serif`;
+      ctx.textAlign = 'left';
+      const vLines = [
+        "What we're keeping:",
+        'ordinary days, quiet laughs,',
+        'and every moment that',
+        'brought us here together.'
+      ];
+      vLines.forEach((ln, i) => ctx.fillText(ln, -86, -86 + i * 19));
+      ctx.restore();
+
+      // 4. Couple's Polaroid Print smoothly sliding UP out of the envelope
+      if (curPhoto && curPhoto.img) {
+        const py = -12 - slideP * 136;
+        fmDrawPolaroid(ctx, curPhoto.img, 0, py, 264, 248, 0.055, curPhoto.focusY, 1.03 + slideP * 0.03, enter, style, 'Getting Married', 'none');
+      }
+
+      // 5. Front Envelope V-Fold Flaps (drawn IN FRONT of bottom of photo!)
+      // Left triangle
+      ctx.beginPath();
+      ctx.moveTo(-envW / 2, -envH / 2);
+      ctx.lineTo(0, 12);
+      ctx.lineTo(-envW / 2, envH / 2);
+      ctx.closePath();
+      ctx.fillStyle = style.dark ? '#252422' : '#E7DCCB';
+      ctx.fill();
+      ctx.strokeStyle = style.dark ? 'rgba(255,255,255,0.1)' : 'rgba(130,110,80,0.15)';
+      ctx.stroke();
+
+      // Right triangle
+      ctx.beginPath();
+      ctx.moveTo(envW / 2, -envH / 2);
+      ctx.lineTo(0, 12);
+      ctx.lineTo(envW / 2, envH / 2);
+      ctx.closePath();
+      ctx.fillStyle = style.dark ? '#22211F' : '#E2D5C1';
+      ctx.fill();
+      ctx.stroke();
+
+      // Bottom V-flap
+      ctx.beginPath();
+      ctx.moveTo(-envW / 2, envH / 2);
+      ctx.lineTo(0, -14);
+      ctx.lineTo(envW / 2, envH / 2);
+      ctx.closePath();
+      const botG = ctx.createLinearGradient(0, -14, 0, envH / 2);
+      botG.addColorStop(0, style.dark ? '#2A2926' : '#F0E7D9');
+      botG.addColorStop(1, style.dark ? '#1C1B19' : '#DFD2BC');
+      ctx.fillStyle = botG;
+      ctx.fill();
+      ctx.stroke();
+
+      // 6. Embossed Champagne-Gold Wax Seal at the envelope crease
+      fmDrawWaxSeal(ctx, 0, -4, 34, 'P');
+
+      ctx.restore();
+    }
+
+    function fmDrawFilmstripScene(ctx, cw, ch, t, pLocal, photos, pi, style, chObj, padCounter) {
+      fmDrawBasicBackdrop(ctx, cw, ch, style, 'cotton', t, true);
+      fmDrawSunlitMotes(ctx, cw, ch, t, style.dark);
+
+      const prevP = photos[(pi - 1 + photos.length) % photos.length] || photos[0];
+      const curP = photos[pi] || photos[0];
+      const nextP = photos[(pi + 1) % photos.length] || photos[0];
+
+      // Tilted 35mm Analog Filmstrip (-3.2°) gliding smoothly right-to-left
+      const frameW = 420;
+      const frameH = 294;
+      const gap = 22;
+      const stripH = frameH + 92;
+      const stripW = 2400;
+      const glide = (pLocal - 0.5) * 96;
+
+      ctx.save();
+      ctx.translate(cw / 2, ch / 2 - 22);
+      ctx.rotate(-0.056);
+
+      // Filmstrip shadow & dark espresso-charcoal stock
+      ctx.shadowColor = style.dark ? 'rgba(0,0,0,0.65)' : 'rgba(28,22,16,0.28)';
+      ctx.shadowBlur = 32;
+      ctx.shadowOffsetY = 16;
+      ctx.fillStyle = '#1A1816';
+      ctx.fillRect(-stripW / 2, -stripH / 2, stripW, stripH);
+      ctx.shadowColor = 'transparent';
+
+      // Top & bottom rounded white sprocket holes
+      const holeW = 24, holeH = 30, holeStep = 56;
+      const offsetX = (-glide) % holeStep;
+      ctx.fillStyle = style.dark ? '#101010' : '#FBF8F3';
+      for (let hx = -stripW / 2 - holeStep + offsetX; hx < stripW / 2 + holeStep; hx += holeStep) {
+        // top sprocket
+        ctx.beginPath();
+        ctx.roundRect(hx, -stripH / 2 + 12, holeW, holeH, 6);
+        ctx.fill();
+        // bottom sprocket
+        ctx.beginPath();
+        ctx.roundRect(hx, stripH / 2 - 42, holeW, holeH, 6);
+        ctx.fill();
+      }
+
+      // Film frame numbers along rails
+      const frameLabels = ['17', '17A', '18', '18A', '19', '50'];
+      ctx.fillStyle = 'rgba(218,194,145,0.78)';
+      ctx.font = `600 12px monospace`;
+      ctx.textAlign = 'center';
+      for (let k = -1; k <= 1; k++) {
+        const fx = k * (frameW + gap) - glide;
+        ctx.fillText(frameLabels[(pi + k + 6) % frameLabels.length], fx - frameW * 0.25, -stripH / 2 + 52);
+        ctx.fillText(frameLabels[(pi + k + 7) % frameLabels.length], fx + frameW * 0.25, stripH / 2 - 4);
+      }
+
+      // Draw 3 consecutive photos inside filmstrip
+      const trio = [prevP, curP, nextP];
+      trio.forEach((ph, idx) => {
+        if (!ph || !ph.img) return;
+        const k = idx - 1;
+        const fx = k * (frameW + gap) - glide - frameW / 2;
+        const fy = -frameH / 2;
+        ctx.save();
+        ctx.beginPath();
+        ctx.rect(fx, fy, frameW, frameH);
+        ctx.clip();
+        const ir = (ph.img.width || ph.img.naturalWidth || 16) / (ph.img.height || ph.img.naturalHeight || 9);
+        const cr = frameW / frameH;
+        const sc = idx === 1 ? 1.06 : 1.03;
+        let dw, dh;
+        if (ir > cr) { dh = frameH * sc; dw = dh * ir; } else { dw = frameW * sc; dh = dw / ir; }
+        const py = (ph.focusY == null ? 40 : ph.focusY) / 100;
+        const bf = fmFilter();
+        ctx.filter = style.dark ? (bf === 'none' ? 'grayscale(1) contrast(1.08)' : `grayscale(1) ${bf}`) : bf;
+        ctx.globalAlpha = idx === 1 ? 1 : 0.72;
+        ctx.drawImage(ph.img, fx + (frameW - dw) / 2, fy + (frameH - dh) * py, dw, dh);
+        ctx.restore();
+      });
+
+      // Animated hand-drawn ivory-white brush circle highlight around center frame
+      const circleP = fmEaseOut(Math.min(1, Math.max(0, (pLocal - 0.12) / 0.52)));
+      if (circleP > 0.01) {
+        const ccx = -glide;
+        const ccy = 0;
+        const rad = 166;
+        ctx.save();
+        ctx.strokeStyle = 'rgba(255,252,244,0.92)';
+        ctx.lineWidth = 5.5;
+        ctx.lineCap = 'round';
+        ctx.shadowColor = 'rgba(0,0,0,0.28)';
+        ctx.shadowBlur = 10;
+        ctx.beginPath();
+        ctx.arc(ccx, ccy, rad, -Math.PI * 0.65, -Math.PI * 0.65 + Math.PI * 1.96 * circleP);
+        ctx.stroke();
+
+        // Minimal 'WE · ♥' badge pill once circle nearly closes
+        if (circleP > 0.65) {
+          const bp = fmEaseOut((circleP - 0.65) / 0.35);
+          ctx.globalAlpha = bp;
+          ctx.shadowBlur = 8;
+          ctx.fillStyle = '#FBF8F3';
+          ctx.beginPath();
+          ctx.roundRect(ccx + 86, ccy + 108, 72, 28, 14);
+          ctx.fill();
+          ctx.shadowColor = 'transparent';
+          ctx.fillStyle = '#1B1917';
+          ctx.font = `700 12px ${BASIC_SANS}`;
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          ctx.fillText('W E  ♥', ccx + 122, ccy + 123);
+        }
+        ctx.restore();
+      }
+
+      ctx.restore();
+
+      // Top Eyebrow & Bottom Bilingual Subtitle
+      ctx.save();
+      ctx.fillStyle = style.accent;
+      ctx.font = `600 11.5px ${BASIC_SANS}`;
+      fmDrawSpacedText(ctx, `CHAPTER 03  ·  ANALOG REEL  ·  ${padCounter}`, cw / 2, 74, 3.0, 'center');
+      fmDrawBilingualSub(ctx, chObj.enSub || 'EVERY SEASON WE WALKED TOGETHER', chObj.caption || '함께 웃고 걸어온 모든 날들이 영화였습니다', cw / 2, 608, 860, 'center', style, false);
+      ctx.restore();
+    }
+
     function fmDrawPaperCanvas(ctx, cw, ch, style, showFrame = true) {
       const grad = ctx.createRadialGradient(cw * 0.5, ch * 0.44, 60, cw * 0.5, ch * 0.5, Math.max(cw, ch) * 0.72);
       grad.addColorStop(0, style.bgGlow || style.bg);
@@ -2653,27 +3218,12 @@
       ctx.strokeStyle = style.rule;
       ctx.lineWidth = 1;
       ctx.strokeRect(m + 0.5, m + 0.5, cw - m * 2 - 1, ch - m * 2 - 1);
-
-      // Subtle architectural corner ticks
-      const tick = 10;
-      ctx.strokeStyle = style.accent;
-      ctx.globalAlpha = 0.5;
-      ctx.beginPath();
-      // TL
-      ctx.moveTo(m, m + tick); ctx.lineTo(m, m); ctx.lineTo(m + tick, m);
-      // TR
-      ctx.moveTo(cw - m - tick, m); ctx.lineTo(cw - m, m); ctx.lineTo(cw - m, m + tick);
-      // BL
-      ctx.moveTo(m, ch - m - tick); ctx.lineTo(m, ch - m); ctx.lineTo(m + tick, ch - m);
-      // BR
-      ctx.moveTo(cw - m - tick, ch - m); ctx.lineTo(cw - m, ch - m); ctx.lineTo(cw - m, ch - m - tick);
-      ctx.stroke();
       ctx.restore();
     }
 
     function fmDrawBilingualSub(ctx, enText, koText, x, y, maxW, align, style, onDark = false) {
       ctx.save();
-      ctx.fillStyle = onDark ? 'rgba(255,255,255,0.82)' : (style.subEn || style.accent);
+      ctx.fillStyle = onDark ? 'rgba(255,255,255,0.85)' : (style.subEn || style.accent);
       ctx.font = `600 10.5px ${BASIC_SANS}`;
       fmDrawSpacedText(ctx, String(enText || '').toUpperCase(), x, y, 2.8, align);
       ctx.fillStyle = onDark ? '#FFFFFF' : style.ink;
@@ -2700,7 +3250,6 @@
         fmCtx.strokeRect(x - matPad + 0.5, y - matPad + 0.5, w + matPad * 2 - 1, h + matPad * 2 - 1);
       }
 
-      // Masked reveal clip inside gallery mat
       fmCtx.beginPath();
       if (revealDir === 'up' && rvEase < 1) {
         const chH = h * (0.18 + 0.82 * rvEase);
@@ -2751,12 +3300,8 @@
       const zoomBoost = (fm.transition === 'zoom' && trP < 1) ? (1 - trEase) * 0.08 : 0;
       const baseScale = (pi % 2 === 0 ? 1.02 + pLocal * 0.055 : 1.075 - pLocal * 0.055) + zoomBoost;
       const panX = (pi % 2 === 0 ? -6 + pLocal * 12 : 6 - pLocal * 12);
-
-      // Determine whether current frame is full-bleed climax breather
       const isFullBleed = (ci === 3 && (pi % 3) === 1);
-      fmDrawPaperCanvas(fmCtx, cw, ch, style, !isFullBleed);
 
-      // Helper for rendering a single gallery frame with transition + masked reveal
       const drawSlot = (photo, x, y, w, h, matPad = 12, forceAlpha = null, revealDir = 'up', customScale = null, customPanX = null) => {
         const a = forceAlpha !== null ? forceAlpha : contentAlpha;
         const sc = customScale !== null ? customScale : baseScale;
@@ -2774,79 +3319,108 @@
       const chEn = chObj.enSub || 'MOMENTS OF OUR BEGINNING';
 
       if (ci === 0) {
-        // CH 01: Opening — Architectural Save-the-Date Cover
-        const enter = fmEaseOut(Math.min(1, chRel / 1200));
-        const ruleW = 76 * fmEaseOut(Math.min(1, chRel / 1000));
-
-        // Delicate left vertical structural line
-        fmCtx.save();
-        fmCtx.fillStyle = style.rule;
-        fmCtx.fillRect(68, 128, 1, 464);
-
-        fmCtx.globalAlpha = enter;
-        fmCtx.fillStyle = style.accent;
-        fmCtx.font = `600 12px ${BASIC_SANS}`;
-        fmDrawSpacedText(fmCtx, 'WEDDING PRE-CEREMONY FILM', 96, 206, 3.2, 'left');
-
-        fmCtx.fillStyle = style.accent;
-        fmCtx.fillRect(96, 232, ruleW, 1.5);
-
-        fmCtx.fillStyle = style.ink;
-        fmCtx.font = `600 58px ${BASIC_SANS}`;
-        fmCtx.textAlign = 'left';
-        fmCtx.fillText(fm.groom, 96, 326);
-        fmCtx.fillStyle = style.accent;
-        fmCtx.font = `300 32px ${BASIC_SANS}`;
-        fmCtx.fillText('&', 96, 376);
-        fmCtx.fillStyle = style.ink;
-        fmCtx.font = `600 58px ${BASIC_SANS}`;
-        fmCtx.fillText(fm.bride, 96, 440);
-
-        fmCtx.fillStyle = style.subEn || style.accent;
-        fmCtx.font = `600 10.5px ${BASIC_SANS}`;
-        fmDrawSpacedText(fmCtx, chEn, 96, 492, 2.5, 'left');
-
-        fmCtx.fillStyle = style.rule;
-        fmCtx.fillRect(96, 512, 240, 1);
-
-        fmCtx.fillStyle = style.sub;
-        fmCtx.font = `500 15px ${BASIC_SANS}`;
-        fmCtx.fillText(chObj.caption || fm.date, 96, 542);
-        fmCtx.font = `400 14.5px ${BASIC_SANS}`;
-        fmCtx.fillText(fm.venue, 96, 568);
-        fmCtx.restore();
-
-        // Tall masked-reveal gallery print on right
-        drawSlot(curPhoto, 608, 72, 576, 576, 14, enter, 'up');
-
-        // Minimalist overlapping Save the Date badge
-        fmCtx.save();
-        fmCtx.globalAlpha = fmEaseOut(Math.min(1, Math.max(0, (chRel - 350) / 800)));
-        fmCtx.shadowColor = style.shadow;
-        fmCtx.shadowBlur = 18;
-        fmCtx.shadowOffsetY = 6;
-        fmCtx.fillStyle = style.pillBg || style.mat;
-        fmCtx.fillRect(566, 568, 174, 46);
-        fmCtx.shadowColor = 'transparent';
-        fmCtx.strokeStyle = style.rule;
-        fmCtx.lineWidth = 1;
-        fmCtx.strokeRect(566.5, 568.5, 173, 45);
-        fmCtx.fillStyle = style.pillInk || style.ink;
-        fmCtx.font = `600 11px ${BASIC_SANS}`;
-        fmDrawSpacedText(fmCtx, 'SAVE THE DATE', 653, 595, 2.6, 'center');
-        fmCtx.restore();
+        // CH 01: Opening — Tilted Ivory Envelope + Sliding Polaroid + Translucent Vellum + Wax Seal
+        fmDrawTiltedEnvelopeOpening(fmCtx, cw, ch, t, chRel, curPhoto, style, chObj);
 
       } else if (ci === 1) {
-        // CH 02: 두 사람의 이야기 (부모님 포함) — 4 Rotating Editorial Layouts
-        const rawLayout = pi % 4;
-        const layout = (photos.length < 2 && (rawLayout === 1 || rawLayout === 2)) ? 3 : rawLayout;
-
+        // CH 02: 두 사람의 이야기 (부모님 포함) — 4 Tactile Studio Layouts
+        const layout = pi % 4;
         if (layout === 0) {
-          // Left Framed Fine-Art Print + Right Structured Editorial Index Card
-          drawSlot(curPhoto, 78, 88, 672, 544, 14, null, 'up');
+          // Pinned Polaroids on Woven Ivory Linen + Animated Champagne Stitched Line
+          fmDrawBasicBackdrop(fmCtx, cw, ch, style, 'linen', t, true);
+          fmDrawSunlitMotes(fmCtx, cw, ch, t, style.dark);
+          if (photos.length >= 2) {
+            // Animated dashed champagne-gold stitched thread between pins
+            const threadP = fmEaseOut(Math.min(1, Math.max(0, (pLocal - 0.08) / 0.55)));
+            if (threadP > 0) {
+              fmCtx.save();
+              fmCtx.strokeStyle = style.accent;
+              fmCtx.lineWidth = 2;
+              fmCtx.setLineDash([7, 7]);
+              fmCtx.globalAlpha = 0.72 * contentAlpha;
+              fmCtx.beginPath();
+              fmCtx.moveTo(394, 118);
+              fmCtx.quadraticCurveTo(640, 206, 394 + (888 - 394) * threadP, 118 + (134 - 118) * threadP);
+              fmCtx.stroke();
+              fmCtx.restore();
+            }
+            fmDrawPolaroid(fmCtx, curPhoto.img, 394 + slideOffset * 0.6, 336, 356, 304, -0.055, curPhoto.focusY, baseScale, contentAlpha, style, `${fm.groom} & ${fm.bride}`, 'clip');
+            fmDrawPolaroid(fmCtx, nextPhoto.img, 888 - slideOffset * 0.6, 350, 344, 294, 0.048, nextPhoto.focusY, baseScale, contentAlpha, style, 'Family & Beginning', 'pearl');
+          } else {
+            fmDrawPolaroid(fmCtx, curPhoto.img, 420, 348, 410, 340, -0.042, curPhoto.focusY, baseScale, contentAlpha, style, `${fm.groom} & ${fm.bride}`, 'clip');
+            fmCtx.save();
+            fmCtx.globalAlpha = contentAlpha;
+            fmCtx.fillStyle = style.ink;
+            fmCtx.font = `600 28px ${BASIC_SANS}`;
+            fmCtx.textAlign = 'left';
+            fmCtx.fillText('두 사람의 이야기', 760, 296);
+            fmCtx.fillStyle = style.accent;
+            fmCtx.fillRect(760, 318, 56, 1.5);
+            fmCtx.fillStyle = style.sub;
+            fmCtx.font = `400 18px ${BASIC_SANS}`;
+            fmWrapText(fmCtx, chObj.caption || '소중한 두 가정이 만나 하나의 이야기가 시작됩니다', 760, 354, 380, 30, 'left');
+            fmCtx.restore();
+          }
           fmCtx.save();
           fmCtx.globalAlpha = contentAlpha;
-          const rx = 816;
+          fmCtx.fillStyle = style.accent;
+          fmCtx.font = `600 11.5px ${BASIC_SANS}`;
+          fmDrawSpacedText(fmCtx, `CHAPTER 02  ·  ${padCounter}`, cw / 2, 66, 2.8, 'center');
+          fmDrawBilingualSub(fmCtx, chEn, chObj.caption || '소중한 두 가정이 만나 하나의 이야기가 시작됩니다', cw / 2, 616, 860, 'center', style, false);
+          fmCtx.restore();
+
+        } else if (layout === 1) {
+          // Bridal Floral Flatlay + Editorial Letter Frame + Layered Prints + Silk Tag
+          fmDrawBasicBackdrop(fmCtx, cw, ch, style, 'floral', t, true);
+          fmCtx.save();
+          fmCtx.globalAlpha = contentAlpha * 0.78;
+          fmCtx.strokeStyle = style.dark ? 'rgba(255,255,255,0.2)' : 'rgba(27,25,23,0.22)';
+          fmCtx.lineWidth = 1;
+          fmCtx.strokeRect(72.5, 96.5, 860, 444);
+          fmCtx.fillStyle = style.ink;
+          fmCtx.font = `600 18px Georgia, serif`;
+          fmCtx.textAlign = 'center';
+          fmDrawSpacedText(fmCtx, 'WEDDING STORY', cw / 2 - 40, 74, 3.2, 'center');
+          fmCtx.font = `italic 400 16px Georgia, serif`;
+          fmCtx.textAlign = 'left';
+          fmCtx.fillStyle = style.dark ? 'rgba(255,255,255,0.58)' : 'rgba(42,36,28,0.58)';
+          fmCtx.fillText('Every love story begins with a quiet moment.', 104, 152);
+          fmCtx.fillText('Two families, one warm promise of forever.', 104, 180);
+          fmCtx.restore();
+
+          if (photos.length >= 2) {
+            fmDrawPolaroid(fmCtx, nextPhoto.img, 860, 412, 260, 224, 0.08, nextPhoto.focusY, baseScale, contentAlpha * 0.96, style, '', 'none');
+          }
+          fmDrawPolaroid(fmCtx, curPhoto.img, 540 + slideOffset * 0.5, 344, 360, 326, -0.052, curPhoto.focusY, baseScale, contentAlpha, style, '', 'tape', '두 사람의 이야기');
+          fmCtx.save();
+          fmCtx.globalAlpha = contentAlpha;
+          fmDrawBilingualSub(fmCtx, `CHAPTER 02  ·  ${chEn}`, chObj.caption || '소중한 두 가정이 만나 하나의 이야기가 시작됩니다', 104, 608, 720, 'left', style, false);
+          fmCtx.restore();
+
+        } else if (layout === 2) {
+          // Stacked Fine-Art Prints resting on Draped Ivory Silk
+          fmDrawBasicBackdrop(fmCtx, cw, ch, style, 'silk', t, true);
+          fmDrawSunlitMotes(fmCtx, cw, ch, t, style.dark);
+          if (prevPhoto && prevPhoto.img) {
+            fmDrawPolaroid(fmCtx, prevPhoto.img, cw / 2 - 14, ch / 2 - 16, 488, 344, -0.068, prevPhoto.focusY, 1.02, contentAlpha * 0.92, style, '', 'none');
+          }
+          if (nextPhoto && nextPhoto.img && photos.length >= 2) {
+            fmDrawPolaroid(fmCtx, nextPhoto.img, cw / 2 + 12, ch / 2 - 20, 488, 344, 0.052, nextPhoto.focusY, 1.02, contentAlpha * 0.96, style, '', 'none');
+          }
+          const glideY = (1 - trEase) * 26;
+          fmDrawPolaroid(fmCtx, curPhoto.img, cw / 2, ch / 2 - 24 + glideY, 512, 356, -0.015, curPhoto.focusY, baseScale, contentAlpha, style, `${fm.groom}  &  ${fm.bride}`, 'none');
+          fmCtx.save();
+          fmCtx.globalAlpha = contentAlpha;
+          fmDrawBilingualSub(fmCtx, `CHAPTER 02  ·  ${padCounter}`, chObj.caption || '소중한 두 가정이 만나 하나의 이야기가 시작됩니다', cw / 2, 616, 860, 'center', style, false);
+          fmCtx.restore();
+
+        } else {
+          // Sunlit Cotton Paper Editorial Index Split
+          fmDrawBasicBackdrop(fmCtx, cw, ch, style, 'cotton', t, true);
+          drawSlot(curPhoto, 78, 92, 670, 536, 14, null, 'up');
+          fmCtx.save();
+          fmCtx.globalAlpha = contentAlpha;
+          const rx = 814;
           fmCtx.fillStyle = style.accent;
           fmCtx.font = `600 11.5px ${BASIC_SANS}`;
           fmDrawSpacedText(fmCtx, 'CHAPTER 02', rx, 198, 3.2, 'left');
@@ -2858,255 +3432,213 @@
           fmCtx.font = `500 11.5px ${BASIC_SANS}`;
           fmDrawSpacedText(fmCtx, 'FAMILY & BEGINNING', rx, 268, 2.2, 'left');
 
-          // Clean 2-row hairline editorial info table
-          const tableY = 308;
+          const ty = 308;
           fmCtx.fillStyle = style.rule;
-          fmCtx.fillRect(rx, tableY, 376, 1);
+          fmCtx.fillRect(rx, ty, 376, 1);
           fmCtx.fillStyle = style.sub;
           fmCtx.font = `600 10.5px ${BASIC_SANS}`;
-          fmDrawSpacedText(fmCtx, 'COUPLE', rx, tableY + 26, 2.0, 'left');
+          fmDrawSpacedText(fmCtx, 'COUPLE', rx, ty + 26, 2.0, 'left');
           fmCtx.fillStyle = style.ink;
           fmCtx.font = `500 14.5px ${BASIC_SANS}`;
           fmCtx.textAlign = 'right';
-          fmCtx.fillText(`${fm.groom}  ·  ${fm.bride}`, rx + 376, tableY + 26);
+          fmCtx.fillText(`${fm.groom}  ·  ${fm.bride}`, rx + 376, ty + 26);
 
           fmCtx.fillStyle = style.rule;
-          fmCtx.fillRect(rx, tableY + 42, 376, 1);
+          fmCtx.fillRect(rx, ty + 42, 376, 1);
           fmCtx.fillStyle = style.sub;
           fmCtx.font = `600 10.5px ${BASIC_SANS}`;
-          fmDrawSpacedText(fmCtx, 'DATE', rx, tableY + 68, 2.0, 'left');
+          fmDrawSpacedText(fmCtx, 'DATE', rx, ty + 68, 2.0, 'left');
           fmCtx.fillStyle = style.ink;
           fmCtx.font = `500 14px ${BASIC_SANS}`;
           fmCtx.textAlign = 'right';
-          fmCtx.fillText(fm.date, rx + 376, tableY + 68);
+          fmCtx.fillText(fm.date, rx + 376, ty + 68);
           fmCtx.fillStyle = style.rule;
-          fmCtx.fillRect(rx, tableY + 84, 376, 1);
+          fmCtx.fillRect(rx, ty + 84, 376, 1);
 
           fmDrawBilingualSub(fmCtx, chEn, chObj.caption || '소중한 두 가정이 만나 하나의 이야기가 시작됩니다', rx, 444, 376, 'left', style, false);
-
           fmCtx.fillStyle = style.sub;
           fmCtx.font = `500 11.5px ${BASIC_SANS}`;
           fmDrawSpacedText(fmCtx, padCounter, rx, 608, 2.2, 'left');
           fmCtx.restore();
-
-        } else if (layout === 1) {
-          // Balanced 2-Up Architectural Diptych (ideal for parents + couple)
-          drawSlot(curPhoto, 88, 96, 518, 448, 12, null, 'up');
-          fmCtx.save();
-          fmCtx.fillStyle = style.rule;
-          fmCtx.fillRect(cw / 2 - 0.5, 118, 1, 404);
-          fmCtx.restore();
-          fmDrawFramedPhoto(nextPhoto.img, 674 + slideOffset, 96, 518, 448, nextPhoto.focusY, baseScale, contentAlpha, style, -panX, 12, fm.transition === 'fade' ? 1 : trP, 'up');
-          fmCtx.save();
-          fmCtx.globalAlpha = contentAlpha;
-          fmDrawBilingualSub(fmCtx, `CHAPTER 02  ·  ${chEn}`, chObj.caption || '소중한 두 가정이 만나 하나의 이야기가 시작됩니다', cw / 2, 604, 820, 'center', style, false);
-          fmCtx.restore();
-
-        } else if (layout === 2) {
-          // Overlapping Gallery Duo (Primary left-center + inset secondary bottom-right)
-          drawSlot(curPhoto, 88, 86, 676, 488, 14, null, 'right');
-          fmDrawFramedPhoto(nextPhoto.img, 804 + slideOffset * 0.6, 304, 384, 294, nextPhoto.focusY, baseScale, contentAlpha, style, -panX * 0.7, 12, fm.transition === 'fade' ? 1 : trP, 'up');
-          fmCtx.save();
-          fmCtx.globalAlpha = contentAlpha;
-          fmCtx.fillStyle = style.accent;
-          fmCtx.font = `600 11px ${BASIC_SANS}`;
-          fmDrawSpacedText(fmCtx, `CHAPTER 02  ·  ${padCounter}`, 820, 126, 2.8, 'left');
-          fmCtx.fillStyle = style.rule;
-          fmCtx.fillRect(820, 144, 52, 1.5);
-          fmCtx.fillStyle = style.ink;
-          fmCtx.font = `600 26px ${BASIC_SANS}`;
-          fmCtx.textAlign = 'left';
-          fmCtx.fillText('함께 시작하는 첫 장', 820, 186);
-          fmCtx.fillStyle = style.sub;
-          fmCtx.font = `400 17px ${BASIC_SANS}`;
-          fmWrapText(fmCtx, chObj.caption || '소중한 두 가정이 만나 하나의 이야기가 시작됩니다', 820, 224, 360, 26, 'left');
-          fmCtx.restore();
-
-        } else {
-          // Centered Museum Exhibition Mat
-          drawSlot(curPhoto, 198, 78, 884, 488, 16, null, 'up');
-          fmCtx.save();
-          fmCtx.globalAlpha = contentAlpha;
-          fmDrawBilingualSub(fmCtx, `CHAPTER 02  ·  ${padCounter}`, chObj.caption || '소중한 두 가정이 만나 하나의 이야기가 시작됩니다', cw / 2, 616, 860, 'center', style, false);
-          fmCtx.restore();
         }
 
       } else if (ci === 2) {
-        // CH 03: 함께한 계절 — 3 Rotating Rhythmic Layouts
+        // CH 03: 함께한 계절 — Filmstrip / Linen Moodboard / Silk Deal-Out
         const rawLayout = pi % 3;
-        const layout = (rawLayout === 0 && photos.length < 2) ? 1 : (rawLayout === 2 && photos.length < 3 ? 1 : rawLayout);
+        const layout = (rawLayout === 0 && photos.length < 2) ? 1 : rawLayout;
 
         if (layout === 0) {
-          // Horizontal Gallery Filmstrip Glide (3-frame editorial band gliding R->L)
-          const stripY = 140;
-          const stripH = 386;
-          fmCtx.save();
-          fmCtx.fillStyle = style.dark ? 'rgba(255,255,255,0.03)' : 'rgba(255,255,255,0.58)';
-          fmCtx.fillRect(25, stripY - 24, cw - 50, stripH + 48);
-          fmCtx.strokeStyle = style.rule;
-          fmCtx.lineWidth = 1;
-          fmCtx.beginPath();
-          fmCtx.moveTo(25, stripY - 24.5); fmCtx.lineTo(cw - 25, stripY - 24.5);
-          fmCtx.moveTo(25, stripY + stripH + 24.5); fmCtx.lineTo(cw - 25, stripY + stripH + 24.5);
-          fmCtx.stroke();
-
-          // Clip strictly within architectural margins
-          fmCtx.beginPath();
-          fmCtx.rect(26, stripY - 12, cw - 52, stripH + 24);
-          fmCtx.clip();
-
-          const cardW = 468;
-          const gap = 34;
-          const glide = (pLocal - 0.5) * 90; // gentle smooth right-to-left horizontal glide
-          const startX = (cw - cardW) / 2 - (cardW + gap) - glide;
-          const trio = [
-            { photo: prevPhoto && prevPhoto.img ? prevPhoto : next2Photo, idx: ((pi - 1 + photos.length) % photos.length) + 1 },
-            { photo: curPhoto, idx: pi + 1 },
-            { photo: nextPhoto, idx: ((pi + 1) % photos.length) + 1 }
-          ];
-          trio.forEach((item, k) => {
-            if (!item.photo || !item.photo.img) return;
-            const fx = startX + k * (cardW + gap);
-            const isCenter = k === 1;
-            fmDrawFramedPhoto(item.photo.img, fx, stripY + 12, cardW, stripH - 42, item.photo.focusY, isCenter ? 1.04 : 1.02, contentAlpha * (isCenter ? 1 : 0.78), style, 0, 10, 1, 'none');
-            fmCtx.fillStyle = isCenter ? style.accent : style.sub;
-            fmCtx.font = `600 10.5px ${BASIC_SANS}`;
-            fmDrawSpacedText(fmCtx, `NO. ${String(item.idx).padStart(2, '0')}`, fx + 4, stripY + stripH - 6, 2.2, 'left');
-          });
-          fmCtx.restore();
-
-          fmCtx.save();
-          fmCtx.globalAlpha = contentAlpha;
-          fmCtx.fillStyle = style.accent;
-          fmCtx.font = `600 11.5px ${BASIC_SANS}`;
-          fmDrawSpacedText(fmCtx, `CHAPTER 03  ·  OUR SEASONS  ·  ${padCounter}`, cw / 2, 82, 3.0, 'center');
-          fmDrawBilingualSub(fmCtx, chEn, chObj.caption || '함께 웃고 걸어온 모든 날들이 영화였습니다', cw / 2, 600, 860, 'center', style, false);
-          fmCtx.restore();
+          // Tilted 35mm Analog Filmstrip + Animated Ivory Circle Highlight
+          fmDrawFilmstripScene(fmCtx, cw, ch, t, pLocal, photos, pi, style, chObj, padCounter);
 
         } else if (layout === 1) {
-          // Left Vertical Accent Hairline Spine + Right Wide Architectural Print
+          // Woven Ivory Linen 3-Polaroid Moodboard
+          fmDrawBasicBackdrop(fmCtx, cw, ch, style, 'linen', t, true);
+          fmDrawSunlitMotes(fmCtx, cw, ch, t, style.dark);
+          if (photos.length >= 2) {
+            const pA = curPhoto;
+            const pB = nextPhoto;
+            const pC = next2Photo;
+            // Subtle champagne connecting thread
+            fmCtx.save();
+            fmCtx.strokeStyle = style.accent;
+            fmCtx.lineWidth = 1.6;
+            fmCtx.setLineDash([6, 6]);
+            fmCtx.globalAlpha = 0.62 * contentAlpha;
+            fmCtx.beginPath();
+            fmCtx.moveTo(278, 168);
+            fmCtx.quadraticCurveTo(640, 260, 1002, 162);
+            fmCtx.stroke();
+            fmCtx.restore();
+
+            fmDrawPolaroid(fmCtx, pA.img, 278, 344, 272, 240, -0.068, pA.focusY, baseScale, contentAlpha, style, 'Spring', 'pearl');
+            fmDrawPolaroid(fmCtx, pB.img, 640, 326, 304, 266, 0.025, pB.focusY, baseScale, contentAlpha, style, 'Our Seasons', 'clip');
+            fmDrawPolaroid(fmCtx, pC.img, 1002, 348, 272, 240, 0.064, pC.focusY, baseScale, contentAlpha, style, 'Always', 'pearl');
+          } else {
+            fmDrawPolaroid(fmCtx, curPhoto.img, cw / 2, 336, 460, 340, -0.028, curPhoto.focusY, baseScale, contentAlpha, style, 'Our Seasons', 'clip');
+          }
           fmCtx.save();
           fmCtx.globalAlpha = contentAlpha;
           fmCtx.fillStyle = style.accent;
-          fmCtx.fillRect(88, 206, 2, 224);
           fmCtx.font = `600 11.5px ${BASIC_SANS}`;
-          fmDrawSpacedText(fmCtx, 'CHAPTER 03', 114, 222, 3, 'left');
-          fmCtx.fillStyle = style.ink;
-          fmCtx.font = `600 30px ${BASIC_SANS}`;
-          fmCtx.textAlign = 'left';
-          fmCtx.fillText('함께한 계절', 114, 266);
-          fmCtx.fillStyle = style.subEn || style.sub;
-          fmCtx.font = `500 11.5px ${BASIC_SANS}`;
-          fmDrawSpacedText(fmCtx, 'OUR SEASONS', 114, 294, 2.4, 'left');
-          fmCtx.fillStyle = style.ink;
-          fmCtx.font = `400 19px ${BASIC_SANS}`;
-          fmWrapText(fmCtx, chObj.caption || '함께 웃고 걸어온 모든 날들이 영화였습니다', 114, 344, 336, 30, 'left');
-          fmCtx.fillStyle = style.sub;
-          fmCtx.font = `500 11.5px ${BASIC_SANS}`;
-          fmDrawSpacedText(fmCtx, padCounter, 114, 604, 2.2, 'left');
+          fmDrawSpacedText(fmCtx, `CHAPTER 03  ·  OUR SEASONS  ·  ${padCounter}`, cw / 2, 68, 3.0, 'center');
+          fmDrawBilingualSub(fmCtx, chEn, chObj.caption || '함께 웃고 걸어온 모든 날들이 영화였습니다', cw / 2, 616, 860, 'center', style, false);
           fmCtx.restore();
-          drawSlot(curPhoto, 502, 86, 692, 536, 14, null, 'right');
 
         } else {
-          // Swiss 3-Frame Triptych Grid (1 tall left + 2 stacked right)
-          drawSlot(curPhoto, 88, 86, 610, 488, 12, null, 'up');
-          fmDrawFramedPhoto(nextPhoto.img, 728 + slideOffset * 0.5, 86, 464, 230, nextPhoto.focusY, baseScale, contentAlpha, style, -panX * 0.5, 10, fm.transition === 'fade' ? 1 : trP, 'right');
-          fmDrawFramedPhoto(next2Photo.img, 728 + slideOffset * 0.5, 344, 464, 230, next2Photo.focusY, baseScale, contentAlpha, style, panX * 0.5, 10, fm.transition === 'fade' ? 1 : trP, 'up');
+          // Draped Ivory Silk Stacked Print Deal-Out
+          fmDrawBasicBackdrop(fmCtx, cw, ch, style, 'silk', t, true);
+          fmDrawSunlitMotes(fmCtx, cw, ch, t, style.dark);
+          if (prevPhoto && prevPhoto.img) {
+            fmDrawPolaroid(fmCtx, prevPhoto.img, cw / 2 - 22, ch / 2 - 18, 520, 360, -0.072, prevPhoto.focusY, 1.02, contentAlpha * 0.90, style, '', 'none');
+          }
+          const settleAng = 0.026 + (1 - trEase) * 0.08;
+          const settleY = (1 - trEase) * 32;
+          fmDrawPolaroid(fmCtx, curPhoto.img, cw / 2 + 8, ch / 2 - 22 + settleY, 536, 368, settleAng, curPhoto.focusY, baseScale, contentAlpha, style, `NO. ${String(pi + 1).padStart(2, '0')}  ·  OUR SEASONS`, 'none');
           fmCtx.save();
           fmCtx.globalAlpha = contentAlpha;
-          fmCtx.fillStyle = style.accent;
-          fmCtx.font = `600 11px ${BASIC_SANS}`;
-          fmDrawSpacedText(fmCtx, `CHAPTER 03  ·  ${padCounter}`, 88, 622, 2.6, 'left');
-          fmCtx.fillStyle = style.ink;
-          fmCtx.font = `400 18.5px ${BASIC_SANS}`;
-          fmCtx.textAlign = 'right';
-          fmCtx.fillText(chObj.caption || '함께 웃고 걸어온 모든 날들이 영화였습니다', 1192, 624);
+          fmDrawBilingualSub(fmCtx, `CHAPTER 03  ·  ${padCounter}`, chObj.caption || '함께 웃고 걸어온 모든 날들이 영화였습니다', cw / 2, 616, 860, 'center', style, false);
           fmCtx.restore();
         }
 
       } else if (ci === 3) {
-        // CH 04: 웨딩 화보 — Climax Pacing (Split Spread / Full-Bleed Breather / Panoramic 2.2:1 Mat)
+        // CH 04: 웨딩 화보 — Floral Vellum Lookbook / Full-Bleed Bokeh / Silk Panoramic Hero
         const layout = pi % 3;
         if (layout === 0) {
-          // Lookbook Split Spread (left 58% full-height bleed + right 42% clean ivory whitespace)
-          drawSlot(curPhoto, 0, 0, 742, ch, 0, null, 'right');
+          // Bridal Floral Flatlay + Fine-Art Portrait + Translucent Vellum Card
+          fmDrawBasicBackdrop(fmCtx, cw, ch, style, 'floral', t, true);
+          drawSlot(curPhoto, 84, 72, 540, 576, 14, null, 'up');
+
+          // Overlapping frosted vellum lookbook card
+          const vx = 588, vy = 166, vw = 516, vh = 312;
           fmCtx.save();
           fmCtx.globalAlpha = contentAlpha;
+          fmCtx.shadowColor = style.dark ? 'rgba(0,0,0,0.45)' : 'rgba(55,44,30,0.12)';
+          fmCtx.shadowBlur = 28;
+          fmCtx.shadowOffsetY = 12;
+          fmCtx.fillStyle = style.dark ? 'rgba(24,24,24,0.82)' : 'rgba(255,253,249,0.80)';
+          fmCtx.fillRect(vx, vy, vw, vh);
+          fmCtx.shadowColor = 'transparent';
+          fmCtx.strokeStyle = style.dark ? 'rgba(255,255,255,0.18)' : 'rgba(166,138,91,0.34)';
+          fmCtx.lineWidth = 1;
+          fmCtx.strokeRect(vx + 0.5, vy + 0.5, vw - 1, vh - 1);
+
           fmCtx.fillStyle = style.accent;
           fmCtx.font = `600 11.5px ${BASIC_SANS}`;
-          fmDrawSpacedText(fmCtx, 'CHAPTER 04  ·  WEDDING GALLERY', 808, 240, 2.8, 'left');
-          fmCtx.fillStyle = style.rule;
-          fmCtx.fillRect(808, 266, 62, 1.5);
+          fmDrawSpacedText(fmCtx, 'CHAPTER 04  ·  WEDDING GALLERY', vx + 44, vy + 66, 2.8, 'left');
+          fmCtx.fillStyle = style.accent;
+          fmCtx.fillRect(vx + 44, vy + 86, 56, 1.5);
           fmCtx.fillStyle = style.ink;
-          fmCtx.font = `600 38px ${BASIC_SANS}`;
+          fmCtx.font = `600 36px ${BASIC_SANS}`;
           fmCtx.textAlign = 'left';
-          fmCtx.fillText(`${fm.groom} & ${fm.bride}`, 808, 326);
-          fmDrawBilingualSub(fmCtx, chEn, chObj.caption || '가장 찬란하게 빛나는 오늘의 두 사람', 808, 376, 392, 'left', style, false);
+          fmCtx.fillText(`${fm.groom}  &  ${fm.bride}`, vx + 44, vy + 144);
+          fmDrawBilingualSub(fmCtx, chEn, chObj.caption || '가장 찬란하게 빛나는 오늘의 두 사람', vx + 44, vy + 194, vw - 88, 'left', style, false);
           fmCtx.fillStyle = style.sub;
           fmCtx.font = `500 11.5px ${BASIC_SANS}`;
-          fmDrawSpacedText(fmCtx, padCounter, 808, 616, 2.2, 'left');
+          fmDrawSpacedText(fmCtx, padCounter, vx + 44, vy + vh - 28, 2.2, 'left');
           fmCtx.restore();
 
         } else if (layout === 1) {
-          // Full-Bleed Emotional Climax Breather
-          drawSlot(curPhoto, 0, 0, cw, ch, 0, null, 'none', baseScale + 0.015, panX * 0.4);
-          const grad = fmCtx.createLinearGradient(0, ch - 230, 0, ch);
+          // Full-Bleed Emotional Climax Breather + Drifting Sunlit Bokeh
+          drawSlot(curPhoto, 0, 0, cw, ch, 0, null, 'none', baseScale + 0.02, panX * 0.4);
+          fmDrawSunlitMotes(fmCtx, cw, ch, t, true);
+          const grad = fmCtx.createLinearGradient(0, ch - 236, 0, ch);
           grad.addColorStop(0, 'rgba(0,0,0,0)');
-          grad.addColorStop(1, 'rgba(0,0,0,0.64)');
+          grad.addColorStop(1, 'rgba(0,0,0,0.62)');
           fmCtx.fillStyle = grad;
-          fmCtx.fillRect(0, ch - 230, cw, 230);
+          fmCtx.fillRect(0, ch - 236, cw, 236);
           fmCtx.save();
           fmCtx.globalAlpha = contentAlpha;
           fmDrawBilingualSub(fmCtx, chEn, chObj.caption || '가장 찬란하게 빛나는 오늘의 두 사람', cw / 2, ch - 96, 860, 'center', style, true);
           fmCtx.restore();
 
         } else {
-          // Panoramic 2.2:1 Cinema-Ratio Gallery Mat
-          const panW = 1044;
-          const panH = Math.round(panW / 2.2); // ~474px
-          const panY = 104;
-          drawSlot(curPhoto, (cw - panW) / 2, panY, panW, panH, 14, null, 'right');
+          // Draped Ivory Silk Panoramic Gallery Hero (2:1 stacked fine-art print)
+          fmDrawBasicBackdrop(fmCtx, cw, ch, style, 'silk', t, true);
+          fmDrawSunlitMotes(fmCtx, cw, ch, t, style.dark);
+          if (nextPhoto && nextPhoto.img && photos.length >= 2) {
+            fmDrawPolaroid(fmCtx, nextPhoto.img, cw / 2 + 12, ch / 2 - 22, 860, 412, 0.022, nextPhoto.focusY, 1.02, contentAlpha * 0.90, style, '', 'none');
+          }
+          fmDrawPolaroid(fmCtx, curPhoto.img, cw / 2, ch / 2 - 28, 888, 424, -0.012, curPhoto.focusY, baseScale, contentAlpha, style, '', 'none');
           fmCtx.save();
           fmCtx.globalAlpha = contentAlpha;
-          fmDrawBilingualSub(fmCtx, `PORTRAIT EDITION  ·  ${padCounter}`, chObj.caption || '가장 찬란하게 빛나는 오늘의 두 사람', cw / 2, panY + panH + 46, 860, 'center', style, false);
+          fmDrawBilingualSub(fmCtx, `PORTRAIT EDITION  ·  ${padCounter}`, chObj.caption || '가장 찬란하게 빛나는 오늘의 두 사람', cw / 2, 616, 860, 'center', style, false);
           fmCtx.restore();
         }
 
       } else {
-        // CH 05: 엔딩 · 안내 — Quiet Minimalist Epilogue Card
-        const enter = fmEaseOut(Math.min(1, chRel / 1200));
-        const ruleW = 74 * fmEaseOut(Math.min(1, chRel / 1100));
+        // CH 05: 엔딩 · 안내 — Frosted Vellum Epilogue Card on Ivory Silk + Wax Seal
+        fmDrawBasicBackdrop(fmCtx, cw, ch, style, 'silk', t, true);
+        fmDrawSunlitMotes(fmCtx, cw, ch, t, style.dark);
 
-        // Double hairline frame around epilogue image
+        const enter = fmEaseOut(Math.min(1, chRel / 1200));
+        const riseY = (1 - enter) * 28;
+        const ruleW = 78 * fmEaseOut(Math.min(1, chRel / 1100));
+
+        const cwCard = 780, chCard = 556;
+        const cxCard = (cw - cwCard) / 2;
+        const cyCard = (ch - chCard) / 2 - 6 + riseY;
+
         fmCtx.save();
-        fmCtx.globalAlpha = enter * 0.7;
-        fmCtx.strokeStyle = style.rule;
+        fmCtx.globalAlpha = enter;
+        fmCtx.shadowColor = style.dark ? 'rgba(0,0,0,0.52)' : 'rgba(55,44,30,0.16)';
+        fmCtx.shadowBlur = 42;
+        fmCtx.shadowOffsetY = 18;
+        fmCtx.fillStyle = style.dark ? 'rgba(20,20,20,0.88)' : 'rgba(255,253,249,0.86)';
+        fmCtx.fillRect(cxCard, cyCard, cwCard, chCard);
+        fmCtx.shadowColor = 'transparent';
+        fmCtx.strokeStyle = style.dark ? 'rgba(255,255,255,0.18)' : 'rgba(166,138,91,0.34)';
         fmCtx.lineWidth = 1;
-        fmCtx.strokeRect((cw - 456) / 2 + 0.5, 68.5, 455, 255);
+        fmCtx.strokeRect(cxCard + 0.5, cyCard + 0.5, cwCard - 1, chCard - 1);
+        fmCtx.strokeRect(cxCard + 10.5, cyCard + 10.5, cwCard - 21, chCard - 21);
         fmCtx.restore();
 
-        drawSlot(curPhoto, (cw - 426) / 2, 83, 426, 226, 10, enter, 'up');
+        // Top matted couple photo inside vellum card
+        drawSlot(curPhoto, (cw - 360) / 2, cyCard + 42, 360, 198, 10, enter, 'up');
 
         fmCtx.save();
         fmCtx.globalAlpha = enter;
         fmCtx.fillStyle = style.accent;
-        fmCtx.font = `600 12.5px ${BASIC_SANS}`;
-        fmDrawSpacedText(fmCtx, 'THANK YOU FOR COMING', cw / 2, 378, 4.4, 'center');
+        fmCtx.font = `600 12px ${BASIC_SANS}`;
+        fmDrawSpacedText(fmCtx, 'THANK YOU FOR COMING', cw / 2, cyCard + 294, 4.2, 'center');
         fmCtx.fillStyle = style.accent;
-        fmCtx.fillRect((cw - ruleW) / 2, 404, ruleW, 1.5);
+        fmCtx.fillRect((cw - ruleW) / 2, cyCard + 316, ruleW, 1.5);
         fmCtx.fillStyle = style.ink;
-        fmCtx.font = `600 46px ${BASIC_SANS}`;
+        fmCtx.font = `600 44px ${BASIC_SANS}`;
         fmCtx.textAlign = 'center';
-        fmCtx.fillText(`${fm.groom}  &  ${fm.bride}`, cw / 2, 468);
+        fmCtx.fillText(`${fm.groom}  &  ${fm.bride}`, cw / 2, cyCard + 374);
         fmCtx.fillStyle = style.sub;
-        fmCtx.font = `500 17.5px ${BASIC_SANS}`;
-        fmCtx.fillText(`${fm.venue}   |   ${fm.date}`, cw / 2, 514);
+        fmCtx.font = `500 17px ${BASIC_SANS}`;
+        fmCtx.fillText(`${fm.venue}   |   ${fm.date}`, cw / 2, cyCard + 416);
         fmCtx.fillStyle = style.ink;
-        fmCtx.font = `400 16.5px ${BASIC_SANS}`;
-        fmCtx.fillText(chObj.caption || '잠시 후 예식이 시작됩니다 · 휴대폰은 진동으로 전환해 주세요', cw / 2, 566);
-        fmCtx.fillStyle = style.accent;
-        fmCtx.font = `600 13px ${BASIC_SANS}`;
-        fmDrawSpacedText(fmCtx, 'pledio', cw / 2, 646, 4.2, 'center');
+        fmCtx.font = `400 16px ${BASIC_SANS}`;
+        fmCtx.fillText(chObj.caption || '잠시 후 예식이 시작됩니다 · 휴대폰은 진동으로 전환해 주세요', cw / 2, cyCard + 460);
+        fmCtx.restore();
+
+        // Embossed champagne wax seal at bottom center of vellum card
+        fmCtx.save();
+        fmCtx.globalAlpha = enter;
+        fmDrawWaxSeal(fmCtx, cw / 2, cyCard + chCard - 28, 30, 'pledio');
         fmCtx.restore();
       }
 
@@ -3119,10 +3651,10 @@
       // Minimalist corner brand mark & ultra-thin progress line
       if (ci < 4) {
         fmCtx.save();
-        fmCtx.fillStyle = isFullBleed ? 'rgba(255,255,255,0.68)' : style.sub;
-        fmCtx.globalAlpha = 0.65;
+        fmCtx.fillStyle = isFullBleed ? 'rgba(255,255,255,0.72)' : style.sub;
+        fmCtx.globalAlpha = 0.68;
         fmCtx.font = `600 11.5px ${BASIC_SANS}`;
-        fmDrawSpacedText(fmCtx, 'pledio', cw - 42, ch - 36, 2.2, 'right');
+        fmDrawSpacedText(fmCtx, 'pledio', cw - 42, ch - 34, 2.2, 'right');
         fmCtx.restore();
       }
       const prog = Math.max(0, Math.min(1, t / Math.max(1, fm.duration)));
