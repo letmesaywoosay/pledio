@@ -424,7 +424,7 @@
             <span id="fm-media-title" class="text-xs tracking-[0.2em] uppercase text-[#8C6A3A] font-bold">02 · 씬별 이미지 등록 (8씬 · 01:45)</span>
             <div class="flex items-center gap-1.5"><button type="button" onclick="simulateLowRes()" class="px-2.5 py-1.5 border border-neutral-300 bg-white text-neutral-700 text-xs font-semibold hover:border-neutral-950 cursor-pointer">저화질 감지 테스트</button><label class="px-3.5 py-1.5 bg-neutral-950 text-white text-xs font-bold cursor-pointer hover:bg-[#8C6A3A] transition">
               + 일괄 등록
-              <input type="file" accept="image/*" multiple onchange="fmUpload(event)" class="hidden" />
+              <input type="file" accept="image/*,video/*" multiple onchange="fmUpload(event)" class="hidden" />
             </label></div>
           </div>
 
@@ -439,10 +439,10 @@
             ondrop="fmDropAutoBox(event)"
             class="hidden bg-[#FAF8F5] border border-dashed border-[#8C6A3A] p-4 space-y-2 text-center transition-all duration-150">
             <label class="inline-flex items-center justify-center gap-2 w-full sm:w-auto px-5 py-2.5 bg-neutral-950 text-white text-xs font-bold hover:bg-[#8C6A3A] transition cursor-pointer">
-              ⚡ 사진 한꺼번에 올리고 자동 배치하기 (여러 장 선택)
-              <input type="file" accept="image/*" multiple onchange="fmAutoArrangeBasic(event)" class="hidden" />
+              ⚡ 사진·영상 한꺼번에 올리고 자동 배치하기 (영상 최대 5개)
+              <input type="file" accept="image/*,video/*" multiple onchange="fmAutoArrangeBasic(event)" class="hidden" />
             </label>
-            <div id="basic-auto-status" class="text-[11px] text-neutral-600 leading-relaxed">이미지 파일 여러 장 또는 사진 폴더를 여기로 드래그 앤 드롭하거나 버튼을 눌러 선택하면 5개 챕터에 자동 배치합니다.</div>
+            <div id="basic-auto-status" class="text-[11px] text-neutral-600 leading-relaxed">이미지·영상 파일(영상은 최대 5개, 자동 화질 최적화 인코딩) 또는 폴더를 드래그 앤 드롭하거나 버튼을 눌러 5개 챕터에 자동 배치합니다.</div>
           </div>
 
           <div id="fm-thumbs" class="grid grid-cols-2 sm:grid-cols-4 gap-2.5"></div>
@@ -1155,6 +1155,7 @@
       const curMin = [3, 4, 5].includes(fm.basicRuntimeMin) ? fm.basicRuntimeMin : 3;
       const g = BASIC_PHOTO_GUIDES[curMin];
       const userCount = fm.basicChapters.reduce((sum, ch) => sum + (ch.photos || []).filter(p => !p.isSample).length, 0);
+      const vidCount = fmCountVideos();
 
       let statusText = `사진 등록 전 · ${g.min}~${g.max}장 권장`;
       let statusCls = 'bg-white text-neutral-600 border-neutral-300';
@@ -1188,12 +1189,15 @@
 
       el.innerHTML = `
         <div class="flex flex-wrap items-center justify-between gap-2">
-          <div class="text-[11.5px] font-bold text-neutral-900">사진 등록 참고 가이드 · 현재 선택 ${curMin}분 (${fmFmtTime(curMin * 60000)})</div>
-          <span class="inline-flex items-center px-2.5 py-0.5 rounded-full border text-[10.5px] font-bold ${statusCls}">${statusText}</span>
+          <div class="text-[11.5px] font-bold text-neutral-900">사진·영상 등록 참고 가이드 · 현재 선택 ${curMin}분 (${fmFmtTime(curMin * 60000)})</div>
+          <div class="flex flex-wrap items-center gap-1.5">
+            <span class="inline-flex items-center px-2.5 py-0.5 rounded-full border text-[10.5px] font-bold bg-white text-neutral-800 border-neutral-300">🎬 영상 ${vidCount}/${FM_MAX_VIDEOS}</span>
+            <span class="inline-flex items-center px-2.5 py-0.5 rounded-full border text-[10.5px] font-bold ${statusCls}">${statusText}</span>
+          </div>
         </div>
         <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">${cards}</div>
         <div class="text-[11px] text-neutral-600 leading-relaxed">
-          <strong class="text-neutral-800">권장 챕터 배분 (${curMin}분 기준):</strong> ${g.chapters.join(' · ')} <span class="text-neutral-400">(장당 ${g.pace} 기준)</span>
+          <strong class="text-neutral-800">권장 챕터 배분 (${curMin}분 기준):</strong> ${g.chapters.join(' · ')} <span class="text-neutral-400">(장당 ${g.pace} · 영상 최대 ${FM_MAX_VIDEOS}개 자동 화질 최적화)</span>
         </div>`;
     }
 
@@ -1302,15 +1306,247 @@
       return { width: w, height: h, ratio, isLandscape, brightness, contrast, score: resScore + ratioScore + brightScore };
     }
 
+    const FM_MAX_VIDEOS = 5;
+    let fmFrameVideos = new Set();
+
     function fmIsImageFile(f) {
       return f && ((f.type && f.type.startsWith('image/')) || /\.(jpe?g|png|webp|gif|bmp|avif)$/i.test(f.name || ''));
+    }
+
+    function fmIsVideoFile(f) {
+      return f && ((f.type && f.type.startsWith('video/')) || /\.(mp4|mov|webm|m4v)$/i.test(f.name || ''));
+    }
+
+    function fmIsMediaFile(f) {
+      return fmIsImageFile(f) || fmIsVideoFile(f);
+    }
+
+    function fmMediaDims(media) {
+      if (!media) return { w: 16, h: 9 };
+      return {
+        w: media.videoWidth || media.naturalWidth || media.width || 16,
+        h: media.videoHeight || media.naturalHeight || media.height || 9
+      };
+    }
+
+    function fmCountVideos(excludeBasicTarget = null, excludeSigIdx = -1) {
+      if (fm.grade === 'basic') {
+        let cnt = 0;
+        fm.basicChapters.forEach((ch, ci) => {
+          if (excludeBasicTarget && excludeBasicTarget.wholeChapter === ci) return;
+          (ch.photos || []).forEach((p, pi) => {
+            if (excludeBasicTarget && excludeBasicTarget.chIdx === ci && excludeBasicTarget.pIdx === pi) return;
+            if (p && p.isVideo) cnt++;
+          });
+        });
+        return cnt;
+      }
+      return fm.scenes.reduce((cnt, sc, si) => (si !== excludeSigIdx && sc && sc.isVideo ? cnt + 1 : cnt), 0);
+    }
+
+    function fmFlushActiveVideos() {
+      const seen = new Set();
+      const visit = (item) => {
+        if (!item || !item.isVideo || !item.videoEl) return;
+        const v = item.videoEl;
+        if (seen.has(v)) return;
+        seen.add(v);
+        if (fmFrameVideos.has(v)) {
+          if (fm.playing) {
+            if (v.paused) v.play().catch(() => {});
+          } else {
+            if (!v.paused) v.pause();
+          }
+        } else {
+          if (!v.paused) v.pause();
+        }
+      };
+      fm.basicChapters.forEach(ch => (ch.photos || []).forEach(visit));
+      fm.scenes.forEach(visit);
+    }
+
+    function fmPickVideoMime() {
+      if (typeof MediaRecorder === 'undefined') return '';
+      const cands = [
+        'video/webm;codecs=vp9',
+        'video/webm;codecs=vp8',
+        'video/mp4',
+        'video/webm'
+      ];
+      return cands.find(m => MediaRecorder.isTypeSupported && MediaRecorder.isTypeSupported(m)) || '';
+    }
+
+    function fmLoadVideoItem(file) {
+      return new Promise((resolve) => {
+        const url = URL.createObjectURL(file);
+        const v = document.createElement('video');
+        v.muted = true;
+        v.loop = true;
+        v.playsInline = true;
+        v.preload = 'auto';
+        v.src = url;
+        let done = false;
+
+        const finish = () => {
+          if (done) return;
+          done = true;
+          const vw = v.videoWidth || 1280;
+          const vh = v.videoHeight || 720;
+          const dur = isFinite(v.duration) && v.duration > 0 ? v.duration : 0;
+          let poster = '';
+          try {
+            const pc = document.createElement('canvas');
+            const pw = 480;
+            const ph = Math.max(1, Math.round(pw * (vh / vw)));
+            pc.width = pw; pc.height = ph;
+            const pg = pc.getContext('2d');
+            pg.drawImage(v, 0, 0, pw, ph);
+            poster = pc.toDataURL('image/jpeg', 0.80);
+          } catch (e) {}
+          const ratio = vh > 0 ? vw / vh : 16 / 9;
+          const item = {
+            isVideo: true,
+            img: v,
+            videoEl: v,
+            src: url,
+            poster: poster || SAMPLE_SRCS[0],
+            durationSec: dur,
+            origBytes: file.size || 0,
+            optBytes: null,
+            encodingStatus: 'ready',
+            name: file.name || '업로드 영상',
+            isSample: false,
+            focusY: 40,
+            width: vw,
+            height: vh,
+            sharpness: 100,
+            lowRes: false,
+            qualityReason: '',
+            upscaled: false,
+            meta: { width: vw, height: vh, ratio, isLandscape: ratio >= 1.1, brightness: 132, contrast: 45, score: ratio >= 1.2 ? 82 : 62 }
+          };
+          resolve(item);
+        };
+
+        const timer = setTimeout(finish, 4000);
+        v.addEventListener('loadeddata', () => {
+          if (v.duration && v.duration > 0.3) {
+            try { v.currentTime = Math.min(0.25, v.duration * 0.1); } catch (e) { clearTimeout(timer); finish(); }
+          } else {
+            clearTimeout(timer); finish();
+          }
+        }, { once: true });
+        v.addEventListener('seeked', () => { clearTimeout(timer); finish(); }, { once: true });
+        v.addEventListener('error', () => { clearTimeout(timer); finish(); }, { once: true });
+        v.load();
+      });
+    }
+
+    async function fmOptimizeVideoItem(item) {
+      if (!item || !item.isVideo) return;
+      const needsEncode = item.width > 1280 || item.height > 720 || item.origBytes > 6 * 1024 * 1024;
+      if (!needsEncode) return;
+      const mime = fmPickVideoMime();
+      if (!mime || typeof HTMLCanvasElement === 'undefined' || !HTMLCanvasElement.prototype.captureStream) return;
+
+      item.encodingStatus = 'encoding';
+      fmRenderThumbs();
+
+      try {
+        const srcVideo = document.createElement('video');
+        srcVideo.muted = true;
+        srcVideo.playsInline = true;
+        srcVideo.src = item.src;
+        await new Promise((res, rej) => {
+          const to = setTimeout(() => rej(new Error('timeout')), 5000);
+          srcVideo.addEventListener('loadedmetadata', () => { clearTimeout(to); res(); }, { once: true });
+          srcVideo.addEventListener('error', () => { clearTimeout(to); rej(new Error('video error')); }, { once: true });
+          srcVideo.load();
+        });
+
+        const sw = srcVideo.videoWidth || item.width || 1280;
+        const sh = srcVideo.videoHeight || item.height || 720;
+        const scale = Math.min(1, 1280 / sw, 720 / sh);
+        const tw = Math.max(2, Math.floor((sw * scale) / 2) * 2);
+        const th = Math.max(2, Math.floor((sh * scale) / 2) * 2);
+
+        const c = document.createElement('canvas');
+        c.width = tw; c.height = th;
+        const g = c.getContext('2d');
+        const stream = c.captureStream(30);
+        const recorder = new MediaRecorder(stream, { mimeType: mime, videoBitsPerSecond: 4500000 });
+        const chunks = [];
+        recorder.ondataavailable = (ev) => { if (ev.data && ev.data.size > 0) chunks.push(ev.data); };
+
+        const clipSec = Math.min(srcVideo.duration || 8, 10);
+        srcVideo.playbackRate = 2.0;
+        srcVideo.currentTime = 0;
+
+        await new Promise((resolve) => {
+          let rafId = 0;
+          const stopAll = () => {
+            cancelAnimationFrame(rafId);
+            try { srcVideo.pause(); } catch {}
+            if (recorder.state !== 'inactive') recorder.stop();
+          };
+          recorder.onstop = () => resolve();
+          recorder.start();
+          srcVideo.play().catch(() => stopAll());
+          const pump = () => {
+            if (srcVideo.ended || srcVideo.currentTime >= clipSec) {
+              stopAll();
+              return;
+            }
+            g.drawImage(srcVideo, 0, 0, tw, th);
+            rafId = requestAnimationFrame(pump);
+          };
+          rafId = requestAnimationFrame(pump);
+          setTimeout(stopAll, Math.ceil((clipSec / 2.0 + 3.5) * 1000));
+        });
+
+        const blob = new Blob(chunks, { type: mime.split(';')[0] });
+        if (blob.size > 10000) {
+          const optUrl = URL.createObjectURL(blob);
+          item.src = optUrl;
+          item.videoEl.src = optUrl;
+          item.videoEl.load();
+          item.width = tw;
+          item.height = th;
+          item.optBytes = blob.size;
+          item.encodingStatus = 'optimized';
+          if (typeof showToast === 'function') {
+            const mbOrig = (item.origBytes / 1048576).toFixed(1);
+            const mbOpt = (blob.size / 1048576).toFixed(1);
+            showToast(`영상 화질 최적화 완료: ${item.name} (${mbOrig}MB → ${mbOpt}MB · ${tw}×${th})`);
+          }
+        } else {
+          item.encodingStatus = 'ready';
+        }
+      } catch (e) {
+        item.encodingStatus = 'ready';
+      }
+      fmRenderThumbs();
+    }
+
+    async function fmLoadMediaFile(file, idxForName = 0) {
+      if (fmIsVideoFile(file)) {
+        const vItem = await fmLoadVideoItem(file);
+        setTimeout(() => fmOptimizeVideoItem(vItem), 80);
+        return vItem;
+      }
+      const url = URL.createObjectURL(file);
+      const img = await fmLoadImg(url);
+      if (!img) return null;
+      const meta = fmAnalyzePhoto(img);
+      const q = fmInspectQuality(img);
+      return { img, src: url, name: file.name || `이미지 ${idxForName + 1}`, isSample: false, isVideo: false, focusY: 40, ...q, upscaled: false, meta };
     }
 
     function fmReadEntryFiles(entry) {
       return new Promise((resolve) => {
         if (!entry) return resolve([]);
         if (entry.isFile) {
-          entry.file((file) => resolve(fmIsImageFile(file) ? [file] : []), () => resolve([]));
+          entry.file((file) => resolve(fmIsMediaFile(file) ? [file] : []), () => resolve([]));
         } else if (entry.isDirectory) {
           const reader = entry.createReader();
           const collected = [];
@@ -1373,36 +1609,46 @@
         }
       }
       if (!files.length && dt && dt.files && dt.files.length) {
-        files = Array.from(dt.files).filter(fmIsImageFile);
+        files = Array.from(dt.files).filter(fmIsMediaFile);
       }
       if (!files.length) {
-        if (status) status.textContent = '이미지 파일(.jpg, .png, .webp 등)이 감지되지 않았습니다.';
+        if (status) status.textContent = '이미지(.jpg, .png, .webp) 또는 영상(.mp4, .mov, .webm) 파일이 감지되지 않았습니다.';
         return;
       }
       await fmAutoArrangeBasicFiles(files);
     }
 
     async function fmAutoArrangeBasic(e) {
-      const files = Array.from(e.target.files || []).filter(fmIsImageFile);
+      const files = Array.from(e.target.files || []).filter(fmIsMediaFile);
       if (!files.length) return;
       await fmAutoArrangeBasicFiles(files);
       e.target.value = '';
     }
 
     async function fmAutoArrangeBasicFiles(fileList) {
-      const files = Array.from(fileList || []).filter(fmIsImageFile).slice(0, 40);
-      if (!files.length) return;
+      const all = Array.from(fileList || []).filter(fmIsMediaFile).slice(0, 60);
+      if (!all.length) return;
+      let vidUsed = 0;
+      let vidSkipped = 0;
+      const files = all.filter(f => {
+        if (fmIsVideoFile(f)) {
+          if (vidUsed >= FM_MAX_VIDEOS) { vidSkipped++; return false; }
+          vidUsed++;
+        }
+        return true;
+      });
+      if (vidSkipped > 0 && typeof showToast === 'function') {
+        showToast(`영상은 최대 ${FM_MAX_VIDEOS}개까지만 등록할 수 있어 초과된 ${vidSkipped}개는 제외되었습니다.`);
+      }
       const status = document.getElementById('basic-auto-status');
-      if (status) status.textContent = `총 ${files.length}장 분석 중... 잠시만 기다려 주세요.`;
+      if (status) status.textContent = `총 ${files.length}개 미디어(영상 ${vidUsed}/${FM_MAX_VIDEOS}) 분석 중... 잠시만 기다려 주세요.`;
 
       const items = [];
       for (let i = 0; i < files.length; i++) {
-        const url = URL.createObjectURL(files[i]);
-        const img = await fmLoadImg(url);
-        if (!img) continue;
-        const meta = fmAnalyzePhoto(img);
-        const q = fmInspectQuality(img);
-        items.push({ img, src: url, name: files[i].name || `이미지 ${i + 1}`, isSample: false, focusY: 40, ...q, upscaled: false, order: i, meta });
+        const it = await fmLoadMediaFile(files[i], i);
+        if (!it) continue;
+        it.order = i;
+        items.push(it);
       }
       if (!items.length) return;
 
@@ -1478,7 +1724,7 @@
         }
       }
       if (!files.length && dt && dt.files && dt.files.length) {
-        files = Array.from(dt.files).filter(fmIsImageFile);
+        files = Array.from(dt.files).filter(fmIsMediaFile);
       }
       return files;
     }
@@ -1489,7 +1735,7 @@
       if (el) el.classList.remove('bg-[#F3EBD8]', 'border-[#8C6A3A]', 'ring-2', 'ring-[#8C6A3A]/35');
       const files = await fmExtractDroppedImages(e.dataTransfer);
       if (!files.length) {
-        if (typeof showToast === 'function') showToast('이미지 파일(.jpg, .png, .webp 등)이 감지되지 않았습니다.');
+        if (typeof showToast === 'function') showToast('이미지 또는 영상(.mp4, .mov, .webm) 파일이 감지되지 않았습니다.');
         return;
       }
       if (mode === 'basic') {
@@ -1497,40 +1743,49 @@
       } else {
         const f = files[0];
         if (!fm.scenes[idx]) return;
-        const url = URL.createObjectURL(f);
-        const loadedImg = await fmLoadImg(url);
-        if (!loadedImg) return;
-        fm.scenes[idx].img = loadedImg;
-        fm.scenes[idx].src = url;
-        fm.scenes[idx].name = f.name || '업로드 이미지';
-        fm.scenes[idx].isSample = false;
-        fm.scenes[idx].focusY = 40;
-        fm.scenes[idx].upscaled = false;
+        if (fmIsVideoFile(f) && fmCountVideos(null, idx) >= FM_MAX_VIDEOS) {
+          if (typeof showToast === 'function') showToast(`영상은 최대 ${FM_MAX_VIDEOS}개까지만 등록할 수 있습니다.`);
+          return;
+        }
+        const media = await fmLoadMediaFile(f, idx);
+        if (!media) return;
+        Object.assign(fm.scenes[idx], media);
         delete fm.scenes[idx].originalSrc;
         delete fm.scenes[idx].originalImg;
-        Object.assign(fm.scenes[idx], fmInspectQuality(loadedImg));
         fmSelectPhoto(idx);
-        if (typeof showToast === 'function') showToast(`${fm.scenes[idx].code}에 "${f.name}" 이미지가 등록되었습니다.`);
+        if (typeof showToast === 'function') showToast(`${fm.scenes[idx].code}에 "${f.name}" ${media.isVideo ? '영상' : '이미지'}이 등록되었습니다.`);
       }
     }
 
     async function fmAddFilesToChapter(chIdx, fileList, autoReplaceSamples) {
       const ch = fm.basicChapters[chIdx];
       if (!ch) return;
-      const files = Array.from(fileList || []).filter(fmIsImageFile).slice(0, 20);
+      const all = Array.from(fileList || []).filter(fmIsMediaFile).slice(0, 25);
+      if (!all.length) return;
+      let vidLeft = Math.max(0, FM_MAX_VIDEOS - fmCountVideos());
+      let vidSkipped = 0;
+      const files = all.filter(f => {
+        if (fmIsVideoFile(f)) {
+          if (vidLeft <= 0) { vidSkipped++; return false; }
+          vidLeft--;
+        }
+        return true;
+      });
+      if (vidSkipped > 0 && typeof showToast === 'function') {
+        showToast(`영상은 최대 ${FM_MAX_VIDEOS}개까지만 등록할 수 있어 초과된 ${vidSkipped}개는 제외되었습니다.`);
+      }
       if (!files.length) return;
       const loadedList = [];
-      for (const f of files) {
-        const url = URL.createObjectURL(f);
-        const img = await fmLoadImg(url);
-        if (img) loadedList.push({ img, src: url, name: f.name || '업로드 이미지', isSample: false, focusY: 40, ...fmInspectQuality(img), upscaled: false });
+      for (let i = 0; i < files.length; i++) {
+        const it = await fmLoadMediaFile(files[i], i);
+        if (it) loadedList.push(it);
       }
       if (!loadedList.length) return;
       const onlySamples = (ch.photos || []).every(p => p.isSample);
       if (autoReplaceSamples && onlySamples) {
         ch.photos = loadedList;
       } else {
-        ch.photos = (ch.photos || []).concat(loadedList).slice(0, 25);
+        ch.photos = (ch.photos || []).concat(loadedList).slice(0, 30);
       }
       if (chIdx === 0) fm.photos = ch.photos;
       fm.basicSelCh = chIdx;
@@ -1538,8 +1793,8 @@
       fmRenderThumbs();
       fmDraw(fm.elapsed);
       const st = document.getElementById('basic-auto-status');
-      if (st) st.textContent = `${ch.code} (${ch.title})에 이미지 ${loadedList.length}장이 추가되었습니다. (총 ${ch.photos.length}장)`;
-      if (typeof showToast === 'function') showToast(`${ch.code}에 ${loadedList.length}장 등록 완료 (총 ${ch.photos.length}장)`);
+      if (st) st.textContent = `${ch.code} (${ch.title})에 미디어 ${loadedList.length}개가 추가되었습니다. (총 ${ch.photos.length}개 · 영상 ${fmCountVideos()}/${FM_MAX_VIDEOS})`;
+      if (typeof showToast === 'function') showToast(`${ch.code}에 ${loadedList.length}개 등록 완료 (영상 ${fmCountVideos()}/${FM_MAX_VIDEOS})`);
     }
 
     async function fmAppendChapterPhotos(chIdx, e) {
@@ -1553,10 +1808,14 @@
       const file = (e.target.files || [])[0];
       const ch = fm.basicChapters[chIdx];
       if (!file || !ch || !ch.photos[pIdx]) return;
-      const url = URL.createObjectURL(file);
-      const img = await fmLoadImg(url);
-      if (!img) return;
-      ch.photos[pIdx] = { img, src: url, name: file.name || '업로드 이미지', isSample: false, focusY: 40, ...fmInspectQuality(img), upscaled: false };
+      if (fmIsVideoFile(file) && fmCountVideos({ chIdx, pIdx }) >= FM_MAX_VIDEOS) {
+        if (typeof showToast === 'function') showToast(`영상은 최대 ${FM_MAX_VIDEOS}개까지만 등록할 수 있습니다.`);
+        e.target.value = '';
+        return;
+      }
+      const it = await fmLoadMediaFile(file, pIdx);
+      if (!it) return;
+      ch.photos[pIdx] = it;
       if (chIdx === 0) fm.photos = ch.photos;
       fm.basicSelCh = chIdx;
       fmRenderThumbs();
@@ -1606,20 +1865,31 @@
             <div class="text-[11px] text-neutral-500">${chIdx === 1 ? '어린 시절 사진, 양가 부모님 사진, 두 분의 연애 스냅을 함께 넣어 구성해 보세요. (드래그 앤 드롭 지원)' : '이 영역이나 위 챕터 카드에 사진/폴더를 드래그 앤 드롭하면 바로 추가됩니다.'}</div>
           </div>
           <label class="px-3 py-1.5 rounded-lg bg-neutral-950 text-white text-[11px] font-bold hover:bg-[#8C6A3A] transition cursor-pointer shrink-0">
-            + 사진 추가
-            <input type="file" accept="image/*" multiple onchange="fmAppendChapterPhotos(${chIdx}, event)" class="hidden" />
+            + 사진·영상 추가
+            <input type="file" accept="image/*,video/*" multiple onchange="fmAppendChapterPhotos(${chIdx}, event)" class="hidden" />
           </label>
         </div>
         <div class="space-y-2 max-h-64 overflow-y-auto pr-1">
           ${photos.map((p, pi) => `
             <div class="flex items-center gap-3 bg-white border border-neutral-200 rounded-xl p-2">
               <span class="text-[11px] font-bold text-[#8C6A3A] w-6 text-center shrink-0">#${pi + 1}</span>
-              <img src="${p.src}" alt="" class="w-14 h-9 rounded-md object-cover bg-neutral-100 shrink-0" />
+              <div class="relative w-14 h-9 rounded-md overflow-hidden bg-neutral-100 shrink-0">
+                <img src="${p.poster || p.src}" alt="" class="w-full h-full object-cover" />
+                ${p.isVideo ? '<span class="absolute bottom-0.5 right-0.5 px-1 py-0 bg-black/75 text-white text-[8px] font-bold rounded">영상</span>' : ''}
+              </div>
               <div class="min-w-0 flex-1">
                 <div class="text-xs font-bold text-neutral-900 truncate">${esc(p.name || '샘플 이미지')}</div>
-                <div class="text-[10px] text-neutral-500 flex items-center gap-1.5">
+                <div class="text-[10px] text-neutral-500 flex items-center gap-1.5 flex-wrap">
                   <span class="tabular-nums">${p.width || '?'}×${p.height || '?'}px</span>
-                  ${p.lowRes ? '<span class="px-1.5 py-0.5 bg-[#FAF6EE] text-[#8C6A3A] border border-[#8C6A3A]/40 rounded-full font-bold">저화질</span>' : (p.upscaled ? '<span class="px-1.5 py-0.5 bg-emerald-50 text-emerald-700 border border-emerald-200 rounded-full font-bold">복원됨</span>' : '')}
+                  ${p.isVideo
+                    ? (p.encodingStatus === 'encoding'
+                        ? '<span class="px-1.5 py-0.5 bg-amber-50 text-amber-800 border border-amber-300 rounded-full font-bold">화질 최적화 중...</span>'
+                        : (p.encodingStatus === 'optimized'
+                            ? '<span class="px-1.5 py-0.5 bg-emerald-50 text-emerald-700 border border-emerald-200 rounded-full font-bold">최적화됨</span>'
+                            : '<span class="px-1.5 py-0.5 bg-neutral-100 text-neutral-700 border border-neutral-200 rounded-full font-bold">영상</span>'))
+                    : (p.lowRes
+                        ? '<span class="px-1.5 py-0.5 bg-[#FAF6EE] text-[#8C6A3A] border border-[#8C6A3A]/40 rounded-full font-bold">저화질</span>'
+                        : (p.upscaled ? '<span class="px-1.5 py-0.5 bg-emerald-50 text-emerald-700 border border-emerald-200 rounded-full font-bold">복원됨</span>' : ''))}
                 </div>
               </div>
               <div class="flex items-center gap-1 shrink-0">
@@ -1629,7 +1899,7 @@
                 </div>
                 <label class="px-2 py-1 text-[11px] font-bold border border-neutral-300 rounded-md bg-[#F7F5F2] hover:bg-neutral-950 hover:text-white cursor-pointer transition">
                   변경
-                  <input type="file" accept="image/*" onchange="fmReplaceChapterPhoto(${chIdx}, ${pi}, event)" class="hidden" />
+                  <input type="file" accept="image/*,video/*" onchange="fmReplaceChapterPhoto(${chIdx}, ${pi}, event)" class="hidden" />
                 </label>
                 <button type="button" onclick="fmRemoveChapterPhoto(${chIdx}, ${pi})" ${photos.length <= 1 ? 'disabled' : ''} title="삭제" class="px-2 py-1 text-[11px] font-bold border border-neutral-300 rounded-md bg-white text-neutral-600 hover:text-red-600 hover:border-red-300 disabled:opacity-30 cursor-pointer">삭제</button>
               </div>
@@ -1640,13 +1910,25 @@
     }
 
     async function fmUploadChapter(chIdx, e) {
-      const files = Array.from(e.target.files || []).filter(fmIsImageFile).slice(0, 20);
-      if (!files.length || !fm.basicChapters[chIdx]) return;
+      const all = Array.from(e.target.files || []).filter(fmIsMediaFile).slice(0, 25);
+      if (!all.length || !fm.basicChapters[chIdx]) return;
+      let vidLeft = Math.max(0, FM_MAX_VIDEOS - fmCountVideos({ wholeChapter: chIdx }));
+      let vidSkipped = 0;
+      const files = all.filter(f => {
+        if (fmIsVideoFile(f)) {
+          if (vidLeft <= 0) { vidSkipped++; return false; }
+          vidLeft--;
+        }
+        return true;
+      });
+      if (vidSkipped > 0 && typeof showToast === 'function') {
+        showToast(`영상은 최대 ${FM_MAX_VIDEOS}개까지만 등록할 수 있어 초과된 ${vidSkipped}개는 제외되었습니다.`);
+      }
+      if (!files.length) { e.target.value = ''; return; }
       const loadedList = [];
-      for (const f of files) {
-        const url = URL.createObjectURL(f);
-        const img = await fmLoadImg(url);
-        if (img) loadedList.push({ img, src: url, name: f.name || '업로드 이미지', isSample: false, focusY: 40, ...fmInspectQuality(img), upscaled: false });
+      for (let i = 0; i < files.length; i++) {
+        const it = await fmLoadMediaFile(files[i], i);
+        if (it) loadedList.push(it);
       }
       if (!loadedList.length) return;
       fm.basicChapters[chIdx].photos = loadedList;
@@ -1657,7 +1939,7 @@
       fmRenderThumbs();
       fmDraw(fm.elapsed);
       const st = document.getElementById('basic-auto-status');
-      if (st) st.textContent = `${ch.code} (${ch.title})에 이미지 ${loadedList.length}장이 등록되었습니다.`;
+      if (st) st.textContent = `${ch.code} (${ch.title})에 미디어 ${loadedList.length}개가 등록되었습니다. (영상 ${fmCountVideos()}/${FM_MAX_VIDEOS})`;
       e.target.value = '';
     }
 
@@ -1799,13 +2081,14 @@
               <span class="text-[10px] font-bold text-neutral-600 shrink-0">${(ch.photos || []).length}장</span>
             </div>
             <button type="button" onclick="fmSelectPhoto(${i})" class="relative w-full aspect-[16/10] rounded-lg overflow-hidden bg-neutral-100 block cursor-pointer">
-              <img src="${rep.src}" class="w-full h-full object-cover" />
+              <img src="${rep.poster || rep.src}" class="w-full h-full object-cover" />
               <span class="absolute bottom-1 left-1 text-[10px] px-1.5 py-0.5 bg-black/70 text-white font-bold">${ch.title}</span>
+              ${(ch.photos || []).some(p => p.isVideo) ? '<span class="absolute top-1 left-1 text-[10px] px-1.5 py-0.5 bg-black/75 text-[#E6C78E] font-bold">영상</span>' : ''}
               ${hasLow ? '<span class="absolute top-1 right-1 text-[10px] px-1.5 py-0.5 bg-[#8C6A3A] text-white font-bold">저화질</span>' : (hasUp ? '<span class="absolute top-1 right-1 text-[10px] px-1.5 py-0.5 bg-emerald-700 text-white font-bold">복원됨</span>' : '')}
             </button>
             <label class="mt-2 w-full py-1.5 rounded-lg border border-neutral-300 bg-[#F7F5F2] hover:bg-neutral-950 hover:text-white hover:border-neutral-950 text-neutral-800 text-[11px] font-bold text-center block cursor-pointer transition">
-              사진 등록/변경
-              <input type="file" accept="image/*" multiple onchange="fmUploadChapter(${i}, event)" class="hidden" />
+              사진·영상 등록/변경
+              <input type="file" accept="image/*,video/*" multiple onchange="fmUploadChapter(${i}, event)" class="hidden" />
             </label>
           </div>`;
         }).join('');
@@ -1841,12 +2124,13 @@
             <span class="text-[10px] font-bold text-neutral-700 truncate">${sc.title}</span>
           </div>
           <button type="button" onclick="fmSelectPhoto(${i})" class="relative w-full aspect-[16/10] rounded-lg overflow-hidden bg-neutral-100 block cursor-pointer">
-            <img src="${sc.src}" class="w-full h-full object-cover" />
+            <img src="${sc.poster || sc.src}" class="w-full h-full object-cover" />
+            ${sc.isVideo ? `<span class="absolute top-1 left-1 text-[10px] px-1.5 py-0.5 bg-black/75 text-[#E6C78E] font-bold">${sc.encodingStatus === 'encoding' ? '최적화중' : '영상'}</span>` : ''}
             ${sc.lowRes ? '<span class="absolute top-1 right-1 text-[10px] px-1.5 py-0.5 bg-[#8C6A3A] text-white font-bold">저화질</span>' : (sc.upscaled ? '<span class="absolute top-1 right-1 text-[10px] px-1.5 py-0.5 bg-emerald-700 text-white font-bold">복원됨</span>' : '')}
           </button>
           <label class="mt-2 w-full py-1.5 rounded-lg border border-neutral-300 bg-[#F7F5F2] hover:bg-neutral-950 hover:text-white hover:border-neutral-950 text-neutral-800 text-[11px] font-bold text-center block cursor-pointer transition">
-            이미지 등록
-            <input type="file" accept="image/*" onchange="fmUploadScene(${i}, event)" class="hidden" />
+            사진·영상 등록
+            <input type="file" accept="image/*,video/*" onchange="fmUploadScene(${i}, event)" class="hidden" />
           </label>
         </div>
       `).join('');
@@ -1925,8 +2209,8 @@
 
     async function simulateLowRes() {
       const targets = fm.grade === 'basic'
-        ? (fm.basicChapters[fm.basicSelCh] && fm.basicChapters[fm.basicSelCh].photos ? [fm.basicChapters[fm.basicSelCh].photos[0]] : [])
-        : (fm.scenes[fm.sel] ? [fm.scenes[fm.sel]] : []);
+        ? (fm.basicChapters[fm.basicSelCh] && fm.basicChapters[fm.basicSelCh].photos ? fm.basicChapters[fm.basicSelCh].photos.filter(p => !p.isVideo).slice(0, 1) : [])
+        : (fm.scenes[fm.sel] && !fm.scenes[fm.sel].isVideo ? [fm.scenes[fm.sel]] : []);
       if (!targets.length || !targets[0] || !targets[0].img) return;
       const t = targets[0];
       const lowUrl = fmDownscaleToLowRes(t.originalImg || t.img);
@@ -1961,14 +2245,14 @@
       if (fm.grade === 'basic') {
         fm.basicChapters.forEach((ch, ci) => {
           (ch.photos || []).forEach((p, pi) => {
-            if (p.lowRes || p.upscaled) {
+            if (!p.isVideo && (p.lowRes || p.upscaled)) {
               out.push({ key: `b-${ci}-${pi}`, label: `${ch.code} #${pi + 1}`, photo: p });
             }
           });
         });
       } else {
         fm.scenes.forEach((sc, si) => {
-          if (sc.lowRes || sc.upscaled) {
+          if (!sc.isVideo && (sc.lowRes || sc.upscaled)) {
             out.push({ key: `s-${si}`, label: sc.code, photo: sc });
           }
         });
@@ -2432,17 +2716,16 @@
     async function fmUploadScene(idx, e) {
       const file = (e.target.files || [])[0];
       if (!file || !fm.scenes[idx]) return;
-      const url = URL.createObjectURL(file);
-      const loadedImg = await fmLoadImg(url);
-      fm.scenes[idx].img = loadedImg;
-      fm.scenes[idx].src = url;
-      fm.scenes[idx].name = file.name || '업로드 이미지';
-      fm.scenes[idx].isSample = false;
-      fm.scenes[idx].focusY = 40;
-      fm.scenes[idx].upscaled = false;
+      if (fmIsVideoFile(file) && fmCountVideos(null, idx) >= FM_MAX_VIDEOS) {
+        if (typeof showToast === 'function') showToast(`영상은 최대 ${FM_MAX_VIDEOS}개까지만 등록할 수 있습니다.`);
+        e.target.value = '';
+        return;
+      }
+      const media = await fmLoadMediaFile(file, idx);
+      if (!media) { e.target.value = ''; return; }
+      Object.assign(fm.scenes[idx], media);
       delete fm.scenes[idx].originalSrc;
       delete fm.scenes[idx].originalImg;
-      Object.assign(fm.scenes[idx], fmInspectQuality(loadedImg));
       fmSelectPhoto(idx);
       e.target.value = '';
     }
@@ -2450,22 +2733,26 @@
       if (fm.grade === 'basic') {
         return fmAutoArrangeBasic(e);
       }
-      const files = Array.from(e.target.files || []).slice(0, fm.scenes.length);
-      if (!files.length) return;
-      const startIdx = files.length >= 2 ? 0 : fm.sel;
-      for (let i = 0; i < files.length; i++) {
+      const all = Array.from(e.target.files || []).filter(fmIsMediaFile).slice(0, fm.scenes.length);
+      if (!all.length) return;
+      const startIdx = all.length >= 2 ? 0 : fm.sel;
+      let vidLeft = Math.max(0, FM_MAX_VIDEOS - fmCountVideos(null, all.length === 1 ? startIdx : -1));
+      let vidSkipped = 0;
+      for (let i = 0; i < all.length; i++) {
+        const f = all[i];
+        if (fmIsVideoFile(f)) {
+          if (vidLeft <= 0) { vidSkipped++; continue; }
+          vidLeft--;
+        }
         const targetIdx = (startIdx + i) % fm.scenes.length;
-        const url = URL.createObjectURL(files[i]);
-        const loadedImg = await fmLoadImg(url);
-        fm.scenes[targetIdx].img = loadedImg;
-        fm.scenes[targetIdx].src = url;
-        fm.scenes[targetIdx].name = files[i].name || '업로드 이미지';
-        fm.scenes[targetIdx].isSample = false;
-        fm.scenes[targetIdx].focusY = 40;
-        fm.scenes[targetIdx].upscaled = false;
+        const media = await fmLoadMediaFile(f, i);
+        if (!media) continue;
+        Object.assign(fm.scenes[targetIdx], media);
         delete fm.scenes[targetIdx].originalSrc;
         delete fm.scenes[targetIdx].originalImg;
-        Object.assign(fm.scenes[targetIdx], fmInspectQuality(loadedImg));
+      }
+      if (vidSkipped > 0 && typeof showToast === 'function') {
+        showToast(`영상은 최대 ${FM_MAX_VIDEOS}개까지만 등록할 수 있어 초과된 ${vidSkipped}개는 제외되었습니다.`);
       }
       fmSelectPhoto(startIdx);
       e.target.value = '';
@@ -2624,7 +2911,10 @@
     }
     function fmCover(img, fy, scale, alpha, panX = 0) {
       if (!img) return;
-      const cw = fmCanvas.width, ch = fmCanvas.height, ir = img.width / img.height, cr = cw / ch;
+      if (img.tagName === 'VIDEO') fmFrameVideos.add(img);
+      const cw = fmCanvas.width, ch = fmCanvas.height;
+      const dims = fmMediaDims(img);
+      const ir = dims.w / dims.h, cr = cw / ch;
       let dw, dh;
       if (ir > cr) { dh = ch * scale; dw = dh * ir; } else { dw = cw * scale; dh = dw / ir; }
       fmCtx.save(); fmCtx.globalAlpha = alpha; fmCtx.filter = fmFilter();
@@ -3121,14 +3411,16 @@
       ctx.lineWidth = 1;
       ctx.strokeRect(-cardW / 2 + 0.5, -cardH / 2 + 0.5, cardW - 1, cardH - 1);
 
-      // Clipped photo inside Polaroid frame
+      // Clipped photo/video inside Polaroid frame
+      if (img.tagName === 'VIDEO') fmFrameVideos.add(img);
       const ix = -cardW / 2 + padSide;
       const iy = -cardH / 2 + padTop;
       ctx.save();
       ctx.beginPath();
       ctx.rect(ix, iy, imgW, imgH);
       ctx.clip();
-      const ir = (img.width || img.naturalWidth || 16) / (img.height || img.naturalHeight || 9);
+      const dims = fmMediaDims(img);
+      const ir = dims.w / dims.h;
       const cr = imgW / imgH;
       let dw, dh;
       if (ir > cr) { dh = imgH * scale; dw = dh * ir; } else { dw = imgW * scale; dh = dw / ir; }
@@ -3470,10 +3762,11 @@
         ctx.fillText(`▷ ${frameLabels[(pi + k + 7) % frameLabels.length]}`, fx + frameW * 0.25, stripH / 2 - 4);
       }
 
-      // Draw 3 consecutive photos inside filmstrip
+      // Draw 3 consecutive photos/videos inside filmstrip
       const trio = [prevP, curP, nextP];
       trio.forEach((ph, idx) => {
         if (!ph || !ph.img) return;
+        if (ph.img.tagName === 'VIDEO') fmFrameVideos.add(ph.img);
         const k = idx - 1;
         const fx = k * (frameW + gap) - glide - frameW / 2;
         const fy = -frameH / 2;
@@ -3481,7 +3774,8 @@
         ctx.beginPath();
         ctx.rect(fx, fy, frameW, frameH);
         ctx.clip();
-        const ir = (ph.img.width || ph.img.naturalWidth || 16) / (ph.img.height || ph.img.naturalHeight || 9);
+        const dims = fmMediaDims(ph.img);
+        const ir = dims.w / dims.h;
         const cr = frameW / frameH;
         const sc = idx === 1 ? 1.06 : 1.03;
         let dw, dh;
@@ -3566,6 +3860,7 @@
 
     function fmDrawFramedPhoto(img, x, y, w, h, focusY, scale, alpha, style, panX = 0, matPad = 12, reveal = 1, revealDir = 'none') {
       if (!img) return;
+      if (img.tagName === 'VIDEO') fmFrameVideos.add(img);
       const rv = Math.max(0, Math.min(1, reveal));
       const rvEase = fmEaseOut(rv);
       fmCtx.save();
@@ -3593,7 +3888,8 @@
       }
       fmCtx.clip();
 
-      const ir = (img.width || img.naturalWidth || 16) / (img.height || img.naturalHeight || 9);
+      const dims = fmMediaDims(img);
+      const ir = dims.w / dims.h;
       const cr = w / h;
       let dw, dh;
       if (ir > cr) { dh = h * scale; dw = dh * ir; } else { dw = w * scale; dh = dw / ir; }
@@ -3954,15 +4250,19 @@
 
       document.getElementById('fm-scrubber').value = Math.floor(t);
       document.getElementById('fm-time').textContent = `${fmFmtTime(t)} / ${fmFmtTime(fm.duration)}`;
+      fmFlushActiveVideos();
     }
 
     function fmDraw(t) {
+      fmFrameVideos.clear();
       const cw = fmCanvas.width, ch = fmCanvas.height;
       if (fm.grade === 'basic') {
         return fmDrawBasic(t, cw, ch);
       }
       if (fm.grade === 'signature' && fm.theme === 'cinema') {
-        return fmDrawCinema(t, cw, ch);
+        fmDrawCinema(t, cw, ch);
+        fmFlushActiveVideos();
+        return;
       }
       const isRoyal = fm.grade === 'signature' && fm.theme === 'royal';
       const isRunway = fm.grade === 'signature' && fm.theme === 'runway';
@@ -4011,6 +4311,7 @@
       fmCtx.fillText('pledio PREVIEW', cw - 32, ch - 68); fmCtx.restore();
       document.getElementById('fm-scrubber').value = Math.floor(t);
       document.getElementById('fm-time').textContent = `${fmFmtTime(t)} / ${fmFmtTime(fm.duration)}`;
+      fmFlushActiveVideos();
     }
     function fmLoop(ts) {
       if (!fm.lastTs) fm.lastTs = ts;
