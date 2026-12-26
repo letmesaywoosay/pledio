@@ -4838,11 +4838,17 @@
       };
 
       const drawMasthead = (rightTxt, onDark = false) => {
+        const issueNum = String(ci + 1).padStart(2, '0');
+        const gName = (fm.groom || '').trim();
+        const bName = (fm.bride || '').trim();
+        const coupleEdition = (gName && bName)
+          ? `${gName}&${bName} EDITION`
+          : ((gName || bName) ? `${gName || bName} EDITION` : 'COUPLE EDITION');
         fmCtx.save();
         fmCtx.fillStyle = onDark ? '#F5F5F7' : '#0E0E0F';
         fmCtx.font = `700 10.5px ${BASIC_SANS}`;
-        fmDrawSpacedText(fmCtx, 'ISSUE NO. 01', 48, 44, 2.6, 'left');
-        fmDrawSpacedText(fmCtx, 'pledio  EDITION', cw / 2, 44, 3.2, 'center');
+        fmDrawSpacedText(fmCtx, `ISSUE NO. ${issueNum}`, 48, 44, 2.6, 'left');
+        fmDrawSpacedText(fmCtx, coupleEdition, cw / 2, 44, 2.4, 'center');
         fmDrawSpacedText(fmCtx, rightTxt || fm.date, cw - 48, 44, 2.0, 'right');
         fmCtx.fillStyle = onDark ? 'rgba(255,255,255,0.22)' : 'rgba(14,14,15,0.22)';
         fmCtx.fillRect(48, 58, cw - 96, 1);
