@@ -363,6 +363,17 @@ async function saveMyInvitation(request, env, origin, sess) {
   }
 }
 
+// Also used by functions/_invitation_page.js for the link preview.
+export async function findInvitation(db, idOrSlug) {
+  const row = await db.prepare(
+    "SELECT id, slug, config_json, updated_at FROM invitations WHERE slug = ?1 OR id = ?1"
+  ).bind(idOrSlug).first();
+  if (!row) return null;
+  let config = DEFAULT_INVITATION_CONFIG;
+  try { config = sanitizeInvitationConfig(JSON.parse(row.config_json)); } catch {}
+  return { ...row, config };
+}
+
 async function getPublicInvitation(request, env) {
   if (!env.DB) return Response.json({ error: "unavailable" }, { status: 503 });
   const url = new URL(request.url);
@@ -372,21 +383,17 @@ async function getPublicInvitation(request, env) {
   }
   try {
     await ensureRsvpTables(env.DB);
-    const row = await env.DB.prepare(
-      "SELECT id, slug, config_json, updated_at FROM invitations WHERE slug = ?1 OR id = ?1"
-    ).bind(idOrSlug).first();
+    const row = await findInvitation(env.DB, idOrSlug);
     if (!row) {
       return Response.json({ ok: true, isDemo: true, notFound: true, invitationId: idOrSlug, slug: idOrSlug, config: null });
     }
-    let config = DEFAULT_INVITATION_CONFIG;
-    try { config = sanitizeInvitationConfig(JSON.parse(row.config_json)); } catch {}
     return Response.json({
       ok: true,
       isDemo: false,
       invitationId: row.id,
       slug: row.slug,
       updatedAt: row.updated_at,
-      config
+      config: row.config
     });
   } catch (err) {
     console.error(JSON.stringify({ event: "invitation_public_error", message: String(err) }));
