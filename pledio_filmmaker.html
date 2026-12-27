@@ -277,6 +277,11 @@
           <div id="fm-canvas-holder" class="relative w-full transition-all duration-300">
             <video id="fm-cinema-video" src="https://media.pledio.studio/ticket%20pakage_Hands_tearing_movie_ticket_23596ce5_1080p.mp4?v=2" muted playsinline preload="auto" class="hidden absolute inset-0 w-full h-full object-cover pointer-events-none z-0"></video>
             <canvas id="fm-stage" width="1280" height="720" class="relative z-10 w-full h-auto block"></canvas>
+            <!-- Integrated On-Screen Playback Bar with Scrubber Slider -->
+            <div class="absolute inset-x-0 bottom-0 z-20 px-4 sm:px-5 pt-8 pb-2.5 bg-gradient-to-t from-black/85 via-black/45 to-transparent flex items-center gap-3">
+              <input id="fm-scrubber" type="range" min="0" max="105000" value="0" oninput="fmScrub(this.value)" aria-label="재생 위치 조절" class="flex-1 h-1.5 accent-[#E6C78E] cursor-pointer" />
+              <span id="fm-time" class="text-[11px] sm:text-xs tabular-nums font-semibold text-white/95 shrink-0 drop-shadow">00:00 / 01:45</span>
+            </div>
           </div>
           <audio id="fm-cinema-bgm" src="https://media.pledio.studio/bgm/ivory-piano.mp3" loop preload="metadata"></audio>
           <div id="fm-hall-bot" class="hidden text-center py-2.5 text-xs font-medium opacity-80"></div>
@@ -303,8 +308,6 @@
               + 내 음악
               <input type="file" accept="audio/*" onchange="fmUploadBgm(event)" class="hidden" />
             </label>
-            <input id="fm-scrubber" type="range" min="0" max="105000" value="0" oninput="fmScrub(this.value)" class="flex-1 min-w-[140px] accent-[#E6C78E]" />
-            <span id="fm-time" class="text-xs sm:text-sm tabular-nums font-semibold text-neutral-300 w-24 text-right">00:00 / 01:45</span>
           </div>
 
           <div id="fm-jump-grid" class="grid grid-cols-2 sm:grid-cols-5 gap-2.5 items-stretch">
@@ -740,7 +743,8 @@
       b2: { name: '미니멀 화이트 · 웜 베이지', bg: '#F4ECE1', bgGlow: '#FAF5EC', bgEdge: '#EAE0D0', mat: '#FBF8F3', ink: '#2B241D', sub: '#7A6E61', subEn: '#8F7755', accent: '#9C7B4B', pillBg: '#F4ECE1', pillInk: '#2B241D', rule: 'rgba(43,36,29,0.14)', shadow: 'rgba(43,36,29,0.10)', dark: false },
       b3: { name: '미니멀 모노 · 느와르', bg: '#0E0E0E', bgGlow: '#1A1A1A', bgEdge: '#090909', mat: '#171717', ink: '#F5F5F4', sub: '#A8A29E', subEn: '#D6B985', accent: '#D6B985', pillBg: '#171717', pillInk: '#F5F5F4', rule: 'rgba(255,255,255,0.18)', shadow: 'rgba(0,0,0,0.52)', dark: true },
       b4: { name: '에디토리얼 매거진 · 모노', bg: '#FAF9F7', bgGlow: '#FFFFFF', bgEdge: '#F2F0EC', mat: '#FFFFFF', ink: '#0E0E0F', sub: '#6E6E73', subEn: '#52525B', accent: '#18181B', pillBg: '#0E0E0F', pillInk: '#FFFFFF', rule: 'rgba(14,14,15,0.16)', shadow: 'rgba(14,14,15,0.10)', dark: false },
-      b5: { name: '보태니컬 가든 · 세이지', bg: '#F9F7F2', bgGlow: '#FFFFFF', bgEdge: '#F2EDE4', mat: '#F9F7F2', ink: '#3D4A3E', sub: '#6E7D6F', subEn: '#8A9A86', accent: '#C9B28B', pillBg: '#3D4A3E', pillInk: '#F9F7F2', rule: 'rgba(138,154,134,0.34)', shadow: 'rgba(61,74,62,0.13)', dark: false }
+      b5: { name: '보태니컬 가든 · 세이지', bg: '#F9F7F2', bgGlow: '#FFFFFF', bgEdge: '#F2EDE4', mat: '#F9F7F2', ink: '#3D4A3E', sub: '#6E7D6F', subEn: '#8A9A86', accent: '#C9B28B', pillBg: '#3D4A3E', pillInk: '#F9F7F2', rule: 'rgba(138,154,134,0.34)', shadow: 'rgba(61,74,62,0.13)', dark: false },
+      b6: { name: '미드나잇 네이비 · 골드', bg: '#0B1324', bgGlow: '#162544', bgEdge: '#070D19', mat: '#101B33', ink: '#F8F5EE', sub: '#B6C0D2', subEn: '#E6C78E', accent: '#E6C78E', pillBg: '#101B33', pillInk: '#E6C78E', rule: 'rgba(230,199,142,0.34)', shadow: 'rgba(0,0,0,0.58)', dark: true }
     };
 
     const BASIC_CHAPTER_DEFS = [
@@ -831,6 +835,8 @@
         if (isCinema) {
           fm.bgmTrack = 'premiere';
         } else if (fm.grade === 'signature') {
+          fm.bgmTrack = 'mono_noir';
+        } else if (fm.basicTpl === 'b6') {
           fm.bgmTrack = 'mono_noir';
         } else if (fm.basicTpl === 'b5') {
           fm.bgmTrack = 'botanical_violin';
@@ -928,7 +934,8 @@
       silverClip: null, noirSeal: null,
       magPaper: null, magSpread: null,
       sagePaper: null, sageDeep: null,
-      sagePetal: null, sagePetalDusty: null, sageLeaf: null
+      sagePetal: null, sagePetalDusty: null, sageLeaf: null,
+      midnightVelvet: null, midnightChandelier: null
     };
     function fmLoadImg(src) {
       return new Promise(res => {
@@ -962,7 +969,8 @@
         silverClipImg, noirSealImg,
         magPaperImg, magSpreadImg,
         sagePaperImg, sageDeepImg,
-        sagePetalImg, sagePetalDustyImg, sageLeafImg
+        sagePetalImg, sagePetalDustyImg, sageLeafImg,
+        midnightVelvetImg, midnightChandelierImg
       ] = await Promise.all([
         Promise.all(SAMPLE_SRCS.map(fmLoadImg)),
         fmLoadImg('./assets/cinema/cinema-projector-bg.jpg'),
@@ -993,7 +1001,9 @@
         fmLoadImg('./assets/basic/sage/sage-deep-bg.jpg'),
         fmLoadImg('./assets/basic/sage/petal-rose-3d.png'),
         fmLoadImg('./assets/basic/sage/petal-dusty-3d.png'),
-        fmLoadImg('./assets/basic/sage/leaf-eucalyptus-3d.png')
+        fmLoadImg('./assets/basic/sage/leaf-eucalyptus-3d.png'),
+        fmLoadImg('./assets/basic/midnight/midnight-velvet-bg.jpg'),
+        fmLoadImg('./assets/basic/midnight/midnight-chandelier-bg.jpg')
       ]);
       cinemaAssets.bg = bgImg;
       cinemaAssets.ticket = ticketImg;
@@ -1025,6 +1035,8 @@
       basicAssets.sagePetal = sagePetalImg;
       basicAssets.sagePetalDusty = sagePetalDustyImg;
       basicAssets.sageLeaf = sageLeafImg;
+      basicAssets.midnightVelvet = midnightVelvetImg;
+      basicAssets.midnightChandelier = midnightChandelierImg;
       fm.scenes = DEFAULT_SCENES.map((sc, i) => {
         const img = loaded[i % loaded.length];
         return {
@@ -1085,7 +1097,8 @@
       b2: '따뜻한 채플홀 햇살·아치 프레임·오픈 리넨 앨범으로 완성하는 웜 베이지 식전영상',
       b3: '어두운 호텔홀에서 인물이 또렷하게 빛나는 하이패션 흑백 모노 느와르 오프닝',
       b4: '3~5초 빠른 컷 전환과 22종 하이패션 매거진 스프레드로 완성하는 화보 식전영상',
-      b5: '흩날리는 3단 깊이감 꽃잎 파티클·보태니컬 라인아트·10개 가든 씬으로 완성하는 세이지 식전영상'
+      b5: '흩날리는 3단 깊이감 꽃잎 파티클·보태니컬 라인아트·10개 가든 씬으로 완성하는 세이지 식전영상',
+      b6: '3D 원근 투영 6각 조리개 보케와 금박 텀블링 별빛이 어두운 호텔홀을 채우는 미드나잇 네이비·골드 식전영상'
     };
 
     function fmSetBasicTpl(tplId, silent) {
@@ -1099,7 +1112,7 @@
       if (fm.grade === 'basic') {
         const eb = document.getElementById('ed-eyebrow');
         const et = document.getElementById('ed-title');
-        if (eb) eb.textContent = `01 · BASIC · ${id.toUpperCase()} (${(id === 'b3' || id === 'b4' || id === 'b5') ? '24,000원' : '19,000원'})`;
+        if (eb) eb.textContent = `01 · BASIC · ${id.toUpperCase()} (${(id === 'b3' || id === 'b4' || id === 'b5' || id === 'b6') ? '24,000원' : '19,000원'})`;
         if (et) et.textContent = `${st.name} · ${id === 'b3' ? '오프닝 프리뷰' : '식전영상 프리뷰'}`;
         if (!silent) fmDraw(fm.elapsed);
       }
@@ -4358,12 +4371,6 @@
         fmDrawSpacedText(fmCtx, 'pledio', cw - 42, ch - 34, 2.2, 'right');
         fmCtx.restore();
       }
-      const prog = Math.max(0, Math.min(1, t / Math.max(1, fm.duration)));
-      fmCtx.fillStyle = style.rule;
-      fmCtx.fillRect(0, ch - 3, cw, 3);
-      fmCtx.fillStyle = style.accent;
-      fmCtx.fillRect(0, ch - 3, cw * prog, 3);
-
       document.getElementById('fm-scrubber').value = Math.floor(t);
       document.getElementById('fm-time').textContent = `${fmFmtTime(t)} / ${fmFmtTime(fm.duration)}`;
       fmFlushActiveVideos();
@@ -4744,12 +4751,6 @@
         fmDrawSpacedText(fmCtx, 'pledio', cw - 42, ch - 34, 2.2, 'right');
         fmCtx.restore();
       }
-      const prog = Math.max(0, Math.min(1, t / Math.max(1, fm.duration)));
-      fmCtx.fillStyle = 'rgba(255,255,255,0.14)';
-      fmCtx.fillRect(0, ch - 3, cw, 3);
-      fmCtx.fillStyle = '#D6B985';
-      fmCtx.fillRect(0, ch - 3, cw * prog, 3);
-
       document.getElementById('fm-scrubber').value = Math.floor(t);
       document.getElementById('fm-time').textContent = `${fmFmtTime(t)} / ${fmFmtTime(fm.duration)}`;
       fmFlushActiveVideos();
@@ -5303,12 +5304,6 @@
         fmDrawSpacedText(fmCtx, 'pledio', cw - 42, ch - 26, 2.2, 'right');
         fmCtx.restore();
       }
-      const prog = Math.max(0, Math.min(1, t / Math.max(1, fm.duration)));
-      fmCtx.fillStyle = (isFullBleed || isDarkScene) ? 'rgba(255,255,255,0.18)' : 'rgba(14,14,15,0.14)';
-      fmCtx.fillRect(0, ch - 3, cw, 3);
-      fmCtx.fillStyle = (isFullBleed || isDarkScene) ? '#FFFFFF' : '#0E0E0F';
-      fmCtx.fillRect(0, ch - 3, cw * prog, 3);
-
       document.getElementById('fm-scrubber').value = Math.floor(t);
       document.getElementById('fm-time').textContent = `${fmFmtTime(t)} / ${fmFmtTime(fm.duration)}`;
       fmFlushActiveVideos();
@@ -6300,10 +6295,747 @@
         fmDrawSpacedText(fmCtx, 'pledio', cw - 42, ch - 26, 2.2, 'right');
         fmCtx.restore();
       }
-      fmCtx.fillStyle = isDark ? 'rgba(255,255,255,0.18)' : 'rgba(138,154,134,0.22)';
-      fmCtx.fillRect(0, ch - 3, cw, 3);
-      fmCtx.fillStyle = isDark ? C_GOLD : C_SAGE;
-      fmCtx.fillRect(0, ch - 3, cw * norm, 3);
+      document.getElementById('fm-scrubber').value = Math.floor(t);
+      document.getElementById('fm-time').textContent = `${fmFmtTime(t)} / ${fmFmtTime(fm.duration)}`;
+      fmFlushActiveVideos();
+    }
+
+    // ===== BASIC b6: MIDNIGHT NAVY · GOLD (True 3D Perspective x,y,z + Offscreen Hex Bokeh & Specular Gold Foil) =====
+    let fmMidnightTexCache = null;
+    function fmGetMidnightTextures() {
+      if (fmMidnightTexCache) return fmMidnightTexCache;
+      const mkCanvas = (sz) => {
+        const c = document.createElement('canvas');
+        c.width = sz; c.height = sz;
+        return [c, c.getContext('2d')];
+      };
+      // 1. Soft 6-sided Camera Aperture Lens Bokeh (Gold & Champagne Ivory)
+      const buildHexBokeh = (coreCol, midCol, rimCol) => {
+        const [c, g] = mkCanvas(128);
+        const cx = 64, cy = 64, r = 46;
+        // Soft outer atmospheric lens glow
+        const outer = g.createRadialGradient(cx, cy, r * 0.2, cx, cy, 62);
+        outer.addColorStop(0, midCol);
+        outer.addColorStop(0.65, rimCol);
+        outer.addColorStop(1, 'rgba(0,0,0,0)');
+        g.fillStyle = outer;
+        g.fillRect(0, 0, 128, 128);
+        // Hexagonal camera-aperture iris disc with soft spherical aberration rim
+        g.save();
+        g.beginPath();
+        for (let i = 0; i < 6; i++) {
+          const a = (i / 6) * Math.PI * 2 - Math.PI / 6;
+          const x = cx + Math.cos(a) * r;
+          const y = cy + Math.sin(a) * r;
+          if (i === 0) g.moveTo(x, y); else g.lineTo(x, y);
+        }
+        g.closePath();
+        const ig = g.createRadialGradient(cx, cy, r * 0.15, cx, cy, r);
+        ig.addColorStop(0, coreCol);
+        ig.addColorStop(0.72, midCol);
+        ig.addColorStop(0.92, rimCol);
+        ig.addColorStop(1, 'rgba(0,0,0,0)');
+        g.fillStyle = ig;
+        g.fill();
+        g.strokeStyle = rimCol;
+        g.lineWidth = 2.2;
+        g.stroke();
+        g.restore();
+        return c;
+      };
+      // 2. Crisp Focal-Plane Sharpened Starlight (4-point optical diffraction spikes)
+      const [starC, sg] = mkCanvas(64);
+      const sc = 32;
+      const coreG = sg.createRadialGradient(sc, sc, 0, sc, sc, 22);
+      coreG.addColorStop(0, 'rgba(255,252,240,1)');
+      coreG.addColorStop(0.22, 'rgba(230,199,142,0.85)');
+      coreG.addColorStop(0.55, 'rgba(212,175,55,0.22)');
+      coreG.addColorStop(1, 'rgba(212,175,55,0)');
+      sg.fillStyle = coreG;
+      sg.fillRect(0, 0, 64, 64);
+      // Horizontal & vertical razor spikes
+      const drawSpike = (ang, len, thick) => {
+        sg.save();
+        sg.translate(sc, sc);
+        sg.rotate(ang);
+        const lg = sg.createLinearGradient(-len, 0, len, 0);
+        lg.addColorStop(0, 'rgba(255,248,225,0)');
+        lg.addColorStop(0.5, 'rgba(255,252,240,0.95)');
+        lg.addColorStop(1, 'rgba(255,248,225,0)');
+        sg.fillStyle = lg;
+        sg.beginPath();
+        sg.ellipse(0, 0, len, thick, 0, 0, Math.PI * 2);
+        sg.fill();
+        sg.restore();
+      };
+      drawSpike(0, 28, 1.5);
+      drawSpike(Math.PI / 2, 28, 1.5);
+      drawSpike(Math.PI / 4, 13, 0.9);
+      drawSpike(-Math.PI / 4, 13, 0.9);
+
+      // 3. 24K Gold Foil Flake (base metallic + incandescent specular glint)
+      const buildFoil = (c0, c1, c2) => {
+        const [c, g] = mkCanvas(64);
+        const pts = [[14, 24], [30, 10], [50, 18], [54, 38], [36, 54], [16, 46]];
+        g.beginPath();
+        pts.forEach((p, i) => i === 0 ? g.moveTo(p[0], p[1]) : g.lineTo(p[0], p[1]));
+        g.closePath();
+        const fg = g.createLinearGradient(12, 10, 54, 54);
+        fg.addColorStop(0, c0);
+        fg.addColorStop(0.5, c1);
+        fg.addColorStop(1, c2);
+        g.fillStyle = fg;
+        g.fill();
+        return c;
+      };
+
+      fmMidnightTexCache = {
+        hexGold: buildHexBokeh('rgba(255,242,202,0.22)', 'rgba(230,199,142,0.34)', 'rgba(230,199,142,0.52)'),
+        hexIvory: buildHexBokeh('rgba(255,252,242,0.26)', 'rgba(255,244,210,0.30)', 'rgba(255,248,226,0.48)'),
+        starSharp: starC,
+        foilGold: buildFoil('#FFF2C6', '#D4AF37', '#8A6924'),
+        foilGlint: buildFoil('#FFFFFF', '#FFF8DC', '#F3D68A')
+      };
+      return fmMidnightTexCache;
+    }
+
+    function fmDrawBasicMidnightGold(t, cw, ch) {
+      const style = BASIC_TPL_STYLES.b6;
+      const chapters = fm.basicChapters;
+      if (!chapters || !chapters.length) return;
+      const totalDur = Math.max(1000, fm.duration || 180000);
+      const norm = Math.max(0, Math.min(0.999999, t / totalDur));
+      const sec = t / 1000;
+      const tex = fmGetMidnightTextures();
+
+      const allPhotos = [];
+      chapters.forEach(c => { if (c.photos && c.photos.length) c.photos.forEach(p => allPhotos.push(p)); });
+      if (!allPhotos.length && fm.scenes && fm.scenes.length) fm.scenes.forEach(p => allPhotos.push(p));
+      if (!allPhotos.length) return;
+      const photoAt = (idx) => allPhotos[((idx % allPhotos.length) + allPhotos.length) % allPhotos.length];
+
+      const SCENES = [
+        { id: 0, code: 'CH.01', label: 'CURTAIN OPEN',      s: 0.0000, e: 0.1000, trans: 'shutter',    chIdx: 0 }, // 0:00~0:18
+        { id: 1, code: 'CH.02', label: 'MONOLITH',          s: 0.1000, e: 0.2111, trans: 'anamorphic', chIdx: 1 }, // 0:18~0:38
+        { id: 2, code: 'CH.03', label: 'SWISS MATRIX',      s: 0.2111, e: 0.3333, trans: 'shutter',    chIdx: 1 }, // 0:38~1:00
+        { id: 3, code: 'CH.04', label: 'HORIZON DOLLY',     s: 0.3333, e: 0.4556, trans: 'anamorphic', chIdx: 2 }, // 1:00~1:22
+        { id: 4, code: 'CH.05', label: 'SPLIT HORIZON',     s: 0.4556, e: 0.5833, trans: 'exposure',   chIdx: 2 }, // 1:22~1:45
+        { id: 5, code: 'CH.06', label: 'SPOTLIGHT SOLO',    s: 0.5833, e: 0.7222, trans: 'exposure',   chIdx: 3 }, // 1:45~2:10
+        { id: 6, code: 'CH.07', label: 'SHUTTER CLIMAX',    s: 0.7222, e: 0.8611, trans: 'anamorphic', chIdx: 3 }, // 2:10~2:35
+        { id: 7, code: 'CH.08', label: 'END CREDITS',       s: 0.8611, e: 1.0001, trans: 'exposure',   chIdx: 4 }  // 2:35~3:00
+      ];
+      let scDef = SCENES[SCENES.length - 1];
+      for (let i = 0; i < SCENES.length; i++) {
+        if (norm >= SCENES[i].s && norm < SCENES[i].e) { scDef = SCENES[i]; break; }
+      }
+      const sid = scDef.id;
+      const scDurMs = Math.max(1000, (scDef.e - scDef.s) * totalDur);
+      const scRelMs = Math.max(0, t - scDef.s * totalDur);
+      const sp = Math.max(0, Math.min(1, scRelMs / scDurMs));
+      const trP = Math.min(1, scRelMs / 2200);
+      const trSmooth = trP * trP * (3 - 2 * trP);
+
+      const chObj = chapters[Math.min(chapters.length - 1, scDef.chIdx)] || chapters[0];
+      const chPhotos = (chObj.photos && chObj.photos.length) ? chObj.photos : allPhotos;
+      const chPhoto = (i) => chPhotos[((i % chPhotos.length) + chPhotos.length) % chPhotos.length];
+
+      const hash = (n) => {
+        const x = Math.sin(n * 127.1 + 311.7) * 43758.5453123;
+        return x - Math.floor(x);
+      };
+
+      const C_NAVY = '#0B1324';
+      const C_GOLD = '#E6C78E';
+      const C_GOLD_DIM = 'rgba(230,199,142,0.36)';
+      const C_PEARL = '#F8F5EE';
+
+      // Background: Midnight Navy Velvet / Chandelier Spotlight + subtle golden chandelier rays
+      const drawMidnightBg = (chandelier = false) => {
+        const img = chandelier ? basicAssets.midnightChandelier : basicAssets.midnightVelvet;
+        if (img && img.naturalWidth > 0) {
+          const ir = img.naturalWidth / img.naturalHeight;
+          const cr = cw / ch;
+          let dw, dh;
+          if (ir > cr) { dh = ch; dw = dh * ir; } else { dw = cw; dh = dw / ir; }
+          fmCtx.drawImage(img, (cw - dw) / 2, (ch - dh) / 2, dw, dh);
+          fmCtx.fillStyle = 'rgba(11,19,36,0.38)';
+          fmCtx.fillRect(0, 0, cw, ch);
+        } else {
+          const g = fmCtx.createRadialGradient(cw / 2, ch * 0.22, 40, cw / 2, ch / 2, cw * 0.72);
+          g.addColorStop(0, '#1B2D52');
+          g.addColorStop(0.55, C_NAVY);
+          g.addColorStop(1, '#060B16');
+          fmCtx.fillStyle = g;
+          fmCtx.fillRect(0, 0, cw, ch);
+        }
+        const cg = fmCtx.createRadialGradient(cw * (0.5 + Math.sin(sec * 0.22) * 0.08), -40, 20, cw / 2, ch * 0.22, cw * 0.58);
+        cg.addColorStop(0, 'rgba(230,199,142,0.22)');
+        cg.addColorStop(0.5, 'rgba(230,199,142,0.06)');
+        cg.addColorStop(1, 'rgba(11,19,36,0)');
+        fmCtx.fillStyle = cg;
+        fmCtx.fillRect(0, 0, cw, ch);
+      };
+
+      // ===== TRUE 3D PERSPECTIVE PARTICLE ENGINE (100% Continuous x, y, z — Zero Pop / Zero Snapback) =====
+      const drawMidnight3DParticles = (layer) => {
+        const FOV = 520;
+        const Z_MIN = 70, Z_MAX = 1240, Z_SPAN = Z_MAX - Z_MIN;
+        const totalParticles = 128;
+
+        fmCtx.save();
+        for (let i = 0; i < totalParticles; i++) {
+          const h1 = hash(i * 1.37 + 11), h2 = hash(i * 2.91 + 23), h3 = hash(i * 4.19 + 37);
+          const h4 = hash(i * 6.53 + 53), h5 = hash(i * 8.17 + 71);
+
+          // Pure continuous monotonic Z-axis drift toward camera (never reverses or snaps on chapter changes)
+          const vz = 24 + h3 * 52;
+          const zRaw = (h3 * Z_SPAN - sec * vz) % Z_SPAN;
+          const z = Z_MIN + ((zRaw + Z_SPAN) % Z_SPAN);
+
+          if (layer === 'far' && z <= 700) continue;
+          if (layer === 'mid' && (z <= 260 || z > 700)) continue;
+          if (layer === 'near' && z > 260) continue;
+
+          const scale = FOV / (FOV + z);
+          const swirlX = Math.sin(sec * (0.34 + h4 * 0.36) + h1 * 18) * (66 + h2 * 52);
+          const swirlY = Math.cos(sec * (0.30 + h5 * 0.32) + h2 * 14) * (42 + h1 * 32);
+          const worldX = (h1 - 0.5) * 1950 + swirlX;
+          const worldY = (((h2 * 1250 - sec * (12 + h4 * 18)) % 1250 + 1250) % 1250 - 625) + swirlY;
+
+          const sx = cw / 2 + worldX * scale;
+          const sy = ch / 2 + worldY * scale;
+          if (sx < -140 || sx > cw + 140 || sy < -140 || sy > ch + 140) continue;
+
+          const farFade = z > 1060 ? Math.max(0, 1 - (z - 1060) / 180) : 1;
+          const nearFade = z < 130 ? Math.max(0, (z - 70) / 60) : 1;
+          const depthFade = farFade * nearFade;
+
+          if (layer === 'far') {
+            const sz = (36 + h5 * 46) * scale;
+            const twinkle = 0.55 + 0.45 * Math.sin(sec * (1.2 + h4) + i * 2.3);
+            fmCtx.globalCompositeOperation = 'lighter';
+            fmCtx.globalAlpha = 0.46 * depthFade * twinkle;
+            fmCtx.drawImage(i % 2 === 0 ? tex.hexGold : tex.hexIvory, sx - sz / 2, sy - sz / 2, sz, sz);
+          } else if (layer === 'near') {
+            const sz = (52 + h5 * 56) * scale;
+            fmCtx.globalCompositeOperation = 'lighter';
+            fmCtx.globalAlpha = 0.36 * depthFade;
+            fmCtx.drawImage(i % 3 === 0 ? tex.hexIvory : tex.hexGold, sx - sz / 2, sy - sz / 2, sz, sz);
+          } else {
+            if (i % 2 === 0) {
+              const twinkle = 0.35 + 0.65 * Math.pow(0.5 + 0.5 * Math.sin(sec * (2.4 + h4 * 2.2) + i * 3.1), 2);
+              const sz = (14 + h5 * 18) * scale;
+              fmCtx.globalCompositeOperation = 'lighter';
+              fmCtx.globalAlpha = 0.92 * depthFade * twinkle;
+              fmCtx.drawImage(tex.starSharp, sx - sz / 2, sy - sz / 2, sz, sz);
+            } else {
+              const rx = sec * (1.5 + h4 * 1.8) + i * 1.7;
+              const ry = sec * (1.2 + h5 * 1.6) + i * 2.3;
+              const rz = sec * (0.8 + h1 * 1.2) + i;
+              const cosX = Math.cos(rx), cosY = Math.cos(ry);
+              const facing = Math.abs(cosX * cosY);
+              const sz = (12 + h5 * 14) * scale;
+              fmCtx.save();
+              fmCtx.translate(sx, sy);
+              fmCtx.rotate(rz);
+              fmCtx.scale(Math.max(0.14, Math.abs(cosY)), Math.max(0.14, Math.abs(cosX)));
+              fmCtx.globalCompositeOperation = 'source-over';
+              fmCtx.globalAlpha = (0.32 + facing * 0.62) * depthFade;
+              fmCtx.drawImage(tex.foilGold, -sz / 2, -sz / 2, sz, sz);
+              if (facing > 0.68) {
+                const glint = Math.pow((facing - 0.68) / 0.32, 1.6);
+                fmCtx.globalCompositeOperation = 'lighter';
+                fmCtx.globalAlpha = glint * 0.95 * depthFade;
+                fmCtx.drawImage(tex.foilGlint, -sz * 0.65, -sz * 0.65, sz * 1.3, sz * 1.3);
+              }
+              fmCtx.restore();
+            }
+          }
+        }
+        fmCtx.restore();
+      };
+
+      // ===== SHARP-RECTANGLE ARCHITECTURAL & CINEMA HELPERS (0px corners only!) =====
+      const drawPhotoInClip = (ph, x, y, w, h, sc = 1.04, panX = 0, panY = 0) => {
+        if (!ph || !ph.img) return;
+        if (ph.img.tagName === 'VIDEO') fmFrameVideos.add(ph.img);
+        const dims = fmMediaDims(ph.img);
+        const ir = dims.w / dims.h;
+        const cr = w / h;
+        let dw, dh;
+        if (ir > cr) { dh = h * sc; dw = dh * ir; } else { dw = w * sc; dh = dw / ir; }
+        const fy = (ph.focusY == null ? 38 : ph.focusY) / 100;
+        const bf = fmFilter();
+        fmCtx.filter = bf === 'none' ? 'contrast(1.06) brightness(0.98) saturate(0.94)' : bf;
+        fmCtx.drawImage(ph.img, x + (w - dw) / 2 + panX, y + (h - dh) * fy + panY, dw, dh);
+        fmCtx.filter = 'none';
+      };
+
+      // Precision ㄱ-shaped Gold Corner Brackets
+      const drawCornerBrackets = (x, y, w, h, len = 14, col = C_GOLD, alpha = 0.85) => {
+        fmCtx.save();
+        fmCtx.globalAlpha = alpha;
+        fmCtx.strokeStyle = col;
+        fmCtx.lineWidth = 1.2;
+        fmCtx.beginPath();
+        // Top-Left
+        fmCtx.moveTo(x, y + len); fmCtx.lineTo(x, y); fmCtx.lineTo(x + len, y);
+        // Top-Right
+        fmCtx.moveTo(x + w - len, y); fmCtx.lineTo(x + w, y); fmCtx.lineTo(x + w, y + len);
+        // Bottom-Right
+        fmCtx.moveTo(x + w, y + h - len); fmCtx.lineTo(x + w, y + h); fmCtx.lineTo(x + w - len, y + h);
+        // Bottom-Left
+        fmCtx.moveTo(x + len, y + h); fmCtx.lineTo(x, y + h); fmCtx.lineTo(x, y + h - len);
+        fmCtx.stroke();
+        fmCtx.restore();
+      };
+
+      // Sharp 0px Rectangle Frame with Soft Luminous Exposure Dissolve (no wipe cropping!)
+      const drawSharpFrame = (ph, x, y, w, h, opts = {}) => {
+        const baseAlpha = opts.alpha == null ? 1 : opts.alpha;
+        const sc = opts.sc == null ? 1.04 : opts.sc;
+        const panX = opts.panX || 0, panY = opts.panY || 0;
+        const reveal = opts.reveal == null ? 1 : Math.max(0, Math.min(1, opts.reveal));
+        const dissolve = reveal * reveal * (3 - 2 * reveal); // smoothstep exposure curve
+        const effAlpha = Math.max(0, Math.min(1, baseAlpha * dissolve));
+        fmCtx.save();
+        fmCtx.globalAlpha = effAlpha;
+        fmCtx.save();
+        fmCtx.beginPath();
+        fmCtx.rect(x, y, w, h);
+        fmCtx.clip();
+        drawPhotoInClip(ph, x, y, w, h, sc, panX, panY);
+        // Subtle luminous exposure rise (dim midnight shadow -> crisp full luminance)
+        if (dissolve < 0.99) {
+          fmCtx.fillStyle = `rgba(11,19,36,${(1 - dissolve) * 0.52})`;
+          fmCtx.fillRect(x, y, w, h);
+        }
+        fmCtx.restore();
+        // Crisp 1px champagne gold hairline border (0px radius)
+        fmCtx.strokeStyle = opts.borderCol || 'rgba(230,199,142,0.72)';
+        fmCtx.lineWidth = 1;
+        fmCtx.strokeRect(x + 0.5, y + 0.5, w - 1, h - 1);
+        if (opts.doubleLine) {
+          fmCtx.strokeStyle = 'rgba(230,199,142,0.36)';
+          fmCtx.strokeRect(x - 9.5, y - 9.5, w + 19, h + 19);
+        }
+        if (opts.brackets) {
+          drawCornerBrackets(x - 6, y - 6, w + 12, h + 12, opts.bracketLen || 14, C_GOLD, effAlpha * 0.9);
+        }
+        fmCtx.restore();
+      };
+
+      // Cinema 2.35:1 Letterbox bars
+      const drawLetterbox = (barH) => {
+        if (barH <= 0.5) return;
+        fmCtx.save();
+        fmCtx.fillStyle = '#060B16';
+        fmCtx.fillRect(0, 0, cw, barH);
+        fmCtx.fillRect(0, ch - barH, cw, barH);
+        fmCtx.fillStyle = 'rgba(230,199,142,0.32)';
+        fmCtx.fillRect(0, barH, cw, 1);
+        fmCtx.fillRect(0, ch - barH - 1, cw, 1);
+        fmCtx.restore();
+      };
+
+      // Horizontal Anamorphic Gold Flare Streak
+      const drawAnamorphicStreak = (intensity, cy = ch / 2) => {
+        if (intensity <= 0.01) return;
+        fmCtx.save();
+        fmCtx.globalCompositeOperation = 'lighter';
+        const g = fmCtx.createLinearGradient(0, cy, cw, cy);
+        g.addColorStop(0, 'rgba(230,199,142,0)');
+        g.addColorStop(0.25, `rgba(230,199,142,${intensity * 0.35})`);
+        g.addColorStop(0.5, `rgba(255,250,235,${intensity * 0.85})`);
+        g.addColorStop(0.75, `rgba(230,199,142,${intensity * 0.35})`);
+        g.addColorStop(1, 'rgba(230,199,142,0)');
+        fmCtx.fillStyle = g;
+        fmCtx.fillRect(0, cy - 1.5, cw, 3);
+        const vg = fmCtx.createLinearGradient(0, cy - 36, 0, cy + 36);
+        vg.addColorStop(0, 'rgba(230,199,142,0)');
+        vg.addColorStop(0.5, `rgba(230,199,142,${intensity * 0.22})`);
+        vg.addColorStop(1, 'rgba(230,199,142,0)');
+        fmCtx.fillStyle = vg;
+        fmCtx.fillRect(0, cy - 36, cw, 72);
+        fmCtx.restore();
+      };
+
+      // Fine Film HUD Metadata (CH.01 + Live Timecode)
+      const drawFilmHud = (topY = 34) => {
+        const mm = String(Math.floor(sec / 60)).padStart(2, '0');
+        const ss = String(Math.floor(sec % 60)).padStart(2, '0');
+        const ff = String(Math.floor((sec % 1) * 24)).padStart(2, '0');
+        fmCtx.save();
+        fmCtx.fillStyle = 'rgba(230,199,142,0.78)';
+        fmCtx.font = `600 10px ${BASIC_SANS}`;
+        fmDrawSpacedText(fmCtx, `${scDef.code}  ·  ${scDef.label}`, 48, topY, 2.4, 'left');
+        fmDrawSpacedText(fmCtx, `TC  ${mm}:${ss}:${ff}`, cw - 48, topY, 2.0, 'right');
+        fmCtx.restore();
+      };
+
+      // ================= RENDER BACKGROUND + FAR 3D PARTICLES =================
+      drawMidnightBg(sid === 5 || sid === 7);
+      drawMidnight3DParticles('far');
+
+      // ================= 8 BESPOKE MIDNIGHT HOTEL CINEMA CHAPTERS =================
+      if (sid === 0) {
+        // CH.01 (0:00~0:18): Curtain Open — Horizontal Gold Hairline -> 2.35:1 Cinema Matte Opening
+        const lineP = fmEaseOut(Math.min(1, sp / 0.24));
+        const openP = fmEaseOut(Math.max(0, Math.min(1, (sp - 0.16) / 0.42)));
+        const titleP = fmEaseOut(Math.max(0, Math.min(1, (sp - 0.34) / 0.35)));
+        const barH = 104 + (1 - openP) * (ch / 2 - 104); // 2.35:1 wide band when open (1280 x 512)
+
+        if (openP > 0.01) {
+          drawSharpFrame(chPhoto(0), 64, 104, cw - 128, ch - 208, {
+            alpha: 0.92, sc: 1.02 + sp * 0.06, reveal: openP, revealDir: 'center-y', brackets: true, bracketLen: 16
+          });
+          // Subtle cinema dark vignette over wide image for crisp title legibility
+          fmCtx.save();
+          const vg = fmCtx.createLinearGradient(0, 104, 0, ch - 104);
+          vg.addColorStop(0, 'rgba(6,11,22,0.38)');
+          vg.addColorStop(0.5, 'rgba(6,11,22,0.22)');
+          vg.addColorStop(1, 'rgba(6,11,22,0.68)');
+          fmCtx.fillStyle = vg;
+          fmCtx.fillRect(64, 104, cw - 128, ch - 208);
+          fmCtx.restore();
+        }
+        drawLetterbox(barH);
+
+        // Initial center horizontal gold hairline drawing left & right
+        if (openP < 0.85) {
+          const hw = (cw * 0.44) * lineP;
+          fmCtx.save();
+          fmCtx.globalAlpha = (1 - openP) * 0.95;
+          fmCtx.strokeStyle = C_GOLD;
+          fmCtx.lineWidth = 1.4;
+          fmCtx.beginPath(); fmCtx.moveTo(cw / 2 - hw, ch / 2); fmCtx.lineTo(cw / 2 + hw, ch / 2); fmCtx.stroke();
+          fmCtx.restore();
+          drawAnamorphicStreak((1 - openP) * lineP * 0.7, ch / 2);
+        }
+
+        // Wide-tracked English title + Couple Names + Venue inside the open cinema frame
+        if (titleP > 0.01) {
+          fmCtx.save();
+          fmCtx.globalAlpha = titleP;
+          fmCtx.fillStyle = C_GOLD;
+          fmCtx.font = `600 11.5px ${BASIC_SANS}`;
+          fmDrawSpacedText(fmCtx, 'THE  MIDNIGHT  PREMIERE  OF', cw / 2, ch / 2 - 48, 5.2, 'center');
+          fmCtx.fillStyle = C_PEARL;
+          fmCtx.font = `500 48px ${BASIC_SERIF}`;
+          fmCtx.textAlign = 'center';
+          fmCtx.fillText(`${fm.groom}   &   ${fm.bride}`, cw / 2, ch / 2 + 16);
+          fmCtx.fillStyle = 'rgba(230,199,142,0.85)';
+          fmCtx.font = `500 12.5px ${BASIC_SANS}`;
+          const vTxt = (fm.venue || '').trim();
+          fmDrawSpacedText(fmCtx, vTxt ? `${fm.date}   ·   ${vTxt}` : fm.date, cw / 2, ch / 2 + 64, 2.4, 'center');
+          fmCtx.restore();
+        }
+        drawFilmHud(56);
+
+      } else if (sid === 1) {
+        // CH.02 (0:18~0:38): Asymmetrical Monolith (Left 40% tall sharp vertical + Right gold horizontal rule & inset)
+        const leftP = fmEaseOut(Math.min(1, sp / 0.28));
+        const rightP = fmEaseOut(Math.max(0, Math.min(1, (sp - 0.16) / 0.34)));
+        const monoW = Math.round(cw * 0.38);
+        drawSharpFrame(chPhoto(0), 68, 72, monoW, ch - 144, {
+          alpha: leftP, sc: 1.02 + sp * 0.06, reveal: leftP, revealDir: 'up', brackets: true, bracketLen: 16
+        });
+
+        // Right midnight navy negative space + 1px gold horizontal divider + smaller wide plate + credits
+        const rx = 68 + monoW + 64;
+        const rw = cw - rx - 68;
+        fmCtx.save();
+        fmCtx.strokeStyle = C_GOLD;
+        fmCtx.lineWidth = 1;
+        fmCtx.beginPath(); fmCtx.moveTo(rx, 356); fmCtx.lineTo(rx + rw * rightP, 356); fmCtx.stroke();
+        fmCtx.restore();
+
+        if (rightP > 0.01) {
+          const slideX = (1 - rightP) * 32;
+          drawSharpFrame(chPhoto(1), rx + slideX, 92, rw, 234, {
+            alpha: rightP, sc: 1.04 + sp * 0.04, brackets: true, bracketLen: 12
+          });
+          fmCtx.save();
+          fmCtx.globalAlpha = rightP;
+          fmCtx.fillStyle = C_GOLD;
+          fmCtx.font = `600 10.5px ${BASIC_SANS}`;
+          fmDrawSpacedText(fmCtx, 'CHAPTER  02   ·   TWO  WORLDS  ALIGN', rx, 396, 2.8, 'left');
+          fmCtx.fillStyle = C_PEARL;
+          fmCtx.font = `italic 400 30px Georgia, 'Times New Roman', serif`;
+          fmCtx.textAlign = 'left';
+          fmCtx.fillText('Quiet Elegance,', rx, 444);
+          fmCtx.fillText('Timeless Devotion.', rx, 482);
+          fmCtx.fillStyle = '#B6C0D2';
+          fmCtx.font = `400 14.5px ${BASIC_SANS}`;
+          fmCtx.fillText(chObj.caption || '소중한 두 가정이 만나 하나의 이야기가 시작됩니다', rx, 536);
+          fmCtx.restore();
+        }
+        drawFilmHud(36);
+
+      } else if (sid === 2) {
+        // CH.03 (0:38~1:00): Architectural Grid Matrix (Swiss 1px Gold Guidelines -> 2 cells -> 3 cells illuminate)
+        const gridP = fmEaseOut(Math.min(1, sp / 0.22));
+        const gx = 72, gy = 74, gw = cw - 144, gh = ch - 148;
+        const col1 = gx + gw * 0.34, col2 = gx + gw * 0.68;
+        const row1 = gy + gh * 0.50;
+
+        // Draw Swiss 1px architectural grid lines first
+        fmCtx.save();
+        fmCtx.strokeStyle = 'rgba(230,199,142,0.34)';
+        fmCtx.lineWidth = 1;
+        fmCtx.beginPath();
+        // Horizontal rules
+        fmCtx.moveTo(gx, gy); fmCtx.lineTo(gx + gw * gridP, gy);
+        fmCtx.moveTo(gx, row1); fmCtx.lineTo(gx + gw * gridP, row1);
+        fmCtx.moveTo(gx, gy + gh); fmCtx.lineTo(gx + gw * gridP, gy + gh);
+        // Vertical rules
+        fmCtx.moveTo(gx, gy); fmCtx.lineTo(gx, gy + gh * gridP);
+        fmCtx.moveTo(col1, gy); fmCtx.lineTo(col1, gy + gh * gridP);
+        fmCtx.moveTo(col2, gy); fmCtx.lineTo(col2, gy + gh * gridP);
+        fmCtx.moveTo(gx + gw, gy); fmCtx.lineTo(gx + gw, gy + gh * gridP);
+        fmCtx.stroke();
+        fmCtx.restore();
+
+        // Sequentially illuminate 5 disciplined rectangular cells (2 -> 3 matrix)
+        const cells = [
+          { ph: photoAt(2), x: gx + 10,   y: gy + 10,   w: (col1 - gx) - 20,        h: (row1 - gy) - 20,      delay: 0.12 },
+          { ph: photoAt(3), x: col1 + 10, y: gy + 10,   w: (gx + gw - col1) - 20,   h: (row1 - gy) - 20,      delay: 0.24 },
+          { ph: photoAt(4), x: gx + 10,   y: row1 + 10, w: (col1 - gx) - 20,        h: (gy + gh - row1) - 20, delay: 0.38 },
+          { ph: photoAt(5), x: col1 + 10, y: row1 + 10, w: (col2 - col1) - 20,      h: (gy + gh - row1) - 20, delay: 0.50 },
+          { ph: photoAt(6), x: col2 + 10, y: row1 + 10, w: (gx + gw - col2) - 20,   h: (gy + gh - row1) - 20, delay: 0.62 }
+        ];
+        cells.forEach((c, idx) => {
+          const cp = fmEaseOut(Math.max(0, Math.min(1, (sp - c.delay) / 0.22)));
+          if (cp > 0.01) {
+            drawSharpFrame(c.ph, c.x, c.y, c.w, c.h, {
+              alpha: cp, sc: 1.03 + sp * 0.05, reveal: cp, revealDir: idx % 2 === 0 ? 'left' : 'up', brackets: true, bracketLen: 10
+            });
+          }
+        });
+        drawFilmHud(38);
+
+      } else if (sid === 3) {
+        // CH.04 (1:00~1:22): Wide Horizon Scroll (Deep 2.55:1 Letterbox Band + Weighty Horizontal Dolly)
+        const barH = 148; // Narrow, sleek cinema band (height 424px)
+        const bandY = barH + 14, bandH = ch - barH * 2 - 28;
+        const plateW = 580, gap = 22;
+        const scrollX = -sp * (plateW * 2.15);
+
+        fmCtx.save();
+        fmCtx.beginPath(); fmCtx.rect(0, bandY, cw, bandH); fmCtx.clip();
+        for (let k = 0; k < 4; k++) {
+          const px = 80 + k * (plateW + gap) + scrollX;
+          if (px + plateW < -40 || px > cw + 40) continue;
+          drawSharpFrame(photoAt(k + 4), px, bandY, plateW, bandH, {
+            alpha: 1, sc: 1.05, panX: (sp - 0.5) * -28, brackets: true, bracketLen: 12
+          });
+        }
+        fmCtx.restore();
+        drawLetterbox(barH);
+
+        // Minimal editorial credit in bottom letterbox margin
+        fmCtx.save();
+        fmCtx.fillStyle = C_GOLD;
+        fmCtx.font = `italic 400 18px Georgia, 'Times New Roman', serif`;
+        fmCtx.textAlign = 'center';
+        fmCtx.fillText('Every Season, One Continuous Frame', cw / 2, ch - barH / 2 + 6);
+        fmCtx.restore();
+        drawFilmHud(58);
+
+      } else if (sid === 4) {
+        // CH.05 (1:22~1:45): Split Horizon Reflection (Central 1px Gold Horizon Line + Counter-Sliding Upper/Lower Bands)
+        const enter = fmEaseOut(Math.min(1, sp / 0.25));
+        const midY = ch / 2;
+        const padX = 76, bandH = 248;
+        const drift = (sp - 0.5) * 76;
+
+        // Upper wide portrait sliding gently left
+        drawSharpFrame(photoAt(7), padX, midY - bandH - 12, cw - padX * 2, bandH, {
+          alpha: enter, sc: 1.12, panX: -drift, reveal: enter, revealDir: 'left', brackets: true, bracketLen: 14
+        });
+        // Lower detail / next scene sliding gently right in counter-motion
+        drawSharpFrame(photoAt(8), padX, midY + 12, cw - padX * 2, bandH, {
+          alpha: enter, sc: 1.12, panX: drift, reveal: enter, revealDir: 'left', brackets: true, bracketLen: 14
+        });
+
+        // Razor-sharp 1px central gold horizon line
+        fmCtx.save();
+        fmCtx.strokeStyle = C_GOLD;
+        fmCtx.lineWidth = 1.2;
+        fmCtx.beginPath(); fmCtx.moveTo(44, midY); fmCtx.lineTo(cw - 44, midY); fmCtx.stroke();
+        fmCtx.restore();
+        drawAnamorphicStreak(0.26 * enter, midY);
+        drawFilmHud(36);
+
+      } else if (sid === 5) {
+        // CH.06 (1:45~2:10): Spotlight Solo (70% Midnight Velvet Negative Space + Center 3:4 Double-Hairline Monolith)
+        const enter = fmEaseOut(Math.min(1, sp / 0.28));
+        const breathe = 1.02 + Math.sin(sp * Math.PI) * 0.045;
+        const mw = 342, mh = 456; // Pure 3:4 Monolith
+        const mx = (cw - mw) / 2, my = (ch - mh) / 2 - 24;
+
+        // Soft overhead spotlight glow behind monolith
+        fmCtx.save();
+        const sg = fmCtx.createRadialGradient(cw / 2, ch / 2 - 24, 40, cw / 2, ch / 2 - 24, 340);
+        sg.addColorStop(0, 'rgba(230,199,142,0.18)');
+        sg.addColorStop(1, 'rgba(11,19,36,0)');
+        fmCtx.fillStyle = sg;
+        fmCtx.fillRect(0, 0, cw, ch);
+        fmCtx.restore();
+
+        drawSharpFrame(chPhoto(0), mx, my, mw, mh, {
+          alpha: enter, sc: breathe, doubleLine: true, brackets: true, bracketLen: 18
+        });
+
+        // Short refined serif quote below monolith
+        fmCtx.save();
+        fmCtx.globalAlpha = fmEaseOut(Math.max(0, (sp - 0.18) / 0.3));
+        fmCtx.fillStyle = C_PEARL;
+        fmCtx.font = `400 20px ${BASIC_SERIF}`;
+        fmCtx.textAlign = 'center';
+        fmCtx.fillText(chObj.caption || '가장 찬란하게 빛나는 오늘의 두 사람', cw / 2, my + mh + 56);
+        fmCtx.fillStyle = C_GOLD;
+        fmCtx.font = `italic 400 16px Georgia, 'Times New Roman', serif`;
+        fmCtx.fillText('Written in the stars, forever begins tonight.', cw / 2, my + mh + 86);
+        fmCtx.restore();
+        drawFilmHud(36);
+
+      } else if (sid === 6) {
+        // CH.07 (2:10~2:35): Rhythmic Shutter Flash (Stately 4.2s cuts: Wide 2.35:1 -> Center Monolith -> Left/Right 2-Split)
+        const beatDur = 4200;
+        const beatIdx = Math.floor(scRelMs / beatDur);
+        const beatP = (scRelMs - beatIdx * beatDur) / beatDur;
+        const shutter = fmEaseOut(Math.min(1, beatP / 0.34));
+        const mode = beatIdx % 3;
+        const phA = photoAt(beatIdx + 2), phB = photoAt(beatIdx + 3);
+
+        if (mode === 0) {
+          // Wide 2.35:1 Cut
+          drawSharpFrame(phA, 72, 118, cw - 144, ch - 236, {
+            alpha: shutter, sc: 1.03 + beatP * 0.05, reveal: shutter, revealDir: 'center-y', brackets: true, bracketLen: 16
+          });
+          drawLetterbox(106);
+        } else if (mode === 1) {
+          // Central 3:4 Close-up Monolith Cut
+          drawSharpFrame(phA, (cw - 396) / 2, 84, 396, 528, {
+            alpha: shutter, sc: 1.05 + beatP * 0.05, reveal: shutter, revealDir: 'up', doubleLine: true, brackets: true, bracketLen: 16
+          });
+        } else {
+          // Left/Right 2-Column Sharp Split Cut
+          const sw = (cw - 168) / 2;
+          drawSharpFrame(phA, 72, 92, sw, ch - 184, {
+            alpha: shutter, sc: 1.03 + beatP * 0.04, reveal: shutter, revealDir: 'left', brackets: true, bracketLen: 14
+          });
+          drawSharpFrame(phB, 72 + sw + 24, 92, sw, ch - 184, {
+            alpha: shutter, sc: 1.07 - beatP * 0.04, reveal: shutter, revealDir: 'up', brackets: true, bracketLen: 14
+          });
+        }
+
+        // Subtle, unhurried Horizontal Anamorphic Gold Flare on shutter open
+        if (beatP < 0.30) {
+          drawAnamorphicStreak(Math.sin((beatP / 0.30) * Math.PI) * 0.45, ch / 2);
+        }
+        drawFilmHud(mode === 0 ? 54 : 36);
+
+      } else {
+        // CH.08 (2:35~3:00): End Credit Finale (Full Bleed -> Dissolve to Midnight Navy -> Closing Letterboxes & Credits)
+        const dissolveP = fmEaseOut(Math.max(0, Math.min(1, (sp - 0.24) / 0.28)));
+        const creditP = fmEaseOut(Math.max(0, Math.min(1, (sp - 0.36) / 0.26)));
+        const outroFade = sp > 0.85 ? Math.max(0, 1 - (sp - 0.85) / 0.15) : 1;
+
+        // Full Bleed main photo fading smoothly into midnight navy
+        if (dissolveP < 0.99) {
+          fmCtx.save();
+          fmCtx.globalAlpha = 1 - dissolveP;
+          drawPhotoInClip(chPhoto(0), 0, 0, cw, ch, 1.02 + sp * 0.06, 0, 0);
+          fmCtx.restore();
+        }
+
+        // Graceful closing top & bottom letterboxes
+        const barH = dissolveP * 92;
+        drawLetterbox(barH);
+
+        // Centered 1px Gold Credit Frame
+        if (creditP > 0.01) {
+          fmCtx.save();
+          fmCtx.globalAlpha = creditP * outroFade;
+          const fw = 640, fh = 380, fx = (cw - fw) / 2, fy = (ch - fh) / 2;
+          fmCtx.strokeStyle = 'rgba(230,199,142,0.52)';
+          fmCtx.lineWidth = 1;
+          fmCtx.strokeRect(fx + 0.5, fy + 0.5, fw - 1, fh - 1);
+          drawCornerBrackets(fx - 8, fy - 8, fw + 16, fh + 16, 16, C_GOLD, creditP * outroFade);
+
+          fmCtx.fillStyle = C_GOLD;
+          fmCtx.font = `600 10.5px ${BASIC_SANS}`;
+          fmDrawSpacedText(fmCtx, 'DIRECTED  BY  LOVE   ·   THE  WEDDING  FINALE', cw / 2, fy + 64, 3.2, 'center');
+
+          fmCtx.fillStyle = C_PEARL;
+          fmCtx.font = `500 46px ${BASIC_SERIF}`;
+          fmCtx.textAlign = 'center';
+          fmCtx.fillText(`${fm.groom}   &   ${fm.bride}`, cw / 2, fy + 150);
+
+          fmCtx.strokeStyle = 'rgba(230,199,142,0.55)';
+          fmCtx.beginPath(); fmCtx.moveTo(cw / 2 - 68, fy + 184); fmCtx.lineTo(cw / 2 + 68, fy + 184); fmCtx.stroke();
+
+          fmCtx.fillStyle = C_GOLD;
+          fmCtx.font = `600 13.5px ${BASIC_SANS}`;
+          fmDrawSpacedText(fmCtx, fm.date, cw / 2, fy + 224, 2.6, 'center');
+          const outroVenue = (fm.venue || '').trim();
+          if (outroVenue) {
+            fmCtx.fillStyle = '#B6C0D2';
+            fmCtx.font = `400 15px ${BASIC_SANS}`;
+            fmCtx.fillText(outroVenue, cw / 2, fy + 258);
+          }
+          fmCtx.fillStyle = 'rgba(248,245,238,0.72)';
+          fmCtx.font = `italic 400 18px Georgia, 'Times New Roman', serif`;
+          fmCtx.fillText('Thank You for Celebrating Tonight', cw / 2, fy + 306);
+          fmCtx.fillStyle = 'rgba(182,192,210,0.78)';
+          fmCtx.font = `400 12.5px ${BASIC_SANS}`;
+          fmCtx.fillText('잠시 후 예식이 시작됩니다 · 휴대폰은 진동으로 전환해 주세요', cw / 2, fy + 342);
+          fmCtx.restore();
+        }
+        drawFilmHud(barH > 40 ? 48 : 36);
+      }
+
+      // ================= MIDGROUND FOCAL + FOREGROUND LENS BOKEH 3D PARTICLES =================
+      drawMidnight3DParticles('mid');
+      drawMidnight3DParticles('near');
+
+      // ================= SLOW, GRACEFUL 2.2s MIDNIGHT TRANSITIONS (Shutter / Anamorphic / Exposure) =================
+      if (sid > 0 && trP < 1) {
+        const wave = Math.sin(trSmooth * Math.PI);
+        if (scDef.trans === 'shutter') {
+          // Soft feathered Linear Gold Shutter glide
+          const sx = trSmooth * cw;
+          fmCtx.save();
+          const sg = fmCtx.createLinearGradient(sx - 90, 0, sx + 120, 0);
+          sg.addColorStop(0, 'rgba(6,11,22,0)');
+          sg.addColorStop(0.5, `rgba(6,11,22,${(1 - trSmooth) * 0.32})`);
+          sg.addColorStop(1, `rgba(6,11,22,${(1 - trSmooth) * 0.42})`);
+          fmCtx.fillStyle = sg;
+          fmCtx.fillRect(Math.max(0, sx - 90), 0, cw - Math.max(0, sx - 90), ch);
+          fmCtx.fillStyle = `rgba(230,199,142,${wave * 0.55})`;
+          fmCtx.fillRect(sx - 0.75, 0, 1.5, ch);
+          fmCtx.restore();
+        } else if (scDef.trans === 'anamorphic') {
+          // Soft Horizontal Anamorphic Gold Streak
+          drawAnamorphicStreak(wave * 0.52, ch / 2);
+        } else {
+          // Gentle Exposure Dissolve
+          fmCtx.save();
+          fmCtx.fillStyle = `rgba(11,19,36,${wave * 0.34})`;
+          fmCtx.fillRect(0, 0, cw, ch);
+          fmCtx.restore();
+        }
+      }
+
+      if (sid < 7 || sp < 0.7) {
+        fmCtx.save();
+        fmCtx.fillStyle = 'rgba(230,199,142,0.72)';
+        fmCtx.font = `600 11px ${BASIC_SANS}`;
+        fmDrawSpacedText(fmCtx, 'pledio', cw - 42, ch - 46, 2.2, 'right');
+        fmCtx.restore();
+      }
 
       document.getElementById('fm-scrubber').value = Math.floor(t);
       document.getElementById('fm-time').textContent = `${fmFmtTime(t)} / ${fmFmtTime(fm.duration)}`;
@@ -6315,6 +7047,7 @@
       if (fm.basicTpl === 'b3') return fmDrawBasicMonoNoir(t, cw, ch);
       if (fm.basicTpl === 'b4') return fmDrawBasicMagazine(t, cw, ch);
       if (fm.basicTpl === 'b5') return fmDrawBasicBotanicalSage(t, cw, ch);
+      if (fm.basicTpl === 'b6') return fmDrawBasicMidnightGold(t, cw, ch);
       const style = BASIC_TPL_STYLES[fm.basicTpl] || BASIC_TPL_STYLES.b1;
       const chapters = fm.basicChapters;
       if (!chapters || !chapters.length) return;
@@ -6654,12 +7387,6 @@
         fmDrawSpacedText(fmCtx, 'pledio', cw - 42, ch - 34, 2.2, 'right');
         fmCtx.restore();
       }
-      const prog = Math.max(0, Math.min(1, t / Math.max(1, fm.duration)));
-      fmCtx.fillStyle = style.rule;
-      fmCtx.fillRect(0, ch - 3, cw, 3);
-      fmCtx.fillStyle = style.accent;
-      fmCtx.fillRect(0, ch - 3, cw * prog, 3);
-
       document.getElementById('fm-scrubber').value = Math.floor(t);
       document.getElementById('fm-time').textContent = `${fmFmtTime(t)} / ${fmFmtTime(fm.duration)}`;
       fmFlushActiveVideos();
