@@ -60,20 +60,59 @@
 </head>
 <body class="antialiased m-0 p-0 pb-20 md:pb-0">
   <!-- MOBILE FULL-SCREEN MENU -->
-  <div id="mobile-drawer" class="fixed inset-0 z-50 bg-white hidden flex-col justify-between p-7">
+  <div id="mobile-drawer" class="fixed inset-0 z-50 bg-white hidden flex-col justify-between p-6 overflow-y-auto">
     <div class="flex items-center justify-between border-b border-neutral-200 pb-5">
       <a href="./pledio_official_web.html"><img src="./pledio-logo.png" alt="pledio" class="h-8 w-auto" /></a>
       <button type="button" onclick="toggleMobileMenu(false)" class="text-sm font-bold tracking-widest uppercase text-neutral-900 cursor-pointer">닫기</button>
     </div>
-    <nav class="flex flex-col gap-5 text-center font-serif-lux text-2xl text-neutral-900">
-      <a href="./pledio_official_web.html" class="hover:text-[#8C6A3A] transition">PLEDIO 홈</a>
-      <a href="./pledio_collection.html#basic" onclick="toggleMobileMenu(false)" class="hover:text-[#8C6A3A] transition">BASIC · 셀프 템플릿</a>
-      <a href="./pledio_collection.html#signature" onclick="toggleMobileMenu(false)" class="hover:text-[#8C6A3A] transition">SIGNATURE · 테마</a>
-<a href="./pledio_premium.html" class="text-[#8C6A3A] font-bold">PREMIUM · 월 10팀</a>
-      <a href="./pledio_filmmaker.html" class="hover:text-[#8C6A3A] transition">스튜디오 (직접 만들기)</a>
-      <a href="./pledio_brand.html" class="hover:text-[#8C6A3A] transition">브랜드 스토리</a>
-      <a href="./pledio_mypage.html" class="hover:text-[#8C6A3A] transition">내 작업실</a>
-      <a href="./pledio_support.html" class="hover:text-[#8C6A3A] transition">고객센터</a>
+        <nav class="flex-1 flex flex-col justify-center gap-6 py-5 overflow-y-auto">
+      <!-- 01. HERO GRADES (가장 돋보이는 메인 섹션) -->
+      <div class="space-y-2.5">
+        <div class="text-[10px] font-bold tracking-[0.22em] uppercase text-[#8C6A3A] text-center">COLLECTION · 등급 선택</div>
+        <a href="./pledio_collection.html#basic" onclick="toggleMobileMenu(false)" class="flex items-center justify-between px-5 py-3.5 bg-[#FAF8F5] border border-neutral-300 hover:border-neutral-950 rounded-xl transition">
+          <div class="text-left">
+            <div class="font-serif-lux text-lg font-bold text-neutral-950 tracking-wide">BASIC</div>
+            <div class="text-[11px] text-neutral-600 mt-0.5">셀프 템플릿 · 19,000원~</div>
+          </div>
+          <span class="text-neutral-900 font-bold text-sm">→</span>
+        </a>
+        <a href="./pledio_collection.html#signature" onclick="toggleMobileMenu(false)" class="flex items-center justify-between px-5 py-3.5 bg-neutral-950 border border-[#E6C78E]/50 rounded-xl shadow-md transition">
+          <div class="text-left">
+            <div class="flex items-center gap-2">
+              <span class="font-serif-lux text-lg font-bold text-[#E6C78E] tracking-wide">SIGNATURE</span>
+              <span class="px-1.5 py-0.5 bg-[#E6C78E] text-neutral-950 text-[9px] font-extrabold rounded">BEST</span>
+            </div>
+            <div class="text-[11px] text-neutral-300 mt-0.5">테마 세계관 · 149,000원</div>
+          </div>
+          <span class="text-[#E6C78E] font-bold text-sm">→</span>
+        </a>
+        <a href="./pledio_premium.html" onclick="toggleMobileMenu(false)" class="flex items-center justify-between px-5 py-3.5 bg-[#FAF6EE] border border-[#8C6A3A]/50 hover:border-[#8C6A3A] rounded-xl transition">
+          <div class="text-left">
+            <div class="font-serif-lux text-lg font-bold text-[#8C6A3A] tracking-wide">PREMIUM</div>
+            <div class="text-[11px] text-[#7A5E35] mt-0.5">월 10팀 1:1 맞춤 제작 · 350,000원~</div>
+          </div>
+          <span class="text-[#8C6A3A] font-bold text-sm">→</span>
+        </a>
+      </div>
+
+      <!-- 02. WORKSPACE (스튜디오 · 내 작업실) -->
+      <div class="pt-4 border-t border-neutral-200 space-y-2.5">
+        <div class="text-[10px] font-bold tracking-[0.2em] uppercase text-neutral-400 text-center">WORKSPACE</div>
+        <div class="grid grid-cols-2 gap-2.5">
+          <a href="./pledio_filmmaker.html" onclick="toggleMobileMenu(false)" class="py-3 px-3 bg-neutral-100 hover:bg-neutral-200 text-neutral-900 text-center text-xs font-bold rounded-lg transition">스튜디오</a>
+          <a href="./pledio_mypage.html" onclick="toggleMobileMenu(false)" class="py-3 px-3 bg-neutral-100 hover:bg-neutral-200 text-neutral-900 text-center text-xs font-bold rounded-lg transition">내 작업실</a>
+        </div>
+      </div>
+
+      <!-- 03. BRAND & SUPPORT (브랜드 스토리 · 고객센터) -->
+      <div class="pt-4 border-t border-neutral-200 space-y-2">
+        <div class="text-[10px] font-bold tracking-[0.2em] uppercase text-neutral-400 text-center">BRAND &amp; SUPPORT</div>
+        <div class="flex items-center justify-center gap-6 text-sm font-medium text-neutral-600 pt-1">
+          <a href="./pledio_brand.html" onclick="toggleMobileMenu(false)" class="hover:text-[#8C6A3A] transition">브랜드 스토리</a>
+          <span class="text-neutral-300">|</span>
+          <a href="./pledio_support.html" onclick="toggleMobileMenu(false)" class="hover:text-[#8C6A3A] transition">고객센터</a>
+        </div>
+      </div>
     </nav>
     <a href="./pledio_filmmaker.html" class="block w-full py-4 bg-neutral-950 text-white text-center text-sm font-bold tracking-widest uppercase">
       무료 시안 직접 만들기 →
