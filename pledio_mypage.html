@@ -238,7 +238,7 @@
     <section id="tab-rsvp" class="my-panel hidden space-y-6">
       <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 border-b border-neutral-200 pb-5">
         <div>
-          <div class="text-xs font-bold tracking-[0.2em] uppercase text-[#8C6A3A]">SMART RSVP · REALTIME D1</div>
+          <div class="text-xs font-bold tracking-[0.2em] uppercase text-[#8C6A3A]">RSVP · 하객 답장</div>
           <h2 class="font-serif-lux text-2xl sm:text-3xl font-bold mt-1">모바일 청첩장 참석 집계 대시보드</h2>
         </div>
         <div class="flex flex-wrap gap-2">
@@ -332,7 +332,7 @@
               <div class="min-w-0 flex-1">
                 <div id="mp-arc-eyebrow" class="text-[11px] font-bold text-[#8C6A3A]">TRACK 01 · CUSTOM OST</div>
                 <div id="mp-arc-title" class="font-serif-lux text-sm font-bold truncate">유난히도 빛나던 계절</div>
-                <div class="text-[11px] text-neutral-500">도현 &amp; 서윤 · 2026.10.24</div>
+                <div class="text-[11px] text-neutral-500">도현 &amp; 서윤 · 2027.10.23</div>
               </div>
               <button type="button" id="mp-cd-btn" onclick="mpToggleCd()" aria-label="재생" class="w-9 h-9 rounded-full border-2 border-neutral-950 text-neutral-950 text-xs font-bold flex items-center justify-center shrink-0 cursor-pointer hover:bg-neutral-950 hover:text-white transition">▶</button>
               </div>
@@ -358,7 +358,7 @@
       </div>
     </section>
 
-    <!-- pledio-auth.js?v=18 shows this to signed-in members only -->
+    <!-- pledio-auth.js?v=19 shows this to signed-in members only -->
     <div id="member-withdraw" class="hidden mt-16 pt-6 border-t border-neutral-200 text-right">
       <button type="button" onclick="pledioAskWithdraw()" class="py-2 text-xs text-neutral-500 underline underline-offset-4 hover:text-neutral-950 cursor-pointer">회원탈퇴</button>
     </div>
@@ -712,7 +712,7 @@
         const banner = document.getElementById('rsvp-mode-banner');
         if (data.mode === 'owner') {
           banner.innerHTML = `
-            <div><strong class="text-[#8C6A3A]">내 전용 RSVP DB 연결됨</strong> · 상단의 <strong>청첩장 링크 복사</strong>로 하객에게 전달하면 응답이 이 화면에 실시간 집계됩니다.</div>
+            <div><strong class="text-[#8C6A3A]">내 청첩장 답장</strong> · 상단의 <strong>청첩장 링크 복사</strong>로 하객에게 전달하면 응답이 이 화면에 실시간 집계됩니다.</div>
             <a href="${escapeHtml(data.invitation.guestUrl)}" target="_blank" class="font-bold underline underline-offset-4 text-neutral-950 whitespace-nowrap">내 청첩장 열기 →</a>`;
           banner.classList.remove('hidden');
         } else if (data.mode === 'family') {
@@ -948,7 +948,7 @@
           <ul class="space-y-2 text-neutral-700">
             <li><a href="./pledio_mypage.html" class="hover:text-neutral-950">내 작업실 · 장바구니</a></li>
             <li><a href="./pledio_support.html#faq" class="hover:text-neutral-950">자주 묻는 질문 (FAQ)</a></li>
-            <li><a href="./pledio_support.html#notice" class="hover:text-neutral-950">공지 · 월간 예약 현황</a></li>
+            <li><a href="./pledio_support.html#notice" class="hover:text-neutral-950">공지사항</a></li>
             <li><a href="./pledio_support.html#guide" class="hover:text-neutral-950">예식장 스크린 가이드</a></li>
           </ul>
         </div>
@@ -973,7 +973,7 @@
         </div>
         <div class="leading-relaxed text-[11px] sm:text-xs text-neutral-500">
           상호명: pledio · 대표자: [대표자명 준비중] · 사업자등록번호: [000-00-00000 준비중] · 통신판매업신고번호: [제 2026-서울-0000호 준비중]<br/>
-          사업장 소재지: [사업장 주소 준비중] · 개인정보보호책임자: [담당자명] · 호스팅 제공자: Vercel / Cloudflare<br/>
+          사업장 소재지: [사업장 주소 준비중] · 개인정보보호책임자: [담당자명] · 호스팅 제공자: Cloudflare<br/>
           © 2026 pledio Wedding Film &amp; Music Studio. All rights reserved.
         </div>
       </div>
@@ -1087,5 +1087,5 @@
     }
 
     document.addEventListener('DOMContentLoaded', updateBagBadge);
-  </script>  <script src="./pledio-auth.js?v=18" defer></script>
+  </script>  <script src="./pledio-auth.js?v=19" defer></script>
 </body></html>

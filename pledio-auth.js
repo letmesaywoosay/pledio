@@ -496,7 +496,7 @@
         btn.removeAttribute("title");
         btn.innerHTML = "";
       } else {
-        btn.removeAttribute("aria-label");
+        btn.setAttribute("aria-label", "로그인");
         btn.removeAttribute("title");
         btn.className = "inline-flex items-center gap-1.5 text-neutral-800 hover:text-[#8C6A3A] transition cursor-pointer p-1.5 text-xs font-bold";
         btn.innerHTML = `
@@ -867,8 +867,8 @@
               </div>
               <div class="p-3.5 rounded-xl bg-[#FAF8F5] border border-neutral-200 space-y-1">
                 <div class="text-[10px] font-bold tracking-wider text-[#8C6A3A]">STEP 02</div>
-                <div class="text-xs font-bold text-neutral-950">120일 보관</div>
-                <div class="text-[11px] text-neutral-500 leading-snug">내 작업실에 안전 저장</div>
+                <div class="text-xs font-bold text-neutral-950">시안 저장</div>
+                <div class="text-[11px] text-neutral-500 leading-snug">언제든 이어서 수정</div>
               </div>
               <div class="p-3.5 rounded-xl bg-[#FAF8F5] border border-neutral-200 space-y-1">
                 <div class="text-[10px] font-bold tracking-wider text-[#8C6A3A]">STEP 03</div>
@@ -923,7 +923,7 @@
             </div>
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
               <div class="p-4 rounded-xl bg-[#FAF8F5] border border-neutral-200 space-y-1">
-                <div class="font-bold text-neutral-950">120일 무료 보관 &amp; 이어서 수정</div>
+                <div class="font-bold text-neutral-950">무료 저장 &amp; 이어서 수정</div>
                 <p class="text-neutral-600 leading-relaxed">식전영상 시안의 문구와 설정을 결제 부담 없이 저장하고 언제든 다시 편집합니다. 사진은 다시 올려 주셔야 합니다.</p>
               </div>
               <div class="p-4 rounded-xl bg-[#FAF8F5] border border-neutral-200 space-y-1">
