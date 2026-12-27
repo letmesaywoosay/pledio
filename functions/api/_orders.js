@@ -106,10 +106,10 @@ export function priceItems(requested) {
   const subtotal = lines.reduce((sum, l) => sum + l.price, 0);
   let discount = 0;
   if (hasSignature) {
-    discount = lines.filter(l => l.id === "obj-invitation" || l.id === "obj-ticket").reduce((sum, l) => sum + l.price, 0);
-  } else if (hasBasic && lines.some(l => l.id === "obj-invitation")) {
-    discount = 10000;
+    discount = lines.filter(l => l.id === "obj-ticket").reduce((sum, l) => sum + l.price, 0);
   }
+  // The invitation is an option for BASIC and SIGNATURE: 29,000 alone, 19,000 with a film.
+  if ((hasSignature || hasBasic) && lines.some(l => l.id === "obj-invitation")) discount += 10000;
   const first = lines[0].title;
   return {
     lines, subtotal, discount, amount: subtotal - discount,
