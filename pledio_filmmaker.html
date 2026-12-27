@@ -925,7 +925,8 @@
       noirSilk: null, noirShadow: null, noirLinen: null, noirSpotlight: null,
       silverClip: null, noirSeal: null,
       magPaper: null, magSpread: null,
-      sagePaper: null, sageDeep: null
+      sagePaper: null, sageDeep: null,
+      sagePetal: null, sagePetalDusty: null, sageLeaf: null
     };
     function fmLoadImg(src) {
       return new Promise(res => {
@@ -958,7 +959,8 @@
         noirSilkImg, noirShadowImg, noirLinenImg, noirSpotImg,
         silverClipImg, noirSealImg,
         magPaperImg, magSpreadImg,
-        sagePaperImg, sageDeepImg
+        sagePaperImg, sageDeepImg,
+        sagePetalImg, sagePetalDustyImg, sageLeafImg
       ] = await Promise.all([
         Promise.all(SAMPLE_SRCS.map(fmLoadImg)),
         fmLoadImg('./assets/cinema/cinema-projector-bg.jpg'),
@@ -986,7 +988,10 @@
         fmLoadImg('./assets/basic/magazine/magazine-artpaper-bg.jpg'),
         fmLoadImg('./assets/basic/magazine/magazine-spread-bg.jpg'),
         fmLoadImg('./assets/basic/sage/sage-paper-bg.jpg'),
-        fmLoadImg('./assets/basic/sage/sage-deep-bg.jpg')
+        fmLoadImg('./assets/basic/sage/sage-deep-bg.jpg'),
+        fmLoadImg('./assets/basic/sage/petal-rose-3d.png'),
+        fmLoadImg('./assets/basic/sage/petal-dusty-3d.png'),
+        fmLoadImg('./assets/basic/sage/leaf-eucalyptus-3d.png')
       ]);
       cinemaAssets.bg = bgImg;
       cinemaAssets.ticket = ticketImg;
@@ -1015,6 +1020,9 @@
       basicAssets.magSpread = magSpreadImg;
       basicAssets.sagePaper = sagePaperImg;
       basicAssets.sageDeep = sageDeepImg;
+      basicAssets.sagePetal = sagePetalImg;
+      basicAssets.sagePetalDusty = sagePetalDustyImg;
+      basicAssets.sageLeaf = sageLeafImg;
       fm.scenes = DEFAULT_SCENES.map((sc, i) => {
         const img = loaded[i % loaded.length];
         return {
@@ -5529,7 +5537,8 @@
         fmCtx.lineCap = 'round';
         fmCtx.stroke();
 
-        // Paired eucalyptus leaves + occasional dusty-rose buds blooming as stem progresses
+        // Paired 3D macro eucalyptus leaves + shaded buds blooming as stem progresses
+        const leafSprite = basicAssets.sageLeaf;
         const leafCount = 7;
         for (let k = 1; k <= leafCount; k++) {
           const u = k / (leafCount + 0.6);
@@ -5538,23 +5547,38 @@
           const sx = u * len;
           const sy = Math.sin(u * Math.PI * 1.35) * 18 * flip;
           const side = (k % 2 === 0 ? 1 : -1) * flip;
-          const lw = (13 - u * 4) * lp;
-          const lh = (6.5 - u * 1.5) * lp;
+          const lSize = (30 - u * 8) * lp;
           fmCtx.save();
           fmCtx.translate(sx, sy);
-          fmCtx.rotate(side * (0.62 + u * 0.15));
-          fmCtx.beginPath();
-          fmCtx.ellipse(lw * 0.85, 0, lw, lh, 0, 0, Math.PI * 2);
-          fmCtx.fillStyle = k % 3 === 0 ? 'rgba(168,181,162,0.34)' : 'rgba(138,154,134,0.22)';
-          fmCtx.fill();
-          fmCtx.strokeStyle = color;
-          fmCtx.lineWidth = 1.0;
-          fmCtx.stroke();
-          // Tiny wildflower bud on alternating nodes
-          if (k === 3 || k === 6) {
+          fmCtx.rotate(side * (0.62 + u * 0.16));
+          if (leafSprite && leafSprite.naturalWidth > 0) {
+            fmCtx.shadowColor = 'rgba(42,54,44,0.18)';
+            fmCtx.shadowBlur = 8;
+            fmCtx.shadowOffsetY = 4;
+            fmCtx.drawImage(leafSprite, 0, -lSize * 0.52, lSize, lSize);
+          } else {
+            const lw = (14 - u * 4) * lp;
+            const lh = (7 - u * 1.5) * lp;
+            const lg = fmCtx.createLinearGradient(0, -lh, lw * 1.6, lh);
+            lg.addColorStop(0, '#A8B5A2');
+            lg.addColorStop(0.5, '#7B8F78');
+            lg.addColorStop(1, '#586B57');
             fmCtx.beginPath();
-            fmCtx.arc(lw * 1.7, side * 3, 3.2 * lp, 0, Math.PI * 2);
-            fmCtx.fillStyle = flowerCol;
+            fmCtx.ellipse(lw * 0.85, 0, lw, lh, 0, 0, Math.PI * 2);
+            fmCtx.fillStyle = lg;
+            fmCtx.fill();
+          }
+          // Soft 3D shaded wildflower bud on alternating nodes
+          if (k === 3 || k === 6) {
+            fmCtx.shadowColor = 'transparent';
+            const bx = lSize * 0.88, by = side * 4;
+            const bg = fmCtx.createRadialGradient(bx - 1.2, by - 1.2, 0.4, bx, by, 4.2 * lp);
+            bg.addColorStop(0, '#FFFDF9');
+            bg.addColorStop(0.55, flowerCol);
+            bg.addColorStop(1, 'rgba(138,104,104,0.7)');
+            fmCtx.beginPath();
+            fmCtx.arc(bx, by, 3.8 * lp, 0, Math.PI * 2);
+            fmCtx.fillStyle = bg;
             fmCtx.fill();
           }
           fmCtx.restore();
@@ -5562,44 +5586,59 @@
         fmCtx.restore();
       };
 
-      // Draw a single 3D-tumbling rose petal or eucalyptus leaf
+      // Draw a single 3D-tumbling photorealistic macro rose petal or eucalyptus leaf
       const drawSinglePetal = (x, y, size, rotZ, tiltX, tiltY, kind, alpha, isForeground) => {
         fmCtx.save();
         fmCtx.translate(x, y);
         fmCtx.rotate(rotZ);
-        const sx = Math.max(0.22, Math.abs(Math.cos(tiltY)));
-        const sy = Math.max(0.28, Math.abs(Math.cos(tiltX)));
-        fmCtx.scale(sx, sy);
+        const cx3 = Math.cos(tiltX);
+        const cy3 = Math.cos(tiltY);
+        const sx = Math.max(0.28, Math.abs(cy3));
+        const sy = Math.max(0.32, Math.abs(cx3));
+        // Subtle 3D perspective skew as the petal tumbles in wind
+        const skew = Math.sin(tiltX) * Math.sin(tiltY) * 0.24;
+        fmCtx.transform(sx, skew, -skew * 0.6, sy, 0, 0);
         fmCtx.globalAlpha = alpha;
-        if (isForeground) {
-          // Soft camera-near bokeh depth blur feel (fast multi-ring soft edge)
-          fmCtx.shadowColor = kind === 2 ? 'rgba(138,154,134,0.45)' : (kind === 1 ? 'rgba(216,180,180,0.48)' : 'rgba(249,247,242,0.55)');
-          fmCtx.shadowBlur = 14;
-        }
-        fmCtx.beginPath();
-        if (kind === 2) {
-          // Eucalyptus leaf shape
-          fmCtx.moveTo(-size, 0);
-          fmCtx.quadraticCurveTo(0, -size * 0.62, size, 0);
-          fmCtx.quadraticCurveTo(0, size * 0.62, -size, 0);
-          fmCtx.fillStyle = isForeground ? 'rgba(138,154,134,0.42)' : 'rgba(138,154,134,0.80)';
-          fmCtx.fill();
-          if (!isForeground) {
-            fmCtx.strokeStyle = 'rgba(61,74,62,0.35)';
-            fmCtx.lineWidth = 0.7;
-            fmCtx.beginPath();
-            fmCtx.moveTo(-size * 0.7, 0);
-            fmCtx.lineTo(size * 0.7, 0);
-            fmCtx.stroke();
+
+        const sprite = kind === 2
+          ? basicAssets.sageLeaf
+          : (kind === 1 ? basicAssets.sagePetalDusty : basicAssets.sagePetal);
+
+        if (sprite && sprite.naturalWidth > 0) {
+          const drawSz = size * (isForeground ? 2.85 : 2.55);
+          if (isForeground) {
+            fmCtx.globalAlpha = alpha * 0.72;
+            fmCtx.shadowColor = kind === 2 ? 'rgba(120,140,118,0.32)' : 'rgba(225,195,195,0.36)';
+            fmCtx.shadowBlur = 18;
+          } else {
+            // Soft floating 3D cast drop shadow so petals hover above paper & photos
+            fmCtx.shadowColor = isDark ? 'rgba(0,0,0,0.36)' : 'rgba(45,58,47,0.22)';
+            fmCtx.shadowBlur = 10;
+            fmCtx.shadowOffsetX = 3;
+            fmCtx.shadowOffsetY = 7;
           }
+          fmCtx.drawImage(sprite, -drawSz / 2, -drawSz / 2, drawSz, drawSz);
         } else {
-          // Organic rose petal tear/cup silhouette (cream ivory or dusty rose)
-          fmCtx.moveTo(0, -size);
-          fmCtx.bezierCurveTo(size * 0.95, -size * 0.65, size * 0.85, size * 0.72, 0, size * 0.92);
-          fmCtx.bezierCurveTo(-size * 0.85, size * 0.72, -size * 0.95, -size * 0.65, 0, -size);
-          fmCtx.fillStyle = kind === 1
-            ? (isForeground ? 'rgba(216,180,180,0.44)' : 'rgba(216,180,180,0.84)')
-            : (isForeground ? 'rgba(255,253,248,0.48)' : 'rgba(255,252,245,0.90)');
+          // 3D shaded fallback when sprite is still loading
+          const grad = fmCtx.createRadialGradient(-size * 0.25, -size * 0.25, size * 0.1, 0, 0, size);
+          if (kind === 2) {
+            grad.addColorStop(0, '#B9C7B4');
+            grad.addColorStop(0.55, '#8A9A86');
+            grad.addColorStop(1, '#586957');
+            fmCtx.beginPath();
+            fmCtx.moveTo(-size, 0);
+            fmCtx.quadraticCurveTo(0, -size * 0.62, size, 0);
+            fmCtx.quadraticCurveTo(0, size * 0.62, -size, 0);
+          } else {
+            grad.addColorStop(0, '#FFFFFF');
+            grad.addColorStop(0.55, kind === 1 ? '#E5C3C3' : '#FAF3E8');
+            grad.addColorStop(1, kind === 1 ? '#C79B9B' : '#E2D4C0');
+            fmCtx.beginPath();
+            fmCtx.moveTo(0, -size);
+            fmCtx.bezierCurveTo(size * 0.95, -size * 0.65, size * 0.85, size * 0.72, 0, size * 0.92);
+            fmCtx.bezierCurveTo(-size * 0.85, size * 0.72, -size * 0.95, -size * 0.65, 0, -size);
+          }
+          fmCtx.fillStyle = grad;
           fmCtx.fill();
         }
         fmCtx.restore();
@@ -5745,13 +5784,17 @@
         drawSageBranch(42, ch - 48, -0.36, 250, vineP, -1, C_SAGE_LT, C_GOLD, 0.75);
         drawSageBranch(cw - 42, ch - 48, Math.PI + 0.36, 250, vineP, 1, C_SAGE_LT, C_GOLD, 0.75);
 
-        // Central botanical arch frame with initials + Welcome to our Garden
-        const aw = 430, ah = 540, ax = (cw - aw) / 2, ay = (ch - ah) / 2 + 12;
+        // Central botanical arch frame (refined editorial hierarchy — no redundant initials)
+        const aw = 456, ah = 544, ax = (cw - aw) / 2, ay = (ch - ah) / 2 + 8;
         fmCtx.save();
         fmCtx.globalAlpha = bloom;
+        fmCtx.shadowColor = 'rgba(61,74,62,0.10)';
+        fmCtx.shadowBlur = 32;
+        fmCtx.shadowOffsetY = 12;
         pathArch(ax, ay, aw, ah);
-        fmCtx.fillStyle = 'rgba(255,253,249,0.82)';
+        fmCtx.fillStyle = 'rgba(255,253,249,0.88)';
         fmCtx.fill();
+        fmCtx.shadowColor = 'transparent';
         fmCtx.strokeStyle = C_GOLD;
         fmCtx.lineWidth = 1.4;
         fmCtx.stroke();
@@ -5760,36 +5803,66 @@
         fmCtx.lineWidth = 1;
         fmCtx.stroke();
 
-        // Couple monogram inside delicate top crest
-        const gInit = (fm.groom || 'G').trim().charAt(0);
-        const bInit = (fm.bride || 'B').trim().charAt(0);
+        // Symmetrical 3D botanical crest at arch crown
+        drawSageBranch(cw / 2 - 12, ay + 104, Math.PI + 0.18, 92, vineP, 1, C_SAGE, C_ROSE, 0.86);
+        drawSageBranch(cw / 2 + 12, ay + 104, -0.18, 92, vineP, -1, C_SAGE, C_ROSE, 0.86);
         fmCtx.fillStyle = C_GOLD;
-        fmCtx.font = `italic 400 32px Georgia, 'Times New Roman', serif`;
-        fmCtx.textAlign = 'center';
-        fmCtx.fillText(`${gInit}  &  ${bInit}`, cw / 2, ay + 132);
-        fmCtx.strokeStyle = 'rgba(201,178,139,0.55)';
         fmCtx.beginPath();
-        fmCtx.moveTo(cw / 2 - 48, ay + 154);
-        fmCtx.lineTo(cw / 2 + 48, ay + 154);
-        fmCtx.stroke();
+        fmCtx.moveTo(cw / 2, ay + 97);
+        fmCtx.lineTo(cw / 2 + 5, ay + 104);
+        fmCtx.lineTo(cw / 2, ay + 111);
+        fmCtx.lineTo(cw / 2 - 5, ay + 104);
+        fmCtx.closePath();
+        fmCtx.fill();
 
         // "Welcome to our Garden" italic serif
         fmCtx.fillStyle = C_SAGE;
-        fmCtx.font = `italic 400 26px Georgia, 'Times New Roman', serif`;
-        fmCtx.fillText('Welcome to our Garden', cw / 2, ay + 216);
+        fmCtx.font = `italic 400 24px Georgia, 'Times New Roman', serif`;
+        fmCtx.textAlign = 'center';
+        fmCtx.fillText('Welcome to our Garden', cw / 2, ay + 184);
 
-        // Couple full names
+        fmCtx.strokeStyle = 'rgba(201,178,139,0.52)';
+        fmCtx.lineWidth = 1;
+        fmCtx.beginPath();
+        fmCtx.moveTo(cw / 2 - 44, ay + 212);
+        fmCtx.lineTo(cw / 2 + 44, ay + 212);
+        fmCtx.stroke();
+
+        // Couple full names with champagne-gold ampersand
+        const gTxt = (fm.groom || '').trim();
+        const bTxt = (fm.bride || '').trim();
+        fmCtx.font = `500 44px ${BASIC_SERIF}`;
+        const gW = fmCtx.measureText(gTxt).width;
+        const bW = fmCtx.measureText(bTxt).width;
+        fmCtx.font = `italic 400 34px Georgia, 'Times New Roman', serif`;
+        const ampW = fmCtx.measureText(' & ').width;
+        const totalNameW = gW + ampW + bW;
+        const startNameX = cw / 2 - totalNameW / 2;
+        fmCtx.textAlign = 'left';
         fmCtx.fillStyle = C_FOREST;
-        fmCtx.font = `500 42px ${BASIC_SERIF}`;
-        fmCtx.fillText(`${fm.groom}  &  ${fm.bride}`, cw / 2, ay + 298);
+        fmCtx.font = `500 44px ${BASIC_SERIF}`;
+        fmCtx.fillText(gTxt, startNameX, ay + 292);
+        fmCtx.fillStyle = C_GOLD;
+        fmCtx.font = `italic 400 34px Georgia, 'Times New Roman', serif`;
+        fmCtx.fillText(' & ', startNameX + gW, ay + 290);
+        fmCtx.fillStyle = C_FOREST;
+        fmCtx.font = `500 44px ${BASIC_SERIF}`;
+        fmCtx.fillText(bTxt, startNameX + gW + ampW, ay + 292);
 
-        // Small botanical divider + wedding date & hall
-        drawSageBranch(cw / 2 - 80, ay + 350, 0, 160, vineP, 1, C_SAGE, C_ROSE, 0.72);
-        fmCtx.fillStyle = '#6E7D6F';
-        fmCtx.font = `500 13px ${BASIC_SANS}`;
-        fmDrawSpacedText(fmCtx, fm.date, cw / 2, ay + 412, 2.2, 'center');
-        fmCtx.font = `400 14px ${BASIC_SANS}`;
-        fmCtx.fillText(fm.hall, cw / 2, ay + 444);
+        // 3D botanical sprig divider
+        drawSageBranch(cw / 2 - 76, ay + 350, 0, 152, vineP, 1, C_SAGE, C_ROSE, 0.82);
+
+        // Wedding date & real venue name (never fm.hall)
+        fmCtx.textAlign = 'center';
+        fmCtx.fillStyle = '#586859';
+        fmCtx.font = `600 13.5px ${BASIC_SANS}`;
+        fmDrawSpacedText(fmCtx, fm.date, cw / 2, ay + 414, 2.4, 'center');
+        const venueTxt = (fm.venue || '').trim();
+        if (venueTxt) {
+          fmCtx.fillStyle = '#6E7D6F';
+          fmCtx.font = `400 14.5px ${BASIC_SANS}`;
+          fmCtx.fillText(venueTxt, cw / 2, ay + 448);
+        }
         fmCtx.restore();
 
       } else if (sid === 1) {
@@ -6163,8 +6236,11 @@
         fmCtx.fillStyle = '#5B6B5C';
         fmCtx.font = `600 14px ${BASIC_SANS}`;
         fmDrawSpacedText(fmCtx, fm.date, cw / 2, ch / 2 + 82, 2.4, 'center');
-        fmCtx.font = `400 15px ${BASIC_SANS}`;
-        fmCtx.fillText(fm.hall, cw / 2, ch / 2 + 112);
+        const outroVenue = (fm.venue || '').trim();
+        if (outroVenue) {
+          fmCtx.font = `400 15px ${BASIC_SANS}`;
+          fmCtx.fillText(outroVenue, cw / 2, ch / 2 + 112);
+        }
 
         fmCtx.fillStyle = '#7A8A7B';
         fmCtx.font = `400 13px ${BASIC_SANS}`;
