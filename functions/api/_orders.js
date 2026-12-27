@@ -10,7 +10,11 @@ const film = (price, title) => ({ kind: "film", grade: "basic", prices: [price],
 const theme = title => ({ kind: "film", grade: "signature", prices: [149000], title });
 
 const CATALOG = {
-  "draft-studio-basic": film(19000, "BASIC 식전영상 (내 시안)"),
+  // The same prices as col-b1 to col-b6. The order shows which templates were paid for.
+  "draft-studio-basic": {
+    kind: "film", grade: "basic", prices: [19000, 24000], title: "BASIC 식전영상 (내 시안)",
+    options: { 19000: "B1~B3 템플릿", 24000: "B4~B6 템플릿" }
+  },
   "draft-studio-signature": theme("SIGNATURE 식전영상 (내 시안)"),
   "col-b1": film(19000, "미니멀 화이트 · 아이보리"),
   "col-b2": film(19000, "미니멀 화이트 · 웜 베이지"),
@@ -154,8 +158,8 @@ function readCustomer(body, addressRule) {
   return { customer: c };
 }
 
-export async function createOrder(request, env, origin, sess) {
-  if (request.headers.get("Origin") !== origin) return fail(403, "forbidden");
+// Members only: [[route]].js checks the member and the Origin first.
+export async function createOrder(request, env, sess) {
   const keys = payKeys(env);
   if (!keys || !env.DB) return fail(503, "unavailable");
   const body = await readJson(request);
@@ -180,11 +184,33 @@ export async function createOrder(request, env, origin, sess) {
       INSERT INTO orders (id, created_at, is_test, user_id, name, phone, email, wedding_date, address, note,
         items_json, order_name, amount)
       VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11, ?12, ?13)
-    `).bind(id, new Date().toISOString(), keys.test ? 1 : 0, sess?.sub || null, c.name, c.phone, c.email,
+    `).bind(id, new Date().toISOString(), keys.test ? 1 : 0, sess.sub, c.name, c.phone, c.email,
       c.weddingDate, c.address || null, c.note || null, JSON.stringify(priced.lines), priced.orderName, priced.amount).run();
     return Response.json({ orderId: id, orderName: priced.orderName, amount: priced.amount });
   } catch (err) {
     console.error(JSON.stringify({ event: "order_create_error", message: String(err) }));
+    return fail(500, "failed");
+  }
+}
+
+// The member's own paid orders. The owner's memo (workers/admin) is never sent.
+export async function myOrders(env, sess) {
+  try {
+    await env.DB.prepare(CREATE_ORDERS).run();
+    const { results } = await env.DB.prepare(`
+      SELECT id, created_at, status, stage, is_test, items_json, amount, method, paid_at, receipt_url
+      FROM orders WHERE user_id = ?1 AND status IN ('paid', 'waiting_deposit')
+      ORDER BY created_at DESC LIMIT 100
+    `).bind(sess.sub).all();
+    return Response.json({
+      ok: true,
+      orders: results.map(o => ({
+        id: o.id, date: o.paid_at || o.created_at, status: o.status, stage: o.stage, test: o.is_test === 1,
+        items: JSON.parse(o.items_json).map(l => l.title), amount: o.amount, method: o.method, receiptUrl: o.receipt_url
+      }))
+    });
+  } catch (err) {
+    console.error(JSON.stringify({ event: "order_list_error", message: String(err) }));
     return fail(500, "failed");
   }
 }
@@ -196,6 +222,7 @@ const receipt = order => Response.json({
 });
 
 // Called when Toss sends the customer back. Nothing is charged until Toss accepts this confirmation.
+// No login needed: a payment app may return to another browser. The order ID is secret and the amount is checked.
 export async function confirmPayment(request, env, origin) {
   if (request.headers.get("Origin") !== origin) return fail(403, "forbidden");
   const keys = payKeys(env);

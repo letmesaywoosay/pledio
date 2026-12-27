@@ -298,7 +298,7 @@
         const rows = [['주문 상품', data.orderName], ['결제 금액', won(data.amount)]];
         if (data.method) rows.push(['결제 방법', data.method]);
         rows.push(['주문번호', data.orderId]);
-        const actions = [['내 작업실로 가기', './pledio_mypage.html']];
+        const actions = [['주문 내역 보기', './pledio_mypage.html#orders']];
         if (/^https:/.test(data.receiptUrl || '')) actions.push(['영수증 보기', data.receiptUrl]);
         if (data.status === 'waiting_deposit') {
           showMessage('입금을 기다리고 있습니다', '안내받으신 계좌로 입금하시면 주문이 확정됩니다.', actions, rows);
@@ -320,6 +320,8 @@
     }
 
     async function openForm(notice) {
+      // Login brings in the member's saved items, so wait for it before reading them.
+      await window.pledioAuthReady;
       const items = getStudioBag().filter(x => x.checked).map(({ id, price, title, meta }) => ({ id, price, title, meta }));
       const [config, priced] = await Promise.all([api('/api/pay/config'), api('/api/orders/quote', { items })]);
       if (config.ok && config.data.test && new URLSearchParams(location.search).has('paytest')) sessionStorage.setItem('pledio_paytest', '1');
@@ -332,6 +334,16 @@
         const known = ITEM_ERRORS[priced.data.error];
         showMessage(known ? '주문 내용을 확인해 주세요' : '주문서를 불러오지 못했습니다', known || '인터넷 연결을 확인하고 새로고침해 주세요.',
           priced.data.error === 'premium_consult' ? HELP : [HELP[1], HELP[0]]);
+        return;
+      }
+      const me = await api('/api/auth/me');
+      if (!me.ok) {
+        showMessage('주문서를 불러오지 못했습니다', '인터넷 연결을 확인하고 새로고침해 주세요.', [HELP[1], HELP[0]]);
+        return;
+      }
+      if (!me.data.authenticated) {
+        showMessage('로그인 후 결제하실 수 있습니다', '로그인하시면 이 화면으로 돌아와 이어서 결제하실 수 있습니다. 담아 두신 상품은 그대로 유지됩니다.',
+          [['로그인하기', () => openLoginModal()], HELP[1]]);
         return;
       }
       quote = { ...priced.data, items };
@@ -391,6 +403,11 @@
       try {
         const { ok, data } = await api('/api/orders', body);
         if (!ok) {
+          if (data.error === 'unauthorized') {
+            showError('로그인이 만료되었습니다. 다시 로그인해 주세요.');
+            openLoginModal();
+            return;
+          }
           if (data.error === 'price_changed') { showError('상품 가격이 바뀌었습니다. 새로고침해서 금액을 확인해 주세요.'); return; }
           if (data.error === 'too_many') { showError('잠시 후 다시 시도해 주세요.'); return; }
           if (data.error === 'invalid_field') { complain(data.field); return; }
@@ -586,5 +603,5 @@
     }
 
     document.addEventListener('DOMContentLoaded', updateBagBadge);
-  </script>  <script src="./pledio-auth.js?v=17" defer></script>
+  </script>  <script src="./pledio-auth.js?v=18" defer></script>
 </body></html>

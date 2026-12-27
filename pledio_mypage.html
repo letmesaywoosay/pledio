@@ -187,6 +187,7 @@
         <button type="button" onclick="showMyTab('bag')" data-t="bag" class="my-tab px-5 py-2.5 text-xs font-bold bg-neutral-950 text-white cursor-pointer">01 · 내 작업물 &amp; 통합 장바구니</button>
         <button type="button" onclick="showMyTab('rsvp')" data-t="rsvp" class="my-tab px-5 py-2.5 text-xs font-bold bg-white border border-neutral-300 text-neutral-800 cursor-pointer hover:border-neutral-950">02 · 모바일 청첩장 RSVP 대시보드</button>
         <button type="button" onclick="showMyTab('archive')" data-t="archive" class="my-tab px-5 py-2.5 text-xs font-bold bg-white border border-neutral-300 text-neutral-800 cursor-pointer hover:border-neutral-950">03 · NFC 커플 영구 앨범</button>
+        <button type="button" onclick="showMyTab('orders')" data-t="orders" class="my-tab px-5 py-2.5 text-xs font-bold bg-white border border-neutral-300 text-neutral-800 cursor-pointer hover:border-neutral-950">04 · 주문 내역</button>
         <a href="./pledio_invitation_editor.html" class="px-5 py-2.5 text-xs font-bold bg-[#FAF7F2] border border-[#8C6A3A]/50 text-[#8C6A3A] hover:bg-neutral-950 hover:text-white transition">✦ 내 청첩장 편집기 →</a>
         <button type="button" onclick="if(window.openPledioOnboarding) window.openPledioOnboarding(true)" class="px-5 py-2.5 text-xs font-bold bg-white border border-neutral-300 text-neutral-800 hover:border-neutral-950 transition cursor-pointer">이용 가이드 다시 보기</button>
       </div>
@@ -225,6 +226,12 @@
           선택 항목 주문하기 →
         </button>
       </aside>
+    </section>
+
+    <!-- TAB 4: ORDERS -->
+    <section id="tab-orders" class="my-panel hidden max-w-3xl space-y-5">
+      <h2 class="font-serif-lux text-2xl sm:text-3xl font-bold border-b border-neutral-200 pb-5">주문 내역</h2>
+      <div id="order-list" role="status"></div>
     </section>
 
     <!-- TAB 2: RSVP DASHBOARD -->
@@ -350,7 +357,7 @@
       </div>
     </section>
 
-    <!-- pledio-auth.js?v=17 shows this to signed-in members only -->
+    <!-- pledio-auth.js?v=18 shows this to signed-in members only -->
     <div id="member-withdraw" class="hidden mt-16 pt-6 border-t border-neutral-200 text-right">
       <button type="button" onclick="pledioAskWithdraw()" class="py-2 text-xs text-neutral-500 underline underline-offset-4 hover:text-neutral-950 cursor-pointer">회원탈퇴</button>
     </div>
@@ -366,6 +373,7 @@
           : 'my-tab px-5 py-2.5 text-xs font-bold bg-white border border-neutral-300 text-neutral-800 cursor-pointer hover:border-neutral-950';
       });
       if (key === 'rsvp') loadRsvpDashboard(false);
+      if (key === 'orders') loadOrders();
     }
 
     function escapeHtml(text) {
@@ -534,6 +542,62 @@
       }
       location.href = './pledio_checkout.html';
     }
+
+    // ---- ORDERS ----
+    // Stages are set by the owner in workers/admin.
+    const ORDER_STAGE_TEXT = { new: '주문 확인', photos: '사진 확인 완료', making: '제작 중', delivered: '전달 완료', refunded: '환불 완료' };
+
+    function orderNotice(text, label, action) {
+      const p = document.createElement('p');
+      p.className = 'py-10 text-center text-sm text-neutral-600 leading-relaxed';
+      p.textContent = text;
+      const box = document.getElementById('order-list');
+      box.replaceChildren(p);
+      if (!label) return;
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.textContent = label;
+      b.className = 'block mx-auto px-6 py-3.5 bg-neutral-950 text-white text-sm font-bold cursor-pointer hover:bg-[#8C6A3A] transition';
+      b.onclick = action;
+      box.append(b);
+    }
+
+    async function loadOrders() {
+      orderNotice('주문 내역을 불러오고 있습니다.');
+      let res = null, data = null;
+      try {
+        res = await fetch('/api/orders/mine', { credentials: 'same-origin' });
+        data = await res.json();
+      } catch (e) {}
+      if (res && res.status === 401) return orderNotice('로그인하시면 결제하신 주문과 진행 상태를 확인하실 수 있습니다.', '로그인하기', () => openLoginModal());
+      if (!data || !data.ok) return orderNotice('주문 내역을 불러오지 못했습니다.', '다시 불러오기', loadOrders);
+      if (!data.orders.length) return orderNotice('아직 결제하신 주문이 없습니다.');
+      document.getElementById('order-list').innerHTML = '<ul class="space-y-4">' + data.orders.map(o => `
+        <li class="border border-neutral-300 p-5 sm:p-6 space-y-4">
+          <div class="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
+            <strong class="text-base text-[#8C6A3A]">${o.status === 'waiting_deposit' ? '입금 대기' : escapeHtml(ORDER_STAGE_TEXT[o.stage] || '주문 확인')}</strong>
+            <span class="text-xs text-neutral-600">${new Date(o.date).toLocaleDateString('ko-KR', { timeZone: 'Asia/Seoul', year: 'numeric', month: 'long', day: 'numeric' })}</span>
+          </div>
+          <ul class="text-sm text-neutral-900 space-y-1">${o.items.map(t => `<li>${escapeHtml(t)}</li>`).join('')}</ul>
+          <div class="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 border-t border-neutral-200 pt-4">
+            <span class="text-xs text-neutral-600">${escapeHtml(o.method)}</span>
+            <strong class="font-serif-lux text-xl">${Number(o.amount).toLocaleString()}원</strong>
+          </div>
+          ${o.test ? '<p class="text-xs font-bold text-neutral-700">테스트 주문입니다. 실제로 결제된 금액은 없습니다.</p>' : ''}
+          <p class="text-xs text-neutral-500 break-all">주문번호 ${escapeHtml(o.id)}</p>
+          <div class="flex flex-wrap gap-5 text-xs font-bold">
+            ${/^https:/.test(o.receiptUrl || '') ? `<a href="${escapeHtml(o.receiptUrl).replace(/"/g, '&quot;')}" target="_blank" rel="noopener" class="underline underline-offset-4 hover:text-[#8C6A3A]">영수증 보기</a>` : ''}
+            <a href="./pledio_support.html#inquiry" class="underline underline-offset-4 hover:text-[#8C6A3A]">이 주문 문의하기</a>
+          </div>
+        </li>`).join('') + '</ul>';
+    }
+
+    // Called by pledio-auth.js after logout, so the next person here does not see orders or guests.
+    window.pledioSignedOut = () => {
+      document.getElementById('order-list').replaceChildren();
+      if (!document.getElementById('tab-orders').classList.contains('hidden')) loadOrders();
+      if (rsvpState.loaded) loadRsvpDashboard(false);
+    };
 
     // ---- REALTIME RSVP DASHBOARD (Cloudflare D1) ----
     let rsvpState = { mode: 'demo', canDelete: false, invitation: null, summary: null, items: [], filter: 'all', loaded: false };
@@ -843,7 +907,7 @@
       const h = (location.hash || '').replace('#','');
       if ((qs.get('inv') && qs.get('token')) || h === 'rsvp') {
         showMyTab('rsvp');
-      } else if (['bag','archive'].includes(h)) {
+      } else if (['bag','archive','orders'].includes(h)) {
         showMyTab(h);
       }
     });
@@ -1012,5 +1076,5 @@
     }
 
     document.addEventListener('DOMContentLoaded', updateBagBadge);
-  </script>  <script src="./pledio-auth.js?v=17" defer></script>
+  </script>  <script src="./pledio-auth.js?v=18" defer></script>
 </body></html>

@@ -11,7 +11,7 @@
 //   CREATE INDEX idx_inquiries_unnotified ON inquiries(id) WHERE notified_at IS NULL;
 // workers/inquiry-alert emails the rows whose notified_at is empty.
 
-import { payConfig, quoteOrder, createOrder, confirmPayment, unlinkOrders } from "./_orders.js";
+import { payConfig, quoteOrder, createOrder, myOrders, confirmPayment, unlinkOrders } from "./_orders.js";
 import { upscaleStatus, handleUpscale, unlinkUpscale } from "./_upscale.js";
 
 // ---- Real-time Mobile Invitation RSVP (Cloudflare D1) ----
@@ -1351,8 +1351,13 @@ export async function onRequest(context) {
   if (path === "/api/pay/config" && method === "GET") return payConfig(env);
   if (path === "/api/orders/quote" && method === "POST") return quoteOrder(request);
   if (path === "/api/orders" && method === "POST") {
-    const sess = await verifyToken(cookies[SESSION_COOKIE], secret);
-    return createOrder(request, env, origin, sess);
+    if (!sameOrigin) return forbidden();
+    const { sess, denied } = await member();
+    return denied || createOrder(request, env, sess);
+  }
+  if (path === "/api/orders/mine" && method === "GET") {
+    const { sess, denied } = await member();
+    return denied || myOrders(env, sess);
   }
   if (path === "/api/pay/confirm" && method === "POST") return confirmPayment(request, env, origin);
 

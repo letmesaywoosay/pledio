@@ -87,7 +87,9 @@
     if (typeof fm !== "undefined") {
       try {
         const g = fm.grade || "basic";
-        const price = g === "premium" ? 350000 : (g === "signature" ? 149000 : 19000);
+        // The same prices as CATALOG in functions/api/_orders.js.
+        const price = g === "premium" ? 350000 : g === "signature" ? 149000 : ["b4", "b5", "b6"].includes(fm.basicTpl) ? 24000 : 19000;
+        const template = g === "basic" && typeof BASIC_TPL_STYLES !== "undefined" ? BASIC_TPL_STYLES[fm.basicTpl]?.name : "";
         const title = `${fm.groom || "신랑"} & ${fm.bride || "신부"} · ${g.toUpperCase()} 식전영상 시안`;
         const items = readLocalBag();
         const id = "draft-studio-" + g;
@@ -103,7 +105,7 @@
           type: "film",
           grade: g,
           title,
-          meta: `${fm.date || "예식일 미정"} · ${fm.venue || "예식장"}`,
+          meta: [fm.date || "예식일 미정", fm.venue || "예식장", template].filter(Boolean).join(" · "),
           price,
           checked: true,
           editUrl: "./pledio_filmmaker.html?grade=" + g + (design ? "&draft=1" : ""),
@@ -138,6 +140,7 @@
     authState.user = null;
     renderLoginModalContent();
     updateHeaderUserUI();
+    window.pledioSignedOut?.();
     if (typeof window.closeLoginModal === "function") window.closeLoginModal();
     if (typeof window.showToast === "function") window.showToast("로그아웃되었습니다.");
   };
@@ -146,7 +149,7 @@
     const modal = document.getElementById("login-modal");
     if (!modal || !authState.authenticated) return;
     modal.innerHTML = `
-      <div class="bg-white max-w-md w-full p-7 sm:p-8 border border-neutral-300 shadow-2xl space-y-6 text-left">
+      <div class="bg-white max-w-md w-full max-h-[92vh] overflow-y-auto p-7 sm:p-8 border border-neutral-300 shadow-2xl space-y-6 text-left">
         <h3 class="font-serif-lux text-2xl font-bold text-neutral-950">탈퇴하시겠습니까?</h3>
         <div class="space-y-4 text-sm text-neutral-700 leading-relaxed">
           <div>
@@ -167,6 +170,7 @@
           <div>
             <p class="font-bold text-neutral-950">남는 정보</p>
             <p class="mt-1.5">보내 주신 1:1 문의는 상담 기록으로 3년간 보관합니다. 더 일찍 삭제하기를 원하시면 고객센터로 알려 주세요.</p>
+            <p class="mt-1.5">결제하신 주문은 거래 기록으로 보관하며, 다시 가입하셔도 주문 내역에 표시되지 않습니다.</p>
           </div>
         </div>
         <p id="withdraw-error" role="alert" class="hidden text-sm font-bold text-red-700"></p>
@@ -219,6 +223,7 @@
     refreshBagBadge();
     updateHeaderUserUI();
     renderLoginModalContent();
+    window.pledioSignedOut?.();
     window.closeLoginModal();
     if (typeof window.showToast === "function") window.showToast("탈퇴가 완료되었습니다. 그동안 이용해 주셔서 감사합니다.");
   };
