@@ -24,21 +24,21 @@
   <!-- MOBILE FULL-SCREEN DRAWER -->
   <div id="mobile-drawer" class="fixed inset-0 z-50 bg-white hidden flex-col justify-between p-6 overflow-y-auto">
     <div class="flex items-center justify-between border-b border-neutral-200 pb-5">
-      <a href="./pledio_official_web.html"><img src="./pledio-logo.png" alt="pledio" class="h-8 w-auto" /></a>
+      <a href="./pledio_official_web"><img src="./pledio-logo.png" alt="pledio" class="h-8 w-auto" /></a>
       <button type="button" onclick="toggleMobileMenu(false)" class="text-sm font-bold tracking-widest uppercase text-neutral-900 cursor-pointer">닫기</button>
     </div>
     <nav class="flex-1 flex flex-col justify-center items-center text-center gap-8 py-6 overflow-y-auto">
       <!-- 01. COLLECTION (베이직 · 시그니처 · 프리미엄) -->
       <div class="flex flex-col items-center gap-4">
-        <a href="./pledio_collection.html#basic" onclick="toggleMobileMenu(false)" class="group flex flex-col items-center">
+        <a href="./pledio_collection#basic" onclick="toggleMobileMenu(false)" class="group flex flex-col items-center">
           <span class="font-serif-lux text-2xl font-bold tracking-[0.08em] text-neutral-950 group-hover:text-[#8C6A3A] transition">BASIC</span>
           <span class="text-[11px] text-neutral-500 mt-0.5">셀프 템플릿</span>
         </a>
-        <a href="./pledio_collection.html#signature" onclick="toggleMobileMenu(false)" class="group flex flex-col items-center">
+        <a href="./pledio_collection#signature" onclick="toggleMobileMenu(false)" class="group flex flex-col items-center">
           <span class="font-serif-lux text-2xl font-bold tracking-[0.08em] text-neutral-950 group-hover:text-[#8C6A3A] transition">SIGNATURE</span>
           <span class="text-[11px] text-[#8C6A3A] font-medium mt-0.5">테마 세계관 · BEST</span>
         </a>
-        <a href="./pledio_premium.html" onclick="toggleMobileMenu(false)" class="group flex flex-col items-center">
+        <a href="./pledio_premium" onclick="toggleMobileMenu(false)" class="group flex flex-col items-center">
           <span class="font-serif-lux text-2xl font-bold tracking-[0.08em] text-[#8C6A3A] transition">PREMIUM</span>
           <span class="text-[11px] text-neutral-500 mt-0.5">월 10팀 1:1 맞춤 제작</span>
         </a>
@@ -48,19 +48,19 @@
 
       <!-- 02. WORKSPACE (스튜디오 · 내 작업실) -->
       <div class="flex items-center justify-center gap-7 text-base font-medium text-neutral-800">
-        <a href="./pledio_filmmaker.html" onclick="toggleMobileMenu(false)" class="hover:text-[#8C6A3A] transition">스튜디오</a>
-        <a href="./pledio_mypage.html" onclick="toggleMobileMenu(false)" class="hover:text-[#8C6A3A] transition">내 작업실</a>
+        <a href="./pledio_filmmaker" onclick="toggleMobileMenu(false)" class="hover:text-[#8C6A3A] transition">스튜디오</a>
+        <a href="./pledio_mypage" onclick="toggleMobileMenu(false)" class="hover:text-[#8C6A3A] transition">내 작업실</a>
       </div>
 
       <div class="w-8 h-px bg-neutral-200"></div>
 
       <!-- 03. BRAND & SUPPORT (브랜드 스토리 · 고객센터) -->
       <div class="flex items-center justify-center gap-7 text-sm font-normal text-neutral-500">
-        <a href="./pledio_brand.html" onclick="toggleMobileMenu(false)" class="hover:text-neutral-900 transition">브랜드 스토리</a>
-        <a href="./pledio_support.html" onclick="toggleMobileMenu(false)" class="hover:text-neutral-900 transition">고객센터</a>
+        <a href="./pledio_brand" onclick="toggleMobileMenu(false)" class="hover:text-neutral-900 transition">브랜드 스토리</a>
+        <a href="./pledio_support" onclick="toggleMobileMenu(false)" class="hover:text-neutral-900 transition">고객센터</a>
       </div>
     </nav>
-    <a href="./pledio_mypage.html#rsvp" class="block w-full py-4 bg-neutral-950 text-white text-center text-sm font-bold tracking-widest uppercase">
+    <a href="./pledio_mypage#rsvp" class="block w-full py-4 bg-neutral-950 text-white text-center text-sm font-bold tracking-widest uppercase">
       내 작업실 RSVP 보기 →
     </a>
   </div>
@@ -88,22 +88,22 @@
   <header class="sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b border-neutral-200">
     <div class="max-w-7xl mx-auto px-5 sm:px-8 h-16 sm:h-20 grid grid-cols-3 items-center">
       <nav class="hidden md:flex items-center gap-4 lg:gap-6 text-xs font-bold tracking-[0.12em] uppercase">
-        <a href="./pledio_collection.html#basic" class="text-neutral-700 hover:text-[#8C6A3A] pb-1 transition whitespace-nowrap">BASIC</a>
-        <a href="./pledio_collection.html#signature" class="text-neutral-700 hover:text-[#8C6A3A] pb-1 transition whitespace-nowrap">SIGNATURE</a>
-        <a href="./pledio_premium.html" class="text-[#8C6A3A] hover:text-neutral-950 pb-1 transition whitespace-nowrap">PREMIUM</a>
+        <a href="./pledio_collection#basic" class="text-neutral-700 hover:text-[#8C6A3A] pb-1 transition whitespace-nowrap">BASIC</a>
+        <a href="./pledio_collection#signature" class="text-neutral-700 hover:text-[#8C6A3A] pb-1 transition whitespace-nowrap">SIGNATURE</a>
+        <a href="./pledio_premium" class="text-[#8C6A3A] hover:text-neutral-950 pb-1 transition whitespace-nowrap">PREMIUM</a>
 </nav>
       <button type="button" onclick="toggleMobileMenu(true)" class="md:hidden text-left text-xs font-bold tracking-[0.18em] uppercase text-neutral-950 cursor-pointer">MENU</button>
 
       <div class="flex justify-center py-2">
-        <a href="./pledio_official_web.html" class="no-underline" title="pledio 홈">
+        <a href="./pledio_official_web" class="no-underline" title="pledio 홈">
           <img src="./pledio-logo.png" alt="pledio" class="h-10 sm:h-11 w-auto object-contain" />
         </a>
       </div>
 
       <div class="flex justify-end items-center gap-3.5 sm:gap-5">
-        <a href="./pledio_brand.html" class="hidden xl:inline text-xs font-bold tracking-[0.12em] uppercase text-neutral-700 hover:text-[#8C6A3A] pb-1 transition">브랜드</a>
-        <a href="./pledio_support.html" class="hidden lg:inline text-xs font-bold tracking-[0.12em] uppercase text-neutral-700 hover:text-[#8C6A3A] pb-1 transition">고객센터</a>
-        <a href="./pledio_mypage.html" class="relative inline-flex items-center gap-1.5 text-xs font-bold tracking-[0.1em] text-neutral-950 nav-active transition" title="내 작업실">
+        <a href="./pledio_brand" class="hidden xl:inline text-xs font-bold tracking-[0.12em] uppercase text-neutral-700 hover:text-[#8C6A3A] pb-1 transition">브랜드</a>
+        <a href="./pledio_support" class="hidden lg:inline text-xs font-bold tracking-[0.12em] uppercase text-neutral-700 hover:text-[#8C6A3A] pb-1 transition">고객센터</a>
+        <a href="./pledio_mypage" class="relative inline-flex items-center gap-1.5 text-xs font-bold tracking-[0.1em] text-neutral-950 nav-active transition" title="내 작업실">
           <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" class="w-4 h-4">
             <path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z" /><path d="M3 6h18" /><path d="M16 10a4 4 0 0 1-8 0" />
           </svg>
@@ -134,8 +134,8 @@
         </div>
         <button type="button" id="btn-save" onclick="saveInvitation(false)" class="px-4 py-2.5 border border-neutral-950 text-neutral-950 text-xs font-bold hover:bg-neutral-100 cursor-pointer">저장하기</button>
         <button type="button" id="btn-save-copy" onclick="saveInvitation(true)" class="px-5 py-2.5 bg-neutral-950 text-white text-xs font-bold hover:bg-[#8C6A3A] cursor-pointer">저장 및 링크 복사</button>
-        <a id="btn-open-live" href="./pledio_invitation_demo.html" target="_blank" class="px-3.5 py-2.5 border border-neutral-300 text-neutral-700 text-xs font-bold hover:border-neutral-950">공유 페이지 열기 ↗</a>
-        <a href="./pledio_mypage.html#rsvp" class="px-3.5 py-2.5 border border-neutral-300 text-[#8C6A3A] text-xs font-bold hover:border-[#8C6A3A]">답장(RSVP) 집계 →</a>
+        <a id="btn-open-live" href="./pledio_invitation_demo" target="_blank" class="px-3.5 py-2.5 border border-neutral-300 text-neutral-700 text-xs font-bold hover:border-neutral-950">공유 페이지 열기 ↗</a>
+        <a href="./pledio_mypage#rsvp" class="px-3.5 py-2.5 border border-neutral-300 text-[#8C6A3A] text-xs font-bold hover:border-[#8C6A3A]">답장(RSVP) 집계 →</a>
       </div>
     </div>
   </section>
@@ -363,7 +363,7 @@
         </div>
       </div>
       <div class="preview-frame-shell">
-        <iframe id="preview-iframe" src="./pledio_invitation_demo.html?preview=1" title="Atelier Dorée 실시간 미리보기"></iframe>
+        <iframe id="preview-iframe" src="./pledio_invitation_demo?preview=1" title="Atelier Dorée 실시간 미리보기"></iframe>
       </div>
     </aside>
   </main>
@@ -397,7 +397,7 @@
 
     let cfg = JSON.parse(JSON.stringify(DEFAULT_CFG));
     let isLoggedIn = false;
-    let currentShareUrl = location.origin + "/pledio_invitation_demo.html";
+    let currentShareUrl = location.origin + "/pledio_invitation_demo";
 
     function toggleMobileMenu(show) {
       const el = document.getElementById("mobile-drawer");
@@ -706,8 +706,8 @@
       if (be) be.className = cfg.template === "eleganza" ? activeCls : idleCls;
       const iframe = document.getElementById("preview-iframe");
       const targetSrc = cfg.template === "najeon"
-        ? "./pledio_invitation_najeon.html?preview=1"
-        : (cfg.template === "eleganza" ? "./pledio_invitation_eleganza.html?preview=1" : "./pledio_invitation_demo.html?preview=1");
+        ? "./pledio_invitation_najeon?preview=1"
+        : (cfg.template === "eleganza" ? "./pledio_invitation_eleganza?preview=1" : "./pledio_invitation_demo?preview=1");
       if (iframe && !iframe.getAttribute("src").includes(targetSrc.replace("./", ""))) {
         iframe.src = targetSrc;
       } else {
@@ -856,6 +856,6 @@
       });
     });
   </script>
-  <script src="./pledio-auth.js?v=22" defer></script>
+  <script src="./pledio-auth.js?v=23" defer></script>
 </body>
 </html>

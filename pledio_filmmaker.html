@@ -52,21 +52,21 @@
   <!-- MOBILE FULL-SCREEN DRAWER -->
   <div id="mobile-drawer" class="fixed inset-0 z-50 bg-white hidden flex-col justify-between p-6 overflow-y-auto">
     <div class="flex items-center justify-between border-b border-neutral-200 pb-5">
-      <a href="./pledio_official_web.html"><img src="./pledio-logo.png" alt="pledio" class="h-8 w-auto" /></a>
+      <a href="./pledio_official_web"><img src="./pledio-logo.png" alt="pledio" class="h-8 w-auto" /></a>
       <button type="button" onclick="toggleMobileMenu(false)" class="text-sm font-bold tracking-widest uppercase text-neutral-900 cursor-pointer">닫기</button>
     </div>
     <nav class="flex-1 flex flex-col justify-center items-center text-center gap-8 py-6 overflow-y-auto">
       <!-- 01. COLLECTION (베이직 · 시그니처 · 프리미엄) -->
       <div class="flex flex-col items-center gap-4">
-        <a href="./pledio_collection.html#basic" onclick="toggleMobileMenu(false)" class="group flex flex-col items-center">
+        <a href="./pledio_collection#basic" onclick="toggleMobileMenu(false)" class="group flex flex-col items-center">
           <span class="font-serif-lux text-2xl font-bold tracking-[0.08em] text-neutral-950 group-hover:text-[#8C6A3A] transition">BASIC</span>
           <span class="text-[11px] text-neutral-500 mt-0.5">셀프 템플릿</span>
         </a>
-        <a href="./pledio_collection.html#signature" onclick="toggleMobileMenu(false)" class="group flex flex-col items-center">
+        <a href="./pledio_collection#signature" onclick="toggleMobileMenu(false)" class="group flex flex-col items-center">
           <span class="font-serif-lux text-2xl font-bold tracking-[0.08em] text-neutral-950 group-hover:text-[#8C6A3A] transition">SIGNATURE</span>
           <span class="text-[11px] text-[#8C6A3A] font-medium mt-0.5">테마 세계관 · BEST</span>
         </a>
-        <a href="./pledio_premium.html" onclick="toggleMobileMenu(false)" class="group flex flex-col items-center">
+        <a href="./pledio_premium" onclick="toggleMobileMenu(false)" class="group flex flex-col items-center">
           <span class="font-serif-lux text-2xl font-bold tracking-[0.08em] text-[#8C6A3A] transition">PREMIUM</span>
           <span class="text-[11px] text-neutral-500 mt-0.5">월 10팀 1:1 맞춤 제작</span>
         </a>
@@ -76,19 +76,19 @@
 
       <!-- 02. WORKSPACE (스튜디오 · 내 작업실) -->
       <div class="flex items-center justify-center gap-7 text-base font-medium text-neutral-800">
-        <a href="./pledio_filmmaker.html" onclick="toggleMobileMenu(false)" class="hover:text-[#8C6A3A] transition">스튜디오</a>
-        <a href="./pledio_mypage.html" onclick="toggleMobileMenu(false)" class="hover:text-[#8C6A3A] transition">내 작업실</a>
+        <a href="./pledio_filmmaker" onclick="toggleMobileMenu(false)" class="hover:text-[#8C6A3A] transition">스튜디오</a>
+        <a href="./pledio_mypage" onclick="toggleMobileMenu(false)" class="hover:text-[#8C6A3A] transition">내 작업실</a>
       </div>
 
       <div class="w-8 h-px bg-neutral-200"></div>
 
       <!-- 03. BRAND & SUPPORT (브랜드 스토리 · 고객센터) -->
       <div class="flex items-center justify-center gap-7 text-sm font-normal text-neutral-500">
-        <a href="./pledio_brand.html" onclick="toggleMobileMenu(false)" class="hover:text-neutral-900 transition">브랜드 스토리</a>
-        <a href="./pledio_support.html" onclick="toggleMobileMenu(false)" class="hover:text-neutral-900 transition">고객센터</a>
+        <a href="./pledio_brand" onclick="toggleMobileMenu(false)" class="hover:text-neutral-900 transition">브랜드 스토리</a>
+        <a href="./pledio_support" onclick="toggleMobileMenu(false)" class="hover:text-neutral-900 transition">고객센터</a>
       </div>
     </nav>
-    <a href="./pledio_filmmaker.html" class="block w-full py-4 bg-neutral-950 text-white text-center text-sm font-bold tracking-widest uppercase">
+    <a href="./pledio_filmmaker" class="block w-full py-4 bg-neutral-950 text-white text-center text-sm font-bold tracking-widest uppercase">
       무료 시안 직접 만들기 →
     </a>
   </div>
@@ -117,7 +117,7 @@
       </div>
       <div class="flex items-center justify-between text-xs text-neutral-500 pt-1">
         <span>최초 로그인 시 내 작업실 자동 생성</span>
-        <a href="./pledio_mypage.html" class="underline text-neutral-800 font-semibold">내 작업실 바로가기 →</a>
+        <a href="./pledio_mypage" class="underline text-neutral-800 font-semibold">내 작업실 바로가기 →</a>
       </div>
     </div>
   </div>
@@ -125,7 +125,7 @@
   <!-- TOAST NOTIFICATION -->
   <div id="pledio-toast" class="fixed bottom-24 md:bottom-8 right-5 z-50 bg-neutral-950 text-white px-5 py-3.5 text-xs sm:text-sm shadow-2xl border border-neutral-700 hidden items-center gap-4">
     <span id="pledio-toast-msg">내 작업실에 담겼습니다.</span>
-    <a href="./pledio_mypage.html" class="text-[#E6C78E] font-bold underline underline-offset-4 whitespace-nowrap">내 작업실 보기 →</a>
+    <a href="./pledio_mypage" class="text-[#E6C78E] font-bold underline underline-offset-4 whitespace-nowrap">내 작업실 보기 →</a>
   </div>
 
 
@@ -181,7 +181,7 @@
       </div>
 
       <p id="upscale-status-msg" class="text-xs text-neutral-600 leading-relaxed bg-[#F7F5F2] border border-neutral-200 p-3 rounded-xl"></p>
-      <p class="text-xs text-neutral-600 leading-relaxed">로그인하신 뒤 AI 복원을 실행하시면 사진이 미국의 복원 업체(fal.ai)로 전송됩니다. <a href="./pledio_legal.html#privacy-ai" target="_blank" rel="noopener" class="underline underline-offset-4 hover:text-neutral-950">자세히 보기</a></p>
+      <p class="text-xs text-neutral-600 leading-relaxed">로그인하신 뒤 AI 복원을 실행하시면 사진이 미국의 복원 업체(fal.ai)로 전송됩니다. <a href="./pledio_legal#privacy-ai" target="_blank" rel="noopener" class="underline underline-offset-4 hover:text-neutral-950">자세히 보기</a></p>
 
       <div class="flex flex-wrap items-center justify-between gap-2.5 pt-1">
         <div class="flex flex-wrap items-center gap-2">
@@ -211,9 +211,9 @@
     <div class="max-w-7xl mx-auto px-5 sm:px-8 h-16 sm:h-20 grid grid-cols-3 items-center">
       <!-- Left Nav -->
       <nav class="hidden md:flex items-center gap-4 lg:gap-6 text-xs font-bold tracking-[0.12em] uppercase">
-        <a href="./pledio_collection.html#basic" class="text-neutral-700 hover:text-[#8C6A3A] pb-1 transition whitespace-nowrap">BASIC</a>
-        <a href="./pledio_collection.html#signature" class="text-neutral-700 hover:text-[#8C6A3A] pb-1 transition whitespace-nowrap">SIGNATURE</a>
-        <a href="./pledio_premium.html" class="text-[#8C6A3A] hover:text-neutral-950 pb-1 transition whitespace-nowrap">PREMIUM</a>
+        <a href="./pledio_collection#basic" class="text-neutral-700 hover:text-[#8C6A3A] pb-1 transition whitespace-nowrap">BASIC</a>
+        <a href="./pledio_collection#signature" class="text-neutral-700 hover:text-[#8C6A3A] pb-1 transition whitespace-nowrap">SIGNATURE</a>
+        <a href="./pledio_premium" class="text-[#8C6A3A] hover:text-neutral-950 pb-1 transition whitespace-nowrap">PREMIUM</a>
 </nav>
       <button type="button" onclick="toggleMobileMenu(true)" class="md:hidden text-left text-xs font-bold tracking-[0.18em] uppercase text-neutral-950 cursor-pointer">
         MENU
@@ -221,16 +221,16 @@
 
       <!-- Centered Final Pledio Logo -->
       <div class="flex justify-center py-2">
-        <a href="./pledio_official_web.html" class="no-underline" title="pledio 홈">
+        <a href="./pledio_official_web" class="no-underline" title="pledio 홈">
           <img src="./pledio-logo.png" alt="pledio" class="h-10 sm:h-11 w-auto object-contain" />
         </a>
       </div>
 
       <!-- Right Nav (Brand + Support + My Studio Bag + Login Icon) -->
       <div class="flex justify-end items-center gap-3.5 sm:gap-5">
-        <a href="./pledio_brand.html" class="hidden xl:inline text-xs font-bold tracking-[0.12em] uppercase text-neutral-700 hover:text-[#8C6A3A] pb-1 transition">브랜드</a>
-        <a href="./pledio_support.html" class="hidden lg:inline text-xs font-bold tracking-[0.12em] uppercase text-neutral-700 hover:text-[#8C6A3A] pb-1 transition">고객센터</a>
-        <a href="./pledio_mypage.html" class="relative inline-flex items-center gap-1.5 text-xs font-bold tracking-[0.1em] text-neutral-700 hover:text-[#8C6A3A] transition" title="내 작업실 (장바구니)">
+        <a href="./pledio_brand" class="hidden xl:inline text-xs font-bold tracking-[0.12em] uppercase text-neutral-700 hover:text-[#8C6A3A] pb-1 transition">브랜드</a>
+        <a href="./pledio_support" class="hidden lg:inline text-xs font-bold tracking-[0.12em] uppercase text-neutral-700 hover:text-[#8C6A3A] pb-1 transition">고객센터</a>
+        <a href="./pledio_mypage" class="relative inline-flex items-center gap-1.5 text-xs font-bold tracking-[0.1em] text-neutral-700 hover:text-[#8C6A3A] transition" title="내 작업실 (장바구니)">
           <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" class="w-4 h-4">
             <path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z" />
             <path d="M3 6h18" />
@@ -356,7 +356,7 @@
           </div>
           <div class="flex flex-wrap items-center gap-2 text-xs font-bold">
             <span id="basic-active-tpl-badge" class="inline-flex items-center px-3 py-1.5 rounded-full bg-neutral-950 text-white">미니멀 화이트 · 아이보리</span>
-            <a href="./pledio_collection.html#basic" class="inline-flex items-center px-3 py-1.5 rounded-full border border-neutral-300 bg-white text-neutral-700 hover:border-neutral-950 hover:text-neutral-950 transition">다른 템플릿 보기 →</a>
+            <a href="./pledio_collection#basic" class="inline-flex items-center px-3 py-1.5 rounded-full border border-neutral-300 bg-white text-neutral-700 hover:border-neutral-950 hover:text-neutral-950 transition">다른 템플릿 보기 →</a>
           </div>
         </div>
         <div class="flex flex-wrap items-center gap-4 pt-3 border-t border-neutral-100 text-xs font-bold">
@@ -542,7 +542,7 @@
             <div class="text-xs font-bold tracking-[0.22em] uppercase text-[#8C6A3A]">PREMIUM SAMPLES</div>
             <h2 class="font-serif-lux text-2xl sm:text-3xl font-bold text-neutral-950 mt-1">오리지널 스토리 샘플</h2>
           </div>
-          <a href="./pledio_brand.html#films" class="text-sm font-bold underline underline-offset-4 hover:text-[#8C6A3A]">두 영상의 차이 알아보기</a>
+          <a href="./pledio_brand#films" class="text-sm font-bold underline underline-offset-4 hover:text-[#8C6A3A]">두 영상의 차이 알아보기</a>
         </div>
 
         <section class="space-y-4">
@@ -551,7 +551,7 @@
             <p class="text-sm text-neutral-700">하객이 자리에 앉아 편하게 보는 영상입니다. 두 사람이 만나 여기까지 온 이야기를 사진과 함께 천천히 들려줍니다.</p>
           </div>
           <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
-            <a href="./pledio_sample_yunanhido.html" class="group bg-white border border-neutral-300 flex flex-col hover:border-neutral-950 transition">
+            <a href="./pledio_sample_yunanhido" class="group bg-white border border-neutral-300 flex flex-col hover:border-neutral-950 transition">
               <div class="aspect-video bg-neutral-100 relative overflow-hidden">
                 <img src="./samples/yunanhido/card.jpg" alt="" width="800" height="450" loading="lazy" class="w-full h-full object-cover" />
                 <span class="absolute bottom-2 right-2 text-xs font-bold px-2 py-1 bg-black/80 text-white">1:13</span>
@@ -562,7 +562,7 @@
                 <p class="text-sm text-neutral-700 leading-relaxed">새로 만든 노래 한 곡에 맞춰, 스쳐 지나던 두 사람이 만나 결혼하기까지</p>
               </div>
             </a>
-            <a href="./pledio_sample_exhibition.html" class="group bg-white border border-neutral-300 flex flex-col hover:border-neutral-950 transition">
+            <a href="./pledio_sample_exhibition" class="group bg-white border border-neutral-300 flex flex-col hover:border-neutral-950 transition">
               <div class="aspect-video bg-neutral-100 relative overflow-hidden">
                 <img src="./samples/exhibition/card.jpg" alt="" width="800" height="450" loading="lazy" class="w-full h-full object-cover" />
                 <span class="absolute bottom-2 right-2 text-xs font-bold px-2 py-1 bg-black/80 text-white">2:35</span>
@@ -573,7 +573,7 @@
                 <p class="text-sm text-neutral-700 leading-relaxed">네 개의 전시실을 따라 걸으며 보는, 사진 30장의 연애 이야기</p>
               </div>
             </a>
-            <a href="./pledio_sample_credits.html" class="group bg-white border border-neutral-300 flex flex-col hover:border-neutral-950 transition">
+            <a href="./pledio_sample_credits" class="group bg-white border border-neutral-300 flex flex-col hover:border-neutral-950 transition">
               <div class="aspect-video bg-neutral-100 relative overflow-hidden">
                 <img src="./samples/credits/card.jpg" alt="" width="800" height="450" loading="lazy" class="w-full h-full object-cover" />
                 <span class="absolute bottom-2 right-2 text-xs font-bold px-2 py-1 bg-black/80 text-white">2:00</span>
@@ -584,7 +584,7 @@
                 <p class="text-sm text-neutral-700 leading-relaxed">편의점 의자는 장소 협찬, 하객은 특별 출연. 식보다 먼저 올라가는 엔딩 크레딧</p>
               </div>
             </a>
-            <a href="./pledio_sample_seasons.html" class="group bg-white border border-neutral-300 flex flex-col hover:border-neutral-950 transition">
+            <a href="./pledio_sample_seasons" class="group bg-white border border-neutral-300 flex flex-col hover:border-neutral-950 transition">
               <div class="aspect-video bg-neutral-100 relative overflow-hidden">
                 <img src="./samples/seasons/card.jpg" alt="" width="800" height="450" loading="lazy" class="w-full h-full object-cover" />
               </div>
@@ -594,7 +594,7 @@
                 <p class="text-sm text-neutral-700 leading-relaxed">어린 시절부터 각자 걸어온 시간이 만나 하나가 되고, 부모님께 드리는 감사로 끝나는 이야기</p>
               </div>
             </a>
-            <a href="./pledio_sample_ourinterview.html" class="group bg-white border border-neutral-300 flex flex-col hover:border-neutral-950 transition">
+            <a href="./pledio_sample_ourinterview" class="group bg-white border border-neutral-300 flex flex-col hover:border-neutral-950 transition">
               <div class="aspect-video bg-neutral-100 relative overflow-hidden">
                 <img src="./samples/ourinterview/card.jpg" alt="" width="800" height="450" loading="lazy" class="w-full h-full object-cover" />
               </div>
@@ -604,7 +604,7 @@
                 <p class="text-sm text-neutral-700 leading-relaxed">여섯 개의 질문에 두 분이 답하고, 그 답이 한 편의 다큐멘터리가 됩니다</p>
               </div>
             </a>
-            <a href="./pledio_sample_instaarchive.html" class="group bg-white border border-neutral-300 flex flex-col hover:border-neutral-950 transition">
+            <a href="./pledio_sample_instaarchive" class="group bg-white border border-neutral-300 flex flex-col hover:border-neutral-950 transition">
               <div class="aspect-video bg-neutral-100 relative overflow-hidden">
                 <img src="./samples/instaarchive/card.jpg" alt="" width="800" height="450" loading="lazy" class="w-full h-full object-cover" />
               </div>
@@ -623,7 +623,7 @@
             <p class="text-sm text-neutral-700">불이 꺼지고 신랑 신부가 입장하기 직전에 트는 영상입니다. 짧은 시간에 모두의 시선을 스크린으로 모읍니다.</p>
           </div>
           <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
-            <a href="./pledio_sample_interview.html" class="group bg-white border border-neutral-300 flex flex-col hover:border-neutral-950 transition">
+            <a href="./pledio_sample_interview" class="group bg-white border border-neutral-300 flex flex-col hover:border-neutral-950 transition">
               <div class="aspect-video bg-neutral-100 relative overflow-hidden">
                 <img src="./samples/interview/card.jpg" alt="" width="800" height="450" loading="lazy" class="w-full h-full object-cover" />
                 <span class="absolute bottom-2 right-2 text-xs font-bold px-2 py-1 bg-black/80 text-white">2:32</span>
@@ -634,7 +634,7 @@
                 <p class="text-sm text-neutral-700 leading-relaxed">3D 애니메이션이 된 두 사람이 소파에 앉아 들려주는 속마음 인터뷰</p>
               </div>
             </a>
-            <a href="./pledio_sample_contract.html" class="group bg-white border border-neutral-300 flex flex-col hover:border-neutral-950 transition">
+            <a href="./pledio_sample_contract" class="group bg-white border border-neutral-300 flex flex-col hover:border-neutral-950 transition">
               <div class="aspect-video bg-neutral-100 relative overflow-hidden">
                 <img src="./samples/contract/card.jpg" alt="" width="800" height="450" loading="lazy" class="w-full h-full object-cover" />
                 <span class="absolute bottom-2 right-2 text-xs font-bold px-2 py-1 bg-black/80 text-white">1:35</span>
@@ -645,7 +645,7 @@
                 <p class="text-sm text-neutral-700 leading-relaxed">서로를 잡으라는 명령을 받은 두 요원, 첩보영화 예고편으로 보는 연애</p>
               </div>
             </a>
-            <a href="./pledio_sample_secondlife.html" class="group bg-white border border-neutral-300 flex flex-col hover:border-neutral-950 transition">
+            <a href="./pledio_sample_secondlife" class="group bg-white border border-neutral-300 flex flex-col hover:border-neutral-950 transition">
               <div class="aspect-video bg-neutral-100 relative overflow-hidden">
                 <img src="./samples/secondlife/card.jpg" alt="" width="800" height="450" loading="lazy" class="w-full h-full object-cover" />
               </div>
@@ -655,7 +655,7 @@
                 <p class="text-sm text-neutral-700 leading-relaxed">웹툰, 3D 동화, 사극, 로맨스 판타지, 레트로 가운데 한 세계의 주인공이 된 두 사람</p>
               </div>
             </a>
-            <a href="./pledio_sample_finalchoice.html" class="group bg-white border border-neutral-300 flex flex-col hover:border-neutral-950 transition">
+            <a href="./pledio_sample_finalchoice" class="group bg-white border border-neutral-300 flex flex-col hover:border-neutral-950 transition">
               <div class="aspect-video bg-neutral-100 relative overflow-hidden">
                 <img src="./samples/finalchoice/card.jpg" alt="" width="800" height="450" loading="lazy" class="w-full h-full object-cover" />
               </div>
@@ -665,7 +665,7 @@
                 <p class="text-sm text-neutral-700 leading-relaxed">속마음 자막이 뜨는 연애 예능 한 회, 마지막 장면은 신랑 신부의 입장</p>
               </div>
             </a>
-            <a href="./pledio_sample_selfsong.html" class="group bg-white border border-neutral-300 flex flex-col hover:border-neutral-950 transition">
+            <a href="./pledio_sample_selfsong" class="group bg-white border border-neutral-300 flex flex-col hover:border-neutral-950 transition">
               <div class="aspect-video bg-neutral-100 relative overflow-hidden">
                 <img src="./samples/selfsong/card.jpg" alt="" width="800" height="450" loading="lazy" class="w-full h-full object-cover" />
               </div>
@@ -705,7 +705,7 @@
           <div class="font-serif-lux text-2xl font-bold">원하는 샘플을 골라 예약 신청하기</div>
           <div class="text-sm text-neutral-300">신청서를 남겨주시면 일정을 확인한 뒤 연락드립니다. 신청만으로 결제되지 않습니다.</div>
         </div>
-        <a href="./pledio_premium.html#premium-reserve" class="px-8 py-4 bg-[#E6C78E] text-neutral-950 text-sm font-extrabold hover:bg-white transition cursor-pointer shrink-0">
+        <a href="./pledio_premium#premium-reserve" class="px-8 py-4 bg-[#E6C78E] text-neutral-950 text-sm font-extrabold hover:bg-white transition cursor-pointer shrink-0">
           예약 신청서 작성하기 →
         </a>
       </div>
@@ -7599,7 +7599,7 @@
     }
     fmInit();
   </script>
-  <script src="./pledio-auth.js?v=22" defer></script>
+  <script src="./pledio-auth.js?v=23" defer></script>
   <script>
     function pledioBagCount() {
       try { return JSON.parse(localStorage.getItem('pledio_studio_bag_v1') || '[]').filter(x => x.id !== 'draft-royal-1').length; } catch (e) { return 0; }

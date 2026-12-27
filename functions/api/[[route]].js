@@ -296,8 +296,8 @@ async function getMyInvitation(env, origin, sess) {
     }
     const slug = row ? row.slug : rsvpInv.id;
     const shareUrl = `${origin}/i/${encodeURIComponent(slug)}`;
-    const directUrl = `${origin}/pledio_invitation_demo.html?id=${encodeURIComponent(slug)}`;
-    const familyUrl = `${origin}/pledio_mypage.html?inv=${encodeURIComponent(rsvpInv.id)}&token=${encodeURIComponent(rsvpInv.share_token)}#rsvp`;
+    const directUrl = `${origin}/pledio_invitation_demo?id=${encodeURIComponent(slug)}`;
+    const familyUrl = `${origin}/pledio_mypage?inv=${encodeURIComponent(rsvpInv.id)}&token=${encodeURIComponent(rsvpInv.share_token)}#rsvp`;
 
     return Response.json({
       ok: true,
@@ -370,8 +370,8 @@ async function saveMyInvitation(request, env, origin, sess) {
       invitationId: rsvpInv.id,
       slug: requestedSlug,
       shareUrl: `${origin}/i/${encodeURIComponent(requestedSlug)}`,
-      directUrl: `${origin}/pledio_invitation_demo.html?id=${encodeURIComponent(requestedSlug)}`,
-      familyUrl: `${origin}/pledio_mypage.html?inv=${encodeURIComponent(rsvpInv.id)}&token=${encodeURIComponent(rsvpInv.share_token)}#rsvp`,
+      directUrl: `${origin}/pledio_invitation_demo?id=${encodeURIComponent(requestedSlug)}`,
+      familyUrl: `${origin}/pledio_mypage?inv=${encodeURIComponent(rsvpInv.id)}&token=${encodeURIComponent(rsvpInv.share_token)}#rsvp`,
       updatedAt: now,
       config: withPhotoLinks(config, rsvpInv.id)
     });
@@ -660,12 +660,12 @@ async function listRsvp(request, env, origin, sess) {
     }
 
     const guestUrl = invitationId === "demo"
-      ? `${origin}/pledio_invitation_demo.html`
+      ? `${origin}/pledio_invitation_demo`
       : (customSlug
           ? `${origin}/i/${encodeURIComponent(customSlug)}`
-          : `${origin}/pledio_invitation_demo.html?id=${encodeURIComponent(invitationId)}`);
+          : `${origin}/pledio_invitation_demo?id=${encodeURIComponent(invitationId)}`);
     const familyUrl = shareToken
-      ? `${origin}/pledio_mypage.html?inv=${encodeURIComponent(invitationId)}&token=${encodeURIComponent(shareToken)}#rsvp`
+      ? `${origin}/pledio_mypage?inv=${encodeURIComponent(invitationId)}&token=${encodeURIComponent(shareToken)}#rsvp`
       : null;
 
     return Response.json({
@@ -728,7 +728,7 @@ async function resetShareLink(env, origin, sess) {
     await env.DB.prepare("UPDATE rsvp_invitations SET share_token = ?1 WHERE owner_user_id = ?2").bind(token, sess.sub).run();
     return Response.json({
       ok: true,
-      familyUrl: `${origin}/pledio_mypage.html?inv=${encodeURIComponent(inv.id)}&token=${encodeURIComponent(token)}#rsvp`
+      familyUrl: `${origin}/pledio_mypage?inv=${encodeURIComponent(inv.id)}&token=${encodeURIComponent(token)}#rsvp`
     });
   } catch (err) {
     console.error(JSON.stringify({ event: "share_link_error", message: String(err) }));

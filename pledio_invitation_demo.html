@@ -1953,7 +1953,7 @@
                 <input type="text" id="guestMsg" class="underline-input" maxlength="500" placeholder="축하 메시지 또는 요청사항" data-i18n-placeholder="phMsg" />
               </div>
 
-              <p style="font-size:11.5px;line-height:1.7;text-align:center;color:var(--ink-muted)"><span data-i18n="privacyNote">보내 주신 내용은 신랑·신부님과 가족께 전달되며, 예식 준비에만 사용하고, 예식 90일 뒤 삭제합니다.</span> <a href="/pledio_legal.html#privacy-guest" target="_blank" rel="noopener" style="color:inherit;text-decoration:underline;text-underline-offset:3px" data-i18n="privacyLink">개인정보 안내</a></p>
+              <p style="font-size:11.5px;line-height:1.7;text-align:center;color:var(--ink-muted)"><span data-i18n="privacyNote">보내 주신 내용은 신랑·신부님과 가족께 전달되며, 예식 준비에만 사용하고, 예식 90일 뒤 삭제합니다.</span> <a href="/pledio_legal#privacy-guest" target="_blank" rel="noopener" style="color:inherit;text-decoration:underline;text-underline-offset:3px" data-i18n="privacyLink">개인정보 안내</a></p>
               <p class="form-err" id="rsvpErr" hidden></p>
 
               <button type="submit" id="rsvpSubmitBtn" class="couture-btn" style="margin:6px auto 0;min-width:160px" data-i18n="sendBtn">답장 전달하기</button>
@@ -2816,7 +2816,7 @@
         pledioInvitation.load(activeInvitationId, (data) => {
           const other = { najeon: "najeon", eleganza: "eleganza" }[data.config.template];
           if (other) {
-            window.location.replace(`./pledio_invitation_${other}.html?id=${encodeURIComponent(data.invitationId || activeInvitationId)}`);
+            window.location.replace(`./pledio_invitation_${other}?id=${encodeURIComponent(data.invitationId || activeInvitationId)}`);
             return false;
           }
           if (data.invitationId) activeInvitationId = data.invitationId;

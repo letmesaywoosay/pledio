@@ -108,7 +108,7 @@
           meta: [fm.date || "예식일 미정", fm.venue || "예식장", template].filter(Boolean).join(" · "),
           price,
           checked: true,
-          editUrl: "./pledio_filmmaker.html?grade=" + g + (design ? "&draft=1" : ""),
+          editUrl: "./pledio_filmmaker?grade=" + g + (design ? "&draft=1" : ""),
           savedAt: new Date().toISOString(),
           ...(design && { design })
         };
@@ -386,10 +386,10 @@
           </div>
 
           <div class="space-y-2.5">
-            <a href="./pledio_mypage.html" class="block w-full py-3.5 bg-neutral-950 text-white text-center text-xs sm:text-sm font-bold tracking-wider uppercase hover:bg-[#8C6A3A] transition">
+            <a href="./pledio_mypage" class="block w-full py-3.5 bg-neutral-950 text-white text-center text-xs sm:text-sm font-bold tracking-wider uppercase hover:bg-[#8C6A3A] transition">
               내 작업실 · 통합 장바구니 열기 →
             </a>
-            <a href="./pledio_mypage.html#rsvp" class="block w-full py-3 border border-neutral-300 text-neutral-900 text-center text-xs font-bold hover:border-neutral-950 transition">
+            <a href="./pledio_mypage#rsvp" class="block w-full py-3 border border-neutral-300 text-neutral-900 text-center text-xs font-bold hover:border-neutral-950 transition">
               모바일 청첩장 RSVP 대시보드
             </a>
           </div>
@@ -418,7 +418,7 @@
         ${socialButtonsHtml(null, "")}
         <div class="flex items-center justify-between text-xs text-neutral-500 pt-1 border-t border-neutral-100">
           <span>최초 로그인 시 내 작업실 자동 생성</span>
-          <a href="./pledio_legal.html#privacy" class="underline hover:text-neutral-900">개인정보처리방침</a>
+          <a href="./pledio_legal#privacy" class="underline hover:text-neutral-900">개인정보처리방침</a>
         </div>
       </div>
     `;
@@ -443,7 +443,7 @@
         <p class="text-sm text-neutral-700 leading-relaxed">
           지금 바로 결제하지 않으셔도 됩니다. 카카오톡 또는 Google로 간편 로그인하시면 <strong class="text-neutral-950">내 작업실에 문구와 설정이 저장</strong>되어 모바일·PC 어디서든 이어서 수정하실 수 있습니다.
         </p>
-        ${socialButtonsHtml("/pledio_mypage.html", "시안 저장하기")}
+        ${socialButtonsHtml("/pledio_mypage", "시안 저장하기")}
         <div class="text-xs text-neutral-600 leading-relaxed">사진·영상과 직접 올리신 음악은 저장되지 않으므로, 이어서 수정하실 때 다시 올려 주셔야 합니다.</div>
       </div>
     `;
@@ -461,7 +461,7 @@
           window.showToast("문구와 설정을 내 작업실에 저장했습니다. 사진은 저장되지 않으므로 이 화면에서 계속 작업하실 수 있습니다.");
           return;
         }
-        synced.finally(() => { location.href = "./pledio_mypage.html"; });
+        synced.finally(() => { location.href = "./pledio_mypage"; });
         return;
       }
       if (typeof origOpenSave === "function") origOpenSave(customTitle);
@@ -515,7 +515,7 @@
     });
 
     // Ensure Filmmaker header also shows login/account button next to 내 작업실
-    const fmMyStudioLink = document.querySelector('header a[href="./pledio_mypage.html"]');
+    const fmMyStudioLink = document.querySelector('header a[href="./pledio_mypage"]');
     if (fmMyStudioLink && !document.querySelector('button[onclick*="openLoginModal"]')) {
       const b = document.createElement("button");
       b.type = "button";
@@ -560,7 +560,7 @@
       box = document.createElement("div");
       box.id = "pledio-toast";
       box.className = "fixed bottom-24 md:bottom-8 right-5 z-50 bg-neutral-950 text-white px-5 py-3.5 text-xs sm:text-sm shadow-2xl border border-neutral-700 hidden items-center gap-4";
-      box.innerHTML = `<span id="pledio-toast-msg"></span><a href="./pledio_mypage.html" class="text-[#E6C78E] font-bold underline underline-offset-4 whitespace-nowrap">내 작업실 →</a>`;
+      box.innerHTML = `<span id="pledio-toast-msg"></span><a href="./pledio_mypage" class="text-[#E6C78E] font-bold underline underline-offset-4 whitespace-nowrap">내 작업실 →</a>`;
       document.body.appendChild(box);
     }
     let timer = null;
@@ -582,9 +582,9 @@
     window.__pledioInvPreviewReady = true;
 
     const DEMOS = {
-      doree: { label: "아틀리에 도레", url: "./pledio_invitation_demo.html" },
-      najeon: { label: "나전 아틀리에", url: "./pledio_invitation_najeon.html" },
-      eleganza: { label: "아틀리에 엘레간자", url: "./pledio_invitation_eleganza.html" }
+      doree: { label: "아틀리에 도레", url: "./pledio_invitation_demo" },
+      najeon: { label: "나전 아틀리에", url: "./pledio_invitation_najeon" },
+      eleganza: { label: "아틀리에 엘레간자", url: "./pledio_invitation_eleganza" }
     };
 
     function ensureModal() {
@@ -602,7 +602,7 @@
               <button type="button" data-inv-tab="eleganza" style="border-radius:9999px;" class="px-3 py-1.5 text-xs font-bold transition cursor-pointer">엘레간자</button>
             </div>
             <div class="flex items-center gap-1.5">
-              <a id="inv-preview-external" href="./pledio_invitation_demo.html" target="_blank" rel="noopener" data-no-modal="1" style="border-radius:9999px;" class="px-2.5 py-1 text-[11px] font-semibold text-neutral-600 hover:text-neutral-950 hover:bg-neutral-100 transition">새 창 ↗</a>
+              <a id="inv-preview-external" href="./pledio_invitation_demo" target="_blank" rel="noopener" data-no-modal="1" style="border-radius:9999px;" class="px-2.5 py-1 text-[11px] font-semibold text-neutral-600 hover:text-neutral-950 hover:bg-neutral-100 transition">새 창 ↗</a>
               <button type="button" id="inv-preview-close" aria-label="미리보기 닫기" style="border-radius:9999px;" class="w-8 h-8 inline-flex items-center justify-center text-neutral-700 hover:bg-neutral-100 hover:text-neutral-950 transition cursor-pointer text-sm font-bold">✕</button>
             </div>
           </div>
@@ -666,7 +666,7 @@
       if (!a) return;
       if (a.getAttribute("data-no-modal") === "1" || a.target === "_blank") return;
       const href = a.getAttribute("href") || "";
-      if (!/pledio_invitation_(demo|najeon|eleganza)\.html/i.test(href)) return;
+      if (!/pledio_invitation_(demo|najeon|eleganza)(?![a-z_])/i.test(href)) return;
       e.preventDefault();
       window.openInvitationPreview(href);
     });
@@ -958,13 +958,13 @@
               <p class="text-xs text-neutral-600">원하시는 메뉴를 선택하면 해당 화면으로 바로 이동합니다.</p>
             </div>
             <div class="space-y-2.5 text-xs sm:text-sm font-bold">
-              <a href="./pledio_filmmaker.html?grade=basic" data-ob-go class="w-full px-5 py-3.5 rounded-xl bg-neutral-950 text-white hover:bg-[#8C6A3A] transition flex items-center justify-between">
+              <a href="./pledio_filmmaker?grade=basic" data-ob-go class="w-full px-5 py-3.5 rounded-xl bg-neutral-950 text-white hover:bg-[#8C6A3A] transition flex items-center justify-between">
                 <span>BASIC 자동 배치로 시작하기</span><span>→</span>
               </a>
-              <a href="./pledio_collection.html#signature" data-ob-go class="w-full px-5 py-3.5 rounded-xl bg-[#FAF8F5] border border-[#8C6A3A]/60 text-neutral-950 hover:border-neutral-950 transition flex items-center justify-between">
+              <a href="./pledio_collection#signature" data-ob-go class="w-full px-5 py-3.5 rounded-xl bg-[#FAF8F5] border border-[#8C6A3A]/60 text-neutral-950 hover:border-neutral-950 transition flex items-center justify-between">
                 <span>SIGNATURE 테마 세계관 보기</span><span>→</span>
               </a>
-              <a href="./pledio_mypage.html" data-ob-go class="w-full px-5 py-3.5 rounded-xl bg-white border border-neutral-300 text-neutral-950 hover:border-neutral-950 transition flex items-center justify-between">
+              <a href="./pledio_mypage" data-ob-go class="w-full px-5 py-3.5 rounded-xl bg-white border border-neutral-300 text-neutral-950 hover:border-neutral-950 transition flex items-center justify-between">
                 <span>내 작업실 둘러보기</span><span>→</span>
               </a>
             </div>
