@@ -2162,6 +2162,7 @@
 
   <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
 
+  <script src="./pledio-invitation.js?v=1"></script>
   <script>
     (() => {
       let WEDDING_DATE = new Date("2027-05-22T17:00:00+09:00");
@@ -2471,17 +2472,7 @@
       modal.addEventListener("click", (e) => { if (e.target === modal) modal.hidden = true; });
 
       document.getElementById("downloadIcsBtn").addEventListener("click", () => {
-        const ics = [
-          "BEGIN:VCALENDAR", "VERSION:2.0", "BEGIN:VEVENT",
-          "DTSTART:20270522T080000Z", "DTEND:20270522T113000Z",
-          "SUMMARY:Seoyeon & Jihoon Wedding",
-          "LOCATION:Cheongyeonjae Hanok Pavilion, 128 Seongbuk-ro, Seoul",
-          "END:VEVENT", "END:VCALENDAR"
-        ].join("\r\n");
-        const a = document.createElement("a");
-        a.href = URL.createObjectURL(new Blob([ics], { type: "text/calendar" }));
-        a.download = "seoyeon-jihoon-wedding.ics";
-        a.click();
+        pledioInvitation.downloadIcs(activeConfig, WEDDING_DATE, { title: "Seoyeon & Jihoon Wedding", place: "Cheongyeonjae Hanok Pavilion, 128 Seongbuk-ro, Seoul" });
         showToast(COPY[lang].toastIcs);
       });
 
@@ -2783,37 +2774,11 @@
         COPY.ko.groomName = groomKo;
         COPY.ko.coverTitle = `${escHtml(brideKo)} &amp; ${escHtml(groomKo)}<br />웨딩 화보`;
         if (dt) COPY.ko.heroDate = dt.heroKo;
-        COPY.ko.heroVenue = `${(v.nameKo || v.nameEn || "")}${v.hallName ? " · " + v.hallName : ""}`;
-        if (b.greetingQuote) COPY.ko.greetingQuote = nl2br(b.greetingQuote);
-        if (b.greetingBody) COPY.ko.greetingBody = nl2br(b.greetingBody);
-        COPY.ko.parentsHtml =
-          `<p><strong>${escHtml(p.brideFather || "")} · ${escHtml(p.brideMother || "")}</strong>의 ${escHtml(p.brideRole || "장녀")} <strong>${escHtml(brideKo)}</strong></p>` +
-          `<p><strong>${escHtml(p.groomFather || "")} · ${escHtml(p.groomMother || "")}</strong>의 ${escHtml(p.groomRole || "장남")} <strong>${escHtml(groomKo)}</strong></p>`;
-
-        COPY.ko.venueHeading = v.nameKo || v.nameEn || "더 글래스 컨서버토리";
-        COPY.ko.venueName = v.hallName ? `${v.nameKo} · ${v.hallName}` : (v.nameKo || "");
-        COPY.ko.venueAddr = `${escHtml(v.address || "")}${dt ? "<br />" + escHtml(dt.venueKo) : ""}`;
-        COPY.ko.modalAddr = v.address || "";
-        COPY.ko.dressCodeLabel = v.dressCodeLabel || "DRESS CODE";
-        COPY.ko.infoSubVal = v.subwayInfo || "";
-        COPY.ko.infoParkVal = v.parkingInfo || "";
-        if (b.rsvpDeadline) {
-          const parts = b.rsvpDeadline.split("-");
-          if (parts.length === 3) {
-            COPY.ko.rsvpNote = `${parts[0]}년 ${Number(parts[1])}월 ${Number(parts[2])}일까지 참석 여부를 알려주세요.`;
-          }
-        }
 
         COPY.en.brideName = brideEn;
         COPY.en.groomName = groomEn;
         COPY.en.coverTitle = `${escHtml(brideEn)} &amp; ${escHtml(groomEn)}<br />Bridal Folio`;
         if (dt) COPY.en.heroDate = dt.heroEn;
-        COPY.en.heroVenue = (v.nameEn || v.nameKo || "").toUpperCase();
-        COPY.en.venueHeading = v.nameEn || v.nameKo || "";
-        COPY.en.venueName = v.nameEn || v.nameKo || "";
-        COPY.en.venueAddr = `${escHtml(v.address || "")}${dt ? "<br />" + escHtml(dt.venueEn) : ""}`;
-        COPY.en.modalAddr = v.address || "";
-        COPY.en.dressCodeLabel = v.dressCodeLabel || "DRESS CODE";
 
         const langSwitch = document.querySelector(".lang-switcher");
         if (langSwitch) {
@@ -2875,8 +2840,8 @@
         const hasGroom = renderAcc("#accGroom .atelier-accordion__panel", accs.groom);
         showGift(hasBride || hasGroom);
 
-        const fn = document.querySelector(".footer-names");
-        if (fn) fn.textContent = `${brideEn.toUpperCase()} & ${groomEn.toUpperCase()}${dt ? " · " + dt.footerEn : ""}`;
+        COPY.ko.footerNames = `${brideKo} · ${groomKo}${dt ? ` · ${dt.dateObj.getFullYear()}년 ${dt.dateObj.getMonth() + 1}월 ${dt.dateObj.getDate()}일` : ""}`;
+        COPY.en.footerNames = `${brideEn.toUpperCase()} & ${groomEn.toUpperCase()}${dt ? " · " + dt.footerEn : ""}`;
 
         const rsvpSec = document.getElementById("rsvp");
         if (rsvpSec) rsvpSec.hidden = r.enabled === false;
@@ -2899,9 +2864,9 @@
           mealWrap.hidden = r.showMeal === false;
           const opts = Array.isArray(r.mealOptions) && r.mealOptions.length
             ? r.mealOptions
-            : ["이탈리안 양식 코스", "프리미엄 한식 코스", "비건 / 알레르기 맞춤", "식사 안 함"];
+            : ["식사함", "식사 안 함"];
           mealSel.innerHTML = opts.map((opt) =>
-            `<option value="${escHtml(opt)}">${opt.includes("안 함") ? escHtml(opt) : "식사: " + escHtml(opt)}</option>`
+            `<option value="${escHtml(opt)}">${escHtml(pledioInvitation.mealLabel(opt))}</option>`
           ).join("");
         }
         const alWrap = document.getElementById("rsvpAllergyWrap");
@@ -2911,6 +2876,7 @@
         const msgWrap = document.getElementById("rsvpMsgWrap");
         if (msgWrap) msgWrap.hidden = r.showMessage === false;
 
+        pledioInvitation.fill(COPY, { ...cfg, basic: { ...b, brideKo, groomKo, brideEn, groomEn } }, dt);
         document.title = `${brideKo} & ${groomKo} — Najeon Atelier · pledio`;
         setLang(lang);
       }
@@ -2936,18 +2902,10 @@
           window.parent.postMessage({ type: "pledio_invitation_ready" }, window.location.origin);
         }
       } else if (activeInvitationId && activeInvitationId !== "demo") {
-        // A real couple's link: keep the sample accounts and phone numbers hidden, even if loading fails.
-        showGift(false);
-        document.getElementById("contactToggleBtn").hidden = true;
-        fetch(`/api/invitations/public?id=${encodeURIComponent(activeInvitationId)}`)
-          .then((res) => res.ok ? res.json() : null)
-          .then((data) => {
-            if (data && data.ok) {
-              if (data.invitationId) activeInvitationId = data.invitationId;
-              if (data.config) applyInvitationConfig(data.config);
-            }
-          })
-          .catch(() => {});
+        pledioInvitation.load(activeInvitationId, (data) => {
+          if (data.invitationId) activeInvitationId = data.invitationId;
+          applyInvitationConfig(data.config);
+        });
       }
 
     })();

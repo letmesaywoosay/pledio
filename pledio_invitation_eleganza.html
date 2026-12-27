@@ -1266,7 +1266,7 @@
             <p class="form-err" id="rsvpErr" hidden></p>
 
             <div style="text-align:center;margin-top:6px">
-              <button type="submit" class="pill-btn" style="min-width:170px;background:var(--primary);color:var(--bg);border-color:var(--primary)" data-i18n="sendBtn">답장 전달하기</button>
+              <button type="submit" class="pill-btn" style="min-width:170px;background:var(--primary);color:var(--bg);border-color:var(--primary)" id="rsvpSubmitBtn" data-i18n="sendBtn">답장 전달하기</button>
             </div>
           </form>
 
@@ -1322,10 +1322,12 @@
 
   <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
 
+  <script src="./pledio-invitation.js?v=1"></script>
   <script>
     (() => {
       let WEDDING_DATE = new Date("2027-05-22T17:00:00+09:00");
       let maxCompanions = 4;
+      let activeConfig = null;
       const urlParams = new URLSearchParams(window.location.search);
       const isPreviewMode = urlParams.get("preview") === "1";
       let activeInvitationId = urlParams.get("id") || "demo";
@@ -1378,10 +1380,10 @@
           infoSub: "지하철", infoSubVal: "4호선 한성대입구역 6번 출구 전용 셔틀 10분 간격",
           infoPark: "주차", infoParkVal: "본관 정문 무료 발렛 및 지하 주차 3시간 지원",
           copyAddrBtn: "주소 복사하기",
-          errName: "성함을 입력해 주세요.", toastCopy: "클립보드에 복사되었습니다.",
+          errName: "성함을 입력해 주세요.", errSend: "답장 저장 중 오류가 발생했습니다. 잠시 후 다시 시도해 주세요.", sendingBtn: "전달 중...", toastCopy: "클립보드에 복사되었습니다.",
           toastIcs: "캘린더 일정(.ics)이 저장되었습니다.", toastRsvp: "참석 답장이 전달되었습니다.",
-          sumYes: (n, s, c, m, sh) => `${n}님 (${s}), 총 ${c}명 · ${m} · 셔틀 ${sh}으로 정성껏 준비하겠습니다.`,
-          sumNo: (n, s) => `${n}님 (${s}), 따뜻한 마음 전해 주셔서 감사합니다.`
+          sumYes: (n, c) => `${n}님, 총 ${c}명 참석으로 정성껏 준비하겠습니다.`,
+          sumNo: (n) => `${n}님, 따뜻한 마음 전해 주셔서 감사합니다.`
         },
         en: {
           tapOpen: "TAP TO OPEN",
@@ -1427,10 +1429,10 @@
           infoSub: "Subway", infoSubVal: "Line 4 Hansung Univ. Stn. Exit 6 · Shuttle every 10 min",
           infoPark: "Parking", infoParkVal: "Complimentary valet & 3-hour underground parking",
           copyAddrBtn: "Copy address",
-          errName: "Please enter your name.", toastCopy: "Copied to clipboard.",
+          errName: "Please enter your name.", errSend: "Could not save your RSVP. Please try again in a moment.", sendingBtn: "Sending...", toastCopy: "Copied to clipboard.",
           toastIcs: "Calendar file (.ics) saved.", toastRsvp: "Your RSVP has been received.",
-          sumYes: (n, s, c, m, sh) => `Dear ${n} (${s}), we look forward to welcoming ${c} guest(s) · ${m} · Shuttle: ${sh}.`,
-          sumNo: (n, s) => `Dear ${n} (${s}), thank you for sending your warm wishes.`
+          sumYes: (n, c) => `Dear ${n}, we look forward to welcoming ${c} guest(s).`,
+          sumNo: (n) => `Dear ${n}, thank you for sending your warm wishes.`
         }
       };
 
@@ -1587,7 +1589,7 @@
         showToast(COPY[lang].toastCopy);
       }
       document.querySelectorAll(".copy-mini-btn").forEach((b) => b.addEventListener("click", () => copyText(b.dataset.copy)));
-      document.getElementById("copyAddrBtn").addEventListener("click", () => copyText("서울특별시 성북구 성북로 128"));
+      document.getElementById("copyAddrBtn").addEventListener("click", () => copyText(COPY[lang].modalAddr));
       document.getElementById("shareBtn").addEventListener("click", () => copyText(window.location.href));
 
       /* 7. Modals & ICS */
@@ -1597,17 +1599,7 @@
       mapModal.addEventListener("click", (e) => { if (e.target === mapModal) mapModal.hidden = true; });
 
       document.getElementById("downloadIcsBtn").addEventListener("click", () => {
-        const ics = [
-          "BEGIN:VCALENDAR", "VERSION:2.0", "BEGIN:VEVENT",
-          "DTSTART:20270522T080000Z", "DTEND:20270522T113000Z",
-          "SUMMARY:Seoyeon & Jihoon Wedding",
-          "LOCATION:Villa Cipressi Garden, 128 Seongbuk-ro, Seoul",
-          "END:VEVENT", "END:VCALENDAR"
-        ].join("\r\n");
-        const a = document.createElement("a");
-        a.href = URL.createObjectURL(new Blob([ics], { type: "text/calendar" }));
-        a.download = "seoyeon-jihoon-wedding.ics";
-        a.click();
+        pledioInvitation.downloadIcs(activeConfig, WEDDING_DATE, { title: "Seoyeon & Jihoon Wedding", place: "Villa Cipressi Garden, 128 Seongbuk-ro, Seoul" });
         showToast(COPY[lang].toastIcs);
       });
 
@@ -1787,19 +1779,52 @@
       const rsvpForm = document.getElementById("rsvpForm");
       const rsvpDone = document.getElementById("rsvpDone");
       const rsvpErr = document.getElementById("rsvpErr");
-      rsvpForm.addEventListener("submit", (e) => {
+      const rsvpSubmitBtn = document.getElementById("rsvpSubmitBtn");
+      const shown = (id) => !document.getElementById(id).hidden;
+      rsvpForm.addEventListener("submit", async (e) => {
         e.preventDefault();
         const name = document.getElementById("guestName").value.trim();
         if (!name) { rsvpErr.textContent = COPY[lang].errName; rsvpErr.hidden = false; return; }
         rsvpErr.hidden = true;
-        const sideText = guestSide === "groom" ? COPY[lang].optGroom : COPY[lang].optBride;
-        const mealText = COPY[lang][mealKey];
-        const shuttleText = shuttleState === "yes" ? COPY[lang].optShuttleYes : COPY[lang].optShuttleNo;
-        document.getElementById("rsvpSummary").textContent =
-          attendState === "yes" ? COPY[lang].sumYes(name, sideText, guestCount, mealText, shuttleText) : COPY[lang].sumNo(name, sideText);
-        rsvpForm.hidden = true;
-        rsvpDone.hidden = false;
-        showToast(COPY[lang].toastRsvp);
+
+        const attending = attendState === "yes";
+        const count = !document.querySelector("#attendExtras .stepper-row").hidden ? guestCount : 1;
+        const mealText = attending && shown("rsvpMealWrap") ? COPY.ko[mealKey] : "";
+        const meal = mealText !== "" && !mealText.includes("안 함");
+        const allergy = attending && shown("rsvpAllergyWrap") ? document.getElementById("guestAllergy").value.trim() : "";
+        const wish = shown("rsvpMsgWrap") ? document.getElementById("guestMsg").value.trim() : "";
+        const payload = {
+          invitationId: activeInvitationId,
+          name,
+          side: shown("rsvpSideRow") ? guestSide : "groom",
+          attending,
+          partySize: attending ? count : 0,
+          meal,
+          bus: attending && shown("rsvpShuttleWrap") && shuttleState === "yes",
+          message: [meal && `[${mealText}]`, allergy && `[특이사항: ${allergy}]`, wish].filter(Boolean).join(" ")
+        };
+        rsvpSubmitBtn.disabled = true;
+        rsvpSubmitBtn.textContent = COPY[lang].sendingBtn;
+        try {
+          if (!isPreviewMode) {
+            const res = await fetch("/api/rsvp", {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify(payload)
+            });
+            if (!res.ok) throw new Error(String(res.status));
+          }
+          document.getElementById("rsvpSummary").textContent = attending ? COPY[lang].sumYes(name, count) : COPY[lang].sumNo(name);
+          rsvpForm.hidden = true;
+          rsvpDone.hidden = false;
+          showToast(COPY[lang].toastRsvp);
+        } catch {
+          rsvpErr.textContent = COPY[lang].errSend;
+          rsvpErr.hidden = false;
+        } finally {
+          rsvpSubmitBtn.disabled = false;
+          rsvpSubmitBtn.textContent = COPY[lang].sendBtn;
+        }
       });
       document.getElementById("editRsvpBtn").addEventListener("click", () => {
         rsvpDone.hidden = true; rsvpForm.hidden = false;
@@ -1908,6 +1933,7 @@
 
       function applyInvitationConfig(cfg) {
         if (!cfg || typeof cfg !== "object") return;
+        activeConfig = cfg;
         const b = cfg.basic || {};
         const p = b.parents || {};
         const v = cfg.venue || {};
@@ -1929,36 +1955,12 @@
         COPY.ko.footerNames = `${brideKo} & ${groomKo}`;
         if (dt) COPY.ko.heroDate = dt.heroKo;
         if (dt) COPY.ko.venueDate = dt.venueKo;
-        COPY.ko.heroLoc = `${v.nameKo || v.nameEn || ""}${v.hallName ? " · " + v.hallName : ""}`;
-        if (b.greetingQuote) COPY.ko.greetingQuote = nl2br(b.greetingQuote);
-        if (b.greetingBody) COPY.ko.greetingBody = nl2br(b.greetingBody);
-        COPY.ko.parentsHtml =
-          `<p><strong>${escHtml(p.brideFather || "")} · ${escHtml(p.brideMother || "")}</strong>의 ${escHtml(p.brideRole || "장녀")} <strong>${escHtml(brideKo)}</strong></p>` +
-          `<p><strong>${escHtml(p.groomFather || "")} · ${escHtml(p.groomMother || "")}</strong>의 ${escHtml(p.groomRole || "장남")} <strong>${escHtml(groomKo)}</strong></p>`;
-
-        COPY.ko.venueName = v.hallName ? `${v.nameKo} · ${v.hallName}` : (v.nameKo || "빌라 치프레시 가든");
-        COPY.ko.venueDesc = `${escHtml(v.address || "")}${dt ? "<br />" + escHtml(dt.venueKo) : ""}`;
-        COPY.ko.modalAddr = v.address || "";
-        COPY.ko.infoSubVal = v.subwayInfo || "";
-        COPY.ko.infoParkVal = v.parkingInfo || "";
-        if (b.rsvpDeadline) {
-          const parts = b.rsvpDeadline.split("-");
-          if (parts.length === 3) {
-            COPY.ko.rsvpNote = `${parts[0]}년 ${Number(parts[1])}월 ${Number(parts[2])}일까지 참석 여부를 알려주세요.`;
-          }
-        }
 
         COPY.en.brideName = brideEn;
         COPY.en.groomName = groomEn;
         COPY.en.footerNames = `${brideEn.toUpperCase()} & ${groomEn.toUpperCase()}`;
         if (dt) COPY.en.heroDate = dt.heroEn;
         if (dt) COPY.en.venueDate = dt.venueEn;
-        COPY.en.heroLoc = (v.nameEn || v.nameKo || "").toUpperCase();
-        COPY.en.venueName = v.nameEn || v.nameKo || "Villa Cipressi Garden";
-        COPY.en.venueDesc = `${escHtml(v.address || "")}${dt ? "<br />" + escHtml(dt.venueEn) : ""}`;
-        COPY.en.modalAddr = v.address || "";
-        if (dt) COPY.ko.footerMeta = `${(v.nameEn || v.nameKo || "").toUpperCase()} · ${dt.footerEn}`;
-        if (dt) COPY.en.footerMeta = `${(v.nameEn || v.nameKo || "").toUpperCase()} · ${dt.footerEn}`;
 
         const langBtn = document.getElementById("langBtn");
         if (langBtn) {
@@ -2046,7 +2048,7 @@
           mealWrap.hidden = r.showMeal === false;
           const opts = Array.isArray(r.mealOptions) && r.mealOptions.length
             ? r.mealOptions
-            : ["이탈리안 양식 코스", "프리미엄 한식 코스", "비건 / 알레르기 맞춤", "식사 안 함"];
+            : ["식사함", "식사 안 함"];
           mealPills.innerHTML = opts.map((opt, idx) => {
             const k = `meal${idx + 1}`;
             COPY.ko[k] = opt;
@@ -2064,6 +2066,7 @@
         const msgWrap = document.getElementById("rsvpMsgWrap");
         if (msgWrap) msgWrap.hidden = r.showMessage === false;
 
+        pledioInvitation.fill(COPY, { ...cfg, basic: { ...b, brideKo, groomKo, brideEn, groomEn } }, dt);
         document.title = `${brideKo} & ${groomKo} — Atelier Eleganza · pledio`;
         applyLang(lang);
       }
@@ -2091,18 +2094,10 @@
           window.parent.postMessage({ type: "pledio_invitation_ready" }, window.location.origin);
         }
       } else if (activeInvitationId && activeInvitationId !== "demo") {
-        // A real couple's link: keep the sample accounts and phone numbers hidden, even if loading fails.
-        showGift(false);
-        document.getElementById("contactToggleBtn").hidden = true;
-        fetch(`/api/invitations/public?id=${encodeURIComponent(activeInvitationId)}`)
-          .then((res) => res.ok ? res.json() : null)
-          .then((data) => {
-            if (data && data.ok && data.config) {
-              if (data.invitationId) activeInvitationId = data.invitationId;
-              applyInvitationConfig(data.config);
-            }
-          })
-          .catch(() => {});
+        pledioInvitation.load(activeInvitationId, (data) => {
+          if (data.invitationId) activeInvitationId = data.invitationId;
+          applyInvitationConfig(data.config);
+        });
       }
     })();
   </script>

@@ -69,46 +69,28 @@ async function ensureRsvpTables(db) {
   ]);
 }
 
+// What a new couple starts from. No made-up people or places: they would reach real guests.
 const DEFAULT_INVITATION_CONFIG = {
   basic: {
-    brideKo: "서연",
-    groomKo: "지훈",
-    brideEn: "Seoyeon",
-    groomEn: "Jihoon",
-    weddingDate: "2027-05-22T17:00",
-    rsvpDeadline: "2027-04-30",
-    greetingQuote: "서로 다른 두 계절이 만나\n오월의 빛 속에서 하나의 이름으로 피어납니다.",
+    brideKo: "",
+    groomKo: "",
+    brideEn: "",
+    groomEn: "",
+    weddingDate: "",
+    rsvpDeadline: "",
+    greetingQuote: "서로 다른 두 계절이 만나\n하나의 이름으로 피어납니다.",
     greetingBody: "가장 찬란한 계절, 두 사람이 평생을 약속하는 자리에\n소중한 분들을 정중히 모시고자 합니다.\n따뜻한 축복으로 자리를 빛내주시면 감사하겠습니다.",
     parents: {
-      brideFather: "김현수",
-      brideMother: "박은정",
-      brideFatherPhone: "",
-      brideRole: "장녀",
-      groomFather: "이정민",
-      groomMother: "최수진",
-      groomFatherPhone: "",
-      groomRole: "장남"
+      brideFather: "", brideMother: "", brideFatherPhone: "", brideRole: "",
+      groomFather: "", groomMother: "", groomFatherPhone: "", groomRole: ""
     },
     accounts: { bride: [], groom: [] },
     bilingual: true
   },
   venue: {
-    nameKo: "더 글래스 컨서버토리",
-    nameEn: "The Glass Conservatory",
-    hallName: "글래스 하우스 홀",
-    address: "서울특별시 성북구 성북로 128",
-    naverMapUrl: "https://map.naver.com/p/search/%EC%84%9C%EC%9A%B8%ED%8A%B9%EB%B3%84%EC%8B%9C%20%EC%84%B1%EB%B6%81%EA%B5%AC%20%EC%84%B1%EB%B6%81%EB%A1%9C%20128",
-    kakaoMapUrl: "https://map.kakao.com/link/search/%EC%84%9C%EC%9A%B8%ED%8A%B9%EB%B3%84%EC%8B%9C%20%EC%84%B1%EB%B6%81%EA%B5%AC%20%EC%84%B1%EB%B6%81%EB%A1%9C%20128",
-    timeline: [
-      { time: "17:00", title: "글래스 하우스 본식 · Ceremony" },
-      { time: "17:45", title: "샴페인 리셉션 · Champagne Aperitivo" },
-      { time: "18:30", title: "캔들라이트 코스 디너 · Tasting Dinner" }
-    ],
-    dressCodeLabel: "DRESS CODE · GARDEN FORMAL",
-    dressSwatches: ["#F5EFE6", "#D4C1A8", "#9AA389", "#4A5240", "#1C1C1B"],
-    subwayInfo: "4호선 한성대입구역 6번 출구 전용 셔틀 10분 간격",
-    parkingInfo: "본관 정문 무료 발렛 파킹 및 지하 주차 3시간 지원",
-    shuttleInfo: "예식 1시간 전부터 10분 간격 순환 운행"
+    nameKo: "", nameEn: "", hallName: "", address: "", naverMapUrl: "", kakaoMapUrl: "",
+    timeline: [], dressCodeLabel: "", dressSwatches: [],
+    subwayInfo: "", parkingInfo: "", shuttleInfo: ""
   },
   rsvp: {
     enabled: true,
@@ -116,7 +98,7 @@ const DEFAULT_INVITATION_CONFIG = {
     allowCompanions: true,
     maxCompanions: 4,
     showMeal: true,
-    mealOptions: ["이탈리안 양식 코스", "프리미엄 한식 코스", "비건 / 알레르기 맞춤", "식사 안 함"],
+    mealOptions: ["식사함", "식사 안 함"],
     showAllergy: true,
     showShuttle: true,
     showMessage: true
@@ -131,6 +113,28 @@ function cleanStr(val, max, fallback = "") {
 // The editor used to start with these made-up numbers. Never show them to real guests.
 const SAMPLE_NUMBERS = new Set(["1002123456789", "0101234567801", "110987654321", "220555888999", "01012345678", "01098765432"]);
 const isSampleNumber = val => SAMPLE_NUMBERS.has(String(val ?? "").replace(/\D/g, ""));
+
+// Same for the made-up venue, programme, transport and menu.
+const SAMPLE_TEXTS = new Set([
+  "더 글래스 컨서버토리", "The Glass Conservatory", "글래스 하우스 홀", "서울특별시 성북구 성북로 128",
+  "글래스 하우스 본식 · Ceremony", "샴페인 리셉션 · Champagne Aperitivo", "캔들라이트 코스 디너 · Tasting Dinner",
+  "DRESS CODE · GARDEN FORMAL", "4호선 한성대입구역 6번 출구 전용 셔틀 10분 간격",
+  "본관 정문 무료 발렛 파킹 및 지하 주차 3시간 지원", "예식 1시간 전부터 10분 간격 순환 운행"
+]);
+const SAMPLE_MAP = encodeURIComponent("서울특별시 성북구 성북로 128");
+const SAMPLE_PARENTS = "김현수,박은정,이정민,최수진";
+const SAMPLE_SWATCHES = "#F5EFE6,#D4C1A8,#9AA389,#4A5240,#1C1C1B";
+const SAMPLE_MEALS = "이탈리안 양식 코스,프리미엄 한식 코스,비건 / 알레르기 맞춤,식사 안 함";
+
+function cleanVenue(val, max) {
+  const s = cleanStr(val, max);
+  return SAMPLE_TEXTS.has(s) ? "" : s;
+}
+
+function cleanMap(val) {
+  const s = cleanUrl(val);
+  return s.endsWith(SAMPLE_MAP) ? "" : s;
+}
 
 function cleanPhone(val) {
   return isSampleNumber(val) ? "" : cleanStr(val, 30);
@@ -180,12 +184,15 @@ function sanitizeInvitationConfig(input) {
     ? v.timeline.slice(0, 8).map(item => ({
         time: cleanStr(item?.time, 20),
         title: cleanStr(item?.title, 100)
-      })).filter(x => x.time || x.title)
-    : def.venue.timeline;
+      })).filter(x => (x.time || x.title) && !SAMPLE_TEXTS.has(x.title))
+    : [];
 
   const cleanSwatches = Array.isArray(v.dressSwatches)
     ? v.dressSwatches.slice(0, 6).map(cleanHex).filter(Boolean)
-    : def.venue.dressSwatches;
+    : [];
+  // Names like these are common, so only the untouched set of four counts as the sample.
+  const sampleParents = [p.brideFather, p.brideMother, p.groomFather, p.groomMother].join() === SAMPLE_PARENTS;
+  const parent = val => sampleParents ? "" : cleanStr(val, 30);
 
   const cleanMeals = Array.isArray(r.mealOptions)
     ? r.mealOptions.slice(0, 8).map(x => cleanStr(x, 60)).filter(Boolean)
@@ -196,27 +203,27 @@ function sanitizeInvitationConfig(input) {
   return {
     template: ["atelier", "najeon", "eleganza"].includes(src.template) ? src.template : "atelier",
     basic: {
-      brideKo: cleanStr(b.brideKo, 30, def.basic.brideKo) || def.basic.brideKo,
-      groomKo: cleanStr(b.groomKo, 30, def.basic.groomKo) || def.basic.groomKo,
-      brideEn: cleanStr(b.brideEn, 40, def.basic.brideEn),
-      groomEn: cleanStr(b.groomEn, 40, def.basic.groomEn),
+      brideKo: cleanStr(b.brideKo, 30),
+      groomKo: cleanStr(b.groomKo, 30),
+      brideEn: cleanStr(b.brideEn, 40),
+      groomEn: cleanStr(b.groomEn, 40),
       weddingDate: /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}/.test(String(b.weddingDate || ""))
         ? String(b.weddingDate).slice(0, 16)
-        : def.basic.weddingDate,
+        : "",
       rsvpDeadline: /^\d{4}-\d{2}-\d{2}$/.test(String(b.rsvpDeadline || ""))
         ? String(b.rsvpDeadline)
-        : def.basic.rsvpDeadline,
+        : "",
       greetingQuote: cleanStr(b.greetingQuote, 300, def.basic.greetingQuote),
       greetingBody: cleanStr(b.greetingBody, 800, def.basic.greetingBody),
       parents: {
-        brideFather: cleanStr(p.brideFather, 30, def.basic.parents.brideFather),
-        brideMother: cleanStr(p.brideMother, 30, def.basic.parents.brideMother),
+        brideFather: parent(p.brideFather),
+        brideMother: parent(p.brideMother),
         brideFatherPhone: cleanPhone(p.brideFatherPhone),
-        brideRole: cleanStr(p.brideRole, 20, def.basic.parents.brideRole),
-        groomFather: cleanStr(p.groomFather, 30, def.basic.parents.groomFather),
-        groomMother: cleanStr(p.groomMother, 30, def.basic.parents.groomMother),
+        brideRole: cleanStr(p.brideRole, 20),
+        groomFather: parent(p.groomFather),
+        groomMother: parent(p.groomMother),
         groomFatherPhone: cleanPhone(p.groomFatherPhone),
-        groomRole: cleanStr(p.groomRole, 20, def.basic.parents.groomRole)
+        groomRole: cleanStr(p.groomRole, 20)
       },
       accounts: {
         bride: cleanAccList(acc.bride, def.basic.accounts.bride),
@@ -225,18 +232,18 @@ function sanitizeInvitationConfig(input) {
       bilingual: b.bilingual !== false
     },
     venue: {
-      nameKo: cleanStr(v.nameKo, 80, def.venue.nameKo) || def.venue.nameKo,
-      nameEn: cleanStr(v.nameEn, 100, def.venue.nameEn),
-      hallName: cleanStr(v.hallName, 80, def.venue.hallName),
-      address: cleanStr(v.address, 200, def.venue.address),
-      naverMapUrl: cleanUrl(v.naverMapUrl, def.venue.naverMapUrl),
-      kakaoMapUrl: cleanUrl(v.kakaoMapUrl, def.venue.kakaoMapUrl),
-      timeline: cleanTimeline.length ? cleanTimeline : def.venue.timeline,
-      dressCodeLabel: cleanStr(v.dressCodeLabel, 100, def.venue.dressCodeLabel),
-      dressSwatches: cleanSwatches.length ? cleanSwatches : def.venue.dressSwatches,
-      subwayInfo: cleanStr(v.subwayInfo, 200, def.venue.subwayInfo),
-      parkingInfo: cleanStr(v.parkingInfo, 200, def.venue.parkingInfo),
-      shuttleInfo: cleanStr(v.shuttleInfo, 200, def.venue.shuttleInfo)
+      nameKo: cleanVenue(v.nameKo, 80),
+      nameEn: cleanVenue(v.nameEn, 100),
+      hallName: cleanVenue(v.hallName, 80),
+      address: cleanVenue(v.address, 200),
+      naverMapUrl: cleanMap(v.naverMapUrl),
+      kakaoMapUrl: cleanMap(v.kakaoMapUrl),
+      timeline: cleanTimeline,
+      dressCodeLabel: cleanVenue(v.dressCodeLabel, 100),
+      dressSwatches: cleanSwatches.join() === SAMPLE_SWATCHES ? [] : cleanSwatches,
+      subwayInfo: cleanVenue(v.subwayInfo, 200),
+      parkingInfo: cleanVenue(v.parkingInfo, 200),
+      shuttleInfo: cleanVenue(v.shuttleInfo, 200)
     },
     rsvp: {
       enabled: r.enabled !== false,
@@ -244,7 +251,7 @@ function sanitizeInvitationConfig(input) {
       allowCompanions: r.allowCompanions !== false,
       maxCompanions: Number.isFinite(maxCompNum) ? Math.max(1, Math.min(10, Math.round(maxCompNum))) : 4,
       showMeal: r.showMeal !== false,
-      mealOptions: cleanMeals.length ? cleanMeals : def.rsvp.mealOptions,
+      mealOptions: cleanMeals.length && cleanMeals.join() !== SAMPLE_MEALS ? cleanMeals : def.rsvp.mealOptions,
       showAllergy: r.showAllergy !== false,
       showShuttle: r.showShuttle !== false,
       showMessage: r.showMessage !== false
@@ -310,6 +317,9 @@ async function saveMyInvitation(request, env, origin, sess) {
   try {
     const rsvpInv = await getOrCreateInvitation(env.DB, sess.sub, sess.name || "");
     const config = sanitizeInvitationConfig(body.config || body);
+    const missing = !config.basic.brideKo ? "brideKo" : !config.basic.groomKo ? "groomKo"
+      : !config.basic.weddingDate ? "weddingDate" : !(config.venue.nameKo || config.venue.nameEn) ? "venueKo" : null;
+    if (missing) return Response.json({ error: "missing_field", field: missing }, { status: 400 });
     const requestedSlug = typeof body.slug === "string" && body.slug.trim() ? sanitizeSlug(body.slug) : rsvpInv.id;
     if (!requestedSlug) {
       return Response.json({ error: "invalid_slug" }, { status: 400 });
