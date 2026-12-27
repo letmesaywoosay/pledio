@@ -564,17 +564,6 @@
       position: relative;
     }
 
-    .countdown-frame::before,
-    .countdown-frame::after {
-      content: "";
-      position: absolute;
-      left: 0;
-      right: 0;
-      height: 1px;
-      background: var(--gold-hairline);
-    }
-    .countdown-frame::before { top: 3px; }
-    .countdown-frame::after { bottom: 3px; }
 
     .cd-cell {
       display: flex;
@@ -1160,7 +1149,7 @@
     }
     .scroll-reveal.is-revealed {
       opacity: 1;
-      transform: translateY(0);
+      transform: none;
     }
 
     /* Conservatory Atmospheric Candlelight Glow + Parallax */
@@ -1541,9 +1530,9 @@
       display: flex;
       justify-content: center;
       align-items: center;
-      opacity: 0;
-      transform: translateY(10px) scale(0.97);
-      transition: opacity 0.8s cubic-bezier(0.22, 1, 0.36, 1), transform 0.8s cubic-bezier(0.22, 1, 0.36, 1);
+      opacity: 1;
+      transform: none;
+      mix-blend-mode: multiply;
     }
     .najeon-divider.is-revealed {
       opacity: 1;
@@ -1553,7 +1542,6 @@
       width: 100%;
       height: auto;
       display: block;
-      mix-blend-mode: multiply;
       mask-image: radial-gradient(ellipse 76% 68% at 50% 50%, black 42%, transparent 96%);
       -webkit-mask-image: radial-gradient(ellipse 76% 68% at 50% 50%, black 42%, transparent 96%);
       filter: brightness(1.07) contrast(1.05) saturate(1.08);
@@ -1587,26 +1575,6 @@
       border-bottom: 1px solid var(--gold-line);
       background: linear-gradient(180deg, rgba(255, 253, 249, 0.62) 0%, rgba(241, 234, 224, 0.38) 100%);
       box-shadow: inset 0 2px 0 rgba(221, 167, 176, 0.38), inset 0 -2px 0 rgba(139, 182, 175, 0.38);
-    }
-    .countdown-frame::before,
-    .countdown-frame::after {
-      content: "";
-      position: absolute;
-      width: 12px;
-      height: 12px;
-      border-color: var(--gold);
-      border-style: solid;
-      pointer-events: none;
-    }
-    .countdown-frame::before {
-      top: 4px;
-      left: 4px;
-      border-width: 1.5px 0 0 1.5px;
-    }
-    .countdown-frame::after {
-      bottom: 4px;
-      right: 4px;
-      border-width: 0 1.5px 1.5px 0;
     }
 
     /* Section 02: 3D Hanji Vellum & Mother-of-Pearl Peony Corner Frame */
@@ -1838,7 +1806,7 @@
            SECTION 3: THE CONSERVATORY VENUE, TIMELINE & DRESS CODE
            ================================================================ -->
       
-      <div class="najeon-divider scroll-reveal" aria-hidden="true">
+      <div class="najeon-divider" aria-hidden="true">
         <img src="./assets/najeon/najeon-06.webp" alt="" class="najeon-divider__img" />
       </div>
 
@@ -1911,7 +1879,7 @@
         </div>
       </section>
 
-      <div class="najeon-divider scroll-reveal" aria-hidden="true">
+      <div class="najeon-divider" aria-hidden="true">
         <img src="./assets/najeon/najeon-06.webp" alt="" class="najeon-divider__img" />
       </div>
 
@@ -1970,7 +1938,7 @@
            SECTION 4: 마음 전하실 곳 (COUTURE GIFT ACCORDION)
            ================================================================ -->
       
-      <div class="najeon-divider scroll-reveal" aria-hidden="true">
+      <div class="najeon-divider" aria-hidden="true">
         <img src="./assets/najeon/najeon-06.webp" alt="" class="najeon-divider__img" />
       </div>
 
@@ -2036,7 +2004,7 @@
            SECTION 5: BLIND-EMBOSSED MAGNOLIA RSVP STATIONERY CARD
            ================================================================ -->
       
-      <div class="najeon-divider scroll-reveal" aria-hidden="true">
+      <div class="najeon-divider" aria-hidden="true">
         <img src="./assets/najeon/najeon-06.webp" alt="" class="najeon-divider__img" />
       </div>
 
