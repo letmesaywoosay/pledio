@@ -1324,7 +1324,11 @@
 
   <script>
     (() => {
-      const WEDDING_DATE = new Date("2027-05-22T17:00:00+09:00");
+      let WEDDING_DATE = new Date("2027-05-22T17:00:00+09:00");
+      let maxCompanions = 4;
+      const urlParams = new URLSearchParams(window.location.search);
+      const isPreviewMode = urlParams.get("preview") === "1";
+      let activeInvitationId = urlParams.get("id") || "demo";
       const COPY = {
         ko: {
           tapOpen: "TAP TO OPEN · 터치해 열어주세요",
@@ -1765,7 +1769,7 @@
         guestCount = Math.max(1, guestCount - 1); countVal.textContent = String(guestCount);
       });
       document.getElementById("countPlus").addEventListener("click", () => {
-        guestCount = Math.min(4, guestCount + 1); countVal.textContent = String(guestCount);
+        guestCount = Math.min(maxCompanions, guestCount + 1); countVal.textContent = String(guestCount);
       });
 
       const rsvpForm = document.getElementById("rsvpForm");
@@ -1821,6 +1825,258 @@
         entries.forEach((en) => { if (en.isIntersecting) en.target.classList.add("is-revealed"); });
       }, { threshold: 0.14 });
       document.querySelectorAll(".scroll-reveal").forEach((el) => io.observe(el));
+
+      /* 12. Pledio Editor Live Preview & Public Config Bridge */
+      function escHtml(s) {
+        return String(s || "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+      }
+      function nl2br(s) {
+        return escHtml(s).replace(/\r?\n/g, "<br />");
+      }
+      function fmtWeddingDate(iso) {
+        if (!iso || !/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}/.test(iso)) return null;
+        const d = new Date(iso + ":00+09:00");
+        if (isNaN(d.getTime())) return null;
+        const y = d.getFullYear(), m = d.getMonth() + 1, day = d.getDate();
+        const hh = d.getHours(), mm = d.getMinutes();
+        const koDays = ["일요일", "월요일", "화요일", "수요일", "목요일", "금요일", "토요일"];
+        const enDays = ["SUN", "MON", "TUE", "WED", "THU", "FRI", "SAT"];
+        const enMonths = ["JAN", "FEB", "MAR", "APR", "MAY", "JUN", "JUL", "AUG", "SEP", "OCT", "NOV", "DEC"];
+        const enMonthNames = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
+        const ampmKo = hh >= 12 ? "오후" : "오전";
+        const h12 = hh % 12 || 12;
+        const minKo = mm ? ` ${mm}분` : "";
+        const ampmEn = hh >= 12 ? "P" + "M" : "A" + "M";
+        const mmEn = String(mm).padStart(2, "0");
+        return {
+          dateObj: d,
+          year: y, month: m, day: day,
+          monthName: enMonthNames[m - 1],
+          heroKo: `${y}년 ${m}월 ${day}일 · ${koDays[d.getDay()]} ${ampmKo} ${h12}시${minKo}`,
+          heroEn: `${enMonths[m - 1]} ${day}, ${y} · ${enDays[d.getDay()]} ${h12}:${mmEn} ${ampmEn}`,
+          venueKo: `${y}년 ${m}월 ${day}일 · ${ampmKo} ${h12}시${minKo}`,
+          venueEn: `${day} ${enMonthNames[m - 1]} ${y} · ${h12}:${mmEn} ${ampmEn}`,
+          footerEn: `${day} ${enMonths[m - 1]} ${y}`
+        };
+      }
+      function renderCalendar(year, month, targetDay) {
+        const calMonth = document.querySelector(".cal-month");
+        const calYear = document.querySelector(".cal-year");
+        const calGrid = document.querySelector(".cal-grid");
+        if (!calGrid) return;
+        const enMonthNames = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
+        if (calMonth) calMonth.textContent = enMonthNames[month - 1] || "May";
+        if (calYear) calYear.textContent = `${year} · ${String(month).padStart(2, "0")} · ${String(targetDay).padStart(2, "0")}`;
+        const firstDow = new Date(year, month - 1, 1).getDay();
+        const daysInMonth = new Date(year, month, 0).getDate();
+        const dows = ["SUN", "MON", "TUE", "WED", "THU", "FRI", "SAT"].map((d) => `<span class="cal-dow">${d}</span>`).join("");
+        const blanks = Array.from({ length: firstDow }, () => "<span></span>").join("");
+        const cells = Array.from({ length: daysInMonth }, (_, i) => {
+          const dayNum = i + 1;
+          const dow = (firstDow + i) % 7;
+          const cls = dayNum === targetDay ? "cal-day is-target" : (dow === 0 ? "cal-day is-sun" : "cal-day");
+          return `<span class="${cls}">${dayNum}</span>`;
+        }).join("");
+        calGrid.innerHTML = dows + blanks + cells;
+      }
+      function bindMealPills() {
+        document.querySelectorAll(".meal-pill[data-meal]").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            mealKey = btn.dataset.meal;
+            document.querySelectorAll(".meal-pill[data-meal]").forEach((b) => b.classList.toggle("is-active", b === btn));
+          });
+        });
+      }
+      function applyInvitationConfig(cfg) {
+        if (!cfg || typeof cfg !== "object") return;
+        const b = cfg.basic || {};
+        const p = b.parents || {};
+        const v = cfg.venue || {};
+        const r = cfg.rsvp || {};
+        const dt = fmtWeddingDate(b.weddingDate);
+        if (dt) {
+          WEDDING_DATE = dt.dateObj;
+          tick();
+          renderCalendar(dt.year, dt.month, dt.day);
+        }
+
+        const brideKo = b.brideKo || "서연";
+        const groomKo = b.groomKo || "지훈";
+        const brideEn = b.brideEn || brideKo;
+        const groomEn = b.groomEn || groomKo;
+
+        COPY.ko.brideName = brideKo;
+        COPY.ko.groomName = groomKo;
+        COPY.ko.footerNames = `${brideKo} & ${groomKo}`;
+        if (dt) COPY.ko.heroDate = dt.heroKo;
+        if (dt) COPY.ko.venueDate = dt.venueKo;
+        COPY.ko.heroLoc = `${v.nameKo || v.nameEn || ""}${v.hallName ? " · " + v.hallName : ""}`;
+        if (b.greetingQuote) COPY.ko.greetingQuote = nl2br(b.greetingQuote);
+        if (b.greetingBody) COPY.ko.greetingBody = nl2br(b.greetingBody);
+        COPY.ko.parentsHtml =
+          `<p><strong>${escHtml(p.brideFather || "")} · ${escHtml(p.brideMother || "")}</strong>의 ${escHtml(p.brideRole || "장녀")} <strong>${escHtml(brideKo)}</strong></p>` +
+          `<p><strong>${escHtml(p.groomFather || "")} · ${escHtml(p.groomMother || "")}</strong>의 ${escHtml(p.groomRole || "장남")} <strong>${escHtml(groomKo)}</strong></p>`;
+
+        COPY.ko.venueName = v.hallName ? `${v.nameKo} · ${v.hallName}` : (v.nameKo || "빌라 치프레시 가든");
+        COPY.ko.venueDesc = `${escHtml(v.address || "")}${dt ? "<br />" + escHtml(dt.venueKo) : ""}`;
+        COPY.ko.modalAddr = v.address || "";
+        COPY.ko.infoSubVal = v.subwayInfo || "";
+        COPY.ko.infoParkVal = v.parkingInfo || "";
+        if (b.rsvpDeadline) {
+          const parts = b.rsvpDeadline.split("-");
+          if (parts.length === 3) {
+            COPY.ko.rsvpNote = `${parts[0]}년 ${Number(parts[1])}월 ${Number(parts[2])}일까지 참석 여부를 알려주세요.`;
+          }
+        }
+
+        COPY.en.brideName = brideEn;
+        COPY.en.groomName = groomEn;
+        COPY.en.footerNames = `${brideEn.toUpperCase()} & ${groomEn.toUpperCase()}`;
+        if (dt) COPY.en.heroDate = dt.heroEn;
+        if (dt) COPY.en.venueDate = dt.venueEn;
+        COPY.en.heroLoc = (v.nameEn || v.nameKo || "").toUpperCase();
+        COPY.en.venueName = v.nameEn || v.nameKo || "Villa Cipressi Garden";
+        COPY.en.venueDesc = `${escHtml(v.address || "")}${dt ? "<br />" + escHtml(dt.venueEn) : ""}`;
+        COPY.en.modalAddr = v.address || "";
+        if (dt) COPY.ko.footerMeta = `${(v.nameEn || v.nameKo || "").toUpperCase()} · ${dt.footerEn}`;
+        if (dt) COPY.en.footerMeta = `${(v.nameEn || v.nameKo || "").toUpperCase()} · ${dt.footerEn}`;
+
+        const langBtn = document.getElementById("langBtn");
+        if (langBtn) {
+          langBtn.hidden = b.bilingual === false;
+          if (b.bilingual === false && lang !== "ko") lang = "ko";
+        }
+
+        const cd = document.getElementById("contactDrawer");
+        if (cd) {
+          cd.innerHTML = `
+            <div class="contact-pill">
+              <span style="font-size:10px;color:var(--ink-muted)" data-i18n="brideFatherRole">${escHtml(COPY[lang].brideFatherRole)}</span>
+              <strong>${escHtml(p.brideFather || "")}</strong>
+              <a href="tel:${escHtml(p.brideFatherPhone || "")}" class="contact-pill__tel">${escHtml(p.brideFatherPhone || "")}</a>
+            </div>
+            <div class="contact-pill">
+              <span style="font-size:10px;color:var(--ink-muted)" data-i18n="groomFatherRole">${escHtml(COPY[lang].groomFatherRole)}</span>
+              <strong>${escHtml(p.groomFather || "")}</strong>
+              <a href="tel:${escHtml(p.groomFatherPhone || "")}" class="contact-pill__tel">${escHtml(p.groomFatherPhone || "")}</a>
+            </div>`;
+        }
+
+        const progList = document.querySelector(".prog-list");
+        if (progList && Array.isArray(v.timeline) && v.timeline.length) {
+          progList.innerHTML = v.timeline.map((it) => {
+            const t = String(it.time || "");
+            const m = t.match(/^(\d{1,2}:\d{2})\s*([AP]M)?$/i);
+            const timeHtml = m && m[2] ? `${escHtml(m[1])}<span class="prog-ampm">${escHtml(m[2].toUpperCase())}</span>` : escHtml(t);
+            return `<div class="prog-row"><span class="prog-time">${timeHtml}</span><span class="prog-title">${escHtml(it.title)}</span></div>`;
+          }).join("");
+        }
+
+        const swRow = document.querySelector(".swatch-row");
+        if (swRow && Array.isArray(v.dressSwatches) && v.dressSwatches.length) {
+          swRow.innerHTML = v.dressSwatches.map((hex) =>
+            `<div class="swatch"><span class="swatch__dot" style="background:${escHtml(hex)}"></span><span>${escHtml(hex)}</span></div>`
+          ).join("");
+        }
+
+        const renderAcc = (panelSel, list) => {
+          const panel = document.querySelector(panelSel);
+          if (!panel || !Array.isArray(list)) return;
+          panel.innerHTML = list.map((a) => `
+            <div class="account-row">
+              <div class="account-row__meta">
+                <span>${escHtml(a.label || a.holder)}</span>
+                <span class="account-row__bank">${escHtml(a.bank)} ${escHtml(a.number)}</span>
+              </div>
+              <button type="button" class="copy-mini-btn" data-copy="${escHtml(a.number)}" data-i18n="copyBtn">${escHtml(COPY[lang].copyBtn)}</button>
+            </div>`).join("");
+          panel.querySelectorAll("[data-copy]").forEach((btn) => {
+            btn.addEventListener("click", () => copyText(btn.dataset.copy, COPY[lang].toastCopy));
+          });
+        };
+        if (b.accounts) {
+          renderAcc("#brideAcc", b.accounts.bride);
+          renderAcc("#groomAcc", b.accounts.groom);
+        }
+
+        const rsvpSec = document.getElementById("rsvp");
+        if (rsvpSec) rsvpSec.hidden = r.enabled === false;
+        const sideRow = document.getElementById("rsvpSideRow");
+        if (sideRow) sideRow.hidden = r.showSide === false;
+
+        const stepperRow = document.querySelector("#attendExtras .stepper-row");
+        if (stepperRow) {
+          stepperRow.hidden = r.allowCompanions === false;
+          maxCompanions = Math.max(1, Math.min(10, Number(r.maxCompanions) || 4));
+          COPY.ko.guestCountLabel = `참석 인원 (최대 ${maxCompanions}명)`;
+          COPY.en.guestCountLabel = `Guests (Max ${maxCompanions})`;
+          if (guestCount > maxCompanions) {
+            guestCount = maxCompanions;
+            countVal.textContent = String(guestCount);
+          }
+        }
+
+        const mealWrap = document.getElementById("rsvpMealWrap");
+        const mealPills = document.querySelector("#rsvpMealWrap .meal-pills");
+        if (mealWrap && mealPills) {
+          mealWrap.hidden = r.showMeal === false;
+          const opts = Array.isArray(r.mealOptions) && r.mealOptions.length
+            ? r.mealOptions
+            : ["이탈리안 양식 코스", "프리미엄 한식 코스", "비건 / 알레르기 맞춤", "식사 안 함"];
+          mealPills.innerHTML = opts.map((opt, idx) => {
+            const k = `meal${idx + 1}`;
+            COPY.ko[k] = opt;
+            COPY.en[k] = opt;
+            return `<button type="button" class="meal-pill${idx === 0 ? " is-active" : ""}" data-meal="${k}">${escHtml(opt)}</button>`;
+          }).join("");
+          mealKey = "meal1";
+          bindMealPills();
+        }
+
+        const alWrap = document.getElementById("rsvpAllergyWrap");
+        if (alWrap) alWrap.hidden = r.showAllergy !== true;
+        const shWrap = document.getElementById("rsvpShuttleWrap");
+        if (shWrap) shWrap.hidden = r.showShuttle !== true;
+        const msgWrap = document.getElementById("rsvpMsgWrap");
+        if (msgWrap) msgWrap.hidden = r.showMessage === false;
+
+        document.title = `${brideKo} & ${groomKo} — Atelier Eleganza · pledio`;
+        applyLang(lang);
+      }
+
+      if (isPreviewMode) {
+        const devBar = document.querySelector(".device-bar");
+        if (devBar) devBar.style.display = "none";
+        document.body.classList.remove("envelope-locked");
+        envOverlay.classList.add("is-opened");
+        document.body.classList.add("is-entered");
+        document.querySelectorAll(".scroll-reveal").forEach((el) => el.classList.add("is-revealed"));
+        window.addEventListener("message", (ev) => {
+          if (ev.origin !== window.location.origin) return;
+          if (ev.data && ev.data.type === "pledio_invitation_preview" && ev.data.config) {
+            applyInvitationConfig(ev.data.config);
+          } else if (ev.data && ev.data.type === "pledio_invitation_action") {
+            if (ev.data.action === "replay") document.getElementById("replayBtn").click();
+            if (ev.data.action === "scrollRsvp") {
+              const el = document.getElementById("rsvp");
+              if (el) el.scrollIntoView({ behavior: "smooth" });
+            }
+          }
+        });
+        if (window.parent && window.parent !== window) {
+          window.parent.postMessage({ type: "pledio_invitation_ready" }, window.location.origin);
+        }
+      } else if (activeInvitationId && activeInvitationId !== "demo") {
+        fetch(`/api/invitations/public?id=${encodeURIComponent(activeInvitationId)}`)
+          .then((res) => res.ok ? res.json() : null)
+          .then((data) => {
+            if (data && data.ok && data.config) {
+              if (data.invitationId) activeInvitationId = data.invitationId;
+              applyInvitationConfig(data.config);
+            }
+          })
+          .catch(() => {});
+      }
     })();
   </script>
 </body>

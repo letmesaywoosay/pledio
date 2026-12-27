@@ -145,8 +145,8 @@
       <!-- TAB 1: BASIC & COUPLE -->
       <div id="et-basic" class="ed-panel bg-white border border-neutral-200 p-6 sm:p-7 space-y-6">
         <div class="space-y-2.5">
-          <div class="text-xs font-bold text-neutral-600">청첩장 디자인 선택 (2종)</div>
-          <div class="grid grid-cols-2 gap-3">
+          <div class="text-xs font-bold text-neutral-600">청첩장 디자인 선택 (3종)</div>
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
             <button type="button" id="tpl-btn-atelier" onclick="selectInvTemplate('atelier')" class="p-3.5 text-left border-2 border-neutral-950 bg-[#FAF8F5] transition cursor-pointer">
               <div class="text-[10px] font-bold tracking-[0.18em] uppercase text-[#8C6A3A]">01 · ATELIER DORÉE</div>
               <div class="font-serif-lux text-sm font-bold text-neutral-950 mt-0.5">아틀리에 도레</div>
@@ -156,6 +156,11 @@
               <div class="text-[10px] font-bold tracking-[0.18em] uppercase text-[#8C6A3A]">02 · NAJEON ATELIER</div>
               <div class="font-serif-lux text-sm font-bold text-neutral-950 mt-0.5">나전 아틀리에</div>
               <div class="text-[11px] text-neutral-600 mt-0.5">전통 나전칠기 · 자개 인장 오픈</div>
+            </button>
+            <button type="button" id="tpl-btn-eleganza" onclick="selectInvTemplate('eleganza')" class="p-3.5 text-left border border-neutral-300 bg-white hover:border-neutral-950 transition cursor-pointer">
+              <div class="text-[10px] font-bold tracking-[0.18em] uppercase text-[#8C6A3A]">03 · ATELIER ELEGANZA</div>
+              <div class="font-serif-lux text-sm font-bold text-neutral-950 mt-0.5">아틀리에 엘레간자</div>
+              <div class="text-[11px] text-neutral-600 mt-0.5">3D 자수 리본 · 보태니컬 가든</div>
             </button>
           </div>
         </div>
@@ -557,17 +562,19 @@
     }
 
     function selectInvTemplate(t) {
-      cfg.template = (t === "najeon") ? "najeon" : "atelier";
+      cfg.template = (t === "najeon" || t === "eleganza") ? t : "atelier";
+      const activeCls = "p-3.5 text-left border-2 border-neutral-950 bg-[#FAF8F5] transition cursor-pointer";
+      const idleCls = "p-3.5 text-left border border-neutral-300 bg-white hover:border-neutral-950 transition cursor-pointer";
       const ba = document.getElementById("tpl-btn-atelier");
       const bn = document.getElementById("tpl-btn-najeon");
-      if (ba) ba.className = cfg.template === "atelier"
-        ? "p-3.5 text-left border-2 border-neutral-950 bg-[#FAF8F5] transition cursor-pointer"
-        : "p-3.5 text-left border border-neutral-300 bg-white hover:border-neutral-950 transition cursor-pointer";
-      if (bn) bn.className = cfg.template === "najeon"
-        ? "p-3.5 text-left border-2 border-neutral-950 bg-[#FAF8F5] transition cursor-pointer"
-        : "p-3.5 text-left border border-neutral-300 bg-white hover:border-neutral-950 transition cursor-pointer";
+      const be = document.getElementById("tpl-btn-eleganza");
+      if (ba) ba.className = cfg.template === "atelier" ? activeCls : idleCls;
+      if (bn) bn.className = cfg.template === "najeon" ? activeCls : idleCls;
+      if (be) be.className = cfg.template === "eleganza" ? activeCls : idleCls;
       const iframe = document.getElementById("preview-iframe");
-      const targetSrc = cfg.template === "najeon" ? "./pledio_invitation_najeon.html?preview=1" : "./pledio_invitation_demo.html?preview=1";
+      const targetSrc = cfg.template === "najeon"
+        ? "./pledio_invitation_najeon.html?preview=1"
+        : (cfg.template === "eleganza" ? "./pledio_invitation_eleganza.html?preview=1" : "./pledio_invitation_demo.html?preview=1");
       if (iframe && !iframe.getAttribute("src").includes(targetSrc.replace("./", ""))) {
         iframe.src = targetSrc;
       } else {
@@ -672,7 +679,15 @@
         const el = document.getElementById("studio-bag-count");
         if (el) el.textContent = String(items.length);
       } catch {}
-      loadMyInvitation();
+      const urlTpl = new URLSearchParams(window.location.search).get("template");
+      if (urlTpl && ["atelier", "najeon", "eleganza"].includes(urlTpl)) {
+        selectInvTemplate(urlTpl);
+      }
+      loadMyInvitation().then(() => {
+        if (urlTpl && ["atelier", "najeon", "eleganza"].includes(urlTpl)) {
+          selectInvTemplate(urlTpl);
+        }
+      });
     });
   </script>
   <script src="./pledio-auth.js?v=13" defer></script>
