@@ -186,7 +186,7 @@
       <div class="flex flex-wrap gap-2.5 pt-2">
         <button type="button" onclick="showMyTab('bag')" data-t="bag" class="my-tab px-5 py-2.5 text-xs font-bold bg-neutral-950 text-white cursor-pointer">01 · 내 작업물 &amp; 통합 장바구니</button>
         <button type="button" onclick="showMyTab('rsvp')" data-t="rsvp" class="my-tab px-5 py-2.5 text-xs font-bold bg-white border border-neutral-300 text-neutral-800 cursor-pointer hover:border-neutral-950">02 · 모바일 청첩장 RSVP 대시보드</button>
-        <button type="button" onclick="showMyTab('archive')" data-t="archive" class="my-tab px-5 py-2.5 text-xs font-bold bg-white border border-neutral-300 text-neutral-800 cursor-pointer hover:border-neutral-950">03 · NFC 커플 영구 앨범</button>
+        <button type="button" onclick="showMyTab('archive')" data-t="archive" class="my-tab px-5 py-2.5 text-xs font-bold bg-white border border-neutral-300 text-neutral-800 cursor-pointer hover:border-neutral-950">03 · NFC 커플 앨범 예시</button>
         <button type="button" onclick="showMyTab('orders')" data-t="orders" class="my-tab px-5 py-2.5 text-xs font-bold bg-white border border-neutral-300 text-neutral-800 cursor-pointer hover:border-neutral-950">04 · 주문 내역</button>
         <a href="./pledio_invitation_editor" class="px-5 py-2.5 text-xs font-bold bg-[#FAF7F2] border border-[#8C6A3A]/50 text-[#8C6A3A] hover:bg-neutral-950 hover:text-white transition">✦ 내 청첩장 편집기 →</a>
         <button type="button" onclick="if(window.openPledioOnboarding) window.openPledioOnboarding(true)" class="px-5 py-2.5 text-xs font-bold bg-white border border-neutral-300 text-neutral-800 hover:border-neutral-950 transition cursor-pointer">이용 가이드 다시 보기</button>
@@ -311,17 +311,17 @@
     <section id="tab-archive" class="my-panel hidden">
       <div class="bg-[#F7F5F2] border border-neutral-200 p-8 sm:p-14 grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
         <div class="lg:col-span-6 space-y-4">
-          <div class="text-xs font-bold tracking-[0.22em] uppercase text-[#8C6A3A]">NFC MINI CD · FOREVER ARCHIVE</div>
-          <h2 class="font-serif-lux text-2xl sm:text-4xl font-bold">도현 &amp; 서윤 영구 디지털 앨범</h2>
+          <div class="text-xs font-bold tracking-[0.22em] uppercase text-[#8C6A3A]">NFC MINI CD · 예시 화면</div>
+          <h2 class="font-serif-lux text-2xl sm:text-4xl font-bold">도현 &amp; 서윤 디지털 앨범</h2>
           <p class="text-sm text-neutral-700 leading-relaxed">
-            NFC 미니 CD 키링(SIGNATURE 이상 옵션 / PREMIUM 기본 포함)을 스마트폰에 태깅하면 바로 열리는 커플 전용 영구 페이지입니다.
-            PREMIUM 고객님께는 예식 후 <strong>본식 하이라이트(AFTER FILM)</strong>가 독점 특전으로 자동 추가됩니다.
+            NFC 미니 CD 키링(SIGNATURE 이상 옵션 / PREMIUM 기본 포함)을 스마트폰에 대면 열리는 커플 앨범의 예시 화면입니다.
+            PREMIUM 고객님께는 예식 후 <strong>본식 하이라이트(AFTER FILM)</strong>가 독점 특전으로 제공됩니다.
           </p>
         </div>
         <div class="lg:col-span-6 flex justify-center">
           <div class="w-full max-w-[360px] bg-white border border-neutral-300 p-6 shadow-lg space-y-4">
             <div class="flex items-center justify-between text-xs font-bold text-neutral-500 border-b border-neutral-200 pb-3">
-              <span>PLEDIO ARCHIVE</span><span class="text-[#8C6A3A]">NFC LINKED</span>
+              <span>PLEDIO ARCHIVE</span><span class="text-[#8C6A3A]">예시 화면</span>
             </div>
             <div class="bg-[#F7F5F2] p-4 border border-neutral-200 space-y-3">
               <div class="flex items-center gap-4">
@@ -351,7 +351,6 @@
               <button type="button" onclick="mpSelectTrack(0)" class="mp-arc-item w-full p-3 border-2 border-neutral-950 flex justify-between text-left cursor-pointer bg-white"><span>01 · 커스텀 웨딩송 (OST)</span><span class="mp-arc-badge text-[#8C6A3A]">▶ 듣기</span></button>
               <button type="button" onclick="mpSelectTrack(1)" class="mp-arc-item w-full p-3 border border-neutral-200 flex justify-between text-left cursor-pointer bg-white hover:border-neutral-950"><span>02 · 식전영상 본편 (FHD)</span><span class="mp-arc-badge text-neutral-500">듣기</span></button>
               <button type="button" onclick="mpSelectTrack(2)" class="mp-arc-item w-full p-3 border border-dashed border-[#8C6A3A] flex justify-between text-left cursor-pointer bg-white text-[#8C6A3A] hover:bg-[#FAF7F2]"><span>03 · 본식 하이라이트 (PREMIUM 특전)</span><span class="mp-arc-badge">듣기</span></button>
-              <button type="button" onclick="mpSelectTrack(3)" class="mp-arc-item w-full p-3 border border-neutral-200 flex justify-between text-left cursor-pointer bg-white hover:border-neutral-950"><span>04 · 하객 축하 방명록</span><span class="mp-arc-badge text-neutral-500">듣기</span></button>
             </div>
           </div>
         </div>
@@ -453,7 +452,7 @@
           msgs.push('BASIC 식전영상 + 모바일 청첩장 옵션 동시 선택 크로스 할인(-10,000원)이 자동 적용되었습니다.');
         }
         if (hasNfc && !hasSig) {
-          msgs.push('안내: NFC 미니 CD 영구 앨범은 SIGNATURE 테마 상품(149,000원) 이상 선택 시 함께 결제할 수 있습니다.');
+          msgs.push('안내: NFC 미니 CD 앨범은 SIGNATURE 테마 상품(149,000원) 이상 선택 시 함께 결제할 수 있습니다.');
         }
       }
 
@@ -843,8 +842,7 @@
     const MP_TRACKS = [
       { eyebrow: 'TRACK 01 · CUSTOM OST', title: '유난히도 빛나던 계절 (Mastered)', src: 'https://media.pledio.studio/archive-01-ost.mp3' },
       { eyebrow: 'TRACK 02 · PRE-CEREMONY', title: '식전영상 본편 · 시네마틱 스코어', src: 'https://media.pledio.studio/archive-02-preceremony.mp3' },
-      { eyebrow: 'TRACK 03 · AFTER FILM', title: '본식 하이라이트 · 샴페인 & 골든아워', src: 'https://media.pledio.studio/archive-03-afterfilm.mp3' },
-      { eyebrow: 'TRACK 04 · GUESTBOOK BGM', title: '하객 축하 방명록 · 편지 읽는 밤', src: 'https://media.pledio.studio/archive-04-guestbook.mp3' }
+      { eyebrow: 'TRACK 03 · AFTER FILM', title: '본식 하이라이트 · 샴페인 & 골든아워', src: 'https://media.pledio.studio/archive-03-afterfilm.mp3' }
     ];
     let mpTrack = 0, mpPlaying = false;
     function mpFmt(sec) {

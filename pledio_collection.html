@@ -454,10 +454,10 @@
             <div class="space-y-2.5">
               <div class="flex items-center justify-between text-[11px] font-bold tracking-wider uppercase">
                 <span class="text-[#8C6A3A]">OPTION · SIGNATURE+ 전용</span>
-                <span class="px-2 py-0.5 bg-[#F7F5F2] text-neutral-800">영구 앨범</span>
+                <span class="px-2 py-0.5 bg-[#F7F5F2] text-neutral-800">커플 키링</span>
               </div>
-              <h3 class="font-serif-lux text-xl font-bold text-neutral-950">NFC 미니 CD 키링 · 영구 디지털 앨범</h3>
-              <p class="text-xs sm:text-sm text-neutral-600 leading-relaxed">스마트폰에 톡 대면 커스텀 웨딩송·식전영상·하객 방명록이 만료 없이 열리는 커플 키링입니다.</p>
+              <h3 class="font-serif-lux text-xl font-bold text-neutral-950">NFC 미니 CD 키링 · 디지털 앨범</h3>
+              <p class="text-xs sm:text-sm text-neutral-600 leading-relaxed">스마트폰에 톡 대면 커스텀 웨딩송과 식전영상이 열리는 커플 키링입니다.</p>
             </div>
             <div class="space-y-3 pt-3 border-t border-neutral-100">
               <div class="flex items-center justify-between text-sm font-bold text-neutral-950">
@@ -528,7 +528,7 @@
           </article>
         </div>
         <div class="text-xs text-neutral-500 flex flex-wrap items-center justify-between gap-3 pt-1">
-          <span>※ <strong>NFC 미니 CD 영구 앨범</strong> 옵션은 SIGNATURE 이상 그레이드에서 선택 가능합니다.</span>
+          <span>※ <strong>NFC 미니 CD 앨범</strong> 옵션은 SIGNATURE 이상 그레이드에서 선택 가능합니다.</span>
           <a href="./pledio_objet" class="font-bold text-neutral-800 underline underline-offset-4 hover:text-[#8C6A3A]">오브제 상세 비교 · 체험 보기 →</a>
         </div>
       `;
@@ -560,7 +560,7 @@
       } else if (kind === 'music') {
         addToStudioBag({ id:'obj-music', type:'objet', grade:'all', title:'커스텀 웨딩송 제작 (OST)', meta:'가사/컨셉 맞춤 작곡 + Ableton -14 LUFS 마스터링', price:69000, editUrl:'./pledio_objet#music' });
       } else if (kind === 'nfc') {
-        addToStudioBag({ id:'obj-nfc', type:'objet', grade:'signature', title:'커플 NFC 미니 CD 영구 앨범 (2개 세트)', meta:'SIGNATURE+ 전용 옵션 · 만료 없는 영구 디지털 앨범', price:39000, editUrl:'./pledio_objet#nfc' });
+        addToStudioBag({ id:'obj-nfc', type:'objet', grade:'signature', title:'커플 NFC 미니 CD 앨범 (2개 세트)', meta:'SIGNATURE+ 전용 옵션 · 커플 디지털 앨범', price:39000, editUrl:'./pledio_objet#nfc' });
       } else if (kind === 'upscale') {
         const [p, label] = document.getElementById('col-opt-upscale').value.split('|');
         addToStudioBag({ id:'obj-upscale', type:'objet', grade:'all', title:'AI 화질 복원 (' + label + ')', meta:'로그인 1장 무료 체험 · 최대 9,900원 상한 · 원본 복구 지원', price:Number(p), editUrl:'./pledio_objet#upscale' });
