@@ -79,9 +79,15 @@
     ko.rsvpNote = d ? `${d[1]}년 ${Number(d[2])}월 ${Number(d[3])}일까지 참석 여부를 알려주세요.` : "참석 여부를 알려주세요.";
     en.rsvpNote = d ? `Kindly reply by ${MONTHS[d[2] - 1]} ${Number(d[3])}, ${d[1]}.` : "Kindly let us know if you can attend.";
 
-    // Names of the sample photos
-    [1, 2, 3].forEach((i) => { ko["tab" + i] = `사진 ${i}`; en["tab" + i] = `Photo ${i}`; });
-    show("#folioCaptionTitle", false);
+    // The photos in the pages are of a sample couple, and there is no way yet to add your own.
+    const photos = document.querySelector("#portrait, #gallery");
+    photos.hidden = true;
+    const line = photos.previousElementSibling;
+    if (line && /divider|flourish|ornament/.test(line.className)) line.hidden = true;
+    let n = 0;
+    document.querySelectorAll(".section-num").forEach((el) => {
+      if (!el.closest("[hidden]")) el.textContent = String(++n).padStart(2, "0");
+    });
   }
 
   function mealLabel(opt) {
