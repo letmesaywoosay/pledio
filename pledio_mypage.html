@@ -239,6 +239,7 @@
           <button type="button" onclick="loadRsvpDashboard(true)" class="px-4 py-2.5 border border-neutral-300 text-xs font-bold hover:border-neutral-950 cursor-pointer">새로고침</button>
           <button type="button" id="rsvp-copy-guest-btn" onclick="copyRsvpLink('guest')" class="px-4 py-2.5 border border-neutral-300 text-xs font-bold hover:border-neutral-950 cursor-pointer">청첩장 링크 복사</button>
           <button type="button" id="rsvp-copy-family-btn" onclick="copyRsvpLink('family')" class="hidden px-4 py-2.5 border border-neutral-300 text-xs font-bold hover:border-neutral-950 cursor-pointer">가족 공유 링크 복사</button>
+          <button type="button" id="rsvp-reset-family-btn" onclick="resetFamilyLink()" class="hidden px-4 py-2.5 border border-neutral-300 text-xs font-bold hover:border-neutral-950 cursor-pointer">가족 링크 새로 만들기</button>
           <button type="button" onclick="downloadRsvpCsv()" class="px-4 py-2.5 bg-neutral-950 text-white text-xs font-bold hover:bg-[#8C6A3A] cursor-pointer">엑셀(CSV) 다운로드</button>
         </div>
       </div>
@@ -349,7 +350,7 @@
       </div>
     </section>
 
-    <!-- pledio-auth.js?v=14 shows this to signed-in members only -->
+    <!-- pledio-auth.js?v=15 shows this to signed-in members only -->
     <div id="member-withdraw" class="hidden mt-16 pt-6 border-t border-neutral-200 text-right">
       <button type="button" onclick="pledioAskWithdraw()" class="py-2 text-xs text-neutral-500 underline underline-offset-4 hover:text-neutral-950 cursor-pointer">회원탈퇴</button>
     </div>
@@ -574,6 +575,10 @@
       });
 
       const cols = canDel ? 9 : 8;
+      if (!list.length && rsvpState.mode === 'demo') {
+        tbody.innerHTML = `<tr><td colspan="${cols}" class="p-10 text-center text-neutral-500">로그인하시면 하객 답장이 표시됩니다.</td></tr>`;
+        return;
+      }
       if (!list.length) {
         const guestHref = (rsvpState.invitation && rsvpState.invitation.guestUrl) || './pledio_invitation_demo.html';
         tbody.innerHTML = `<tr><td colspan="${cols}" class="p-10 text-center text-neutral-500">아직 접수된 응답이 없습니다. <a href="${escapeHtml(guestHref)}" target="_blank" class="underline font-bold text-neutral-950">모바일 청첩장 열어서 테스트해 보기 →</a></td></tr>`;
@@ -616,6 +621,11 @@
       try {
         const res = await fetch(apiUrl, { credentials: 'same-origin' });
         const data = await res.json().catch(() => null);
+        if (data && data.error === 'invalid_share_link') {
+          document.getElementById('rsvp-tbody').innerHTML =
+            '<tr><td colspan="9" class="p-10 text-center text-neutral-500">이 가족 링크는 더 이상 사용할 수 없습니다. 신랑·신부에게 새 링크를 요청해 주시기 바랍니다.</td></tr>';
+          return;
+        }
         if (!res.ok || !data || !data.ok) {
           document.getElementById('rsvp-tbody').innerHTML =
             '<tr><td colspan="9" class="p-10 text-center text-neutral-500">실시간 RSVP 서버에 연결할 수 없습니다. 잠시 후 새로고침해 주세요.</td></tr>';
@@ -632,6 +642,8 @@
         const famBtn = document.getElementById('rsvp-copy-family-btn');
         if (famBtn) famBtn.classList.toggle('hidden', !data.invitation || !data.invitation.familyUrl);
 
+        document.getElementById('rsvp-reset-family-btn').classList.toggle('hidden', data.mode !== 'owner');
+
         const banner = document.getElementById('rsvp-mode-banner');
         if (data.mode === 'owner') {
           banner.innerHTML = `
@@ -643,8 +655,8 @@
           banner.classList.remove('hidden');
         } else {
           banner.innerHTML = `
-            <div><strong class="text-[#8C6A3A]">체험용 실시간 RSVP 보드</strong> · 로그인하시면 신랑·신부 전용 청첩장 링크와 가족 공유 링크가 자동 발급됩니다.</div>
-            <button type="button" onclick="openLoginModal()" class="px-3.5 py-1.5 bg-neutral-950 text-white text-xs font-bold whitespace-nowrap cursor-pointer hover:bg-[#8C6A3A]">로그인하고 내 링크 받기</button>`;
+            <div><strong class="text-[#8C6A3A]">로그인이 필요합니다</strong> · 로그인하시면 내 청첩장에 도착한 답장을 이 화면에서 확인하실 수 있습니다. 샘플 청첩장에 남기신 답장은 저장되지 않습니다.</div>
+            <button type="button" onclick="openLoginModal()" class="px-3.5 py-1.5 bg-neutral-950 text-white text-xs font-bold whitespace-nowrap cursor-pointer hover:bg-[#8C6A3A]">로그인하기</button>`;
           banner.classList.remove('hidden');
         }
 
@@ -680,6 +692,23 @@
       } else {
         window.prompt('아래 링크를 복사해 주세요:', url);
       }
+    }
+
+    function resetFamilyLink() {
+      openDeleteConfirm('지금까지 가족에게 보낸 링크는 바로 열리지 않게 됩니다. 새 링크를 다시 보내 주셔야 합니다.', async () => {
+        try {
+          const res = await fetch('/api/rsvp/share-link', { method: 'POST', credentials: 'same-origin' });
+          const data = res.ok ? await res.json() : null;
+          if (!data || !data.ok) {
+            showToast('새 링크를 만들지 못했습니다. 잠시 후 다시 시도해 주세요.');
+            return;
+          }
+          rsvpState.invitation.familyUrl = data.familyUrl;
+          copyRsvpLink('family');
+        } catch {
+          showToast('네트워크 오류로 새 링크를 만들지 못했습니다.');
+        }
+      }, '가족 링크를 새로 만드시겠습니까?', '새로 만들기');
     }
 
     function deleteRsvpRow(id) {
@@ -983,5 +1012,5 @@
     }
 
     document.addEventListener('DOMContentLoaded', updateBagBadge);
-  </script>  <script src="./pledio-auth.js?v=14" defer></script>
+  </script>  <script src="./pledio-auth.js?v=15" defer></script>
 </body></html>

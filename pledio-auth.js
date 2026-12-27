@@ -27,6 +27,42 @@
     try { return cleanBag(JSON.parse(localStorage.getItem(BAG_KEY) || "[]")); } catch (e) { return []; }
   }
 
+  // Whose items are in this browser. They stay after logout, so without this the next person to log in
+  // here would get them. "ids" are the items that belong to that member; anything else was added while
+  // logged out and goes to whoever logs in next.
+  const OWNER_KEY = "pledio_studio_owner_v1";
+  const stashKey = uid => BAG_KEY + ":" + uid;
+
+  function readOwner() {
+    try {
+      const o = JSON.parse(localStorage.getItem(OWNER_KEY) || "null");
+      return o && o.id && Array.isArray(o.ids) ? o : null;
+    } catch (e) { return null; }
+  }
+
+  function writeOwner(uid, items) {
+    localStorage.setItem(OWNER_KEY, JSON.stringify({ id: uid, ids: items.map(x => x.id) }));
+  }
+
+  function addMissing(items, more) {
+    for (const x of more) if (!items.some(y => y.id === x.id)) items.push(x);
+    return items;
+  }
+
+  // Called once after login. Returns this member's items and puts another member's aside.
+  function takeBagFor(uid) {
+    const owner = readOwner();
+    let items = readLocalBag();
+    if (owner && owner.id !== uid) {
+      const theirs = items.filter(x => owner.ids.includes(x.id));
+      if (theirs.length) localStorage.setItem(stashKey(owner.id), JSON.stringify(theirs));
+      items = items.filter(x => !owner.ids.includes(x.id));
+    }
+    try { addMissing(items, cleanBag(JSON.parse(localStorage.getItem(stashKey(uid)) || "[]"))); } catch (e) {}
+    localStorage.removeItem(stashKey(uid));
+    return items;
+  }
+
   function refreshBagBadge() {
     const el = document.getElementById("studio-bag-count");
     if (el) el.textContent = String(readLocalBag().length);
@@ -61,6 +97,9 @@
         const idx = items.findIndex(x => x.id === draft.id);
         if (idx >= 0) items[idx] = draft; else items.unshift(draft);
         localStorage.setItem(BAG_KEY, JSON.stringify(items));
+        // Saved while logged out: it belongs to whoever logs in now, even if it replaced a member's draft.
+        const owner = readOwner();
+        if (!authState.authenticated && owner) writeOwner(owner.id, items.filter(x => owner.ids.includes(x.id) && x.id !== draft.id));
       } catch (e) {}
     }
   }
@@ -141,6 +180,7 @@
     authState.user = null;
     try {
       localStorage.removeItem(BAG_KEY);
+      localStorage.removeItem(OWNER_KEY);
       localStorage.setItem("pledio_logged_in", "false");
     } catch (e) {}
     if (typeof window.renderBag === "function") window.renderBag();
@@ -382,9 +422,13 @@
   }
 
   async function syncBagToCloud() {
-    if (!authState.authenticated) return;
+    if (!authState.authenticated || !authState.bagRead) return;
     try {
+      const owner = readOwner();
+      // Another member logged in from another tab: this tab must not write into their account.
+      if (!owner || owner.id !== authState.user.id) return;
       const items = readLocalBag();
+      writeOwner(owner.id, items);
       await fetch("/api/studio/bag", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -903,11 +947,11 @@
           try { localStorage.setItem("pledio_logged_in", "true"); } catch (e) {}
 
           // Merge/restore Studio Bag from Cloudflare D1
-          const merged = readLocalBag();
-          for (const cItem of cleanBag(data.studioBag)) {
-            if (!merged.some(x => x.id === cItem.id)) merged.push(cItem);
-          }
+          const merged = addMissing(takeBagFor(authState.user.id), cleanBag(data.studioBag));
           localStorage.setItem(BAG_KEY, JSON.stringify(merged));
+          writeOwner(authState.user.id, merged);
+          // If the saved items could not be read, nothing is sent back, so they are never overwritten.
+          authState.bagRead = data.studioBagRead === true;
           if (typeof window.renderBag === "function") window.renderBag();
           // Push latest merged bag back to D1
           syncBagToCloud();

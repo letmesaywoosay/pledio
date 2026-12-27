@@ -520,6 +520,9 @@ async function submitRsvp(request, env, origin) {
   const bus = attending && Boolean(body.bus) ? 1 : 0;
   const message = typeof body.message === "string" ? body.message.trim().slice(0, 500) : "";
 
+  // The sample page: thank the visitor but keep nothing, because anyone could read it.
+  if (invitationId === "demo") return Response.json({ ok: true, saved: false }, { status: 201 });
+
   try {
     await ensureRsvpTables(env.DB);
     const canonicalInvitationId = await resolveCanonicalInvitationId(env.DB, invitationId);
@@ -598,7 +601,8 @@ async function listRsvp(request, env, origin, sess) {
       canDelete = false;
     }
 
-    const result = await env.DB.prepare(
+    // The sample invitation has no guest list.
+    const result = invitationId === "demo" ? null : await env.DB.prepare(
       `SELECT id, invitation_id, created_at, side, guest_name, attending, party_size, meal, bus, message
        FROM rsvp_responses
        WHERE invitation_id = ?1
@@ -685,6 +689,22 @@ async function deleteRsvp(request, env, origin, sess, idStr) {
   }
 }
 
+// A new family link. The old one stops working at once.
+async function resetShareLink(env, origin, sess) {
+  try {
+    const inv = await getOrCreateInvitation(env.DB, sess.sub, sess.name || "");
+    const token = randomHex(12);
+    await env.DB.prepare("UPDATE rsvp_invitations SET share_token = ?1 WHERE owner_user_id = ?2").bind(token, sess.sub).run();
+    return Response.json({
+      ok: true,
+      familyUrl: `${origin}/pledio_mypage.html?inv=${encodeURIComponent(inv.id)}&token=${encodeURIComponent(token)}#rsvp`
+    });
+  } catch (err) {
+    console.error(JSON.stringify({ event: "share_link_error", message: String(err) }));
+    return Response.json({ error: "failed" }, { status: 500 });
+  }
+}
+
 function unlinkRsvp(db, userId) {
   return [
     db.prepare(CREATE_RSVP_INVITATIONS),
@@ -757,6 +777,21 @@ async function verifyToken(token, secret) {
     return payload;
   } catch {
     return null;
+  }
+}
+
+// For everything that only members may do. A login cookie lasts 30 days and can outlive the account,
+// so the member must still exist. Returns { sess } or { denied: Response }.
+async function requireMember(env, token, secret) {
+  const sess = await verifyToken(token, secret);
+  if (!sess) return { denied: Response.json({ error: "unauthorized" }, { status: 401 }) };
+  if (!env.DB) return { denied: Response.json({ error: "unavailable" }, { status: 503 }) };
+  try {
+    const row = await env.DB.prepare("SELECT id FROM users WHERE id = ?1").bind(sess.sub).first();
+    return row ? { sess } : { denied: Response.json({ error: "unauthorized" }, { status: 401 }) };
+  } catch (err) {
+    console.error(JSON.stringify({ event: "member_check_error", message: String(err) }));
+    return { denied: Response.json({ error: "unavailable" }, { status: 503 }) };
   }
 }
 
@@ -898,6 +933,9 @@ export async function onRequest(context) {
   // Never fall back to a value in this (public) repo: without the secret, login stays off.
   const secret = env.SESSION_SECRET || "";
   const cookies = parseCookies(request.headers.get("Cookie"));
+  const member = () => requireMember(env, cookies[SESSION_COOKIE], secret);
+  const sameOrigin = request.headers.get("Origin") === origin;
+  const forbidden = () => Response.json({ error: "forbidden" }, { status: 403 });
 
   const googleReady = Boolean(secret && env.GOOGLE_CLIENT_ID && env.GOOGLE_CLIENT_SECRET);
   const kakaoReady = Boolean(secret && env.KAKAO_CLIENT_ID);
@@ -917,12 +955,14 @@ export async function onRequest(context) {
     if (!sess) return Response.json(signedOut());
 
     let studioBag = null;
+    let studioBagRead = false;
     let onboardingDone = false;
     if (env.DB) {
       let row;
       try {
         row = await env.DB.prepare("SELECT studio_bag_json FROM users WHERE id = ?1").bind(sess.sub).first();
         if (row && row.studio_bag_json) studioBag = JSON.parse(row.studio_bag_json);
+        studioBagRead = true;
       } catch {}
       // The member withdrew (perhaps on another device): sign this browser out too.
       // A failed query leaves row undefined, which must not sign anyone out.
@@ -948,6 +988,7 @@ export async function onRequest(context) {
         avatarUrl: sess.pic
       },
       studioBag,
+      studioBagRead,
       onboardingDone,
       providers: { google: googleReady, kakao: kakaoReady },
       callbacks: {
@@ -959,6 +1000,7 @@ export async function onRequest(context) {
 
   // 2. POST /api/auth/logout
   if (path === "/api/auth/logout" && method === "POST") {
+    if (!sameOrigin) return forbidden();
     const headers = new Headers({ "Content-Type": "application/json" });
     headers.append("Set-Cookie", makeCookie(SESSION_COOKIE, "", 0, isSecure));
     return new Response(JSON.stringify({ ok: true }), { status: 200, headers });
@@ -966,18 +1008,16 @@ export async function onRequest(context) {
 
   // 2-0. POST /api/auth/onboarding (Mark first-time member onboarding complete in D1)
   if (path === "/api/auth/onboarding" && method === "POST") {
-    if (request.headers.get("Origin") !== origin) return Response.json({ error: "forbidden" }, { status: 403 });
-    const sess = await verifyToken(cookies[SESSION_COOKIE], secret);
-    if (!sess) return Response.json({ error: "unauthorized" }, { status: 401 });
-    if (env.DB) {
-      try {
-        await env.DB.prepare(CREATE_USER_ONBOARDING).run();
-        await env.DB.prepare("INSERT OR REPLACE INTO user_onboarding (user_id, completed_at) VALUES (?1, ?2)")
-          .bind(sess.sub, new Date().toISOString()).run();
-      } catch (err) {
-        console.error(JSON.stringify({ event: "onboarding_error", message: String(err) }));
-        return Response.json({ error: "failed" }, { status: 500 });
-      }
+    if (!sameOrigin) return forbidden();
+    const { sess, denied } = await member();
+    if (denied) return denied;
+    try {
+      await env.DB.prepare(CREATE_USER_ONBOARDING).run();
+      await env.DB.prepare("INSERT OR REPLACE INTO user_onboarding (user_id, completed_at) VALUES (?1, ?2)")
+        .bind(sess.sub, new Date().toISOString()).run();
+    } catch (err) {
+      console.error(JSON.stringify({ event: "onboarding_error", message: String(err) }));
+      return Response.json({ error: "failed" }, { status: 500 });
     }
     return Response.json({ ok: true, onboardingDone: true });
   }
@@ -1010,9 +1050,9 @@ export async function onRequest(context) {
 
   // 3. POST /api/studio/bag (Cloud sync for logged-in user's My Studio items)
   if (path === "/api/studio/bag" && method === "POST") {
-    const sess = await verifyToken(cookies[SESSION_COOKIE], secret);
-    if (!sess) return Response.json({ error: "unauthorized" }, { status: 401 });
-    if (!env.DB) return Response.json({ ok: false, reason: "no_db" });
+    if (!sameOrigin) return forbidden();
+    const { sess, denied } = await member();
+    if (denied) return denied;
 
     const text = await request.text();
     if (text.length > 120000) return Response.json({ error: "payload_too_large" }, { status: 413 });
@@ -1237,23 +1277,32 @@ export async function onRequest(context) {
   // 10. Real-time Mobile Invitation RSVP (D1)
   if (path === "/api/rsvp" && method === "POST") return submitRsvp(request, env, origin);
   if (path === "/api/rsvp" && method === "GET") {
-    const sess = await verifyToken(cookies[SESSION_COOKIE], secret);
-    return listRsvp(request, env, origin, sess);
+    // Open to family links and to visitors (who get the empty sample), so a missing login is not an error.
+    const { sess, denied } = await member();
+    if (denied && denied.status !== 401) return denied;
+    return listRsvp(request, env, origin, sess || null);
+  }
+  if (path === "/api/rsvp/share-link" && method === "POST") {
+    if (!sameOrigin) return forbidden();
+    const { sess, denied } = await member();
+    return denied || resetShareLink(env, origin, sess);
   }
   const rsvpDel = path.match(/^\/api\/rsvp\/(\d+)$/);
   if (rsvpDel && method === "DELETE") {
-    const sess = await verifyToken(cookies[SESSION_COOKIE], secret);
-    return deleteRsvp(request, env, origin, sess, rsvpDel[1]);
+    if (!sameOrigin) return forbidden();
+    const { sess, denied } = await member();
+    return denied || deleteRsvp(request, env, origin, sess, rsvpDel[1]);
   }
 
   // 11. Custom Mobile Invitation Builder (D1)
   if (path === "/api/invitations/me" && method === "GET") {
-    const sess = await verifyToken(cookies[SESSION_COOKIE], secret);
-    return getMyInvitation(env, origin, sess);
+    const { sess, denied } = await member();
+    return denied || getMyInvitation(env, origin, sess);
   }
   if ((path === "/api/invitations/me" || path === "/api/invitations") && (method === "PUT" || method === "POST")) {
-    const sess = await verifyToken(cookies[SESSION_COOKIE], secret);
-    return saveMyInvitation(request, env, origin, sess);
+    if (!sameOrigin) return forbidden();
+    const { sess, denied } = await member();
+    return denied || saveMyInvitation(request, env, origin, sess);
   }
   if (path === "/api/invitations/public" && method === "GET") {
     return getPublicInvitation(request, env);
