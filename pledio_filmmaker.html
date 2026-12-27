@@ -1112,7 +1112,7 @@
       if (fm.grade === 'basic') {
         const eb = document.getElementById('ed-eyebrow');
         const et = document.getElementById('ed-title');
-        if (eb) eb.textContent = `01 · BASIC · ${id.toUpperCase()} (${(id === 'b3' || id === 'b4' || id === 'b5' || id === 'b6') ? '24,000원' : '19,000원'})`;
+        if (eb) eb.textContent = `01 · BASIC · ${id.toUpperCase()} (${(id === 'b4' || id === 'b5' || id === 'b6') ? '24,000원' : '19,000원'})`;
         if (et) et.textContent = `${st.name} · ${id === 'b3' ? '오프닝 프리뷰' : '식전영상 프리뷰'}`;
         if (!silent) fmDraw(fm.elapsed);
       }
