@@ -292,6 +292,7 @@
               <option value="warm_beige" class="bg-neutral-900 text-white">웜 베이지 채플 (어쿠스틱)</option>
               <option value="mono_noir" class="bg-neutral-900 text-white">모노 느와르 (첼로 · 피아노)</option>
               <option value="editorial_chic" class="bg-neutral-900 text-white">에디토리얼 리비에라 (패션 무드)</option>
+              <option value="botanical_violin" class="bg-neutral-900 text-white">보태니컬 바이올린 협주곡 (경쾌한 클래식)</option>
               <option value="premiere" class="bg-neutral-900 text-white">Grand Premiere (오케스트라)</option>
             </select>
             <div class="flex items-center gap-1.5 shrink-0" title="BGM 볼륨">
@@ -770,6 +771,7 @@
       warm_beige: 'https://media.pledio.studio/bgm/warm-beige-chapel.mp3',
       mono_noir: 'https://media.pledio.studio/bgm/mono-noir-couture.mp3',
       editorial_chic: 'https://media.pledio.studio/bgm/editorial-riviera.mp3',
+      botanical_violin: 'https://media.pledio.studio/bgm/botanical-violin.mp3',
       premiere: 'https://media.pledio.studio/ticket%20pakage_Grand%20Premiere.wav'
     };
     fm.bgmOn = false;
@@ -831,7 +833,7 @@
         } else if (fm.grade === 'signature') {
           fm.bgmTrack = 'mono_noir';
         } else if (fm.basicTpl === 'b5') {
-          fm.bgmTrack = 'warm_beige';
+          fm.bgmTrack = 'botanical_violin';
         } else if (fm.basicTpl === 'b4') {
           fm.bgmTrack = 'editorial_chic';
         } else if (fm.basicTpl === 'b3') {
@@ -6136,14 +6138,14 @@
         drawSageBranch(776, ch - 82, -0.06, 200, enter, 1, C_SAGE, C_ROSE, 0.78);
 
       } else if (sid === 7) {
-        // Scene 8 (2:10~2:30): Rapid Rhythm Cut (Highlight — 1.0s beats + Arch/Circle/Diamond + Petal Burst)
-        const beatDur = 1000;
+        // Scene 8 (2:10~2:30): Graceful Highlight Cut (3.0s per scene + Arch/Circle/Diamond + Petal Burst)
+        const beatDur = 3000;
         const beatIdx = Math.floor(scRelMs / beatDur);
         const beatP = (scRelMs - beatIdx * beatDur) / beatDur;
-        const beatEase = fmEaseOut(Math.min(1, beatP / 0.35));
+        const beatEase = fmEaseOut(Math.min(1, beatP / 0.22));
         const ph = photoAt(beatIdx);
         const maskKind = beatIdx % 3; // 0: Arch, 1: Circle, 2: Diamond
-        const scBeat = 1.02 + beatP * 0.08;
+        const scBeat = 1.02 + beatP * 0.06;
 
         // Soft sage radial halo behind mask
         fmCtx.save();
@@ -6163,13 +6165,15 @@
           drawDiamondPhoto(ph, cw / 2, ch / 2, 294, beatEase, scBeat);
         }
 
-        // Dynamic Petal Burst explosion on every beat!
-        drawPetalBurst(beatP, cw / 2, ch / 2, 24);
+        // Dynamic Petal Burst at the start of each 3s cut
+        if (beatP < 0.48) {
+          drawPetalBurst(beatP / 0.48, cw / 2, ch / 2, 24);
+        }
 
-        // Subtle rhythmic warm light-leak flash on beat impact
-        if (beatP < 0.28) {
+        // Subtle warm light-leak shimmer on cut transition
+        if (beatP < 0.14) {
           fmCtx.save();
-          fmCtx.fillStyle = `rgba(255,248,232,${(1 - beatP / 0.28) * 0.28})`;
+          fmCtx.fillStyle = `rgba(255,248,232,${(1 - beatP / 0.14) * 0.24})`;
           fmCtx.fillRect(0, 0, cw, ch);
           fmCtx.restore();
         }
