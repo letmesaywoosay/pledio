@@ -296,7 +296,7 @@
           </p>
           <div class="space-y-3 pt-2">
             <label class="block text-xs font-bold text-neutral-800">수량 선택 (신랑측 / 신부측 컬러 구분 인쇄)</label>
-            <select id="ticket-qty" class="w-full sm:w-72 px-4 py-3 bg-[#F7F5F2] border border-neutral-300 text-sm font-semibold">
+            <select id="ticket-qty" aria-label="식권 수량" class="w-full sm:w-72 px-4 py-3 bg-[#F7F5F2] border border-neutral-300 text-sm font-semibold">
               <option value="29000|100매 (신랑 50 + 신부 50)">100매 기본 (신랑 50 + 신부 50) — 29,000원</option>
               <option value="45000|200매 (신랑 100 + 신부 100)">200매 (신랑 100 + 신부 100) — 45,000원</option>
               <option value="59000|300매 (신랑 150 + 신부 150)">300매 (신랑 150 + 신부 150) — 59,000원</option>
@@ -342,7 +342,7 @@
           <div class="grid grid-cols-2 gap-3">
             <div>
               <label class="block text-xs font-bold text-neutral-800 mb-1">원하는 장르/무드</label>
-              <select id="song-mood" class="w-full px-3 py-2.5 bg-white border border-neutral-300 text-xs sm:text-sm">
+              <select id="song-mood" aria-label="원하는 장르와 무드" class="w-full px-3 py-2.5 bg-white border border-neutral-300 text-xs sm:text-sm">
                 <option>어쿠스틱 발라드 (따뜻한 채플)</option>
                 <option>시네마틱 오케스트라 (웅장한 호텔)</option>
                 <option>로맨틱 재즈 · 보사노바</option>
@@ -351,7 +351,7 @@
             </div>
             <div>
               <label class="block text-xs font-bold text-neutral-800 mb-1">보컬 톤</label>
-              <select id="song-vocal" class="w-full px-3 py-2.5 bg-white border border-neutral-300 text-xs sm:text-sm">
+              <select id="song-vocal" aria-label="보컬 톤" class="w-full px-3 py-2.5 bg-white border border-neutral-300 text-xs sm:text-sm">
                 <option>남녀 듀엣 (추천)</option>
                 <option>감미로운 남성 보컬</option>
                 <option>청아한 여성 보컬</option>
@@ -360,7 +360,7 @@
           </div>
           <div>
             <label class="block text-xs font-bold text-neutral-800 mb-1">가사 또는 꼭 넣고 싶은 스토리 키워드</label>
-            <textarea id="song-story" rows="3" placeholder="예: 2022년 가을 제주도에서 처음 만난 이야기, 반려견 이름 '코코', 서로의 이름(도현·서윤)을 가사에 넣어주세요." class="w-full px-3.5 py-2.5 bg-white border border-neutral-300 text-xs sm:text-sm"></textarea>
+            <textarea id="song-story" aria-label="가사 또는 꼭 넣고 싶은 이야기" rows="3" maxlength="200" placeholder="예: 2022년 가을 제주도에서 처음 만난 이야기, 반려견 이름 '코코', 서로의 이름(도현·서윤)을 가사에 넣어주세요." class="w-full px-3.5 py-2.5 bg-white border border-neutral-300 text-xs sm:text-sm"></textarea>
           </div>
           <button type="button" onclick="addSongToBag()" class="w-full py-3.5 bg-neutral-950 text-white text-xs sm:text-sm font-bold hover:bg-[#8C6A3A] transition cursor-pointer">
             이 컨셉으로 커스텀 웨딩송 내 작업실에 담기 →
@@ -418,7 +418,7 @@
             ※ AI 복원은 원본 해상도와 빛 조건에 따라 결과 편차가 있을 수 있어 개별 리터칭·환불은 불가하며, 복원 결과가 마음에 들지 않을 경우 클릭 한 번으로 원본 사진으로 즉시 되돌릴 수 있습니다.
           </div>
           <div class="flex flex-wrap items-center gap-3 pt-2">
-            <select id="upscale-cnt" class="px-4 py-3 bg-[#F7F5F2] border border-neutral-300 text-xs sm:text-sm font-bold">
+            <select id="upscale-cnt" aria-label="복원 장수" class="px-4 py-3 bg-[#F7F5F2] border border-neutral-300 text-xs sm:text-sm font-bold">
               <option value="3000|3장 복원 (장당 1,000원)">3장 복원 — 3,000원</option>
               <option value="5000|5장 복원 (장당 1,000원)">5장 복원 — 5,000원</option>
               <option value="9900|10장 이상 무제한 상한팩">10장 이상 상한팩 — 9,900원 (최대 상한)</option>
@@ -492,7 +492,8 @@
     function addSongToBag() {
       const mood = document.getElementById('song-mood').value;
       const vocal = document.getElementById('song-vocal').value;
-      addToStudioBag({ id:'obj-music', type:'objet', grade:'all', title:'커스텀 웨딩송 제작 (' + mood.split(' ')[0] + ')', meta:vocal + ' · 가사/컨셉 맞춤 작곡 + Ableton -14 LUFS 마스터링', price:69000, editUrl:'./pledio_objet.html#music' });
+      const story = document.getElementById('song-story').value.trim().replace(/\s+/g, ' ');
+      addToStudioBag({ id:'obj-music', type:'objet', grade:'all', title:'커스텀 웨딩송 제작 (' + mood.split(' (')[0] + ')', meta:vocal + (story ? ' · 담을 이야기: ' + story : ' · 가사/컨셉 맞춤 작곡 + Ableton -14 LUFS 마스터링'), price:69000, editUrl:'./pledio_objet.html#music' });
     }
     function addUpscaleToBag() {
       const [p, label] = document.getElementById('upscale-cnt').value.split('|');
@@ -663,7 +664,7 @@
 
     function doMockLogin(provider) {
       closeLoginModal();
-      showToast(provider + ' 로그인 완료 · 내 작업실로 이동할 수 있습니다.');
+      showToast('로그인 기능을 불러오지 못했습니다. 새로고침한 뒤 다시 시도해 주십시오.');
     }
 
     document.addEventListener('DOMContentLoaded', updateBagBadge);
