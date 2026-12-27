@@ -44,8 +44,13 @@
     localStorage.setItem(OWNER_KEY, JSON.stringify({ id: uid, ids: items.map(x => x.id) }));
   }
 
+  // When both have the same item, a film draft saved later wins.
   function addMissing(items, more) {
-    for (const x of more) if (!items.some(y => y.id === x.id)) items.push(x);
+    for (const x of more) {
+      const i = items.findIndex(y => y.id === x.id);
+      if (i < 0) items.push(x);
+      else if ((x.savedAt || "") > (items[i].savedAt || "")) items[i] = x;
+    }
     return items;
   }
 
@@ -76,6 +81,7 @@
     return u.pathname + u.search + u.hash;
   }
 
+  // Returns false when the member chose not to replace an earlier draft.
   function saveFilmmakerDraft() {
     // `fm` is the Filmmaker page's top-level const, so it is not a property of window.
     if (typeof fm !== "undefined") {
@@ -84,15 +90,25 @@
         const price = g === "premium" ? 350000 : (g === "signature" ? 149000 : 19000);
         const title = `${fm.groom || "신랑"} & ${fm.bride || "신부"} · ${g.toUpperCase()} 식전영상 시안`;
         const items = readLocalBag();
+        const id = "draft-studio-" + g;
+        const old = items.find(x => x.id === id);
+        const design = typeof fmDraftDesign === "function" ? fmDraftDesign() : null;
+        if (old && old.design) {
+          // The page is still loading: there is nothing newer to save yet.
+          if (!design) return true;
+          if (fm.openDraft !== id && !confirm("이전에 저장하신 시안이 있습니다. 지금 화면의 내용으로 바꾸시겠습니까?")) return false;
+        }
         const draft = {
-          id: "draft-studio-" + g,
+          id,
           type: "film",
           grade: g,
           title,
           meta: `${fm.date || "예식일 미정"} · ${fm.venue || "예식장"}`,
           price,
           checked: true,
-          editUrl: "./pledio_filmmaker.html?grade=" + g
+          editUrl: "./pledio_filmmaker.html?grade=" + g + (design ? "&draft=1" : ""),
+          savedAt: new Date().toISOString(),
+          ...(design && { design })
         };
         const idx = items.findIndex(x => x.id === draft.id);
         if (idx >= 0) items[idx] = draft; else items.unshift(draft);
@@ -100,13 +116,15 @@
         // Saved while logged out: it belongs to whoever logs in now, even if it replaced a member's draft.
         const owner = readOwner();
         if (!authState.authenticated && owner) writeOwner(owner.id, items.filter(x => owner.ids.includes(x.id) && x.id !== draft.id));
+        fm.openDraft = id;
       } catch (e) {}
     }
+    return true;
   }
 
   window.pledioStartOAuth = function (provider, overrideNext) {
     // Only the "save my draft" buttons pass overrideNext; a plain login must not add anything.
-    if (overrideNext) saveFilmmakerDraft();
+    if (overrideNext && !saveFilmmakerDraft()) return;
     const next = overrideNext || currentNextPath();
     location.href = `/api/auth/${provider}?next=${encodeURIComponent(next)}`;
   };
@@ -418,10 +436,10 @@
           <button type="button" onclick="closeSaveModal()" class="text-xs font-bold text-neutral-500 hover:text-neutral-950 cursor-pointer">닫기</button>
         </div>
         <p class="text-sm text-neutral-700 leading-relaxed">
-          지금 바로 결제하지 않으셔도 됩니다. 카카오톡 또는 Google로 간편 로그인하시면 <strong class="text-neutral-950">내 작업실에 시안이 안전하게 저장</strong>되어 모바일·PC 어디서든 이어서 수정하실 수 있습니다.
+          지금 바로 결제하지 않으셔도 됩니다. 카카오톡 또는 Google로 간편 로그인하시면 <strong class="text-neutral-950">내 작업실에 문구와 설정이 저장</strong>되어 모바일·PC 어디서든 이어서 수정하실 수 있습니다.
         </p>
         ${socialButtonsHtml("/pledio_mypage.html", "시안 저장하기")}
-        <div class="text-xs text-neutral-500 text-center">저장된 시안과 사진은 외부에 절대 공개되지 않습니다.</div>
+        <div class="text-xs text-neutral-600 leading-relaxed">사진·영상과 직접 올리신 음악은 저장되지 않으므로, 이어서 수정하실 때 다시 올려 주셔야 합니다.</div>
       </div>
     `;
 
@@ -429,9 +447,16 @@
     const origOpenSave = window.openSaveModal;
     window.openSaveModal = function (customTitle) {
       if (authState.authenticated) {
-        saveFilmmakerDraft();
-        syncBagToCloud();
-        location.href = "./pledio_mypage.html";
+        if (!saveFilmmakerDraft()) return;
+        const synced = syncBagToCloud();
+        // Leaving the page would lose the photos, which are not saved.
+        if (typeof fmHasOwnMedia === "function" && fmHasOwnMedia()) {
+          history.replaceState({}, "", location.pathname + "?grade=" + fm.grade + "&draft=1");
+          refreshBagBadge();
+          window.showToast("문구와 설정을 내 작업실에 저장했습니다. 사진은 저장되지 않으므로 이 화면에서 계속 작업하실 수 있습니다.");
+          return;
+        }
+        synced.finally(() => { location.href = "./pledio_mypage.html"; });
         return;
       }
       if (typeof origOpenSave === "function") origOpenSave(customTitle);
@@ -894,7 +919,7 @@
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
               <div class="p-4 rounded-xl bg-[#FAF8F5] border border-neutral-200 space-y-1">
                 <div class="font-bold text-neutral-950">120일 무료 보관 &amp; 이어서 수정</div>
-                <p class="text-neutral-600 leading-relaxed">만든 식전영상 시안을 결제 부담 없이 저장하고 언제든 다시 편집합니다.</p>
+                <p class="text-neutral-600 leading-relaxed">식전영상 시안의 문구와 설정을 결제 부담 없이 저장하고 언제든 다시 편집합니다. 사진은 다시 올려 주셔야 합니다.</p>
               </div>
               <div class="p-4 rounded-xl bg-[#FAF8F5] border border-neutral-200 space-y-1">
                 <div class="font-bold text-neutral-950">모바일 청첩장 직접 편집</div>

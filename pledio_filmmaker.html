@@ -140,7 +140,7 @@
         <button type="button" onclick="closeSaveModal()" class="text-xs font-bold text-neutral-500 hover:text-neutral-950 cursor-pointer">닫기</button>
       </div>
       <p class="text-sm text-neutral-700 leading-relaxed">
-        지금 바로 결제하지 않으셔도 됩니다. 간편 가입 후 저장해 두시면 <strong class="text-neutral-950">120일간 모바일·PC 어디서든 이어서 수정</strong>하고 원하실 때 결제하실 수 있습니다.
+        지금 바로 결제하지 않으셔도 됩니다. 간편 가입 후 문구와 설정을 저장해 두시면 <strong class="text-neutral-950">120일간 모바일·PC 어디서든 이어서 수정</strong>하고 원하실 때 결제하실 수 있습니다.
       </p>
       <div class="space-y-2.5">
         <button type="button" onclick="completeSignup('카카오')" class="w-full py-3.5 bg-[#FEE500] text-[#191919] text-sm font-bold cursor-pointer hover:brightness-95 transition">
@@ -151,7 +151,7 @@
           <button type="button" onclick="completeSignup('휴대폰')" class="px-4 py-3 bg-neutral-950 text-white text-xs font-bold cursor-pointer hover:bg-[#8C6A3A] transition shrink-0">저장</button>
         </div>
       </div>
-      <div class="text-xs text-neutral-500 text-center">저장된 시안과 사진은 외부에 절대 공개되지 않습니다.</div>
+      <div class="text-xs text-neutral-500 text-center">사진·영상과 직접 올리신 음악은 저장되지 않으므로, 이어서 수정하실 때 다시 올려 주셔야 합니다.</div>
     </div>
   </div>
 
@@ -272,6 +272,8 @@
     <!-- TOP WIDE CINEMA STAGE -->
     <section class="bg-neutral-950 text-white border-b border-neutral-800 py-7 sm:py-10">
       <div class="max-w-5xl mx-auto px-5 sm:px-8 space-y-5">
+
+        <p id="fm-draft-notice" role="status" class="hidden border border-[#E6C78E]/60 px-4 py-3 text-sm text-neutral-100 leading-relaxed"></p>
 
         <div class="flex flex-wrap items-center justify-between gap-3">
           <div>
@@ -512,7 +514,7 @@
       <div class="bg-white border border-neutral-300 p-6 sm:p-7 flex flex-wrap items-center justify-between gap-4">
         <div class="space-y-1">
           <div class="text-sm font-bold text-neutral-950">작업이 마음에 드셨나요?</div>
-          <span class="text-xs sm:text-sm text-neutral-700">결제 부담 없이 내 작업실에 120일간 저장해 두고 원하실 때 이어서 수정하세요.</span>
+          <span class="text-xs sm:text-sm text-neutral-700">문구와 설정을 내 작업실에 120일간 저장해 두고 원하실 때 이어서 수정하세요. 사진은 다시 올려 주셔야 합니다.</span>
         </div>
         <button type="button" onclick="openSaveModal()" class="px-8 py-4 bg-neutral-950 text-white text-sm font-bold hover:bg-[#8C6A3A] transition cursor-pointer shrink-0">
           저장하고 원할 때 수정하기 →
@@ -1111,6 +1113,7 @@
       fmSetBasicRuntime(fm.basicRuntimeMin, true);
       fmSetTransition(fm.transition, true);
       setGrade(['basic', 'signature', 'premium'].includes(initG) ? initG : 'basic');
+      if (params.get('draft')) fmOpenDraft(fm.grade);
       if (location.hash === '#samples') document.getElementById('samples').scrollIntoView();
       requestAnimationFrame(fmLoop);
     }
@@ -7564,6 +7567,84 @@
       requestAnimationFrame(fmLoop);
     }
 
+    // ===== SAVED DRAFT: TEXT AND SETTINGS =====
+    // pledio-auth.js saves fmDraftDesign() in the studio item "draft-studio-<grade>"; ?draft=1 opens it again.
+    // Photos, videos and uploaded music stay in the browser, so only how many there were is saved.
+    const fmParts = () => fm.grade === 'basic' ? fm.basicChapters : fm.scenes;
+    const fmIsOwnMedia = p => Boolean(p) && !SAMPLE_SRCS.includes(p.originalSrc || p.src);
+    const fmOwnCount = part => (fm.grade === 'basic' ? (part.photos || []) : [part]).filter(fmIsOwnMedia).length;
+
+    function fmHasOwnMedia() {
+      return Boolean(fm.bgmCustomUrl) || fmParts().some(part => fmOwnCount(part) > 0);
+    }
+
+    // null while the page is loading, and for PREMIUM, which has nothing to edit.
+    function fmDraftDesign() {
+      const parts = fmParts();
+      if (!parts.length || fm.grade === 'premium') return null;
+      const text = v => String(v || '').slice(0, 500);
+      const before = fm.openDraft === 'draft-studio-' + fm.grade ? fm.draftMissing : null;
+      const hallName = document.getElementById('fm-hall-search').value;
+      return {
+        groom: text(fm.groom), bride: text(fm.bride), date: text(fm.date), venue: text(fm.venue), quote: text(fm.quote),
+        captions: parts.map(p => text(p.caption)),
+        // Photos the member still has to add again are counted too.
+        media: parts.map((p, i) => fmOwnCount(p) || (before && before.media[i]) || 0),
+        lut: fm.lut,
+        bgm: fm.bgmUserPicked && fm.bgmTrack !== 'custom' ? fm.bgmTrack : null,
+        ownMusic: fm.bgmTrack === 'custom' ? text(fm.bgmCustomName) : (!fm.bgmUserPicked && before ? before.music : ''),
+        volume: fm.bgmVolume,
+        ...(fm.grade === 'basic'
+          ? { tpl: fm.basicTpl, runtime: fm.basicRuntimeMin, transition: fm.transition }
+          : { theme: fm.theme, hall: fm.hall, hallName: STUDIO_HALL_DB.some(h => h.name === hallName && h.mode === fm.hall) ? hallName : '' })
+      };
+    }
+
+    function fmOpenDraft(grade) {
+      const id = 'draft-studio-' + grade;
+      let d = null;
+      try { d = JSON.parse(localStorage.getItem('pledio_studio_bag_v1') || '[]').find(x => x && x.id === id).design; } catch {}
+      const notice = document.getElementById('fm-draft-notice');
+      notice.classList.remove('hidden');
+      if (!d) {
+        notice.textContent = '이 기기에서 저장된 시안을 찾지 못했습니다. 로그인하신 뒤 내 작업실에서 다시 열어 주십시오.';
+        return;
+      }
+      for (const k of ['groom', 'bride', 'date', 'venue', 'quote']) {
+        fm[k] = String(d[k] || '');
+        document.getElementById('fm-' + k).value = fm[k];
+      }
+      const parts = fmParts();
+      parts.forEach((p, i) => { if (d.captions && typeof d.captions[i] === 'string') p.caption = d.captions[i]; });
+      if (grade === 'basic') {
+        fmSetBasicTpl(d.tpl, true);
+        if ([3, 4, 5].includes(d.runtime)) fmSetBasicRuntime(d.runtime, true);
+        if (['fade', 'slide', 'zoom', 'flash'].includes(d.transition)) fmSetTransition(d.transition, true);
+      } else {
+        if (['cinema', 'royal', 'runway'].includes(d.theme)) fmSetTheme(d.theme);
+        const hall = STUDIO_HALL_DB.find(h => h.name === d.hallName);
+        if (hall) fmApplyHallFromDB(hall.name);
+        else if (['plain', 'dark', 'chapel'].includes(d.hall)) fmSetHall(d.hall);
+      }
+      if (['none', 'cinema'].concat(grade === 'basic' ? [] : ['bw', 'warm']).includes(d.lut)) fmSetLut(d.lut);
+      if (Number.isFinite(d.volume)) {
+        fmSetBgmVolume(d.volume * 100);
+        document.getElementById('fm-bgm-vol').value = Math.round(fm.bgmVolume * 100);
+      }
+      if (FM_BGM_TRACKS[d.bgm]) { fm.bgmTrack = d.bgm; fm.bgmUserPicked = true; }
+      fmSyncBgmButton();
+      fm.openDraft = id;
+      fm.draftMissing = { media: parts.map((_, i) => Number(d.media && d.media[i]) || 0), music: String(d.ownMusic || '') };
+      fmRenderThumbs();
+      fmDraw(fm.elapsed);
+
+      const lost = parts.map((p, i) => fm.draftMissing.media[i] ? `${p.code} ${fm.draftMissing.media[i]}개` : '').filter(Boolean);
+      notice.textContent = ['저장하신 문구와 설정을 불러왔습니다.',
+        lost.length ? `사진·영상은 다시 올려 주시기 바랍니다 (${lost.join(', ')}).` : '',
+        fm.draftMissing.music ? `직접 올리신 음악(${fm.draftMissing.music})도 다시 올려 주시기 바랍니다.` : ''
+      ].filter(Boolean).join(' ');
+    }
+
     // ===== SAVE MODAL -> MY STUDIO (CHECKOUT & CURATED OPTIONS) =====
     function openSaveModal(customTitle) {
       const h3 = document.querySelector('#save-modal h3');
@@ -7652,7 +7733,7 @@
 
     fmInit();
   </script>
-  <script src="./pledio-auth.js?v=16" defer></script>
+  <script src="./pledio-auth.js?v=17" defer></script>
   <script>
     function pledioBagCount() {
       try { return JSON.parse(localStorage.getItem('pledio_studio_bag_v1') || '[]').filter(x => x.id !== 'draft-royal-1').length; } catch (e) { return 0; }
