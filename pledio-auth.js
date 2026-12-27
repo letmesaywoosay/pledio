@@ -489,12 +489,17 @@
     const loginBtns = document.querySelectorAll('header button[onclick*="openLoginModal"]');
     loginBtns.forEach(btn => {
       if (authState.authenticated && authState.user) {
-        // Signed-in users already have full account/studio access inside 내 작업실;
-        // hide the redundant ring "MY" icon next to it in the header.
-        btn.className = "hidden";
-        btn.removeAttribute("aria-label");
-        btn.removeAttribute("title");
-        btn.innerHTML = "";
+        // The account window behind this icon holds the logout button, so it must stay visible.
+        btn.className = "inline-flex items-center justify-center shrink-0 text-neutral-800 hover:text-[#8C6A3A] transition cursor-pointer p-0.5";
+        btn.setAttribute("aria-label", "내 계정 열기");
+        btn.title = "내 계정 · 로그아웃";
+        btn.innerHTML = `
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" class="w-7 h-7" aria-hidden="true">
+            <circle cx="12" cy="12" r="10" />
+            <circle cx="12" cy="9.6" r="3.2" />
+            <path d="M5.9 19.2c.9-2.7 3.2-4.3 6.1-4.3s5.2 1.6 6.1 4.3" />
+          </svg>
+        `;
       } else {
         btn.setAttribute("aria-label", "로그인");
         btn.removeAttribute("title");
