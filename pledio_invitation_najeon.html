@@ -183,33 +183,43 @@
       max-width: 480px;
       height: 100dvh;
       overflow: hidden;
-      background-color: var(--paper-warm);
+      container-type: inline-size;
+      background-color: var(--paper);
       transition: max-width 0.35s cubic-bezier(0.22, 1, 0.36, 1);
     }
 
     @media (min-width: 481px) {
+      /* Same place as .invitation-shell, so the last frame lands on the hero picture. */
+      html { scrollbar-gutter: stable; }
+      .envelope-overlay { align-items: flex-start; padding: 62px 20px 0; }
       .envelope-stage {
         max-width: var(--preview-width);
-        height: min(820px, calc(100dvh - 104px));
+        height: auto;
+        aspect-ratio: 756 / 1344;
+        max-height: calc(100dvh - 98px);
         border-radius: 28px;
         box-shadow: var(--shadow-card);
         border: 1px solid rgba(255, 255, 255, 0.6);
       }
     }
 
+    /* Never zoomed to fill the screen: same box and bottom fade as .hero-artboard__img, whose picture is the last frame. */
     .envelope-video {
       position: absolute;
-      inset: 0;
+      top: 0;
+      left: 0;
       width: 100%;
-      height: 100%;
+      height: auto;
+      aspect-ratio: 756 / 1344;
       object-fit: cover;
       display: block;
-      background-color: var(--paper-warm);
+      mask-image: linear-gradient(to bottom, black 93%, transparent 100%);
+      -webkit-mask-image: linear-gradient(to bottom, black 93%, transparent 100%);
     }
 
     .seal-pulse-ring {
       position: absolute;
-      top: 48.5%;
+      top: 86.2cqw;
       left: 50%;
       transform: translate(-50%, -50%);
       width: 136px;
@@ -310,8 +320,9 @@
       top: 14px;
       margin: 14px 0 -44px 14px;
       width: fit-content;
+      height: 30px; /* 14 + 30 - 44 = 0: takes no room above the hero picture */
       z-index: 40;
-      display: inline-flex;
+      display: flex;
       align-items: center;
       gap: 6px;
       padding: 5px 12px;
