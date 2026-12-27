@@ -6435,16 +6435,14 @@
       const photoAt = (idx) => allPhotos[((idx % allPhotos.length) + allPhotos.length) % allPhotos.length];
 
       const SCENES = [
-        { id: 0, s: 0.0000, e: 0.0833, chIdx: 0 }, // S1 0:00~0:15 Midnight Overture
-        { id: 1, s: 0.0833, e: 0.1667, chIdx: 1 }, // S2 0:15~0:30 Dual Starlight Arches
-        { id: 2, s: 0.1667, e: 0.2778, chIdx: 1 }, // S3 0:30~0:50 Gilded Film Panorama
-        { id: 3, s: 0.2778, e: 0.3889, chIdx: 2 }, // S4 0:50~1:10 Triptych Ballroom Split
-        { id: 4, s: 0.3889, e: 0.5000, chIdx: 2 }, // S5 1:10~1:30 Floating Gallery Constellations
-        { id: 5, s: 0.5000, e: 0.6111, chIdx: 3 }, // S6 1:30~1:50 Chandelier Halo & Quote
-        { id: 6, s: 0.6111, e: 0.7222, chIdx: 3 }, // S7 1:50~2:10 Nocturne Editorial Spread
-        { id: 7, s: 0.7222, e: 0.8333, chIdx: 3 }, // S8 2:10~2:30 Golden Gala Highlight (3.0s cuts)
-        { id: 8, s: 0.8333, e: 0.9167, chIdx: 3 }, // S9 2:30~2:45 Full Bleed Starlight Finale
-        { id: 9, s: 0.9167, e: 1.0001, chIdx: 4 }  // S10 2:45~3:00 Midnight Finale - Save the Date
+        { id: 0, code: 'CH.01', label: 'CURTAIN OPEN',      s: 0.0000, e: 0.1000, trans: 'shutter',    chIdx: 0 }, // 0:00~0:18
+        { id: 1, code: 'CH.02', label: 'MONOLITH',          s: 0.1000, e: 0.2111, trans: 'anamorphic', chIdx: 1 }, // 0:18~0:38
+        { id: 2, code: 'CH.03', label: 'SWISS MATRIX',      s: 0.2111, e: 0.3333, trans: 'shutter',    chIdx: 1 }, // 0:38~1:00
+        { id: 3, code: 'CH.04', label: 'HORIZON DOLLY',     s: 0.3333, e: 0.4556, trans: 'anamorphic', chIdx: 2 }, // 1:00~1:22
+        { id: 4, code: 'CH.05', label: 'SPLIT HORIZON',     s: 0.4556, e: 0.5833, trans: 'exposure',   chIdx: 2 }, // 1:22~1:45
+        { id: 5, code: 'CH.06', label: 'SPOTLIGHT SOLO',    s: 0.5833, e: 0.7222, trans: 'exposure',   chIdx: 3 }, // 1:45~2:10
+        { id: 6, code: 'CH.07', label: 'SHUTTER CLIMAX',    s: 0.7222, e: 0.8611, trans: 'anamorphic', chIdx: 3 }, // 2:10~2:35
+        { id: 7, code: 'CH.08', label: 'END CREDITS',       s: 0.8611, e: 1.0001, trans: 'exposure',   chIdx: 4 }  // 2:35~3:00
       ];
       let scDef = SCENES[SCENES.length - 1];
       for (let i = 0; i < SCENES.length; i++) {
@@ -6454,7 +6452,7 @@
       const scDurMs = Math.max(1000, (scDef.e - scDef.s) * totalDur);
       const scRelMs = Math.max(0, t - scDef.s * totalDur);
       const sp = Math.max(0, Math.min(1, scRelMs / scDurMs));
-      const trP = Math.min(1, scRelMs / 1100);
+      const trP = Math.min(1, scRelMs / 1050);
       const zRush = (sid > 0 && trP < 1) ? Math.sin(trP * Math.PI) * 185 : 0;
 
       const chObj = chapters[Math.min(chapters.length - 1, scDef.chIdx)] || chapters[0];
@@ -6468,7 +6466,7 @@
 
       const C_NAVY = '#0B1324';
       const C_GOLD = '#E6C78E';
-      const C_GOLD_DEEP = '#B8924A';
+      const C_GOLD_DIM = 'rgba(230,199,142,0.36)';
       const C_PEARL = '#F8F5EE';
 
       // Background: Midnight Navy Velvet / Chandelier Spotlight + subtle golden chandelier rays
@@ -6480,7 +6478,7 @@
           let dw, dh;
           if (ir > cr) { dh = ch; dw = dh * ir; } else { dw = cw; dh = dw / ir; }
           fmCtx.drawImage(img, (cw - dw) / 2, (ch - dh) / 2, dw, dh);
-          fmCtx.fillStyle = 'rgba(11,19,36,0.34)';
+          fmCtx.fillStyle = 'rgba(11,19,36,0.38)';
           fmCtx.fillRect(0, 0, cw, ch);
         } else {
           const g = fmCtx.createRadialGradient(cw / 2, ch * 0.22, 40, cw / 2, ch / 2, cw * 0.72);
@@ -6490,7 +6488,6 @@
           fmCtx.fillStyle = g;
           fmCtx.fillRect(0, 0, cw, ch);
         }
-        // Subtle chandelier overhead ambient cone
         const cg = fmCtx.createRadialGradient(cw * (0.5 + Math.sin(sec * 0.22) * 0.08), -40, 20, cw / 2, ch * 0.22, cw * 0.58);
         cg.addColorStop(0, 'rgba(230,199,142,0.22)');
         cg.addColorStop(0.5, 'rgba(230,199,142,0.06)');
@@ -6500,7 +6497,6 @@
       };
 
       // ===== TRUE 3D PERSPECTIVE PARTICLE ENGINE (x, y, z + FOV Projection + Offscreen Cached Textures) =====
-      // layer: 'far' (z > 700), 'mid' (260..700), 'near' (z < 260)
       const drawMidnight3DParticles = (layer, densityBoost = 1) => {
         const FOV = 520;
         const Z_MIN = 70, Z_MAX = 1240, Z_SPAN = Z_MAX - Z_MIN;
@@ -6511,51 +6507,41 @@
           const h1 = hash(i * 1.37 + 11), h2 = hash(i * 2.91 + 23), h3 = hash(i * 4.19 + 37);
           const h4 = hash(i * 6.53 + 53), h5 = hash(i * 8.17 + 71);
 
-          // Continuous Z-axis travel toward camera + scene transition Z-axis rush
           const vz = 28 + h3 * 64;
           const zRaw = (h3 * Z_SPAN - sec * vz - zRush) % Z_SPAN;
           const z = Z_MIN + ((zRaw + Z_SPAN) % Z_SPAN);
 
-          // Strict 3-layer DOF filtering
           if (layer === 'far' && z <= 700) continue;
           if (layer === 'mid' && (z <= 260 || z > 700)) continue;
           if (layer === 'near' && z > 260) continue;
 
-          // Perspective projection: scale = fov / (fov + z)
           const scale = FOV / (FOV + z);
-
-          // Organic 3D sinusoidal swirl + subtle chandelier updraft
           const swirlX = Math.sin(sec * (0.42 + h4 * 0.45) + h1 * 18) * (72 + h2 * 58);
           const swirlY = Math.cos(sec * (0.36 + h5 * 0.38) + h2 * 14) * (46 + h1 * 34);
           const worldX = (h1 - 0.5) * 1950 + swirlX;
           const worldY = (((h2 * 1250 - sec * (14 + h4 * 20)) % 1250 + 1250) % 1250 - 625) + swirlY;
 
-          // Subtle radial outward bloom during Z-axis rush
           const rushSpread = 1 + (zRush / 185) * 0.14;
           const sx = cw / 2 + worldX * scale * rushSpread;
           const sy = ch / 2 + worldY * scale * rushSpread;
           if (sx < -140 || sx > cw + 140 || sy < -140 || sy > ch + 140) continue;
 
-          // Distance fade at far horizon & near clip plane
           const farFade = z > 1060 ? Math.max(0, 1 - (z - 1060) / 180) : 1;
           const nearFade = z < 130 ? Math.max(0, (z - 70) / 60) : 1;
           const depthFade = farFade * nearFade;
 
           if (layer === 'far') {
-            // Far Background: Out-of-focus soft hexagonal bokeh orbs
             const sz = (36 + h5 * 46) * scale;
             const twinkle = 0.55 + 0.45 * Math.sin(sec * (1.2 + h4) + i * 2.3);
             fmCtx.globalCompositeOperation = 'lighter';
             fmCtx.globalAlpha = 0.46 * depthFade * twinkle;
             fmCtx.drawImage(i % 2 === 0 ? tex.hexGold : tex.hexIvory, sx - sz / 2, sy - sz / 2, sz, sz);
           } else if (layer === 'near') {
-            // Close Foreground: Large fast-parallax soft 6-sided aperture bokeh sweeping lens
             const sz = (52 + h5 * 56) * scale;
             fmCtx.globalCompositeOperation = 'lighter';
             fmCtx.globalAlpha = 0.36 * depthFade;
             fmCtx.drawImage(i % 3 === 0 ? tex.hexIvory : tex.hexGold, sx - sz / 2, sy - sz / 2, sz, sz);
           } else {
-            // Midground Focal Plane: 50% Sharpened Starlight, 50% 3D Tumbling Gold Foil Flakes with Specular Shimmer
             if (i % 2 === 0) {
               const twinkle = 0.35 + 0.65 * Math.pow(0.5 + 0.5 * Math.sin(sec * (2.4 + h4 * 2.2) + i * 3.1), 2);
               const sz = (14 + h5 * 18) * scale;
@@ -6563,12 +6549,11 @@
               fmCtx.globalAlpha = 0.92 * depthFade * twinkle;
               fmCtx.drawImage(tex.starSharp, sx - sz / 2, sy - sz / 2, sz, sz);
             } else {
-              // 3D Tumbling Gold Foil Flake (rotateX, rotateY, rotateZ + angle-based specular glint!)
               const rx = sec * (1.5 + h4 * 1.8) + i * 1.7;
               const ry = sec * (1.2 + h5 * 1.6) + i * 2.3;
               const rz = sec * (0.8 + h1 * 1.2) + i;
               const cosX = Math.cos(rx), cosY = Math.cos(ry);
-              const facing = Math.abs(cosX * cosY); // 1 = facing light, 0 = edge-on dark
+              const facing = Math.abs(cosX * cosY);
               const sz = (12 + h5 * 14) * scale;
               fmCtx.save();
               fmCtx.translate(sx, sy);
@@ -6577,7 +6562,6 @@
               fmCtx.globalCompositeOperation = 'source-over';
               fmCtx.globalAlpha = (0.32 + facing * 0.62) * depthFade;
               fmCtx.drawImage(tex.foilGold, -sz / 2, -sz / 2, sz, sz);
-              // Bright specular glint flash when foil angle catches chandelier light
               if (facing > 0.68) {
                 const glint = Math.pow((facing - 0.68) / 0.32, 1.6);
                 fmCtx.globalCompositeOperation = 'lighter';
@@ -6591,7 +6575,7 @@
         fmCtx.restore();
       };
 
-      // Photo clip & Art-Deco Midnight Gold Frame helpers
+      // ===== SHARP-RECTANGLE ARCHITECTURAL & CINEMA HELPERS (0px corners only!) =====
       const drawPhotoInClip = (ph, x, y, w, h, sc = 1.04, panX = 0, panY = 0) => {
         if (!ph || !ph.img) return;
         if (ph.img.tagName === 'VIDEO') fmFrameVideos.add(ph.img);
@@ -6602,355 +6586,467 @@
         if (ir > cr) { dh = h * sc; dw = dh * ir; } else { dw = w * sc; dh = dw / ir; }
         const fy = (ph.focusY == null ? 38 : ph.focusY) / 100;
         const bf = fmFilter();
-        fmCtx.filter = bf === 'none' ? 'contrast(1.06) brightness(0.98) saturate(0.95)' : bf;
+        fmCtx.filter = bf === 'none' ? 'contrast(1.06) brightness(0.98) saturate(0.94)' : bf;
         fmCtx.drawImage(ph.img, x + (w - dw) / 2 + panX, y + (h - dh) * fy + panY, dw, dh);
         fmCtx.filter = 'none';
       };
 
-      const pathArch = (x, y, w, h) => {
-        const r = w / 2;
+      // Precision ㄱ-shaped Gold Corner Brackets
+      const drawCornerBrackets = (x, y, w, h, len = 14, col = C_GOLD, alpha = 0.85) => {
+        fmCtx.save();
+        fmCtx.globalAlpha = alpha;
+        fmCtx.strokeStyle = col;
+        fmCtx.lineWidth = 1.2;
         fmCtx.beginPath();
-        fmCtx.moveTo(x, y + h); fmCtx.lineTo(x, y + r);
-        fmCtx.arc(x + r, y + r, r, Math.PI, 0, false);
-        fmCtx.lineTo(x + w, y + h); fmCtx.closePath();
+        // Top-Left
+        fmCtx.moveTo(x, y + len); fmCtx.lineTo(x, y); fmCtx.lineTo(x + len, y);
+        // Top-Right
+        fmCtx.moveTo(x + w - len, y); fmCtx.lineTo(x + w, y); fmCtx.lineTo(x + w, y + len);
+        // Bottom-Right
+        fmCtx.moveTo(x + w, y + h - len); fmCtx.lineTo(x + w, y + h); fmCtx.lineTo(x + w - len, y + h);
+        // Bottom-Left
+        fmCtx.moveTo(x + len, y + h); fmCtx.lineTo(x, y + h); fmCtx.lineTo(x, y + h - len);
+        fmCtx.stroke();
+        fmCtx.restore();
       };
 
-      const drawGoldArchPhoto = (ph, x, y, w, h, alpha = 1, sc = 1.04, panX = 0) => {
+      // Sharp 0px Rectangle Frame with optional Linear Mask Reveal, Double Hairline & Corner Brackets
+      const drawSharpFrame = (ph, x, y, w, h, opts = {}) => {
+        const alpha = opts.alpha == null ? 1 : opts.alpha;
+        const sc = opts.sc == null ? 1.04 : opts.sc;
+        const panX = opts.panX || 0, panY = opts.panY || 0;
+        const reveal = opts.reveal == null ? 1 : Math.max(0, Math.min(1, opts.reveal));
+        const revealDir = opts.revealDir || 'none'; // 'center-y' | 'left' | 'up' | 'none'
         fmCtx.save();
         fmCtx.globalAlpha = Math.max(0, Math.min(1, alpha));
         fmCtx.save();
-        pathArch(x, y, w, h);
+        fmCtx.beginPath();
+        if (revealDir === 'center-y' && reveal < 1) {
+          const rh = h * reveal;
+          fmCtx.rect(x, y + (h - rh) / 2, w, rh);
+        } else if (revealDir === 'left' && reveal < 1) {
+          fmCtx.rect(x, y, w * reveal, h);
+        } else if (revealDir === 'up' && reveal < 1) {
+          const rh = h * reveal;
+          fmCtx.rect(x, y + h - rh, w, rh);
+        } else {
+          fmCtx.rect(x, y, w, h);
+        }
         fmCtx.clip();
-        drawPhotoInClip(ph, x, y, w, h, sc, panX, 0);
-        fmCtx.restore();
-        pathArch(x, y, w, h);
-        fmCtx.strokeStyle = C_GOLD;
-        fmCtx.lineWidth = 1.4;
-        fmCtx.stroke();
-        pathArch(x - 9, y - 9, w + 18, h + 18);
-        fmCtx.strokeStyle = 'rgba(230,199,142,0.42)';
-        fmCtx.lineWidth = 1;
-        fmCtx.stroke();
-        fmCtx.restore();
-      };
-
-      const drawGoldRectPhoto = (ph, x, y, w, h, alpha = 1, sc = 1.04, panX = 0, panY = 0) => {
-        fmCtx.save();
-        fmCtx.globalAlpha = Math.max(0, Math.min(1, alpha));
-        fmCtx.save();
-        fmCtx.beginPath(); fmCtx.rect(x, y, w, h); fmCtx.clip();
         drawPhotoInClip(ph, x, y, w, h, sc, panX, panY);
         fmCtx.restore();
-        fmCtx.strokeStyle = C_GOLD;
-        fmCtx.lineWidth = 1.2;
+        // Crisp 1px champagne gold hairline border (0px radius)
+        fmCtx.strokeStyle = opts.borderCol || 'rgba(230,199,142,0.72)';
+        fmCtx.lineWidth = 1;
         fmCtx.strokeRect(x + 0.5, y + 0.5, w - 1, h - 1);
-        fmCtx.strokeStyle = 'rgba(230,199,142,0.34)';
-        fmCtx.strokeRect(x - 7.5, y - 7.5, w + 15, h + 15);
+        if (opts.doubleLine) {
+          fmCtx.strokeStyle = 'rgba(230,199,142,0.36)';
+          fmCtx.strokeRect(x - 9.5, y - 9.5, w + 19, h + 19);
+        }
+        if (opts.brackets) {
+          drawCornerBrackets(x - 6, y - 6, w + 12, h + 12, opts.bracketLen || 14, C_GOLD, alpha * 0.9);
+        }
         fmCtx.restore();
       };
 
-      const drawOctagonPhoto = (ph, cx, cy, r, alpha = 1, sc = 1.05) => {
+      // Cinema 2.35:1 Letterbox bars
+      const drawLetterbox = (barH) => {
+        if (barH <= 0.5) return;
         fmCtx.save();
-        fmCtx.globalAlpha = Math.max(0, Math.min(1, alpha));
-        const trace = (rad) => {
-          fmCtx.beginPath();
-          for (let i = 0; i < 8; i++) {
-            const a = (i / 8) * Math.PI * 2 + Math.PI / 8;
-            const px = cx + Math.cos(a) * rad, py = cy + Math.sin(a) * rad;
-            if (i === 0) fmCtx.moveTo(px, py); else fmCtx.lineTo(px, py);
-          }
-          fmCtx.closePath();
-        };
-        fmCtx.save(); trace(r); fmCtx.clip();
-        drawPhotoInClip(ph, cx - r, cy - r, r * 2, r * 2, sc, 0, 0);
+        fmCtx.fillStyle = '#060B16';
+        fmCtx.fillRect(0, 0, cw, barH);
+        fmCtx.fillRect(0, ch - barH, cw, barH);
+        fmCtx.fillStyle = 'rgba(230,199,142,0.32)';
+        fmCtx.fillRect(0, barH, cw, 1);
+        fmCtx.fillRect(0, ch - barH - 1, cw, 1);
         fmCtx.restore();
-        trace(r); fmCtx.strokeStyle = C_GOLD; fmCtx.lineWidth = 1.5; fmCtx.stroke();
-        trace(r + 10); fmCtx.strokeStyle = 'rgba(230,199,142,0.42)'; fmCtx.lineWidth = 1; fmCtx.stroke();
+      };
+
+      // Horizontal Anamorphic Gold Flare Streak
+      const drawAnamorphicStreak = (intensity, cy = ch / 2) => {
+        if (intensity <= 0.01) return;
+        fmCtx.save();
+        fmCtx.globalCompositeOperation = 'lighter';
+        const g = fmCtx.createLinearGradient(0, cy, cw, cy);
+        g.addColorStop(0, 'rgba(230,199,142,0)');
+        g.addColorStop(0.25, `rgba(230,199,142,${intensity * 0.35})`);
+        g.addColorStop(0.5, `rgba(255,250,235,${intensity * 0.85})`);
+        g.addColorStop(0.75, `rgba(230,199,142,${intensity * 0.35})`);
+        g.addColorStop(1, 'rgba(230,199,142,0)');
+        fmCtx.fillStyle = g;
+        fmCtx.fillRect(0, cy - 1.5, cw, 3);
+        const vg = fmCtx.createLinearGradient(0, cy - 36, 0, cy + 36);
+        vg.addColorStop(0, 'rgba(230,199,142,0)');
+        vg.addColorStop(0.5, `rgba(230,199,142,${intensity * 0.22})`);
+        vg.addColorStop(1, 'rgba(230,199,142,0)');
+        fmCtx.fillStyle = vg;
+        fmCtx.fillRect(0, cy - 36, cw, 72);
+        fmCtx.restore();
+      };
+
+      // Fine Film HUD Metadata (CH.01 + Live Timecode)
+      const drawFilmHud = (topY = 34) => {
+        const mm = String(Math.floor(sec / 60)).padStart(2, '0');
+        const ss = String(Math.floor(sec % 60)).padStart(2, '0');
+        const ff = String(Math.floor((sec % 1) * 24)).padStart(2, '0');
+        fmCtx.save();
+        fmCtx.fillStyle = 'rgba(230,199,142,0.78)';
+        fmCtx.font = `600 10px ${BASIC_SANS}`;
+        fmDrawSpacedText(fmCtx, `${scDef.code}  ·  ${scDef.label}`, 48, topY, 2.4, 'left');
+        fmDrawSpacedText(fmCtx, `TC  ${mm}:${ss}:${ff}`, cw - 48, topY, 2.0, 'right');
         fmCtx.restore();
       };
 
       // ================= RENDER BACKGROUND + FAR 3D PARTICLES =================
-      drawMidnightBg(sid === 5 || sid === 8 || sid === 9);
-      drawMidnight3DParticles('far', sid === 8 ? 1.35 : 1.0);
+      drawMidnightBg(sid === 5 || sid === 7);
+      drawMidnight3DParticles('far', sid === 5 || sid === 7 ? 1.35 : 1.0);
 
-      // ================= 10 MIDNIGHT NAVY · GOLD SCENES =================
+      // ================= 8 BESPOKE MIDNIGHT HOTEL CINEMA CHAPTERS =================
       if (sid === 0) {
-        // S1: Midnight Overture (Art-Deco Champagne Gold Double Frame)
-        const enter = fmEaseOut(Math.min(1, 0.15 + sp / 0.45));
-        fmCtx.save();
-        fmCtx.globalAlpha = enter;
-        // Double Art-Deco hairline frame
-        fmCtx.strokeStyle = C_GOLD;
-        fmCtx.lineWidth = 1.3;
-        fmCtx.strokeRect(84, 68, cw - 168, ch - 136);
-        fmCtx.strokeStyle = 'rgba(230,199,142,0.38)';
-        fmCtx.lineWidth = 1;
-        fmCtx.strokeRect(96, 80, cw - 192, ch - 160);
+        // CH.01 (0:00~0:18): Curtain Open — Horizontal Gold Hairline -> 2.35:1 Cinema Matte Opening
+        const lineP = fmEaseOut(Math.min(1, sp / 0.24));
+        const openP = fmEaseOut(Math.max(0, Math.min(1, (sp - 0.16) / 0.42)));
+        const titleP = fmEaseOut(Math.max(0, Math.min(1, (sp - 0.34) / 0.35)));
+        const barH = 104 + (1 - openP) * (ch / 2 - 104); // 2.35:1 wide band when open (1280 x 512)
 
-        // Starlight crest
-        fmCtx.drawImage(tex.starSharp, cw / 2 - 22, 148, 44, 44);
-        fmCtx.fillStyle = C_GOLD;
-        fmCtx.font = `italic 400 22px Georgia, 'Times New Roman', serif`;
-        fmCtx.textAlign = 'center';
-        fmCtx.fillText('A Midnight Promise', cw / 2, 240);
-
-        fmCtx.strokeStyle = 'rgba(230,199,142,0.52)';
-        fmCtx.beginPath(); fmCtx.moveTo(cw / 2 - 58, 266); fmCtx.lineTo(cw / 2 + 58, 266); fmCtx.stroke();
-
-        // Couple names with gold italic ampersand
-        const gTxt = (fm.groom || '').trim(), bTxt = (fm.bride || '').trim();
-        fmCtx.font = `500 50px ${BASIC_SERIF}`;
-        const gW = fmCtx.measureText(gTxt).width, bW = fmCtx.measureText(bTxt).width;
-        fmCtx.font = `italic 400 38px Georgia, 'Times New Roman', serif`;
-        const ampW = fmCtx.measureText(' & ').width;
-        const sxN = cw / 2 - (gW + ampW + bW) / 2;
-        fmCtx.textAlign = 'left';
-        fmCtx.fillStyle = C_PEARL; fmCtx.font = `500 50px ${BASIC_SERIF}`; fmCtx.fillText(gTxt, sxN, 356);
-        fmCtx.fillStyle = C_GOLD; fmCtx.font = `italic 400 38px Georgia, 'Times New Roman', serif`; fmCtx.fillText(' & ', sxN + gW, 354);
-        fmCtx.fillStyle = C_PEARL; fmCtx.font = `500 50px ${BASIC_SERIF}`; fmCtx.fillText(bTxt, sxN + gW + ampW, 356);
-
-        fmCtx.textAlign = 'center';
-        fmCtx.fillStyle = C_GOLD;
-        fmCtx.font = `600 13.5px ${BASIC_SANS}`;
-        fmDrawSpacedText(fmCtx, fm.date, cw / 2, 446, 2.8, 'center');
-        const venueTxt = (fm.venue || '').trim();
-        if (venueTxt) {
-          fmCtx.fillStyle = '#B6C0D2';
-          fmCtx.font = `400 15px ${BASIC_SANS}`;
-          fmCtx.fillText(venueTxt, cw / 2, 482);
+        if (openP > 0.01) {
+          drawSharpFrame(chPhoto(0), 64, 104, cw - 128, ch - 208, {
+            alpha: 0.92, sc: 1.02 + sp * 0.06, reveal: openP, revealDir: 'center-y', brackets: true, bracketLen: 16
+          });
+          // Subtle cinema dark vignette over wide image for crisp title legibility
+          fmCtx.save();
+          const vg = fmCtx.createLinearGradient(0, 104, 0, ch - 104);
+          vg.addColorStop(0, 'rgba(6,11,22,0.38)');
+          vg.addColorStop(0.5, 'rgba(6,11,22,0.22)');
+          vg.addColorStop(1, 'rgba(6,11,22,0.68)');
+          fmCtx.fillStyle = vg;
+          fmCtx.fillRect(64, 104, cw - 128, ch - 208);
+          fmCtx.restore();
         }
-        fmCtx.restore();
+        drawLetterbox(barH);
+
+        // Initial center horizontal gold hairline drawing left & right
+        if (openP < 0.85) {
+          const hw = (cw * 0.44) * lineP;
+          fmCtx.save();
+          fmCtx.globalAlpha = (1 - openP) * 0.95;
+          fmCtx.strokeStyle = C_GOLD;
+          fmCtx.lineWidth = 1.4;
+          fmCtx.beginPath(); fmCtx.moveTo(cw / 2 - hw, ch / 2); fmCtx.lineTo(cw / 2 + hw, ch / 2); fmCtx.stroke();
+          fmCtx.restore();
+          drawAnamorphicStreak((1 - openP) * lineP * 0.7, ch / 2);
+        }
+
+        // Wide-tracked English title + Couple Names + Venue inside the open cinema frame
+        if (titleP > 0.01) {
+          fmCtx.save();
+          fmCtx.globalAlpha = titleP;
+          fmCtx.fillStyle = C_GOLD;
+          fmCtx.font = `600 11.5px ${BASIC_SANS}`;
+          fmDrawSpacedText(fmCtx, 'THE  MIDNIGHT  PREMIERE  OF', cw / 2, ch / 2 - 48, 5.2, 'center');
+          fmCtx.fillStyle = C_PEARL;
+          fmCtx.font = `500 48px ${BASIC_SERIF}`;
+          fmCtx.textAlign = 'center';
+          fmCtx.fillText(`${fm.groom}   &   ${fm.bride}`, cw / 2, ch / 2 + 16);
+          fmCtx.fillStyle = 'rgba(230,199,142,0.85)';
+          fmCtx.font = `500 12.5px ${BASIC_SANS}`;
+          const vTxt = (fm.venue || '').trim();
+          fmDrawSpacedText(fmCtx, vTxt ? `${fm.date}   ·   ${vTxt}` : fm.date, cw / 2, ch / 2 + 64, 2.4, 'center');
+          fmCtx.restore();
+        }
+        drawFilmHud(56);
 
       } else if (sid === 1) {
-        // S2: Dual Starlight Arches + Rotating Celestial Gold Rings
-        const enter = fmEaseOut(Math.min(1, sp * 2.2));
-        const shift = (sp - 0.5) * 32;
+        // CH.02 (0:18~0:38): Asymmetrical Monolith (Left 40% tall sharp vertical + Right gold horizontal rule & inset)
+        const leftP = fmEaseOut(Math.min(1, sp / 0.28));
+        const rightP = fmEaseOut(Math.max(0, Math.min(1, (sp - 0.16) / 0.34)));
+        const monoW = Math.round(cw * 0.38);
+        drawSharpFrame(chPhoto(0), 68, 72, monoW, ch - 144, {
+          alpha: leftP, sc: 1.02 + sp * 0.06, reveal: leftP, revealDir: 'up', brackets: true, bracketLen: 16
+        });
+
+        // Right midnight navy negative space + 1px gold horizontal divider + smaller wide plate + credits
+        const rx = 68 + monoW + 64;
+        const rw = cw - rx - 68;
         fmCtx.save();
-        fmCtx.translate(cw * 0.34, ch * 0.5);
-        fmCtx.rotate(sec * 0.12);
-        fmCtx.strokeStyle = 'rgba(230,199,142,0.34)';
+        fmCtx.strokeStyle = C_GOLD;
         fmCtx.lineWidth = 1;
-        fmCtx.beginPath(); fmCtx.arc(0, 0, 248, 0, Math.PI * 2); fmCtx.stroke();
-        fmCtx.setLineDash([4, 8]);
-        fmCtx.beginPath(); fmCtx.arc(0, 0, 266, 0, Math.PI * 2); fmCtx.stroke();
+        fmCtx.beginPath(); fmCtx.moveTo(rx, 356); fmCtx.lineTo(rx + rw * rightP, 356); fmCtx.stroke();
         fmCtx.restore();
 
-        drawGoldArchPhoto(chPhoto(0), 134 + shift * 0.4, 82 + (1 - enter) * 28, 408, 524, enter, 1.03 + sp * 0.05, shift * 0.3);
-        drawGoldArchPhoto(chPhoto(1), 656 - shift * 0.45, 134 + (1 - enter) * 40, 362, 462, enter, 1.07 - sp * 0.04, -shift * 0.3);
-        fmCtx.save();
-        fmCtx.globalAlpha = enter;
-        fmCtx.fillStyle = C_GOLD;
-        fmCtx.font = `italic 400 22px Georgia, 'Times New Roman', serif`;
-        fmCtx.textAlign = 'right';
-        fmCtx.fillText('Under the Starlight', cw - 74, ch - 62);
-        fmCtx.restore();
+        if (rightP > 0.01) {
+          const slideX = (1 - rightP) * 32;
+          drawSharpFrame(chPhoto(1), rx + slideX, 92, rw, 234, {
+            alpha: rightP, sc: 1.04 + sp * 0.04, brackets: true, bracketLen: 12
+          });
+          fmCtx.save();
+          fmCtx.globalAlpha = rightP;
+          fmCtx.fillStyle = C_GOLD;
+          fmCtx.font = `600 10.5px ${BASIC_SANS}`;
+          fmDrawSpacedText(fmCtx, 'CHAPTER  02   ·   TWO  WORLDS  ALIGN', rx, 396, 2.8, 'left');
+          fmCtx.fillStyle = C_PEARL;
+          fmCtx.font = `italic 400 30px Georgia, 'Times New Roman', serif`;
+          fmCtx.textAlign = 'left';
+          fmCtx.fillText('Quiet Elegance,', rx, 444);
+          fmCtx.fillText('Timeless Devotion.', rx, 482);
+          fmCtx.fillStyle = '#B6C0D2';
+          fmCtx.font = `400 14.5px ${BASIC_SANS}`;
+          fmCtx.fillText(chObj.caption || '소중한 두 가정이 만나 하나의 이야기가 시작됩니다', rx, 536);
+          fmCtx.restore();
+        }
+        drawFilmHud(36);
 
       } else if (sid === 2) {
-        // S3: Gilded Film Panorama (5 gliding golden-framed plates)
-        const enter = fmEaseOut(Math.min(1, sp * 2.4));
-        const scrollX = -sp * 620;
-        fmCtx.save();
-        fmCtx.strokeStyle = 'rgba(230,199,142,0.28)';
-        fmCtx.beginPath(); fmCtx.moveTo(0, 142); fmCtx.lineTo(cw, 142); fmCtx.moveTo(0, ch - 142); fmCtx.lineTo(cw, ch - 142); fmCtx.stroke();
-        for (let k = 0; k < 5; k++) {
-          const fx = 148 + k * 362 + scrollX;
-          const fy = ch / 2 + Math.sin(k * 1.1 + sp * 2.2) * 18;
-          if (fx < -240 || fx > cw + 240) continue;
-          drawGoldRectPhoto(photoAt(k + 2), fx - 134, fy - 172, 268, 344, enter, 1.04 + sp * 0.04, 0, 0);
-        }
-        fmCtx.restore();
+        // CH.03 (0:38~1:00): Architectural Grid Matrix (Swiss 1px Gold Guidelines -> 2 cells -> 3 cells illuminate)
+        const gridP = fmEaseOut(Math.min(1, sp / 0.22));
+        const gx = 72, gy = 74, gw = cw - 144, gh = ch - 148;
+        const col1 = gx + gw * 0.34, col2 = gx + gw * 0.68;
+        const row1 = gy + gh * 0.50;
 
-      } else if (sid === 3) {
-        // S4: Triptych Ballroom Split (3 vertical midnight-gold panels)
-        const panels = [
-          { ph: photoAt(4), x: 74,  w: 356, panY: (sp - 0.5) * 48 },
-          { ph: photoAt(5), x: 462, w: 356, panY: -(sp - 0.5) * 52 },
-          { ph: photoAt(6), x: 850, w: 356, panY: (sp - 0.5) * 44 }
-        ];
-        panels.forEach((pn, idx) => {
-          const d = fmEaseOut(Math.max(0, Math.min(1, sp * 2.8 - idx * 0.16)));
-          drawGoldRectPhoto(pn.ph, pn.x, 78 + (1 - d) * 26, pn.w, ch - 156, d, 1.12, 0, pn.panY);
-        });
-
-      } else if (sid === 4) {
-        // S5: Floating Gallery Constellations (5 luminous keepsake plates)
-        const plates = [
-          { x: 136, y: 82,  w: 238, h: 282, delay: 0.00 },
-          { x: 432, y: 64,  w: 266, h: 312, delay: 0.10 },
-          { x: 762, y: 88,  w: 244, h: 286, delay: 0.18 },
-          { x: 268, y: 396, w: 262, h: 256, delay: 0.26 },
-          { x: 644, y: 398, w: 274, h: 256, delay: 0.34 }
-        ];
-        plates.forEach((pl, idx) => {
-          const lp = fmEaseOut(Math.max(0, Math.min(1, (sp - pl.delay) / 0.32)));
-          drawGoldRectPhoto(photoAt(idx + 5), pl.x, pl.y + (1 - lp) * 44, pl.w, pl.h, lp, 1.04 + sp * 0.03, 0, 0);
-        });
-
-      } else if (sid === 5) {
-        // S6: Chandelier Halo & Quote (Circular Portrait + Rotating Celestial Gold Ring)
-        const enter = fmEaseOut(Math.min(1, sp * 2.2));
-        const cx = cw / 2, cy = ch / 2 - 24, r = 198;
-        fmCtx.save();
-        fmCtx.translate(cx, cy);
-        fmCtx.rotate(sec * 0.09);
-        fmCtx.globalAlpha = enter * 0.88;
-        fmCtx.strokeStyle = C_GOLD;
-        fmCtx.lineWidth = 1.3;
-        fmCtx.beginPath(); fmCtx.arc(0, 0, r + 24, 0, Math.PI * 2); fmCtx.stroke();
-        fmCtx.setLineDash([3, 9]);
-        fmCtx.strokeStyle = 'rgba(230,199,142,0.55)';
-        fmCtx.beginPath(); fmCtx.arc(0, 0, r + 38, 0, Math.PI * 2); fmCtx.stroke();
-        fmCtx.restore();
-
-        fmCtx.save();
-        fmCtx.globalAlpha = enter;
-        fmCtx.save();
-        fmCtx.beginPath(); fmCtx.arc(cx, cy, r, 0, Math.PI * 2); fmCtx.clip();
-        drawPhotoInClip(chPhoto(0), cx - r, cy - r, r * 2, r * 2, 1.04 + sp * 0.06, 0, 0);
-        fmCtx.restore();
-        fmCtx.beginPath(); fmCtx.arc(cx, cy, r + 8, 0, Math.PI * 2);
-        fmCtx.strokeStyle = C_GOLD; fmCtx.lineWidth = 1.2; fmCtx.stroke();
-
-        fmCtx.globalAlpha = fmEaseOut(Math.max(0, (sp - 0.14) * 2.4));
-        fmCtx.fillStyle = C_PEARL;
-        fmCtx.font = `italic 400 25px Georgia, 'Times New Roman', serif`;
-        fmCtx.textAlign = 'center';
-        fmCtx.fillText('"Written in the stars, forever begins tonight."', cx, ch - 68);
-        fmCtx.fillStyle = C_GOLD;
-        fmCtx.font = `600 10.5px ${BASIC_SANS}`;
-        fmDrawSpacedText(fmCtx, `${fm.groom}  &  ${fm.bride}`, cx, ch - 38, 3.0, 'center');
-        fmCtx.restore();
-
-      } else if (sid === 6) {
-        // S7: Nocturne Editorial Spread (1 Hero + 2 Insets + Gold Architectural Grid)
-        const enter = fmEaseOut(Math.min(1, sp * 2.2));
+        // Draw Swiss 1px architectural grid lines first
         fmCtx.save();
         fmCtx.strokeStyle = 'rgba(230,199,142,0.34)';
+        fmCtx.lineWidth = 1;
         fmCtx.beginPath();
-        fmCtx.moveTo(56, 62); fmCtx.lineTo(cw - 56, 62);
-        fmCtx.moveTo(56, ch - 56); fmCtx.lineTo(cw - 56, ch - 56);
-        fmCtx.moveTo(748, 62); fmCtx.lineTo(748, ch - 56);
+        // Horizontal rules
+        fmCtx.moveTo(gx, gy); fmCtx.lineTo(gx + gw * gridP, gy);
+        fmCtx.moveTo(gx, row1); fmCtx.lineTo(gx + gw * gridP, row1);
+        fmCtx.moveTo(gx, gy + gh); fmCtx.lineTo(gx + gw * gridP, gy + gh);
+        // Vertical rules
+        fmCtx.moveTo(gx, gy); fmCtx.lineTo(gx, gy + gh * gridP);
+        fmCtx.moveTo(col1, gy); fmCtx.lineTo(col1, gy + gh * gridP);
+        fmCtx.moveTo(col2, gy); fmCtx.lineTo(col2, gy + gh * gridP);
+        fmCtx.moveTo(gx + gw, gy); fmCtx.lineTo(gx + gw, gy + gh * gridP);
         fmCtx.stroke();
         fmCtx.restore();
 
-        drawGoldRectPhoto(chPhoto(1), 76, 86, 646, 548, enter, 1.03 + sp * 0.05, 0, 0);
+        // Sequentially illuminate 5 disciplined rectangular cells (2 -> 3 matrix)
+        const cells = [
+          { ph: photoAt(2), x: gx + 10,   y: gy + 10,   w: (col1 - gx) - 20,        h: (row1 - gy) - 20,      delay: 0.12 },
+          { ph: photoAt(3), x: col1 + 10, y: gy + 10,   w: (gx + gw - col1) - 20,   h: (row1 - gy) - 20,      delay: 0.24 },
+          { ph: photoAt(4), x: gx + 10,   y: row1 + 10, w: (col1 - gx) - 20,        h: (gy + gh - row1) - 20, delay: 0.38 },
+          { ph: photoAt(5), x: col1 + 10, y: row1 + 10, w: (col2 - col1) - 20,      h: (gy + gh - row1) - 20, delay: 0.50 },
+          { ph: photoAt(6), x: col2 + 10, y: row1 + 10, w: (gx + gw - col2) - 20,   h: (gy + gh - row1) - 20, delay: 0.62 }
+        ];
+        cells.forEach((c, idx) => {
+          const cp = fmEaseOut(Math.max(0, Math.min(1, (sp - c.delay) / 0.22)));
+          if (cp > 0.01) {
+            drawSharpFrame(c.ph, c.x, c.y, c.w, c.h, {
+              alpha: cp, sc: 1.03 + sp * 0.05, reveal: cp, revealDir: idx % 2 === 0 ? 'left' : 'up', brackets: true, bracketLen: 10
+            });
+          }
+        });
+        drawFilmHud(38);
+
+      } else if (sid === 3) {
+        // CH.04 (1:00~1:22): Wide Horizon Scroll (Deep 2.55:1 Letterbox Band + Weighty Horizontal Dolly)
+        const barH = 148; // Narrow, sleek cinema band (height 424px)
+        const bandY = barH + 14, bandH = ch - barH * 2 - 28;
+        const plateW = 580, gap = 22;
+        const scrollX = -sp * (plateW * 2.15);
+
         fmCtx.save();
-        fmCtx.globalAlpha = enter;
-        fmCtx.fillStyle = C_GOLD;
-        fmCtx.font = `600 10.5px ${BASIC_SANS}`;
-        fmDrawSpacedText(fmCtx, 'MIDNIGHT  GALA', 776, 108, 3.0, 'left');
-        fmCtx.fillStyle = C_PEARL;
-        fmCtx.font = `italic 400 34px Georgia, 'Times New Roman', serif`;
-        fmCtx.textAlign = 'left';
-        fmCtx.fillText('Nocturne in Gold', 776, 152);
-        fmCtx.fillStyle = '#B6C0D2';
-        fmCtx.font = `400 14px ${BASIC_SANS}`;
-        fmCtx.fillText(`${fm.groom} & ${fm.bride}  ·  ${fm.date}`, 776, 182);
+        fmCtx.beginPath(); fmCtx.rect(0, bandY, cw, bandH); fmCtx.clip();
+        for (let k = 0; k < 4; k++) {
+          const px = 80 + k * (plateW + gap) + scrollX;
+          if (px + plateW < -40 || px > cw + 40) continue;
+          drawSharpFrame(photoAt(k + 4), px, bandY, plateW, bandH, {
+            alpha: 1, sc: 1.05, panX: (sp - 0.5) * -28, brackets: true, bracketLen: 12
+          });
+        }
         fmCtx.restore();
+        drawLetterbox(barH);
 
-        const iy = 216 + (1 - enter) * 20;
-        drawGoldRectPhoto(chPhoto(2), 776, iy, 214, 290, enter, 1.06 - sp * 0.04, 0, 0);
-        drawGoldRectPhoto(chPhoto(3), 1010, iy + 42, 214, 290, enter, 1.02 + sp * 0.05, 0, 0);
-
-      } else if (sid === 7) {
-        // S8: Golden Gala Highlight (3.0s graceful cuts + Arch / Circle / Octagon)
-        const beatDur = 3000;
-        const beatIdx = Math.floor(scRelMs / beatDur);
-        const beatP = (scRelMs - beatIdx * beatDur) / beatDur;
-        const beatEase = fmEaseOut(Math.min(1, beatP / 0.22));
-        const ph = photoAt(beatIdx);
-        const maskKind = beatIdx % 3;
-        const scBeat = 1.02 + beatP * 0.06;
-
-        if (maskKind === 0) {
-          drawGoldArchPhoto(ph, (cw - 450) / 2, 76, 450, 568, beatEase, scBeat, 0);
-        } else if (maskKind === 1) {
-          fmCtx.save();
-          fmCtx.globalAlpha = beatEase;
-          fmCtx.save();
-          fmCtx.beginPath(); fmCtx.arc(cw / 2, ch / 2, 256, 0, Math.PI * 2); fmCtx.clip();
-          drawPhotoInClip(ph, cw / 2 - 256, ch / 2 - 256, 512, 512, scBeat, 0, 0);
-          fmCtx.restore();
-          fmCtx.beginPath(); fmCtx.arc(cw / 2, ch / 2, 266, 0, Math.PI * 2);
-          fmCtx.strokeStyle = C_GOLD; fmCtx.lineWidth = 1.4; fmCtx.stroke();
-          fmCtx.restore();
-        } else {
-          drawOctagonPhoto(ph, cw / 2, ch / 2, 276, beatEase, scBeat);
-        }
-        if (beatP < 0.14) {
-          fmCtx.save();
-          fmCtx.fillStyle = `rgba(255,244,210,${(1 - beatP / 0.14) * 0.22})`;
-          fmCtx.fillRect(0, 0, cw, ch);
-          fmCtx.restore();
-        }
-
-      } else if (sid === 8) {
-        // S9: Full Bleed Starlight Finale
+        // Minimal editorial credit in bottom letterbox margin
         fmCtx.save();
-        drawPhotoInClip(chPhoto(0), 0, 0, cw, ch, 1.03 + sp * 0.08, (sp - 0.5) * 26, 0);
-        const vig = fmCtx.createRadialGradient(cw / 2, ch / 2, cw * 0.22, cw / 2, ch / 2, cw * 0.72);
-        vig.addColorStop(0, 'rgba(230,199,142,0.06)');
-        vig.addColorStop(1, 'rgba(7,13,25,0.56)');
-        fmCtx.fillStyle = vig;
+        fmCtx.fillStyle = C_GOLD;
+        fmCtx.font = `italic 400 18px Georgia, 'Times New Roman', serif`;
+        fmCtx.textAlign = 'center';
+        fmCtx.fillText('Every Season, One Continuous Frame', cw / 2, ch - barH / 2 + 6);
+        fmCtx.restore();
+        drawFilmHud(58);
+
+      } else if (sid === 4) {
+        // CH.05 (1:22~1:45): Split Horizon Reflection (Central 1px Gold Horizon Line + Counter-Sliding Upper/Lower Bands)
+        const enter = fmEaseOut(Math.min(1, sp / 0.25));
+        const midY = ch / 2;
+        const padX = 76, bandH = 248;
+        const drift = (sp - 0.5) * 76;
+
+        // Upper wide portrait sliding gently left
+        drawSharpFrame(photoAt(7), padX, midY - bandH - 12, cw - padX * 2, bandH, {
+          alpha: enter, sc: 1.12, panX: -drift, reveal: enter, revealDir: 'left', brackets: true, bracketLen: 14
+        });
+        // Lower detail / next scene sliding gently right in counter-motion
+        drawSharpFrame(photoAt(8), padX, midY + 12, cw - padX * 2, bandH, {
+          alpha: enter, sc: 1.12, panX: drift, reveal: enter, revealDir: 'left', brackets: true, bracketLen: 14
+        });
+
+        // Razor-sharp 1px central gold horizon line
+        fmCtx.save();
+        fmCtx.strokeStyle = C_GOLD;
+        fmCtx.lineWidth = 1.2;
+        fmCtx.beginPath(); fmCtx.moveTo(44, midY); fmCtx.lineTo(cw - 44, midY); fmCtx.stroke();
+        fmCtx.restore();
+        drawAnamorphicStreak(0.26 * enter, midY);
+        drawFilmHud(36);
+
+      } else if (sid === 5) {
+        // CH.06 (1:45~2:10): Spotlight Solo (70% Midnight Velvet Negative Space + Center 3:4 Double-Hairline Monolith)
+        const enter = fmEaseOut(Math.min(1, sp / 0.28));
+        const breathe = 1.02 + Math.sin(sp * Math.PI) * 0.045;
+        const mw = 342, mh = 456; // Pure 3:4 Monolith
+        const mx = (cw - mw) / 2, my = (ch - mh) / 2 - 24;
+
+        // Soft overhead spotlight glow behind monolith
+        fmCtx.save();
+        const sg = fmCtx.createRadialGradient(cw / 2, ch / 2 - 24, 40, cw / 2, ch / 2 - 24, 340);
+        sg.addColorStop(0, 'rgba(230,199,142,0.18)');
+        sg.addColorStop(1, 'rgba(11,19,36,0)');
+        fmCtx.fillStyle = sg;
         fmCtx.fillRect(0, 0, cw, ch);
         fmCtx.restore();
 
-      } else {
-        // S10: Midnight Finale - Save the Date
-        const enter = fmEaseOut(Math.min(1, sp * 2.2));
-        const outroFade = sp > 0.82 ? Math.max(0, 1 - (sp - 0.82) / 0.18) : 1;
+        drawSharpFrame(chPhoto(0), mx, my, mw, mh, {
+          alpha: enter, sc: breathe, doubleLine: true, brackets: true, bracketLen: 18
+        });
+
+        // Short refined serif quote below monolith
         fmCtx.save();
-        fmCtx.globalAlpha = enter * outroFade;
-        fmCtx.strokeStyle = C_GOLD;
-        fmCtx.lineWidth = 1.2;
-        fmCtx.strokeRect(156, 118, cw - 312, ch - 236);
-        fmCtx.strokeStyle = 'rgba(230,199,142,0.34)';
-        fmCtx.strokeRect(168, 130, cw - 336, ch - 260);
-
-        fmCtx.fillStyle = C_GOLD;
-        fmCtx.font = `italic 400 30px Georgia, 'Times New Roman', serif`;
-        fmCtx.textAlign = 'center';
-        fmCtx.fillText('Thank You for Coming', cw / 2, ch / 2 - 70);
-
+        fmCtx.globalAlpha = fmEaseOut(Math.max(0, (sp - 0.18) / 0.3));
         fmCtx.fillStyle = C_PEARL;
-        fmCtx.font = `500 46px ${BASIC_SERIF}`;
-        fmCtx.fillText(`${fm.groom}  &  ${fm.bride}`, cw / 2, ch / 2 + 8);
-
-        fmCtx.strokeStyle = 'rgba(230,199,142,0.58)';
-        fmCtx.beginPath(); fmCtx.moveTo(cw / 2 - 64, ch / 2 + 42); fmCtx.lineTo(cw / 2 + 64, ch / 2 + 42); fmCtx.stroke();
-
+        fmCtx.font = `400 20px ${BASIC_SERIF}`;
+        fmCtx.textAlign = 'center';
+        fmCtx.fillText(chObj.caption || '가장 찬란하게 빛나는 오늘의 두 사람', cw / 2, my + mh + 56);
         fmCtx.fillStyle = C_GOLD;
-        fmCtx.font = `600 14px ${BASIC_SANS}`;
-        fmDrawSpacedText(fmCtx, fm.date, cw / 2, ch / 2 + 80, 2.4, 'center');
-        const outroVenue = (fm.venue || '').trim();
-        if (outroVenue) {
-          fmCtx.fillStyle = '#B6C0D2';
-          fmCtx.font = `400 15px ${BASIC_SANS}`;
-          fmCtx.fillText(outroVenue, cw / 2, ch / 2 + 112);
-        }
-        fmCtx.fillStyle = 'rgba(248,245,238,0.68)';
-        fmCtx.font = `400 13px ${BASIC_SANS}`;
-        fmCtx.fillText('잠시 후 예식이 시작됩니다 · 휴대폰은 진동으로 전환해 주세요', cw / 2, ch / 2 + 150);
+        fmCtx.font = `italic 400 16px Georgia, 'Times New Roman', serif`;
+        fmCtx.fillText('Written in the stars, forever begins tonight.', cw / 2, my + mh + 86);
         fmCtx.restore();
+        drawFilmHud(36);
+
+      } else if (sid === 6) {
+        // CH.07 (2:10~2:35): Rhythmic Shutter Flash (Weighty 3.1s cuts: Wide 2.35:1 -> Center Close-up -> Left/Right 2-Split)
+        const beatDur = 3100;
+        const beatIdx = Math.floor(scRelMs / beatDur);
+        const beatP = (scRelMs - beatIdx * beatDur) / beatDur;
+        const shutter = fmEaseOut(Math.min(1, beatP / 0.18));
+        const mode = beatIdx % 3;
+        const phA = photoAt(beatIdx + 2), phB = photoAt(beatIdx + 3);
+
+        if (mode === 0) {
+          // Wide 2.35:1 Cut
+          drawSharpFrame(phA, 72, 118, cw - 144, ch - 236, {
+            alpha: 1, sc: 1.03 + beatP * 0.05, reveal: shutter, revealDir: 'center-y', brackets: true, bracketLen: 16
+          });
+          drawLetterbox(106);
+        } else if (mode === 1) {
+          // Central 3:4 Close-up Monolith Cut
+          drawSharpFrame(phA, (cw - 396) / 2, 84, 396, 528, {
+            alpha: 1, sc: 1.06 + beatP * 0.05, reveal: shutter, revealDir: 'up', doubleLine: true, brackets: true, bracketLen: 16
+          });
+        } else {
+          // Left/Right 2-Column Sharp Split Cut
+          const sw = (cw - 168) / 2;
+          drawSharpFrame(phA, 72, 92, sw, ch - 184, {
+            alpha: 1, sc: 1.03 + beatP * 0.04, reveal: shutter, revealDir: 'left', brackets: true, bracketLen: 14
+          });
+          drawSharpFrame(phB, 72 + sw + 24, 92, sw, ch - 184, {
+            alpha: 1, sc: 1.07 - beatP * 0.04, reveal: shutter, revealDir: 'up', brackets: true, bracketLen: 14
+          });
+        }
+
+        // Restrained Horizontal Anamorphic Gold Flare on shutter open
+        if (beatP < 0.22) {
+          drawAnamorphicStreak((1 - beatP / 0.22) * 0.85, ch / 2);
+        }
+        drawFilmHud(mode === 0 ? 54 : 36);
+
+      } else {
+        // CH.08 (2:35~3:00): End Credit Finale (Full Bleed -> Dissolve to Midnight Navy -> Closing Letterboxes & Credits)
+        const dissolveP = fmEaseOut(Math.max(0, Math.min(1, (sp - 0.24) / 0.28)));
+        const creditP = fmEaseOut(Math.max(0, Math.min(1, (sp - 0.36) / 0.26)));
+        const outroFade = sp > 0.85 ? Math.max(0, 1 - (sp - 0.85) / 0.15) : 1;
+
+        // Full Bleed main photo fading smoothly into midnight navy
+        if (dissolveP < 0.99) {
+          fmCtx.save();
+          fmCtx.globalAlpha = 1 - dissolveP;
+          drawPhotoInClip(chPhoto(0), 0, 0, cw, ch, 1.02 + sp * 0.06, 0, 0);
+          fmCtx.restore();
+        }
+
+        // Graceful closing top & bottom letterboxes
+        const barH = dissolveP * 92;
+        drawLetterbox(barH);
+
+        // Centered 1px Gold Credit Frame
+        if (creditP > 0.01) {
+          fmCtx.save();
+          fmCtx.globalAlpha = creditP * outroFade;
+          const fw = 640, fh = 380, fx = (cw - fw) / 2, fy = (ch - fh) / 2;
+          fmCtx.strokeStyle = 'rgba(230,199,142,0.52)';
+          fmCtx.lineWidth = 1;
+          fmCtx.strokeRect(fx + 0.5, fy + 0.5, fw - 1, fh - 1);
+          drawCornerBrackets(fx - 8, fy - 8, fw + 16, fh + 16, 16, C_GOLD, creditP * outroFade);
+
+          fmCtx.fillStyle = C_GOLD;
+          fmCtx.font = `600 10.5px ${BASIC_SANS}`;
+          fmDrawSpacedText(fmCtx, 'DIRECTED  BY  LOVE   ·   THE  WEDDING  FINALE', cw / 2, fy + 64, 3.2, 'center');
+
+          fmCtx.fillStyle = C_PEARL;
+          fmCtx.font = `500 46px ${BASIC_SERIF}`;
+          fmCtx.textAlign = 'center';
+          fmCtx.fillText(`${fm.groom}   &   ${fm.bride}`, cw / 2, fy + 150);
+
+          fmCtx.strokeStyle = 'rgba(230,199,142,0.55)';
+          fmCtx.beginPath(); fmCtx.moveTo(cw / 2 - 68, fy + 184); fmCtx.lineTo(cw / 2 + 68, fy + 184); fmCtx.stroke();
+
+          fmCtx.fillStyle = C_GOLD;
+          fmCtx.font = `600 13.5px ${BASIC_SANS}`;
+          fmDrawSpacedText(fmCtx, fm.date, cw / 2, fy + 224, 2.6, 'center');
+          const outroVenue = (fm.venue || '').trim();
+          if (outroVenue) {
+            fmCtx.fillStyle = '#B6C0D2';
+            fmCtx.font = `400 15px ${BASIC_SANS}`;
+            fmCtx.fillText(outroVenue, cw / 2, fy + 258);
+          }
+          fmCtx.fillStyle = 'rgba(248,245,238,0.72)';
+          fmCtx.font = `italic 400 18px Georgia, 'Times New Roman', serif`;
+          fmCtx.fillText('Thank You for Celebrating Tonight', cw / 2, fy + 306);
+          fmCtx.fillStyle = 'rgba(182,192,210,0.78)';
+          fmCtx.font = `400 12.5px ${BASIC_SANS}`;
+          fmCtx.fillText('잠시 후 예식이 시작됩니다 · 휴대폰은 진동으로 전환해 주세요', cw / 2, fy + 342);
+          fmCtx.restore();
+        }
+        drawFilmHud(barH > 40 ? 48 : 36);
       }
 
       // ================= MIDGROUND FOCAL + FOREGROUND LENS BOKEH 3D PARTICLES =================
-      drawMidnight3DParticles('mid', sid === 8 ? 1.45 : 1.0);
-      drawMidnight3DParticles('near', sid === 8 ? 1.35 : 1.0);
+      drawMidnight3DParticles('mid', sid === 5 || sid === 7 ? 1.4 : 1.0);
+      drawMidnight3DParticles('near', sid === 5 || sid === 7 ? 1.3 : 1.0);
 
-      // Golden Light Leak transition bloom
+      // ================= 3 BESPOKE MIDNIGHT TRANSITIONS (Shutter / Anamorphic / Exposure) =================
       if (sid > 0 && trP < 1) {
         const wave = Math.sin(trP * Math.PI);
-        fmCtx.save();
-        const lx = -cw * 0.25 + trP * cw * 1.5;
-        const lg = fmCtx.createRadialGradient(lx, ch * 0.42, 20, lx, ch * 0.42, cw * 0.48);
-        lg.addColorStop(0, `rgba(255,244,210,${wave * 0.42})`);
-        lg.addColorStop(0.5, `rgba(230,199,142,${wave * 0.18})`);
-        lg.addColorStop(1, 'rgba(230,199,142,0)');
-        fmCtx.globalCompositeOperation = 'lighter';
-        fmCtx.fillStyle = lg;
-        fmCtx.fillRect(0, 0, cw, ch);
-        fmCtx.restore();
+        if (scDef.trans === 'shutter') {
+          // Linear Gold Shutter Slide edge sweeping across screen
+          const sx = trP * cw;
+          fmCtx.save();
+          fmCtx.fillStyle = `rgba(6,11,22,${(1 - trP) * 0.45})`;
+          fmCtx.fillRect(sx, 0, cw - sx, ch);
+          fmCtx.fillStyle = `rgba(230,199,142,${wave * 0.85})`;
+          fmCtx.fillRect(sx - 1, 0, 2, ch);
+          fmCtx.restore();
+        } else if (scDef.trans === 'anamorphic') {
+          // Horizontal Anamorphic Gold Streak
+          drawAnamorphicStreak(wave * 0.95, ch / 2);
+        } else {
+          // Smooth Exposure Fade
+          fmCtx.save();
+          fmCtx.fillStyle = `rgba(11,19,36,${wave * 0.48})`;
+          fmCtx.fillRect(0, 0, cw, ch);
+          fmCtx.restore();
+        }
       }
 
       if (sid < 9 || sp < 0.7) {
