@@ -195,6 +195,7 @@ function sanitizeInvitationConfig(input) {
   const maxCompNum = Number(r.maxCompanions);
 
   return {
+    template: ["atelier", "najeon", "eleganza"].includes(src.template) ? src.template : "atelier",
     basic: {
       brideKo: cleanStr(b.brideKo, 30, def.basic.brideKo) || def.basic.brideKo,
       groomKo: cleanStr(b.groomKo, 30, def.basic.groomKo) || def.basic.groomKo,

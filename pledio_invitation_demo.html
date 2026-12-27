@@ -2817,6 +2817,10 @@
                 window.location.replace(`./pledio_invitation_najeon.html?id=${encodeURIComponent(data.invitationId || activeInvitationId)}`);
                 return;
               }
+              if (data.config && data.config.template === "eleganza") {
+                window.location.replace(`./pledio_invitation_eleganza.html?id=${encodeURIComponent(data.invitationId || activeInvitationId)}`);
+                return;
+              }
               if (data.invitationId) activeInvitationId = data.invitationId;
               if (data.config) applyInvitationConfig(data.config);
             }
