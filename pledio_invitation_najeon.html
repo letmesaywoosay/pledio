@@ -2757,6 +2757,13 @@
         };
       }
 
+      function showGift(show) {
+        const sec = document.getElementById("gift");
+        sec.hidden = !show;
+        const line = sec.previousElementSibling;
+        if (line && /divider/.test(line.className)) line.hidden = !show;
+      }
+
       function applyInvitationConfig(cfg) {
         if (!cfg || typeof cfg !== "object") return;
         activeConfig = cfg;
@@ -2816,17 +2823,19 @@
 
         const cd = document.getElementById("contactDrawer");
         if (cd) {
-          cd.innerHTML = `
+          // Only parents with a phone number appear; with none, the button goes too.
+          cd.innerHTML = ["bride", "groom"].map((s) => {
+            const tel = String(p[s + "FatherPhone"] || "").trim();
+            return !tel ? "" : `
             <div class="contact-pill">
-              <span class="contact-pill__role" data-i18n="brideFatherRole">${escHtml(COPY[lang].brideFatherRole)}</span>
-              <span class="contact-pill__name">${escHtml(p.brideFather || "")}</span>
-              <a href="tel:${escHtml(p.brideFatherPhone || "")}" class="contact-pill__tel">${escHtml(p.brideFatherPhone || "")}</a>
-            </div>
-            <div class="contact-pill">
-              <span class="contact-pill__role" data-i18n="groomFatherRole">${escHtml(COPY[lang].groomFatherRole)}</span>
-              <span class="contact-pill__name">${escHtml(p.groomFather || "")}</span>
-              <a href="tel:${escHtml(p.groomFatherPhone || "")}" class="contact-pill__tel">${escHtml(p.groomFatherPhone || "")}</a>
+              <span class="contact-pill__role" data-i18n="${s}FatherRole">${escHtml(COPY[lang][s + "FatherRole"])}</span>
+              <span class="contact-pill__name">${escHtml(p[s + "Father"] || "")}</span>
+              <a href="tel:${escHtml(tel)}" class="contact-pill__tel">${escHtml(tel)}</a>
             </div>`;
+          }).join("");
+          const noTel = !cd.children.length;
+          document.getElementById("contactToggleBtn").hidden = noTel;
+          if (noTel) cd.hidden = true;
         }
 
         const tlGrid = document.querySelector(".timeline-grid");
@@ -2845,8 +2854,10 @@
 
         const renderAcc = (panelSel, list) => {
           const panel = document.querySelector(panelSel);
-          if (!panel || !Array.isArray(list)) return;
-          panel.innerHTML = list.map((a) => `
+          if (!panel) return false;
+          const rows = (Array.isArray(list) ? list : []).filter((a) => a && String(a.number || "").trim());
+          panel.parentElement.hidden = !rows.length;
+          panel.innerHTML = rows.map((a) => `
             <div class="account-row">
               <div class="account-row__meta">
                 <span class="account-row__owner">${escHtml(a.label || a.holder)}</span>
@@ -2857,11 +2868,12 @@
           panel.querySelectorAll("[data-copy]").forEach((btn) => {
             btn.addEventListener("click", () => copyStr(btn.dataset.copy, COPY[lang].toastCopy));
           });
+          return rows.length > 0;
         };
-        if (b.accounts) {
-          renderAcc("#accBride .atelier-accordion__panel", b.accounts.bride);
-          renderAcc("#accGroom .atelier-accordion__panel", b.accounts.groom);
-        }
+        const accs = b.accounts || {};
+        const hasBride = renderAcc("#accBride .atelier-accordion__panel", accs.bride);
+        const hasGroom = renderAcc("#accGroom .atelier-accordion__panel", accs.groom);
+        showGift(hasBride || hasGroom);
 
         const fn = document.querySelector(".footer-names");
         if (fn) fn.textContent = `${brideEn.toUpperCase()} & ${groomEn.toUpperCase()}${dt ? " · " + dt.footerEn : ""}`;
@@ -2924,6 +2936,9 @@
           window.parent.postMessage({ type: "pledio_invitation_ready" }, window.location.origin);
         }
       } else if (activeInvitationId && activeInvitationId !== "demo") {
+        // A real couple's link: keep the sample accounts and phone numbers hidden, even if loading fails.
+        showGift(false);
+        document.getElementById("contactToggleBtn").hidden = true;
         fetch(`/api/invitations/public?id=${encodeURIComponent(activeInvitationId)}`)
           .then((res) => res.ok ? res.json() : null)
           .then((data) => {

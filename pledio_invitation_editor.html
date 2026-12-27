@@ -209,11 +209,11 @@
             <div><label class="block text-neutral-500 mb-1">신부 아버지</label><input id="f-brideFather" oninput="syncFromForm()" type="text" class="w-full px-3 py-2 border border-neutral-300 text-sm" /></div>
             <div><label class="block text-neutral-500 mb-1">신부 어머니</label><input id="f-brideMother" oninput="syncFromForm()" type="text" class="w-full px-3 py-2 border border-neutral-300 text-sm" /></div>
             <div><label class="block text-neutral-500 mb-1">관계 (예: 장녀)</label><input id="f-brideRole" oninput="syncFromForm()" type="text" class="w-full px-3 py-2 border border-neutral-300 text-sm" /></div>
-            <div><label class="block text-neutral-500 mb-1">신부측 연락처</label><input id="f-brideFatherPhone" oninput="syncFromForm()" type="tel" class="w-full px-3 py-2 border border-neutral-300 text-sm" /></div>
+            <div><label class="block text-neutral-500 mb-1">신부측 연락처</label><input id="f-brideFatherPhone" oninput="syncFromForm()" type="tel" placeholder="입력 시에만 표시" class="w-full px-3 py-2 border border-neutral-300 text-sm" /></div>
             <div><label class="block text-neutral-500 mb-1">신랑 아버지</label><input id="f-groomFather" oninput="syncFromForm()" type="text" class="w-full px-3 py-2 border border-neutral-300 text-sm" /></div>
             <div><label class="block text-neutral-500 mb-1">신랑 어머니</label><input id="f-groomMother" oninput="syncFromForm()" type="text" class="w-full px-3 py-2 border border-neutral-300 text-sm" /></div>
             <div><label class="block text-neutral-500 mb-1">관계 (예: 장남)</label><input id="f-groomRole" oninput="syncFromForm()" type="text" class="w-full px-3 py-2 border border-neutral-300 text-sm" /></div>
-            <div><label class="block text-neutral-500 mb-1">신랑측 연락처</label><input id="f-groomFatherPhone" oninput="syncFromForm()" type="tel" class="w-full px-3 py-2 border border-neutral-300 text-sm" /></div>
+            <div><label class="block text-neutral-500 mb-1">신랑측 연락처</label><input id="f-groomFatherPhone" oninput="syncFromForm()" type="tel" placeholder="입력 시에만 표시" class="w-full px-3 py-2 border border-neutral-300 text-sm" /></div>
           </div>
           <label class="inline-flex items-center gap-2.5 pt-2 cursor-pointer text-sm">
             <input id="f-bilingual" onchange="syncFromForm()" type="checkbox" class="w-4 h-4 accent-neutral-950" />
@@ -263,6 +263,7 @@
       <!-- TAB 3: ACCOUNTS -->
       <div id="et-accounts" class="ed-panel hidden bg-white border border-neutral-200 p-6 sm:p-7 space-y-6">
         <h2 class="font-serif-lux text-xl font-bold border-b border-neutral-200 pb-3">마음 전하실 곳 (계좌번호)</h2>
+        <p class="text-sm text-neutral-600 leading-relaxed">계좌번호를 입력하신 항목만 청첩장에 표시됩니다. 입력하지 않으시면 계좌 안내는 보이지 않습니다.</p>
         <div class="space-y-3">
           <div class="flex items-center justify-between">
             <span class="text-xs font-bold text-neutral-800">신부측 계좌</span>
@@ -356,19 +357,10 @@
         greetingQuote: "서로 다른 두 계절이 만나\n오월의 빛 속에서 하나의 이름으로 피어납니다.",
         greetingBody: "가장 찬란한 계절, 두 사람이 평생을 약속하는 자리에\n소중한 분들을 정중히 모시고자 합니다.\n따뜻한 축복으로 자리를 빛내주시면 감사하겠습니다.",
         parents: {
-          brideFather: "김현수", brideMother: "박은정", brideFatherPhone: "010-1234-5678", brideRole: "장녀",
-          groomFather: "이정민", groomMother: "최수진", groomFatherPhone: "010-9876-5432", groomRole: "장남"
+          brideFather: "김현수", brideMother: "박은정", brideFatherPhone: "", brideRole: "장녀",
+          groomFather: "이정민", groomMother: "최수진", groomFatherPhone: "", groomRole: "장남"
         },
-        accounts: {
-          bride: [
-            { label: "신부 김서연", bank: "우리은행", number: "1002-123-456789", holder: "김서연" },
-            { label: "혼주 김현수", bank: "국민은행", number: "010-1234-5678-01", holder: "김현수" }
-          ],
-          groom: [
-            { label: "신랑 이지훈", bank: "신한은행", number: "110-987-654321", holder: "이지훈" },
-            { label: "혼주 이정민", bank: "하나은행", number: "220-555-888999", holder: "이정민" }
-          ]
-        },
+        accounts: { bride: [], groom: [] },
         bilingual: true
       },
       venue: {
@@ -714,6 +706,6 @@
       });
     });
   </script>
-  <script src="./pledio-auth.js?v=13" defer></script>
+  <script src="./pledio-auth.js?v=14" defer></script>
 </body>
 </html>

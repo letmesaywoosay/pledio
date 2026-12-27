@@ -1899,6 +1899,13 @@
           });
         });
       }
+      function showGift(show) {
+        const sec = document.getElementById("gifts");
+        sec.hidden = !show;
+        const line = sec.previousElementSibling;
+        if (line && /divider/.test(line.className)) line.hidden = !show;
+      }
+
       function applyInvitationConfig(cfg) {
         if (!cfg || typeof cfg !== "object") return;
         const b = cfg.basic || {};
@@ -1961,17 +1968,19 @@
 
         const cd = document.getElementById("contactDrawer");
         if (cd) {
-          cd.innerHTML = `
+          // Only parents with a phone number appear; with none, the button goes too.
+          cd.innerHTML = ["bride", "groom"].map((s) => {
+            const tel = String(p[s + "FatherPhone"] || "").trim();
+            return !tel ? "" : `
             <div class="contact-pill">
-              <span style="font-size:10px;color:var(--ink-muted)" data-i18n="brideFatherRole">${escHtml(COPY[lang].brideFatherRole)}</span>
-              <strong>${escHtml(p.brideFather || "")}</strong>
-              <a href="tel:${escHtml(p.brideFatherPhone || "")}" class="contact-pill__tel">${escHtml(p.brideFatherPhone || "")}</a>
-            </div>
-            <div class="contact-pill">
-              <span style="font-size:10px;color:var(--ink-muted)" data-i18n="groomFatherRole">${escHtml(COPY[lang].groomFatherRole)}</span>
-              <strong>${escHtml(p.groomFather || "")}</strong>
-              <a href="tel:${escHtml(p.groomFatherPhone || "")}" class="contact-pill__tel">${escHtml(p.groomFatherPhone || "")}</a>
+              <span style="font-size:10px;color:var(--ink-muted)" data-i18n="${s}FatherRole">${escHtml(COPY[lang][s + "FatherRole"])}</span>
+              <strong>${escHtml(p[s + "Father"] || "")}</strong>
+              <a href="tel:${escHtml(tel)}" class="contact-pill__tel">${escHtml(tel)}</a>
             </div>`;
+          }).join("");
+          const noTel = !cd.children.length;
+          document.getElementById("contactToggleBtn").hidden = noTel;
+          if (noTel) cd.hidden = true;
         }
 
         const progList = document.querySelector(".prog-list");
@@ -1993,8 +2002,10 @@
 
         const renderAcc = (panelSel, list) => {
           const panel = document.querySelector(panelSel);
-          if (!panel || !Array.isArray(list)) return;
-          panel.innerHTML = list.map((a) => `
+          if (!panel) return false;
+          const rows = (Array.isArray(list) ? list : []).filter((a) => a && String(a.number || "").trim());
+          panel.parentElement.hidden = !rows.length;
+          panel.innerHTML = rows.map((a) => `
             <div class="account-row">
               <div class="account-row__meta">
                 <span>${escHtml(a.label || a.holder)}</span>
@@ -2005,11 +2016,12 @@
           panel.querySelectorAll("[data-copy]").forEach((btn) => {
             btn.addEventListener("click", () => copyText(btn.dataset.copy, COPY[lang].toastCopy));
           });
+          return rows.length > 0;
         };
-        if (b.accounts) {
-          renderAcc("#brideAcc", b.accounts.bride);
-          renderAcc("#groomAcc", b.accounts.groom);
-        }
+        const accs = b.accounts || {};
+        const hasBride = renderAcc("#brideAcc", accs.bride);
+        const hasGroom = renderAcc("#groomAcc", accs.groom);
+        showGift(hasBride || hasGroom);
 
         const rsvpSec = document.getElementById("rsvp");
         if (rsvpSec) rsvpSec.hidden = r.enabled === false;
@@ -2079,6 +2091,9 @@
           window.parent.postMessage({ type: "pledio_invitation_ready" }, window.location.origin);
         }
       } else if (activeInvitationId && activeInvitationId !== "demo") {
+        // A real couple's link: keep the sample accounts and phone numbers hidden, even if loading fails.
+        showGift(false);
+        document.getElementById("contactToggleBtn").hidden = true;
         fetch(`/api/invitations/public?id=${encodeURIComponent(activeInvitationId)}`)
           .then((res) => res.ok ? res.json() : null)
           .then((data) => {

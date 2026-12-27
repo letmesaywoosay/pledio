@@ -4,6 +4,47 @@
 
 const MAX_DATA_URL_LEN = 10_000_000; // ~7.5MB binary
 
+// Every call costs real money, so the server decides who may use it.
+const FREE_PER_MEMBER = 1;      // matches the "1장 무료 체험(회원당 1회)" policy page
+const TRIES_PER_MEMBER_DAY = 5; // failed tries count too
+const TRIES_TOTAL_DAY = 100;    // whole site, last 24 hours
+
+const CREATE_USAGE = `CREATE TABLE IF NOT EXISTS upscale_usage (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  user_id TEXT NOT NULL,
+  created_at TEXT NOT NULL,
+  ok INTEGER NOT NULL
+)`;
+
+const deny = (status, code, message) => Response.json({ ok: false, code, message }, { status });
+
+async function freeLeft(db, userId) {
+  await db.prepare(CREATE_USAGE).run();
+  const row = await db.prepare("SELECT COUNT(*) AS n FROM upscale_usage WHERE user_id = ?1 AND ok = 1").bind(userId).first();
+  return Math.max(0, FREE_PER_MEMBER - row.n);
+}
+
+// Takes one use in a single statement, so parallel requests cannot slip past the limits.
+async function takeUse(db, userId) {
+  await db.prepare(CREATE_USAGE).run();
+  const now = Date.now();
+  const res = await db.prepare(`
+    INSERT INTO upscale_usage (user_id, created_at, ok)
+    SELECT ?1, ?2, 1
+    WHERE (SELECT COUNT(*) FROM upscale_usage WHERE user_id = ?1 AND ok = 1) < ?4
+      AND (SELECT COUNT(*) FROM upscale_usage WHERE user_id = ?1 AND created_at > ?3) < ?5
+      AND (SELECT COUNT(*) FROM upscale_usage WHERE created_at > ?3) < ?6
+  `).bind(userId, new Date(now).toISOString(), new Date(now - 86400000).toISOString(),
+    FREE_PER_MEMBER, TRIES_PER_MEMBER_DAY, TRIES_TOTAL_DAY).run();
+  return res.meta.changes ? res.meta.last_row_id : null;
+}
+
+// Statements for a withdrawing member: keep the anonymous count for the daily limit, drop the link.
+export const unlinkUpscale = (db, userId) => [
+  db.prepare(CREATE_USAGE),
+  db.prepare("UPDATE upscale_usage SET user_id = '' WHERE user_id = ?1").bind(userId)
+];
+
 function detectProvider(env) {
   if (env && env.FAL_KEY) return "fal";
   if (env && env.REPLICATE_API_TOKEN) return "replicate";
@@ -40,16 +81,26 @@ async function fetchAsDataUrl(url) {
   return `data:${ct.split(";")[0]};base64,${bytesToBase64(buf)}`;
 }
 
-export function upscaleStatus(env) {
+export async function upscaleStatus(env, sess) {
   const provider = detectProvider(env);
+  let left = 0;
+  if (sess && env.DB) {
+    try { left = await freeLeft(env.DB, sess.sub); } catch {}
+  }
   return Response.json({
     ok: true,
     configured: Boolean(provider),
-    provider
+    provider,
+    signedIn: Boolean(sess),
+    freeLeft: left
   });
 }
 
-export async function handleUpscale(request, env) {
+export async function handleUpscale(request, env, origin, sess) {
+  if (request.headers.get("Origin") !== origin) return deny(403, "FORBIDDEN", "허용되지 않은 요청입니다.");
+  if (!sess) return deny(401, "LOGIN_REQUIRED", "로그인이 필요합니다.");
+  if (!env.DB) return deny(503, "UNAVAILABLE", "잠시 후 다시 시도해 주세요.");
+
   let body;
   try {
     body = await request.json();
@@ -82,6 +133,22 @@ export async function handleUpscale(request, env) {
       providers: ["FAL_KEY", "REPLICATE_API_TOKEN", "CLIPDROP_API_KEY"],
       message: "AI 업스케일 API 키가 아직 Cloudflare Pages에 설정되지 않았습니다."
     });
+  }
+
+  let useId;
+  try {
+    // A login cookie can outlive the account, so check the member still exists.
+    const member = await env.DB.prepare("SELECT id FROM users WHERE id = ?1").bind(sess.sub).first();
+    if (!member) return deny(401, "LOGIN_REQUIRED", "로그인이 필요합니다.");
+    useId = await takeUse(env.DB, sess.sub);
+    if (useId === null) {
+      return await freeLeft(env.DB, sess.sub)
+        ? deny(429, "DAILY_LIMIT", "오늘 이용 가능한 횟수를 넘었습니다. 내일 다시 시도해 주세요.")
+        : deny(403, "FREE_USED", "무료 체험(회원당 1장)을 이미 사용하셨습니다.");
+    }
+  } catch (err) {
+    console.error(JSON.stringify({ event: "upscale_limit_error", message: String(err) }));
+    return deny(503, "UNAVAILABLE", "잠시 후 다시 시도해 주세요.");
   }
 
   try {
@@ -179,8 +246,10 @@ export async function handleUpscale(request, env) {
       });
     }
 
-    return Response.json({ ok: false, code: "NO_PROVIDER", message: "No provider matched." }, { status: 500 });
+    throw new Error("No provider matched.");
   } catch (err) {
+    // The member got nothing, so give the free use back.
+    try { await env.DB.prepare("UPDATE upscale_usage SET ok = 0 WHERE id = ?1").bind(useId).run(); } catch {}
     console.error(JSON.stringify({ event: "upscale_error", provider, message: String(err) }));
     return Response.json(
       { ok: false, code: "UPSTREAM_ERROR", provider, message: String(err && err.message || err) },

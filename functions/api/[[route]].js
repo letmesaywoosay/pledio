@@ -12,7 +12,7 @@
 // workers/inquiry-alert emails the rows whose notified_at is empty.
 
 import { payConfig, quoteOrder, createOrder, confirmPayment, unlinkOrders } from "./_orders.js";
-import { upscaleStatus, handleUpscale } from "./_upscale.js";
+import { upscaleStatus, handleUpscale, unlinkUpscale } from "./_upscale.js";
 
 // ---- Real-time Mobile Invitation RSVP (Cloudflare D1) ----
 const CREATE_RSVP_INVITATIONS = `CREATE TABLE IF NOT EXISTS rsvp_invitations (
@@ -82,23 +82,14 @@ const DEFAULT_INVITATION_CONFIG = {
     parents: {
       brideFather: "김현수",
       brideMother: "박은정",
-      brideFatherPhone: "010-1234-5678",
+      brideFatherPhone: "",
       brideRole: "장녀",
       groomFather: "이정민",
       groomMother: "최수진",
-      groomFatherPhone: "010-9876-5432",
+      groomFatherPhone: "",
       groomRole: "장남"
     },
-    accounts: {
-      bride: [
-        { label: "신부 김서연", bank: "우리은행", number: "1002-123-456789", holder: "김서연" },
-        { label: "혼주 김현수", bank: "국민은행", number: "010-1234-5678-01", holder: "김현수" }
-      ],
-      groom: [
-        { label: "신랑 이지훈", bank: "신한은행", number: "110-987-654321", holder: "이지훈" },
-        { label: "혼주 이정민", bank: "하나은행", number: "220-555-888999", holder: "이정민" }
-      ]
-    },
+    accounts: { bride: [], groom: [] },
     bilingual: true
   },
   venue: {
@@ -137,6 +128,14 @@ function cleanStr(val, max, fallback = "") {
   return val.trim().slice(0, max);
 }
 
+// The editor used to start with these made-up numbers. Never show them to real guests.
+const SAMPLE_NUMBERS = new Set(["1002123456789", "0101234567801", "110987654321", "220555888999", "01012345678", "01098765432"]);
+const isSampleNumber = val => SAMPLE_NUMBERS.has(String(val ?? "").replace(/\D/g, ""));
+
+function cleanPhone(val) {
+  return isSampleNumber(val) ? "" : cleanStr(val, 30);
+}
+
 function cleanUrl(val, fallback = "") {
   const s = cleanStr(val, 400, fallback);
   if (!s) return "";
@@ -169,7 +168,7 @@ function sanitizeInvitationConfig(input) {
 
   const cleanAccList = (list, fallbackList) => {
     if (!Array.isArray(list)) return fallbackList;
-    return list.slice(0, 6).map(item => ({
+    return list.slice(0, 6).filter(item => !isSampleNumber(item?.number)).map(item => ({
       label: cleanStr(item?.label, 40),
       bank: cleanStr(item?.bank, 30),
       number: cleanStr(item?.number, 50),
@@ -212,11 +211,11 @@ function sanitizeInvitationConfig(input) {
       parents: {
         brideFather: cleanStr(p.brideFather, 30, def.basic.parents.brideFather),
         brideMother: cleanStr(p.brideMother, 30, def.basic.parents.brideMother),
-        brideFatherPhone: cleanStr(p.brideFatherPhone, 30, def.basic.parents.brideFatherPhone),
+        brideFatherPhone: cleanPhone(p.brideFatherPhone),
         brideRole: cleanStr(p.brideRole, 20, def.basic.parents.brideRole),
         groomFather: cleanStr(p.groomFather, 30, def.basic.parents.groomFather),
         groomMother: cleanStr(p.groomMother, 30, def.basic.parents.groomMother),
-        groomFatherPhone: cleanStr(p.groomFatherPhone, 30, def.basic.parents.groomFatherPhone),
+        groomFatherPhone: cleanPhone(p.groomFatherPhone),
         groomRole: cleanStr(p.groomRole, 20, def.basic.parents.groomRole)
       },
       accounts: {
@@ -256,9 +255,9 @@ function sanitizeInvitationConfig(input) {
 async function resolveCanonicalInvitationId(db, rawIdOrSlug) {
   if (!rawIdOrSlug || rawIdOrSlug === "demo") return "demo";
   const row = await db.prepare(
-    "SELECT id FROM invitations WHERE slug = ?1 OR id = ?1"
+    "SELECT id FROM invitations WHERE slug = ?1 OR id = ?1 UNION SELECT id FROM rsvp_invitations WHERE id = ?1"
   ).bind(rawIdOrSlug).first();
-  return row ? row.id : rawIdOrSlug;
+  return row ? row.id : null;
 }
 
 async function getMyInvitation(env, origin, sess) {
@@ -507,6 +506,8 @@ async function submitRsvp(request, env, origin) {
   try {
     await ensureRsvpTables(env.DB);
     const canonicalInvitationId = await resolveCanonicalInvitationId(env.DB, invitationId);
+    // No such invitation (for example, the couple withdrew): do not keep the guest's details.
+    if (!canonicalInvitationId) return Response.json({ error: "not_found" }, { status: 404 });
 
     const hourAgo = new Date(Date.now() - 3600 * 1000).toISOString();
     const recent = await env.DB.prepare(
@@ -670,7 +671,10 @@ async function deleteRsvp(request, env, origin, sess, idStr) {
 function unlinkRsvp(db, userId) {
   return [
     db.prepare(CREATE_RSVP_INVITATIONS),
+    db.prepare(CREATE_RSVP_RESPONSES),
     db.prepare(CREATE_INVITATIONS),
+    // Guests' names and messages go first: they are found through the invitation.
+    db.prepare("DELETE FROM rsvp_responses WHERE invitation_id IN (SELECT id FROM rsvp_invitations WHERE owner_user_id = ?1)").bind(userId),
     db.prepare("DELETE FROM rsvp_invitations WHERE owner_user_id = ?1").bind(userId),
     db.prepare("DELETE FROM invitations WHERE owner_user_id = ?1").bind(userId)
   ];
@@ -972,6 +976,7 @@ export async function onRequest(context) {
         env.DB.prepare("UPDATE inquiries SET user_id = NULL WHERE user_id = ?1").bind(sess.sub),
         ...unlinkOrders(env.DB, sess.sub),
         ...unlinkRsvp(env.DB, sess.sub),
+        ...unlinkUpscale(env.DB, sess.sub),
         env.DB.prepare("DELETE FROM users WHERE id = ?1").bind(sess.sub)
       ]);
       try {
@@ -1239,10 +1244,10 @@ export async function onRequest(context) {
 
   // 12. AI Image Upscaling
   if (path === "/api/upscale/status" && method === "GET") {
-    return upscaleStatus(env);
+    return upscaleStatus(env, await verifyToken(cookies[SESSION_COOKIE], secret));
   }
   if (path === "/api/upscale" && method === "POST") {
-    return handleUpscale(request, env);
+    return handleUpscale(request, env, origin, await verifyToken(cookies[SESSION_COOKIE], secret));
   }
 
   return Response.json({ error: "not_found", path }, { status: 404 });

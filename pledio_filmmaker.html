@@ -2266,7 +2266,7 @@
         upscaleState.providerInfo = info;
         if (badge) {
           if (info && info.configured) {
-            badge.textContent = `Real-ESRGAN AI API 연결됨 (${String(info.provider).toUpperCase()})`;
+            badge.textContent = !info.signedIn ? '로그인하시면 AI 복원 1장 무료' : (info.freeLeft > 0 ? `AI 복원 무료 ${info.freeLeft}장 남음` : 'AI 복원 무료 체험 사용 완료');
             badge.className = 'inline-flex items-center px-2.5 py-0.5 text-[11px] font-bold bg-emerald-50 text-emerald-800 border border-emerald-200 rounded-full';
           } else {
             badge.textContent = '로컬 2배 복원 미리보기 (API 키 미설정)';
@@ -2294,6 +2294,7 @@
         return;
       }
       upscaleState.selIdx = 0;
+      upscaleState.blocked = null;
       upscaleState.candidateDataUrl = null;
       m.classList.remove('hidden'); m.classList.add('flex');
       renderUpscaleModal();
@@ -2531,11 +2532,23 @@
       return { dataUrl: curCanvas.toDataURL('image/jpeg', 0.95), width: w, height: h };
     }
 
+    // Why the server refused the AI version. The photo then gets the basic in-browser correction instead.
+    const UPSCALE_REFUSALS = {
+      LOGIN_REQUIRED: '로그인하시면 AI 화질 복원 1장을 무료로 체험하실 수 있습니다.',
+      FREE_USED: 'AI 화질 복원 무료 체험(회원당 1장)을 이미 사용하셨습니다.',
+      DAILY_LIMIT: '오늘 이용 가능한 AI 화질 복원 횟수를 넘었습니다.'
+    };
+
     async function requestUpscaleForPhoto(photo) {
       const baseImg = photo.originalImg || photo.img;
       const payload = fmImageToDataUrl(baseImg, 1280);
       const strength = upscaleState.strength || 'strong';
       const targetScale = (payload.width < 900 || strength === 'strong') ? 4 : 2;
+      const refused = () => {
+        const fb = fmLocalUpscaleFallback(baseImg, targetScale, strength);
+        return { dataUrl: fb.dataUrl, mode: 'local', reason: `${UPSCALE_REFUSALS[upscaleState.blocked]} 이 사진은 기본 보정(${fb.width}×${fb.height}px)으로 처리했습니다.` };
+      };
+      if (upscaleState.blocked) return refused();
       try {
         const res = await fetch('/api/upscale', {
           method: 'POST',
@@ -2550,7 +2563,12 @@
         });
         const data = await res.json();
         if (data && data.ok && data.upscaledDataUrl) {
+          refreshUpscaleProviderStatus();
           return { dataUrl: data.upscaledDataUrl, mode: 'api', provider: data.provider };
+        }
+        if (data && UPSCALE_REFUSALS[data.code]) {
+          upscaleState.blocked = data.code;
+          return refused();
         }
         const fb = fmLocalUpscaleFallback(baseImg, targetScale, strength);
         return {
@@ -2645,10 +2663,12 @@
       loading.classList.remove('hidden'); loading.classList.add('flex');
       allBtn.disabled = true;
       try {
+        let byAi = 0;
         for (let i = 0; i < pending.length; i++) {
           msgEl.textContent = `전체 복원 진행 중... (${i + 1} / ${pending.length})`;
           const p = pending[i].photo;
           const res = await requestUpscaleForPhoto(p);
+          if (res.mode === 'api') byAi++;
           if (!p.originalSrc) { p.originalSrc = p.src; p.originalImg = p.img; }
           const newImg = await fmLoadImg(res.dataUrl);
           if (newImg) {
@@ -2665,7 +2685,8 @@
         fmRenderThumbs();
         fmDraw(fm.elapsed);
         renderUpscaleModal();
-        msgEl.textContent = `감지된 저화질 사진 ${pending.length}장이 모두 복원·적용되었습니다.`;
+        msgEl.textContent = `저화질 사진 ${pending.length}장을 처리했습니다. (AI 복원 ${byAi}장, 기본 보정 ${pending.length - byAi}장)`
+          + (upscaleState.blocked ? ` ${UPSCALE_REFUSALS[upscaleState.blocked]}` : '');
       } finally {
         loading.classList.add('hidden'); loading.classList.remove('flex');
         allBtn.disabled = false;
@@ -7631,7 +7652,7 @@
 
     fmInit();
   </script>
-  <script src="./pledio-auth.js?v=13" defer></script>
+  <script src="./pledio-auth.js?v=14" defer></script>
   <script>
     function pledioBagCount() {
       try { return JSON.parse(localStorage.getItem('pledio_studio_bag_v1') || '[]').filter(x => x.id !== 'draft-royal-1').length; } catch (e) { return 0; }
