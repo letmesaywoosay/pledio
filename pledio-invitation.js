@@ -18,8 +18,85 @@
     }).join("");
   }
 
+  /* Photos. The three samples are for the demo page and the editor preview; guests only ever see the couple's own. */
+  const SAMPLE_PHOTOS = ["gallery-01-conservatory", "gallery-02-courtyard", "gallery-03-waltz"]
+    .map((name) => ({ url: `./assets/atelier/${name}.webp`, w: 600, h: 800 }));
+  let album = null, preview = false, tabs = null;
+  const showSection = (el, on) => {
+    if (!el) return;
+    el.hidden = !on;
+    const line = el.previousElementSibling;
+    if (line && /divider|flourish|ornament/.test(line.className)) line.hidden = !on;
+  };
+
+  function photos(COPY, mine, trial) {
+    const own = mine.length > 0;
+    const list = own ? mine : preview || trial ? SAMPLE_PHOTOS : [];
+    Object.assign(COPY.ko, {
+      albumTitle: "우리의 사진첩", albumHint: list.length > 1 ? "사진을 옆으로 넘기고, 눌러서 크게 보실 수 있습니다." : "사진을 눌러서 크게 보실 수 있습니다.",
+      albumNote: "예시 사진입니다. 편집기의 ‘사진’ 탭에서 사진을 올리시면 바뀝니다."
+    });
+    Object.assign(COPY.en, {
+      albumTitle: "Our Album", albumHint: list.length > 1 ? "Swipe through the photos, and tap one to enlarge it." : "Tap the photo to enlarge it.",
+      albumNote: "These are sample photos. Add your own in the editor's photo tab."
+    });
+    show("#albumNote", preview && !own);
+    show("#albumTrial", Boolean(trial));
+    showSection(document.getElementById("portrait"), list.length > 0);
+    showSection(document.getElementById("album"), list.length > 0);
+    if (!list.length) return;
+    album = album || window.pledioAlbum.mount(document.querySelector("[data-album]"));
+    album.set(list);
+
+    // The 3D card of Dorée and Najeon holds the first three.
+    if (!window.pledioInvitation.folio) return;
+    tabs = tabs || ["ko", "en"].map((l) => [1, 2, 3].map((n) => COPY[l]["tab" + n]));
+    ["ko", "en"].forEach((l, k) => [1, 2, 3].forEach((n, i) => { COPY[l]["tab" + n] = own ? ["I", "II", "III"][i] : tabs[k][i]; }));
+    const first = own ? mine.slice(0, 3) : [];
+    document.querySelectorAll(".folio-tab").forEach((tab, i) => { tab.hidden = own && (first.length < 2 || i >= first.length); });
+    document.getElementById("customPhotoInput").parentElement.hidden = !trial;
+    window.pledioInvitation.folio(own ? first.map((x, i) => ({
+      src: x.url, titleKo: `${COPY.ko.brideName} & ${COPY.ko.groomName}`, titleEn: `${COPY.en.brideName} & ${COPY.en.groomName}`,
+      idx: first.length > 1 ? `0${i + 1} / 0${first.length}` : ""
+    })) : null);
+  }
+
+  /* Background music. Notes are scheduled seconds ahead, so stopping has to close the sound itself:
+     clearing the timer alone left them ringing after the button was pressed. */
+  function music(play, every) {
+    let ctx = null, out = null, timer = null;
+    const beat = () => { if (ctx && !document.hidden) play(ctx, out); };
+    document.addEventListener("visibilitychange", () => {
+      if (ctx) (document.hidden ? ctx.suspend() : ctx.resume()).catch(() => {});
+    });
+    return {
+      get on() { return Boolean(ctx); },
+      start() {
+        const AC = window.AudioContext || window.webkitAudioContext;
+        if (ctx || !AC) return;
+        ctx = new AC();
+        out = ctx.createGain();
+        out.connect(ctx.destination);
+        ctx.resume().catch(() => {});
+        beat();
+        timer = setInterval(beat, every);
+      },
+      stop() {
+        if (!ctx) return;
+        clearInterval(timer);
+        const c = ctx, g = out.gain;
+        ctx = out = null;
+        g.setValueAtTime(1, c.currentTime);
+        g.linearRampToValueAtTime(0, c.currentTime + 0.08);
+        setTimeout(() => c.close().catch(() => {}), 120);
+      }
+    };
+  }
+
   // The sample pages and the editor preview keep no reply (see submitRsvp), so say so instead of "delivered".
   function sample(COPY, isPreview) {
+    preview = isPreview;
+    photos(COPY, [], !isPreview);
     const ko = isPreview ? "미리보기" : "샘플 청첩장", en = isPreview ? "a preview" : "a sample invitation";
     const tellKo = (what) => `실제 청첩장에서는 신랑·신부님께 “${what}”으로 전달됩니다. 지금은 ${ko}이므로 저장되지 않았습니다.`;
     const tellEn = (what) => `On a real invitation, the couple would see “${what}”. This is ${en}, so nothing was saved.`;
@@ -98,11 +175,7 @@
     ko.rsvpNote = d ? `${d[1]}년 ${Number(d[2])}월 ${Number(d[3])}일까지 참석 여부를 알려주세요.` : "참석 여부를 알려주세요.";
     en.rsvpNote = d ? `Kindly reply by ${MONTHS[d[2] - 1]} ${Number(d[3])}, ${d[1]}.` : "Kindly let us know if you can attend.";
 
-    // The photos in the pages are of a sample couple, and there is no way yet to add your own.
-    const photos = document.querySelector("#portrait, #gallery");
-    photos.hidden = true;
-    const line = photos.previousElementSibling;
-    if (line && /divider|flourish|ornament/.test(line.className)) line.hidden = true;
+    photos(COPY, ((cfg.gallery && cfg.gallery.photos) || []).filter((x) => x && x.url), false);
     let n = 0;
     document.querySelectorAll(".section-num").forEach((el) => {
       if (!el.closest("[hidden]")) el.textContent = String(++n).padStart(2, "0");
@@ -158,5 +231,5 @@
       .catch(() => fail("청첩장을 불러오지 못했습니다", "잠시 후 다시 시도해 주십시오.", true));
   }
 
-  window.pledioInvitation = { sample, fill, mealLabel, downloadIcs, load };
+  window.pledioInvitation = { sample, fill, photos, music, mealLabel, downloadIcs, load, relabel: () => album && album.label() };
 })();

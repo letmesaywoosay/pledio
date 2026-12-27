@@ -157,13 +157,14 @@
   <!-- MAIN 2-COLUMN WORKSPACE -->
   <main class="max-w-7xl mx-auto px-5 sm:px-8 py-8 grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
 
-    <!-- LEFT: 4-TAB CUSTOMIZER FORM -->
+    <!-- LEFT: 5-TAB CUSTOMIZER FORM -->
     <section id="pane-edit" class="lg:col-span-7 space-y-5">
       <div class="flex flex-wrap gap-2">
         <button type="button" onclick="setEdTab('basic')" data-et="basic" class="ed-tab px-4 py-2.5 text-xs font-bold bg-neutral-950 text-white cursor-pointer">01 기본 정보</button>
         <button type="button" onclick="setEdTab('venue')" data-et="venue" class="ed-tab px-4 py-2.5 text-xs font-bold bg-white border border-neutral-300 text-neutral-700 cursor-pointer">02 식장 정보</button>
-        <button type="button" onclick="setEdTab('accounts')" data-et="accounts" class="ed-tab px-4 py-2.5 text-xs font-bold bg-white border border-neutral-300 text-neutral-700 cursor-pointer">03 계좌 안내</button>
-        <button type="button" onclick="setEdTab('rsvp')" data-et="rsvp" class="ed-tab px-4 py-2.5 text-xs font-bold bg-white border border-neutral-300 text-neutral-700 cursor-pointer">04 답장(RSVP) 설정</button>
+        <button type="button" onclick="setEdTab('photos');sendPreviewAction('scrollAlbum')" data-et="photos" class="ed-tab px-4 py-2.5 text-xs font-bold bg-white border border-neutral-300 text-neutral-700 cursor-pointer">03 사진</button>
+        <button type="button" onclick="setEdTab('accounts')" data-et="accounts" class="ed-tab px-4 py-2.5 text-xs font-bold bg-white border border-neutral-300 text-neutral-700 cursor-pointer">04 계좌 안내</button>
+        <button type="button" onclick="setEdTab('rsvp')" data-et="rsvp" class="ed-tab px-4 py-2.5 text-xs font-bold bg-white border border-neutral-300 text-neutral-700 cursor-pointer">05 답장(RSVP) 설정</button>
       </div>
 
       <!-- TAB 1: BASIC & COUPLE -->
@@ -261,7 +262,23 @@
         </div>
       </div>
 
-      <!-- TAB 3: ACCOUNTS -->
+      <!-- TAB 3: PHOTOS -->
+      <div id="et-photos" class="ed-panel hidden bg-white border border-neutral-200 p-6 sm:p-7 space-y-6">
+        <div class="flex items-center justify-between gap-3 border-b border-neutral-200 pb-3">
+          <h2 class="font-serif-lux text-xl font-bold">사진첩</h2>
+          <span id="photo-count" class="text-xs font-bold text-neutral-600" aria-live="polite"></span>
+        </div>
+        <p class="text-sm text-neutral-600 leading-relaxed">예식장 안내 아래의 사진첩에 보입니다. 앞에 놓인 사진부터 나오며, 아틀리에 도레와 나전 아틀리에는 앞의 3장을 입체 카드에도 함께 담습니다. 사진을 올리지 않으시면 청첩장에 사진 자리가 보이지 않습니다.</p>
+        <label id="photo-drop" class="flex flex-col items-center justify-center gap-1.5 px-5 py-8 border-2 border-dashed border-neutral-300 bg-[#FAF7F2] text-center cursor-pointer hover:border-neutral-950 focus-within:border-neutral-950 transition">
+          <span class="text-sm font-bold text-neutral-950">사진 고르기</span>
+          <span class="text-xs text-neutral-600">최대 20장. 여러 장을 한 번에 고르거나 여기로 끌어다 놓으실 수 있습니다.</span>
+          <input id="photo-input" type="file" accept="image/*" multiple class="sr-only" />
+        </label>
+        <ol id="photo-list" class="grid grid-cols-2 sm:grid-cols-3 gap-3"></ol>
+        <p class="text-xs text-neutral-500 leading-relaxed">사진은 웹에 맞는 크기로 줄여 올리며, 촬영 위치 같은 정보는 지워집니다. 삭제하신 사진은 저장하실 때 서버에서도 삭제됩니다.</p>
+      </div>
+
+      <!-- TAB 4: ACCOUNTS -->
       <div id="et-accounts" class="ed-panel hidden bg-white border border-neutral-200 p-6 sm:p-7 space-y-6">
         <h2 class="font-serif-lux text-xl font-bold border-b border-neutral-200 pb-3">마음 전하실 곳 (계좌번호)</h2>
         <p class="text-sm text-neutral-600 leading-relaxed">계좌번호를 입력하신 항목만 청첩장에 표시됩니다. 입력하지 않으시면 계좌 안내는 보이지 않습니다.</p>
@@ -281,7 +298,7 @@
         </div>
       </div>
 
-      <!-- TAB 4: RSVP CUSTOMIZER -->
+      <!-- TAB 5: RSVP CUSTOMIZER -->
       <div id="et-rsvp" class="ed-panel hidden bg-white border border-neutral-200 p-6 sm:p-7 space-y-6">
         <div class="flex items-center justify-between border-b border-neutral-200 pb-3">
           <h2 class="font-serif-lux text-xl font-bold">답장 (RSVP) 항목 설정</h2>
@@ -341,6 +358,7 @@
         <span class="font-bold tracking-wider uppercase text-neutral-500">LIVE PREVIEW · 420PX</span>
         <div class="flex gap-2">
           <button type="button" onclick="sendPreviewAction('replay')" class="px-2.5 py-1 border border-neutral-300 bg-white text-[11px] font-bold hover:border-neutral-950 cursor-pointer">봉투 오픈 보기</button>
+          <button type="button" onclick="sendPreviewAction('scrollAlbum')" class="px-2.5 py-1 border border-neutral-300 bg-white text-[11px] font-bold hover:border-neutral-950 cursor-pointer">사진첩 보기</button>
           <button type="button" onclick="sendPreviewAction('scrollRsvp')" class="px-2.5 py-1 border border-neutral-300 bg-white text-[11px] font-bold hover:border-neutral-950 cursor-pointer">답장 보기</button>
         </div>
       </div>
@@ -373,7 +391,8 @@
         enabled: true, showSide: true, allowCompanions: true, maxCompanions: 4,
         showMeal: true, mealOptions: ["식사함", "식사 안 함"],
         showAllergy: true, showShuttle: true, showMessage: true
-      }
+      },
+      gallery: { photos: [] }
     };
 
     let cfg = JSON.parse(JSON.stringify(DEFAULT_CFG));
@@ -481,6 +500,114 @@
     function addAccountRow(side) { cfg.basic.accounts[side].push({ label: "", bank: "", number: "", holder: "" }); renderDynamicLists(); pushPreview(); }
     function addMealOption() { cfg.rsvp.mealOptions.push(""); renderDynamicLists(); pushPreview(); }
 
+    /* Photos: shrunk here, then stored when signed in. Signed-out visitors only see them in the preview. */
+    const MAX_PHOTOS = 20;
+    const photos = () => cfg.gallery.photos;
+    let uploading = Promise.resolve();
+
+    function renderPhotos() {
+      document.getElementById("photo-count").textContent = `${photos().length} / ${MAX_PHOTOS}장`;
+      const btn = "h-9 flex-1 text-xs font-bold text-neutral-700 hover:bg-[#FAF7F2] disabled:opacity-30 cursor-pointer disabled:cursor-default";
+      document.getElementById("photo-list").innerHTML = photos().map((ph, i) => `
+        <li class="border border-neutral-200 bg-white overflow-hidden">
+          <div class="relative bg-[#F7F5F2]" style="aspect-ratio:4/5">
+            <img src="${esc(ph.thumb)}" alt="${i + 1}번째 사진" class="absolute inset-0 w-full h-full object-cover" ${ph.state ? 'style="opacity:.45"' : ""} />
+            ${ph.state === "busy" ? '<span class="absolute inset-0 flex items-center justify-center text-xs font-bold text-neutral-950">올리는 중</span>' : ""}
+            ${ph.state === "failed" ? `<button type="button" onclick="retryPhoto(${i})" class="absolute inset-0 flex items-center justify-center text-xs font-bold text-red-700 underline underline-offset-4 cursor-pointer">다시 올리기</button>` : ""}
+          </div>
+          <div class="flex divide-x divide-neutral-200 border-t border-neutral-200">
+            <button type="button" onclick="movePhoto(${i},-1)" ${i ? "" : "disabled"} aria-label="${i + 1}번째 사진을 앞으로" class="${btn}">앞으로</button>
+            <button type="button" onclick="movePhoto(${i},1)" ${i < photos().length - 1 ? "" : "disabled"} aria-label="${i + 1}번째 사진을 뒤로" class="${btn}">뒤로</button>
+            <button type="button" onclick="removePhoto(${i})" aria-label="${i + 1}번째 사진 삭제" class="${btn}">삭제</button>
+          </div>
+        </li>`).join("");
+      pushPreview();
+    }
+    function movePhoto(i, step) {
+      const [ph] = photos().splice(i, 1);
+      photos().splice(i + step, 0, ph);
+      renderPhotos();
+    }
+    function removePhoto(i) { photos().splice(i, 1); renderPhotos(); }
+
+    async function shrink(file, longest, quality) {
+      const src = await createImageBitmap(file, { imageOrientation: "from-image" });
+      const k = Math.min(1, longest / Math.max(src.width, src.height));
+      const c = document.createElement("canvas");
+      c.width = Math.max(1, Math.round(src.width * k));
+      c.height = Math.max(1, Math.round(src.height * k));
+      const g = c.getContext("2d");
+      g.fillStyle = "#fff";
+      g.fillRect(0, 0, c.width, c.height);
+      g.imageSmoothingQuality = "high";
+      g.drawImage(src, 0, 0, c.width, c.height);
+      src.close();
+      const as = (type) => new Promise((done) => c.toBlob(done, type, quality));
+      let blob = await as("image/webp");
+      if (!blob || blob.type !== "image/webp") blob = await as("image/jpeg"); // Safari cannot write WebP
+      return { blob, w: c.width, h: c.height };
+    }
+
+    async function sendPhoto(ph) {
+      ph.state = "busy";
+      renderPhotos();
+      try {
+        const form = new FormData();
+        form.append("full", ph.file.full, "full");
+        form.append("thumb", ph.file.thumb, "thumb");
+        const res = await fetch("/api/invitations/photos", { method: "POST", credentials: "same-origin", body: form });
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok) throw new Error(data.error || "failed");
+        ph.id = data.id;
+        delete ph.state;
+        delete ph.file;
+      } catch (err) {
+        ph.state = "failed";
+        showToast(err.message === "too_many" ? "올린 사진이 너무 많습니다. 저장하신 뒤 다시 올려 주세요."
+          : err.message === "unauthorized" ? "로그인이 풀렸습니다. 다시 로그인해 주세요."
+          : "사진을 올리지 못했습니다. ‘다시 올리기’를 눌러 주세요.");
+      }
+      renderPhotos();
+    }
+    const queue = (ph) => { uploading = uploading.then(() => photos().includes(ph) ? sendPhoto(ph) : null); };
+    function retryPhoto(i) { queue(photos()[i]); }
+
+    async function addPhotos(files) {
+      const room = MAX_PHOTOS - photos().length;
+      const picked = [...files].filter((f) => f.type.startsWith("image/") || /\.(hei[cf]|jpe?g|png|webp)$/i.test(f.name));
+      let failed = 0;
+      for (const file of picked.slice(0, room)) {
+        try {
+          let full = await shrink(file, 1600, 0.84);
+          if (full.blob.size > 1400000) full = await shrink(file, 1600, 0.6);
+          if (full.blob.size > 1400000) full = await shrink(file, 1200, 0.6);
+          const thumb = await shrink(file, 360, 0.78);
+          const ph = {
+            w: full.w, h: full.h, url: URL.createObjectURL(full.blob), thumb: URL.createObjectURL(thumb.blob),
+            file: { full: full.blob, thumb: thumb.blob }
+          };
+          if (photos().length >= MAX_PHOTOS) break;
+          photos().push(ph);
+          if (isLoggedIn) { ph.state = "busy"; queue(ph); }
+          renderPhotos();
+        } catch { failed++; }
+      }
+      if (failed) showToast(`${failed}장은 열 수 없는 형식입니다. JPG나 PNG로 바꿔 올려 주세요.`);
+      else if (picked.length > room) showToast(`사진은 최대 ${MAX_PHOTOS}장까지 담을 수 있습니다.`);
+      else if (picked.length && !isLoggedIn) showToast("미리보기에 담았습니다. 사진을 저장하시려면 로그인해 주세요.");
+      if (picked.length) sendPreviewAction("scrollAlbum");
+    }
+    document.getElementById("photo-input").addEventListener("change", (e) => {
+      const files = [...e.target.files];
+      e.target.value = "";
+      addPhotos(files);
+    });
+    const dropBox = document.getElementById("photo-drop");
+    ["dragover", "drop"].forEach((type) => dropBox.addEventListener(type, (e) => {
+      e.preventDefault();
+      if (type === "drop") addPhotos(e.dataTransfer.files);
+    }));
+
     function populateForm() {
       const b = cfg.basic, p = b.parents, v = cfg.venue, r = cfg.rsvp;
       document.getElementById("f-brideKo").value = b.brideKo || "";
@@ -522,7 +649,7 @@
       document.getElementById("r-showMessage").checked = r.showMessage !== false;
 
       renderDynamicLists();
-      pushPreview();
+      renderPhotos();
     }
 
     function syncFromForm() {
@@ -591,7 +718,7 @@
     function pushPreview() {
       const iframe = document.getElementById("preview-iframe");
       if (iframe && iframe.contentWindow) {
-        iframe.contentWindow.postMessage({ type: "pledio_invitation_preview", config: cfg }, window.location.origin);
+        iframe.contentWindow.postMessage({ type: "pledio_invitation_preview", config: { ...cfg, gallery: { photos: photos().map(({ url, thumb, w, h }) => ({ url, thumb, w, h })) } } }, window.location.origin);
       }
     }
 
@@ -621,7 +748,7 @@
         if (res.ok && data && data.ok) {
           isLoggedIn = true;
           document.getElementById("ed-auth-banner").classList.add("hidden");
-          if (data.config) cfg = data.config;
+          if (data.config) cfg = { ...data.config, gallery: data.config.gallery || { photos: [] } };
           selectInvTemplate(cfg.template || "atelier");
           if (data.slug) document.getElementById("ed-slug").value = data.slug;
           if (data.shareUrl) {
@@ -662,11 +789,18 @@
       const btn = document.getElementById(copyAfter ? "btn-save-copy" : "btn-save");
       btn.disabled = true;
       try {
+        await uploading;
+        if (photos().some((ph) => !ph.id)) {
+          setMobileView("edit");
+          setEdTab("photos");
+          showToast("올리지 못한 사진이 있습니다. 다시 올리거나 삭제하신 뒤 저장해 주세요.");
+          return;
+        }
         const res = await fetch("/api/invitations/me", {
           method: "PUT",
           credentials: "same-origin",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ slug, config: cfg })
+          body: JSON.stringify({ slug, config: { ...cfg, gallery: { photos: photos().map(({ id, w, h }) => ({ id, w, h })) } } })
         });
         const data = await res.json().catch(() => ({}));
         if (!res.ok) {
@@ -680,6 +814,15 @@
         if (data.shareUrl) {
           currentShareUrl = data.shareUrl;
           document.getElementById("btn-open-live").href = data.shareUrl;
+        }
+        // A photo deleted in another tab is gone from the server, so it must go from this list too.
+        const saved = new Set((data.config?.gallery?.photos || []).map((ph) => ph.id));
+        if (photos().some((ph) => ph.id && !saved.has(ph.id))) {
+          const before = photos().length;
+          cfg.gallery.photos = photos().filter((ph) => !ph.id || saved.has(ph.id));
+          renderPhotos();
+          showToast(`저장했습니다. 다른 창에서 삭제된 사진 ${before - photos().length}장은 빠졌으니 필요하시면 다시 올려 주세요.`);
+          return;
         }
         if (copyAfter) {
           if (navigator.clipboard && navigator.clipboard.writeText) {
@@ -713,6 +856,6 @@
       });
     });
   </script>
-  <script src="./pledio-auth.js?v=21" defer></script>
+  <script src="./pledio-auth.js?v=22" defer></script>
 </body>
 </html>

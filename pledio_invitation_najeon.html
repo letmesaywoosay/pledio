@@ -1674,6 +1674,7 @@
       filter: drop-shadow(0 6px 14px rgba(37, 55, 54, 0.14));
     }
   </style>
+  <link rel="stylesheet" href="./pledio-album.css?v=1" />
 </head>
 <body class="envelope-locked">
   <canvas id="goldShimmerCanvas" aria-hidden="true"></canvas>
@@ -1942,8 +1943,21 @@
         <img src="./assets/najeon/najeon-06.webp" alt="" class="najeon-divider__img" />
       </div>
 
-      <section class="section-block scroll-reveal" id="gift">
+      <section class="section-block scroll-reveal" id="album" aria-labelledby="albumHeading">
         <p class="section-num">04</p>
+        <p class="eyebrow">웨딩 사진첩</p>
+        <h2 class="editorial-heading" id="albumHeading" data-i18n="albumTitle">우리의 사진첩</h2>
+        <p class="pa-hint" data-i18n="albumHint">사진을 옆으로 넘기고, 눌러서 크게 보실 수 있습니다.</p>
+        <p class="pa-note" id="albumNote" data-i18n="albumNote" hidden></p>
+        <div data-album="screen"></div>
+      </section>
+
+      <div class="najeon-divider" aria-hidden="true">
+        <img src="./assets/najeon/najeon-06.webp" alt="" class="najeon-divider__img" />
+      </div>
+
+      <section class="section-block scroll-reveal" id="gift">
+        <p class="section-num">05</p>
         <p class="eyebrow" data-i18n="giftEyebrow">축하의 마음</p>
         <h2 class="editorial-heading" data-i18n="giftTitle">마음 전하실 곳</h2>
         <p class="poetic-body" style="margin-top:10px" data-i18n="giftDesc">
@@ -2011,7 +2025,7 @@
       <section class="section-rsvp scroll-reveal" id="rsvp">
         <div class="rsvp-stationery">
           <div class="rsvp-inner">
-            <p class="section-num">05</p>
+            <p class="section-num">06</p>
             <h2 class="editorial-heading" style="margin-top:0" data-i18n="rsvpTitle">답장</h2>
             <p class="eyebrow" style="margin-top:4px;letter-spacing:0.32em">RSVP</p>
             <p class="rsvp-note" style="margin-top:10px" data-i18n="rsvpNote">2027년 4월 30일까지 참석 여부를 알려주세요.</p>
@@ -2131,7 +2145,8 @@
 
   <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
 
-  <script src="./pledio-invitation.js?v=2"></script>
+  <script src="./pledio-album.js?v=1"></script>
+  <script src="./pledio-invitation.js?v=3"></script>
   <script>
     (() => {
       let WEDDING_DATE = new Date("2027-05-22T17:00:00+09:00");
@@ -2382,6 +2397,7 @@
       function setLang(next) {
         lang = next;
         document.documentElement.lang = next;
+        pledioInvitation.relabel();
         document.querySelectorAll(".lang-btn").forEach((b) => b.classList.toggle("is-active", b.dataset.lang === next));
         document.querySelectorAll("[data-i18n]").forEach((el) => {
           const k = el.dataset.i18n;
@@ -2523,11 +2539,10 @@
       });
 
       /* 10. Ambient Web Audio Piano/Harp */
-      let actx = null, atimer = null, playing = false, cIdx = 0;
+      let cIdx = 0;
       const CHORDS = [[261.63,329.63,392,523.25],[293.66,349.23,440,587.33],[220,261.63,329.63,440],[246.94,293.66,392,493.88]];
       const audioBtn = document.getElementById("audioToggle");
-      function playChord() {
-        if (!actx || !playing) return;
+      const music = pledioInvitation.music((actx, out) => {
         const now = actx.currentTime;
         CHORDS[cIdx++ % CHORDS.length].forEach((f, i) => {
           const o = actx.createOscillator(), g = actx.createGain();
@@ -2535,29 +2550,23 @@
           g.gain.setValueAtTime(0.0001, now + i * 0.3);
           g.gain.exponentialRampToValueAtTime(0.028, now + i * 0.3 + 0.09);
           g.gain.exponentialRampToValueAtTime(0.0001, now + i * 0.3 + 2.5);
-          o.connect(g); g.connect(actx.destination);
+          o.connect(g); g.connect(out);
           o.start(now + i * 0.3); o.stop(now + i * 0.3 + 2.6);
         });
-      }
+      }, 3400);
       audioBtn.addEventListener("click", () => {
-        if (!playing) {
-          const AC = window.AudioContext || window.webkitAudioContext;
-          if (!AC) return;
-          if (!actx) actx = new AC();
-          if (actx.state === "suspended") actx.resume();
-          playing = true; playChord(); atimer = setInterval(playChord, 3400);
-        } else {
-          playing = false; clearInterval(atimer);
-        }
-        audioBtn.classList.toggle("is-playing", playing);
+        if (music.on) music.stop(); else music.start();
+        audioBtn.classList.toggle("is-playing", music.on);
+        audioBtn.setAttribute("aria-pressed", String(music.on));
       });
 
       /* 11. Interactive 3D Pop-Up Cover Keepsake Photo Card */
-      const PORTRAITS = [
+      const SAMPLE_PORTRAITS = [
         { src: "./assets/najeon/najeon-07.webp", titleKo: "The Glass Conservatory · 유리 온실", titleEn: "The Glass Conservatory", idx: "01 / 03" },
         { src: "./assets/najeon/najeon-10.webp", titleKo: "Golden Courtyard · 정원의 오후", titleEn: "Golden Courtyard", idx: "02 / 03" },
         { src: "./assets/najeon/najeon-11.webp", titleKo: "Candlelit Waltz · 달빛 왈츠", titleEn: "Candlelit Waltz", idx: "03 / 03" }
       ];
+      let PORTRAITS = SAMPLE_PORTRAITS;
       let currentPhotoIdx = 0;
       let folioOpen = false;
       const folioStage = document.getElementById("folioStage");
@@ -2643,6 +2652,19 @@
       });
 
       updateFolioCaption();
+
+      // The couple's own photos (null: the samples). Called on every edit in the preview, so only a change resets the card.
+      pledioInvitation.folio = (list) => {
+        const next = list || SAMPLE_PORTRAITS;
+        const changed = next.map((x) => x.src).join() !== PORTRAITS.map((x) => x.src).join();
+        PORTRAITS = next;
+        if (changed) {
+          currentPhotoIdx = 0;
+          folioPhotoImg.src = PORTRAITS[0].src;
+          document.querySelectorAll(".folio-tab").forEach((b, i) => b.classList.toggle("is-active", i === 0));
+        }
+        updateFolioCaption();
+      };
 
       /* 12. Scroll Choreography: Gold Progress Thread + Reveal + Conservatory Parallax */
       const progressFill = document.getElementById("scrollProgressFill");
@@ -2869,6 +2891,7 @@
               const el = document.getElementById("rsvp");
               if (el) el.scrollIntoView({ behavior: "smooth" });
             }
+            if (ev.data.action === "scrollAlbum") document.getElementById("album").scrollIntoView({ behavior: "smooth", block: "center" });
           }
         });
         if (window.parent && window.parent !== window) {

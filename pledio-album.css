@@ -1,0 +1,86 @@
+/* Photo album of the three invitation designs (see pledio-album.js). */
+.pa-hint { margin-top: 10px; font-size: 13px; line-height: 1.7; color: var(--ink-muted); }
+.pa-note { margin: 14px auto 0; padding: 9px 14px; width: fit-content; max-width: 100%; font-size: 12px; line-height: 1.6; border-radius: 8px; background: rgba(255, 255, 255, 0.62); color: var(--ink-muted); }
+
+.pa-stage {
+  --ratio: 1.3;
+  position: relative;
+  height: calc(var(--card, 280px) * var(--ratio));
+  margin: 34px 0 0;
+  touch-action: pan-y;
+  user-select: none;
+  -webkit-user-select: none;
+  cursor: grab;
+  outline: none;
+}
+.pa-stage.is-dragging { cursor: grabbing; }
+.pa-stage:focus-visible { outline: 2px solid currentColor; outline-offset: 10px; border-radius: 6px; }
+.pa-card { position: absolute; left: 0; top: 0; width: var(--card, 280px); height: 100%; will-change: transform; }
+.pa-card.is-current { cursor: zoom-in; }
+.pa-stage.is-dragging .pa-card { cursor: grabbing; }
+.pa-face { position: absolute; inset: 0; overflow: hidden; }
+.pa-face img { width: 100%; height: 100%; display: block; object-fit: cover; -webkit-touch-callout: none; }
+.pa-card.is-wide .pa-face img { object-fit: contain; }
+.pa-face::after { content: ""; position: absolute; inset: 0; pointer-events: none; background: #14120e; opacity: var(--shade, 0); }
+
+.pa-nav { margin-top: 34px; display: flex; align-items: center; justify-content: center; gap: 14px; }
+.pa-nav[hidden], .pa-strip[hidden] { display: none; }
+.pa-count { min-width: 64px; font-size: 13px; font-variant-numeric: tabular-nums; color: var(--ink-muted); }
+.pa-btn { width: 44px; height: 44px; display: inline-flex; align-items: center; justify-content: center; border: 1px solid currentColor; border-radius: 50%; background: none; color: var(--pa-accent); cursor: pointer; transition: opacity .2s ease, background-color .2s ease; }
+.pa-btn:hover:not(:disabled) { background: rgba(255, 255, 255, 0.5); }
+.pa-btn:disabled { opacity: 0.28; cursor: default; }
+
+.pa-strip { position: relative; margin: 16px -7cqw 0; padding: 4px 7cqw; display: flex; gap: 8px; overflow-x: auto; scrollbar-width: none; }
+.pa-strip::-webkit-scrollbar { display: none; }
+.pa-strip::before, .pa-strip::after { content: ""; margin: auto; }
+.pa-thumb { flex: 0 0 48px; height: 60px; padding: 0; border: 0; background: none; cursor: pointer; opacity: 0.5; transition: opacity .25s ease; }
+.pa-thumb img { width: 100%; height: 100%; display: block; object-fit: cover; }
+.pa-thumb:hover, .pa-thumb[aria-current="true"] { opacity: 1; }
+.pa-thumb[aria-current="true"] { box-shadow: 0 0 0 1px var(--bg, var(--paper)), 0 0 0 2.5px var(--pa-accent); }
+.pa-btn:focus-visible, .pa-thumb:focus-visible { outline: 2px solid var(--pa-accent); outline-offset: 3px; }
+
+/* Atelier Dorée: a bound album whose pages turn. */
+[data-album="book"] { --pa-accent: var(--gold-dark); }
+.pa-stage--book::before, .pa-stage--book::after { content: ""; position: absolute; top: -9px; bottom: -13px; border-radius: 4px 8px 8px 4px; background: linear-gradient(100deg, #17231d, #2e3f37 30%, #1c2b24); box-shadow: 0 26px 48px rgba(28, 34, 29, 0.28); }
+.pa-stage--book::before { left: calc(var(--spine) - 8px); width: calc(var(--card) + 24px); }
+.pa-stage--book::after { right: calc(100% - var(--spine) - 2px); width: var(--card); border-radius: 8px 4px 4px 8px; opacity: var(--opened); }
+.pa-stage--book .pa-card { transform-origin: 0 50%; transform-style: preserve-3d; }
+.pa-stage--book .pa-face, .pa-back { backface-visibility: hidden; -webkit-backface-visibility: hidden; background: #fbf8f1; border-radius: 1px 4px 4px 1px; }
+.pa-stage--book .pa-face { padding: 14px 13px 14px 20px; box-shadow: 0 1px 5px rgba(28, 34, 29, 0.22); }
+.pa-stage--book .pa-face::before { content: ""; position: absolute; z-index: 1; inset: 0 auto 0 0; width: 34px; pointer-events: none; background: linear-gradient(90deg, rgba(40, 32, 18, 0.26), rgba(40, 32, 18, 0.05) 45%, transparent); }
+.pa-back { position: absolute; inset: 0; transform: rotateY(180deg); border-radius: 4px 1px 1px 4px; background: linear-gradient(270deg, rgba(40, 32, 18, 0.2), transparent 16%), #f7f2e7; }
+.pa-back::after { content: ""; position: absolute; inset: 13px 20px 13px 13px; border: 1px solid var(--gold-line); }
+
+/* Najeon Atelier: lacquered panels of a folding screen, with mother-of-pearl light that moves as they fold. */
+[data-album="screen"] { --pa-accent: var(--gold-dark); }
+.pa-stage--screen { perspective: 1100px; margin-left: -7cqw; margin-right: -7cqw; }
+.pa-stage--screen .pa-face { padding: 9px; background: #14201f; box-shadow: 0 22px 40px rgba(20, 32, 31, 0.3); }
+.pa-stage--screen .pa-face::before { content: ""; position: absolute; inset: 0; padding: 3px; background: linear-gradient(115deg, #b9975b, #e5b6bf 22%, #99c5be 42%, #f4efe2 50%, #c7b8dd 62%, #99c5be 80%, #b9975b) var(--sheen, 50%) 0 / 260% 100%; -webkit-mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0); mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0); }
+.pa-stage--screen .pa-face img { background: #0e1716; }
+
+/* Atelier Eleganza: loose prints, dealt one by one. */
+[data-album="deck"] { --pa-accent: var(--primary); }
+.pa-stage--deck { --ratio: 1.34; margin-bottom: 44px; }
+.pa-stage--deck .pa-face { padding: 11px 11px 34px; background: #fdfbf5; border-radius: 3px; box-shadow: 0 1px 2px rgba(43, 67, 35, 0.16), 0 14px 30px rgba(43, 67, 35, 0.17); }
+.pa-stage--deck .pa-face img { background: #f1ecdf; }
+
+/* Full-screen photo */
+.pa-view { position: fixed; inset: 0; z-index: 9000; color: #f6f1e8; overflow: hidden; --dim: 1; }
+.pa-view::before { content: ""; position: absolute; inset: 0; background: #12110f; opacity: var(--dim); animation: pa-dim .3s ease; }
+.pa-view.is-closing::before { opacity: 0; transition: opacity .22s ease; }
+.pa-view.is-closing .pa-view__bar, .pa-view.is-closing .pa-view__btn { opacity: 0; }
+@keyframes pa-dim { from { opacity: 0; } }
+.pa-view__track { position: absolute; inset: 0; touch-action: none; cursor: zoom-in; user-select: none; -webkit-user-select: none; }
+.pa-view.is-zoomed .pa-view__track { cursor: grab; }
+.pa-view__slot { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; pointer-events: none; }
+.pa-view__slot img { flex: none; max-width: none; background-size: 100% 100%; -webkit-touch-callout: none; }
+.pa-view__bar { position: absolute; top: env(safe-area-inset-top, 0px); left: 0; right: 0; height: 56px; padding: 0 6px 0 20px; display: flex; align-items: center; justify-content: space-between; font: 500 14px/1 var(--font-sans, var(--font-body, sans-serif)); font-variant-numeric: tabular-nums; pointer-events: none; }
+.pa-view__btn { width: 48px; height: 48px; display: inline-flex; align-items: center; justify-content: center; border: 0; border-radius: 50%; background: none; color: inherit; cursor: pointer; pointer-events: auto; }
+.pa-view__btn[hidden] { display: none; }
+.pa-view__btn:hover { background: rgba(255, 255, 255, 0.12); }
+.pa-view__btn:focus-visible { outline: 2px solid #f6f1e8; outline-offset: -4px; }
+.pa-view__prev, .pa-view__next { position: absolute; top: 50%; margin-top: -24px; background: rgba(18, 17, 15, 0.5); }
+.pa-view__prev:hover, .pa-view__next:hover { background: rgba(18, 17, 15, 0.78); }
+.pa-view__prev { left: 10px; }
+.pa-view__next { right: 10px; }
+@media (hover: none) { .pa-view__prev, .pa-view__next { display: none; } }

@@ -13,6 +13,7 @@
 
 import { payConfig, quoteOrder, createOrder, myOrders, confirmPayment, unlinkOrders } from "./_orders.js";
 import { upscaleStatus, handleUpscale, unlinkUpscale } from "./_upscale.js";
+import { cleanPhotos, withPhotoLinks, uploadPhoto, servePhoto, existingPhotos, deleteUnusedPhotos } from "./_photos.js";
 
 // ---- Real-time Mobile Invitation RSVP (Cloudflare D1) ----
 const CREATE_RSVP_INVITATIONS = `CREATE TABLE IF NOT EXISTS rsvp_invitations (
@@ -112,7 +113,8 @@ const DEFAULT_INVITATION_CONFIG = {
     showAllergy: true,
     showShuttle: true,
     showMessage: true
-  }
+  },
+  gallery: { photos: [] }
 };
 
 function cleanStr(val, max, fallback = "") {
@@ -265,7 +267,8 @@ function sanitizeInvitationConfig(input) {
       showAllergy: r.showAllergy !== false,
       showShuttle: r.showShuttle !== false,
       showMessage: r.showMessage !== false
-    }
+    },
+    gallery: { photos: cleanPhotos(src.gallery?.photos) }
   };
 }
 
@@ -305,7 +308,7 @@ async function getMyInvitation(env, origin, sess) {
       directUrl,
       familyUrl,
       updatedAt: row ? row.updated_at : null,
-      config
+      config: withPhotoLinks(config, rsvpInv.id)
     });
   } catch (err) {
     console.error(JSON.stringify({ event: "invitation_get_error", message: String(err) }));
@@ -342,6 +345,8 @@ async function saveMyInvitation(request, env, origin, sess) {
       return Response.json({ error: "slug_taken" }, { status: 409 });
     }
 
+    config.gallery.photos = await existingPhotos(env, rsvpInv.id, config.gallery.photos);
+
     const now = new Date().toISOString();
     const coupleTitle = `${config.basic.brideKo} & ${config.basic.groomKo}`;
     await env.DB.batch([
@@ -356,6 +361,9 @@ async function saveMyInvitation(request, env, origin, sess) {
       env.DB.prepare("UPDATE rsvp_invitations SET couple_title = ?1 WHERE owner_user_id = ?2")
         .bind(coupleTitle, sess.sub)
     ]);
+    // The invitation is saved; a failure here only leaves files that the next save clears.
+    try { await deleteUnusedPhotos(env, rsvpInv.id, config.gallery.photos); }
+    catch (err) { console.error(JSON.stringify({ event: "photo_cleanup_error", message: String(err) })); }
 
     return Response.json({
       ok: true,
@@ -365,7 +373,7 @@ async function saveMyInvitation(request, env, origin, sess) {
       directUrl: `${origin}/pledio_invitation_demo.html?id=${encodeURIComponent(requestedSlug)}`,
       familyUrl: `${origin}/pledio_mypage.html?inv=${encodeURIComponent(rsvpInv.id)}&token=${encodeURIComponent(rsvpInv.share_token)}#rsvp`,
       updatedAt: now,
-      config
+      config: withPhotoLinks(config, rsvpInv.id)
     });
   } catch (err) {
     console.error(JSON.stringify({ event: "invitation_save_error", message: String(err) }));
@@ -403,7 +411,7 @@ async function getPublicInvitation(request, env) {
       invitationId: row.id,
       slug: row.slug,
       updatedAt: row.updated_at,
-      config: row.config
+      config: withPhotoLinks(row.config, row.id)
     });
   } catch (err) {
     console.error(JSON.stringify({ event: "invitation_public_error", message: String(err) }));
@@ -1118,6 +1126,12 @@ export async function onRequest(context) {
     let keep = false;
     try { keep = (await request.json()).keepStudio === true; } catch {}
     try {
+      // Photos first: once the member is gone, nothing would lead back to them.
+      if (env.PHOTOS) {
+        await env.DB.prepare(CREATE_RSVP_INVITATIONS).run();
+        const inv = await env.DB.prepare("SELECT id FROM rsvp_invitations WHERE owner_user_id = ?1").bind(sess.sub).first();
+        if (inv) await deleteUnusedPhotos(env, inv.id, []);
+      }
       await env.DB.batch([
         ...await keepStudio(env.DB, sess.sub, secret, keep),
         env.DB.prepare("UPDATE inquiries SET user_id = NULL WHERE user_id = ?1").bind(sess.sub),
@@ -1404,6 +1418,17 @@ export async function onRequest(context) {
     const { sess, denied } = await member();
     return denied || saveMyInvitation(request, env, origin, sess);
   }
+  if (path === "/api/invitations/photos" && method === "POST") {
+    if (!sameOrigin) return forbidden();
+    const { sess, denied } = await member();
+    if (denied) return denied;
+    let inv;
+    try { inv = await getOrCreateInvitation(env.DB, sess.sub, sess.name || ""); }
+    catch { return Response.json({ error: "save_failed" }, { status: 500 }); }
+    return uploadPhoto(request, env, inv.id);
+  }
+  const photo = path.match(/^\/api\/photos\/([A-Za-z0-9_-]{2,40})\/([0-9a-f]{32})(\/s)?$/);
+  if (photo && method === "GET") return servePhoto(env, photo[1], photo[2], Boolean(photo[3]));
   if (path === "/api/invitations/public" && method === "GET") {
     return getPublicInvitation(request, env);
   }
