@@ -457,10 +457,10 @@
               <p class="text-xs sm:text-sm text-neutral-600 leading-relaxed">스마트폰에 톡 대면 커스텀 웨딩송·식전영상·하객 방명록이 만료 없이 열리는 커플 키링입니다.</p>
             </div>
             <div class="space-y-3 pt-3 border-t border-neutral-100">
-              <select id="col-opt-nfc" class="w-full px-3 py-2.5 bg-[#F7F5F2] border border-neutral-300 text-xs sm:text-sm font-semibold text-neutral-900">
-                <option value="29000|1개 (싱글)">NFC 미니 CD 1개 — 29,000원</option>
-                <option value="49000|커플 2개 세트" selected>NFC 미니 CD 커플 2개 세트 — 49,000원</option>
-              </select>
+              <div class="flex items-center justify-between text-sm font-bold text-neutral-950">
+                <span>커플 2개 세트</span>
+                <span>39,000원</span>
+              </div>
               <button type="button" onclick="addColOption('nfc')" class="w-full py-3 bg-neutral-950 text-white text-xs sm:text-sm font-bold hover:bg-[#8C6A3A] transition cursor-pointer">내 작업실에 옵션 담기 →</button>
             </div>
           </article>
@@ -557,8 +557,7 @@
       } else if (kind === 'music') {
         addToStudioBag({ id:'obj-music', type:'objet', grade:'all', title:'커스텀 웨딩송 제작 (OST)', meta:'가사/컨셉 맞춤 작곡 + Ableton -14 LUFS 마스터링', price:69000, editUrl:'./pledio_objet.html#music' });
       } else if (kind === 'nfc') {
-        const [p, label] = document.getElementById('col-opt-nfc').value.split('|');
-        addToStudioBag({ id:'obj-nfc', type:'objet', grade:'signature', title:'NFC 미니 CD 키링 (' + label + ')', meta:'SIGNATURE+ 전용 옵션 · 만료 없는 영구 디지털 앨범', price:Number(p), editUrl:'./pledio_objet.html#nfc' });
+        addToStudioBag({ id:'obj-nfc', type:'objet', grade:'signature', title:'커플 NFC 미니 CD 영구 앨범 (2개 세트)', meta:'SIGNATURE+ 전용 옵션 · 만료 없는 영구 디지털 앨범', price:39000, editUrl:'./pledio_objet.html#nfc' });
       } else if (kind === 'upscale') {
         const [p, label] = document.getElementById('col-opt-upscale').value.split('|');
         addToStudioBag({ id:'obj-upscale', type:'objet', grade:'all', title:'AI 화질 복원 (' + label + ')', meta:'로그인 1장 무료 체험 · 최대 9,900원 상한 · 원본 복구 지원', price:Number(p), editUrl:'./pledio_objet.html#upscale' });
