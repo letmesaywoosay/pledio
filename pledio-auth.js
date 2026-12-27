@@ -756,7 +756,7 @@
                   <span class="font-bold text-neutral-950">02 · SIGNATURE ★</span>
                   <span class="font-bold text-neutral-950">149,000원</span>
                 </div>
-                <p class="text-neutral-700 leading-relaxed">시네마·로열 무도회·런웨이 등 <strong>6대 테마 세계관 영상 + 300g 실물 식권 100매</strong>가 일관되게 적용됩니다. 모바일 청첩장·NFC 미니 CD는 옵션으로 선택합니다.</p>
+                <p class="text-neutral-700 leading-relaxed">시네마·로열 무도회·런웨이 등 <strong>테마 세계관 영상 + 300g 실물 식권 100매</strong>가 일관되게 적용됩니다. 모바일 청첩장·NFC 미니 CD는 옵션으로 선택합니다.</p>
               </div>
               <div class="p-4 rounded-xl border border-[#8C6A3A] bg-neutral-950 text-white space-y-1">
                 <div class="flex items-center justify-between">
