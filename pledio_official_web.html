@@ -390,7 +390,7 @@
               <span class="px-2.5 py-1 bg-[#E6C78E] text-neutral-950">BEST · 테마 디자인</span>
             </div>
             <div>
-              <h3 class="font-serif-lux text-2xl font-bold text-white">6대 테마 세계관 세트</h3>
+              <h3 class="font-serif-lux text-2xl font-bold text-white">테마 세계관</h3>
               <p class="text-sm text-neutral-300 mt-1.5">시네마 · 로열 무도회 · 런웨이<br/>보딩패스 · 아너(제복) · 볼파크(야구)</p>
             </div>
             <div class="py-4 border-y border-white/20">
@@ -399,7 +399,7 @@
             </div>
             <ul class="space-y-3 text-sm text-neutral-100 leading-relaxed">
               <li class="flex items-start gap-2.5"><svg class="w-3.5 h-3.5 mt-1 shrink-0 text-[#E6C78E]" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="15.2" r="6" stroke="currentColor" stroke-width="2"/><path d="M9.4 2.5h5.2l2.1 2.6L12 10 7.3 5.1z" fill="currentColor"/></svg><span><strong>선택한 테마 디자인</strong>이 영상·실물 식권까지 일관 적용</span></li>
-              <li class="flex items-start gap-2.5"><svg class="w-3.5 h-3.5 mt-1 shrink-0 text-[#E6C78E]" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="15.2" r="6" stroke="currentColor" stroke-width="2"/><path d="M9.4 2.5h5.2l2.1 2.6L12 10 7.3 5.1z" fill="currentColor"/></svg><span><strong>모바일 청첩장 옵션 연동</strong> · 하객 이름 RSVP 티켓</span></li>
+              <li class="flex items-start gap-2.5"><svg class="w-3.5 h-3.5 mt-1 shrink-0 text-[#E6C78E]" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="15.2" r="6" stroke="currentColor" stroke-width="2"/><path d="M9.4 2.5h5.2l2.1 2.6L12 10 7.3 5.1z" fill="currentColor"/></svg><span><strong>모바일 청첩장 옵션 연동</strong> · 하객 이름 RSVP(답장) 티켓</span></li>
               <li class="flex items-start gap-2.5"><svg class="w-3.5 h-3.5 mt-1 shrink-0 text-[#E6C78E]" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="15.2" r="6" stroke="currentColor" stroke-width="2"/><path d="M9.4 2.5h5.2l2.1 2.6L12 10 7.3 5.1z" fill="currentColor"/></svg><span><strong>NFC 미니 CD 영구 앨범</strong> 전용 옵션 해금</span></li>
               <li class="flex items-start gap-2.5"><svg class="w-3.5 h-3.5 mt-1 shrink-0 text-[#E6C78E]" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="15.2" r="6" stroke="currentColor" stroke-width="2"/><path d="M9.4 2.5h5.2l2.1 2.6L12 10 7.3 5.1z" fill="currentColor"/></svg><span>RSVP 대시보드(엑셀·가족 공유) · 가상 예식장 검증</span></li>
             </ul>
@@ -908,7 +908,7 @@
 
       const upsell = document.getElementById('sum-upsell');
       if (bGrade === 'basic' && total >= 70000) {
-        upsell.textContent = '옵션 포함 ' + formatted + '이라면, 10초 티저·하객 이름 RSVP 티켓·커플 모노그램이 포함된 SIGNATURE(149,000원)가 훨씬 유리합니다.';
+        upsell.textContent = '옵션 포함 ' + formatted + '이라면, 10초 티저·하객 이름 RSVP(답장) 티켓·커플 모노그램이 포함된 SIGNATURE(149,000원)가 훨씬 유리합니다.';
         upsell.classList.remove('hidden');
       } else {
         upsell.classList.add('hidden');
