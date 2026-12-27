@@ -18,6 +18,25 @@
     }).join("");
   }
 
+  // The sample pages and the editor preview keep no reply (see submitRsvp), so say so instead of "delivered".
+  function sample(COPY, isPreview) {
+    const ko = isPreview ? "미리보기" : "샘플 청첩장", en = isPreview ? "a preview" : "a sample invitation";
+    const tellKo = (what) => `실제 청첩장에서는 신랑·신부님께 “${what}”으로 전달됩니다. 지금은 ${ko}이므로 저장되지 않았습니다.`;
+    const tellEn = (what) => `On a real invitation, the couple would see “${what}”. This is ${en}, so nothing was saved.`;
+    Object.assign(COPY.ko, {
+      privacyNote: `${ko}입니다. 적으신 내용은 저장되거나 전달되지 않습니다.`,
+      doneTitle: "답장을 보내면 이렇게 보입니다", editBtn: "다시 적어 보기",
+      toastRsvp: `${ko}이므로 답장은 저장되지 않았습니다.`,
+      sumYes: (n, c) => tellKo(`${n}님, 총 ${c}명 참석`), sumNo: (n) => tellKo(`${n}님, 불참`)
+    });
+    Object.assign(COPY.en, {
+      privacyNote: `This is ${en}. Nothing you enter is saved or sent.`,
+      doneTitle: "Your reply would be sent like this", editBtn: "Try again",
+      toastRsvp: `This is ${en}, so your reply was not saved.`,
+      sumYes: (n, c) => tellEn(`${n}, ${c} attending`), sumNo: (n) => tellEn(`${n}, not attending`)
+    });
+  }
+
   // dt: the page's own formatted dates (venueKo, venueEn, footerEn) or null.
   function fill(COPY, cfg, dt) {
     const b = cfg.basic || {}, v = cfg.venue || {}, ko = COPY.ko, en = COPY.en;
@@ -139,5 +158,5 @@
       .catch(() => fail("청첩장을 불러오지 못했습니다", "잠시 후 다시 시도해 주십시오.", true));
   }
 
-  window.pledioInvitation = { fill, mealLabel, downloadIcs, load };
+  window.pledioInvitation = { sample, fill, mealLabel, downloadIcs, load };
 })();

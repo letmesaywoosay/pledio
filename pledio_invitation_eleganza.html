@@ -1323,7 +1323,7 @@
 
   <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
 
-  <script src="./pledio-invitation.js?v=1"></script>
+  <script src="./pledio-invitation.js?v=2"></script>
   <script>
     (() => {
       let WEDDING_DATE = new Date("2027-05-22T17:00:00+09:00");
@@ -2072,6 +2072,10 @@
         applyLang(lang);
       }
 
+      if (isPreviewMode || !activeInvitationId || activeInvitationId === "demo") {
+        pledioInvitation.sample(COPY, isPreviewMode);
+        applyLang(lang);
+      }
       if (isPreviewMode) {
         const devBar = document.querySelector(".device-bar");
         if (devBar) devBar.style.display = "none";
