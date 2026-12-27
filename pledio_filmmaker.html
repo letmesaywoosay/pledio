@@ -6590,30 +6590,26 @@
         fmCtx.restore();
       };
 
-      // Sharp 0px Rectangle Frame with optional Linear Mask Reveal, Double Hairline & Corner Brackets
+      // Sharp 0px Rectangle Frame with Soft Luminous Exposure Dissolve (no wipe cropping!)
       const drawSharpFrame = (ph, x, y, w, h, opts = {}) => {
-        const alpha = opts.alpha == null ? 1 : opts.alpha;
+        const baseAlpha = opts.alpha == null ? 1 : opts.alpha;
         const sc = opts.sc == null ? 1.04 : opts.sc;
         const panX = opts.panX || 0, panY = opts.panY || 0;
         const reveal = opts.reveal == null ? 1 : Math.max(0, Math.min(1, opts.reveal));
-        const revealDir = opts.revealDir || 'none'; // 'center-y' | 'left' | 'up' | 'none'
+        const dissolve = reveal * reveal * (3 - 2 * reveal); // smoothstep exposure curve
+        const effAlpha = Math.max(0, Math.min(1, baseAlpha * dissolve));
         fmCtx.save();
-        fmCtx.globalAlpha = Math.max(0, Math.min(1, alpha));
+        fmCtx.globalAlpha = effAlpha;
         fmCtx.save();
         fmCtx.beginPath();
-        if (revealDir === 'center-y' && reveal < 1) {
-          const rh = h * reveal;
-          fmCtx.rect(x, y + (h - rh) / 2, w, rh);
-        } else if (revealDir === 'left' && reveal < 1) {
-          fmCtx.rect(x, y, w * reveal, h);
-        } else if (revealDir === 'up' && reveal < 1) {
-          const rh = h * reveal;
-          fmCtx.rect(x, y + h - rh, w, rh);
-        } else {
-          fmCtx.rect(x, y, w, h);
-        }
+        fmCtx.rect(x, y, w, h);
         fmCtx.clip();
         drawPhotoInClip(ph, x, y, w, h, sc, panX, panY);
+        // Subtle luminous exposure rise (dim midnight shadow -> crisp full luminance)
+        if (dissolve < 0.99) {
+          fmCtx.fillStyle = `rgba(11,19,36,${(1 - dissolve) * 0.52})`;
+          fmCtx.fillRect(x, y, w, h);
+        }
         fmCtx.restore();
         // Crisp 1px champagne gold hairline border (0px radius)
         fmCtx.strokeStyle = opts.borderCol || 'rgba(230,199,142,0.72)';
@@ -6624,7 +6620,7 @@
           fmCtx.strokeRect(x - 9.5, y - 9.5, w + 19, h + 19);
         }
         if (opts.brackets) {
-          drawCornerBrackets(x - 6, y - 6, w + 12, h + 12, opts.bracketLen || 14, C_GOLD, alpha * 0.9);
+          drawCornerBrackets(x - 6, y - 6, w + 12, h + 12, opts.bracketLen || 14, C_GOLD, effAlpha * 0.9);
         }
         fmCtx.restore();
       };
