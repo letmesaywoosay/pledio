@@ -157,7 +157,10 @@ export async function handleUpscale(request, env, origin, sess) {
         method: "POST",
         headers: {
           "Authorization": `Key ${env.FAL_KEY}`,
-          "Content-Type": "application/json"
+          "Content-Type": "application/json",
+          // Promised in pledio_legal.html#privacy-ai: no request history, result file deleted after an hour.
+          "X-Fal-Store-IO": "0",
+          "X-Fal-Object-Lifecycle-Preference": JSON.stringify({ expiration_duration_seconds: 3600 })
         },
         body: JSON.stringify({
           image_url: imageDataUrl,
