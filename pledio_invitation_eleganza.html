@@ -1329,6 +1329,10 @@
       const urlParams = new URLSearchParams(window.location.search);
       const isPreviewMode = urlParams.get("preview") === "1";
       let activeInvitationId = urlParams.get("id") || "demo";
+      if (!isPreviewMode) {
+        if ("scrollRestoration" in history) history.scrollRestoration = "manual";
+        window.scrollTo(0, 0);
+      }
       const COPY = {
         ko: {
           tapOpen: "TAP TO OPEN · 터치해 열어주세요",
@@ -1482,6 +1486,8 @@
         envOverlay.classList.add("is-opened");
         document.body.classList.remove("envelope-locked");
         document.body.classList.add("is-entered");
+        window.scrollTo(0, 0);
+        requestAnimationFrame(() => window.scrollTo(0, 0));
       }
 
       function openGatefold(e) {
@@ -1657,7 +1663,10 @@
         updateDots(targetIdx);
         if (typeof scrollToIdx === "number") {
           const slides = track.querySelectorAll(".gallery-slide");
-          if (slides[targetIdx]) slides[targetIdx].scrollIntoView({ behavior: "smooth", inline: "center", block: "nearest" });
+          const targetSlide = slides[targetIdx];
+          if (targetSlide) {
+            track.scrollTo({ left: Math.max(0, targetSlide.offsetLeft - (track.clientWidth - targetSlide.offsetWidth) / 2), behavior: "smooth" });
+          }
         }
       }
       renderGallery(0);
@@ -1666,7 +1675,10 @@
         const slides = track.querySelectorAll(".gallery-slide");
         if (!slides.length) return;
         const clamped = Math.max(0, Math.min(slides.length - 1, idx));
-        slides[clamped].scrollIntoView({ behavior: "smooth", inline: "center", block: "nearest" });
+        const targetSlide = slides[clamped];
+        if (targetSlide) {
+          track.scrollTo({ left: Math.max(0, targetSlide.offsetLeft - (track.clientWidth - targetSlide.offsetWidth) / 2), behavior: "smooth" });
+        }
         updateDots(clamped);
       }
       document.getElementById("galPrev").addEventListener("click", () => scrollToSlide(galIdx - 1));
@@ -1809,7 +1821,7 @@
           const k = el.dataset.i18nPlaceholder;
           if (dict[k] !== undefined) el.placeholder = dict[k];
         });
-        renderGallery(galIdx);
+        renderGallery();
       }
       document.getElementById("langBtn").addEventListener("click", () => applyLang(lang === "ko" ? "en" : "ko"));
 
