@@ -323,7 +323,7 @@
       // Login brings in the member's saved items, so wait for it before reading them.
       await window.pledioAuthReady;
       const items = getStudioBag().filter(x => x.checked).map(({ id, price, title, meta }) => ({ id, price, title, meta }));
-      const [config, priced] = await Promise.all([api('/api/pay/config'), api('/api/orders/quote', { items })]);
+      const [config, priced] = await Promise.all([api('/api/pay/config'), items.length ? api('/api/orders/quote', { items }) : { ok: false, data: { error: 'empty' } }]);
       if (config.ok && config.data.test && new URLSearchParams(location.search).has('paytest')) sessionStorage.setItem('pledio_paytest', '1');
       // With test keys on the live site, only someone who opened ?paytest=1 may see the payment form.
       if (!config.ok || !config.data.ready || (config.data.test && !sessionStorage.getItem('pledio_paytest'))) {
