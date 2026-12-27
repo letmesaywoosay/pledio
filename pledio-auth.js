@@ -578,7 +578,8 @@
 
     const DEMOS = {
       doree: { label: "아틀리에 도레", url: "./pledio_invitation_demo.html" },
-      najeon: { label: "나전 아틀리에", url: "./pledio_invitation_najeon.html" }
+      najeon: { label: "나전 아틀리에", url: "./pledio_invitation_najeon.html" },
+      eleganza: { label: "아틀리에 엘레간자", url: "./pledio_invitation_eleganza.html" }
     };
 
     function ensureModal() {
@@ -591,8 +592,9 @@
         <div style="border-radius:28px;" class="relative w-full max-w-[430px] h-[min(88vh,820px)] bg-[#FAF8F4] border border-[#C9A56A]/50 shadow-2xl overflow-hidden flex flex-col">
           <div class="px-4 py-3 bg-white/95 border-b border-neutral-200/80 flex items-center justify-between gap-2 shrink-0">
             <div class="flex items-center gap-1.5">
-              <button type="button" data-inv-tab="doree" style="border-radius:9999px;" class="px-3 py-1.5 text-xs font-bold transition cursor-pointer">아틀리에 도레</button>
-              <button type="button" data-inv-tab="najeon" style="border-radius:9999px;" class="px-3 py-1.5 text-xs font-bold transition cursor-pointer">나전 아틀리에</button>
+              <button type="button" data-inv-tab="doree" style="border-radius:9999px;" class="px-3 py-1.5 text-xs font-bold transition cursor-pointer">도레</button>
+              <button type="button" data-inv-tab="najeon" style="border-radius:9999px;" class="px-3 py-1.5 text-xs font-bold transition cursor-pointer">나전</button>
+              <button type="button" data-inv-tab="eleganza" style="border-radius:9999px;" class="px-3 py-1.5 text-xs font-bold transition cursor-pointer">엘레간자</button>
             </div>
             <div class="flex items-center gap-1.5">
               <a id="inv-preview-external" href="./pledio_invitation_demo.html" target="_blank" rel="noopener" data-no-modal="1" style="border-radius:9999px;" class="px-2.5 py-1 text-[11px] font-semibold text-neutral-600 hover:text-neutral-950 hover:bg-neutral-100 transition">새 창 ↗</a>
@@ -628,7 +630,7 @@
     window.openInvitationPreview = function (url) {
       const modal = ensureModal();
       const targetUrl = url || DEMOS.doree.url;
-      const key = /najeon/i.test(targetUrl) ? "najeon" : "doree";
+      const key = /najeon/i.test(targetUrl) ? "najeon" : /eleganza/i.test(targetUrl) ? "eleganza" : "doree";
       const frame = modal.querySelector("#inv-preview-frame");
       const ext = modal.querySelector("#inv-preview-external");
       updateTabs(modal, key);
@@ -659,7 +661,7 @@
       if (!a) return;
       if (a.getAttribute("data-no-modal") === "1" || a.target === "_blank") return;
       const href = a.getAttribute("href") || "";
-      if (!/(pledio_invitation_demo\.html|pledio_invitation_najeon\.html)/i.test(href)) return;
+      if (!/pledio_invitation_(demo|najeon|eleganza)\.html/i.test(href)) return;
       e.preventDefault();
       window.openInvitationPreview(href);
     });

@@ -392,6 +392,7 @@
               <div class="flex flex-wrap gap-3 pt-1 text-xs font-bold">
                 <a href="./pledio_invitation_demo.html" class="text-[#E6C78E] underline underline-offset-4 hover:text-white">아틀리에 도레 샘플 보기 →</a>
                 <a href="./pledio_invitation_najeon.html" class="text-[#E6C78E] underline underline-offset-4 hover:text-white">나전 아틀리에 샘플 보기 →</a>
+                <a href="./pledio_invitation_eleganza.html" class="text-[#E6C78E] underline underline-offset-4 hover:text-white">아틀리에 엘레간자 샘플 보기 →</a>
               </div>
             </div>
             <a href="./pledio_premium.html" class="inline-flex items-center justify-center px-7 py-3.5 bg-[#E6C78E] text-neutral-950 text-xs sm:text-sm font-bold tracking-wider hover:bg-white transition whitespace-nowrap shrink-0">
@@ -408,8 +409,8 @@
         ? 'SIGNATURE 전용 오브제 · 모바일 청첩장 옵션 추가하기'
         : 'BASIC에 모바일 청첩장 · 오브제 옵션 골라 담기';
       const headerDesc = isSig
-        ? 'SIGNATURE에는 <strong>300g 실물 식권 100매</strong>가 기본 포함됩니다. <strong>모바일 청첩장(2종 택 1 · 영상 동시 1만원 할인)</strong>과 NFC 미니 CD 등 원하는 옵션을 자유롭게 추가해 보세요.'
-        : '식전영상 단품에 <strong>모바일 청첩장(2종 택 1 · 영상 동시 1만원 할인)</strong>과 필요한 오브제만 선택해 내 작업실에 담으실 수 있습니다.';
+        ? 'SIGNATURE에는 <strong>300g 실물 식권 100매</strong>가 기본 포함됩니다. <strong>모바일 청첩장(3종 택 1 · 영상 동시 1만원 할인)</strong>과 NFC 미니 CD 등 원하는 옵션을 자유롭게 추가해 보세요.'
+        : '식전영상 단품에 <strong>모바일 청첩장(3종 택 1 · 영상 동시 1만원 할인)</strong>과 필요한 오브제만 선택해 내 작업실에 담으실 수 있습니다.';
 
       const invOptionCard = `
           <article class="bg-white border-2 border-neutral-950 p-6 sm:p-7 flex flex-col justify-between gap-5">
@@ -418,19 +419,21 @@
                 <span class="text-[#8C6A3A]">OPTION · MOBILE INVITATION</span>
                 <span class="px-2 py-0.5 bg-[#F7F5F2] text-[#8C6A3A]">영상 동시 1만원 할인</span>
               </div>
-              <h3 class="font-serif-lux text-xl font-bold text-neutral-950">모바일 청첩장 (2종 디자인 택 1)</h3>
-              <p class="text-xs sm:text-sm text-neutral-600 leading-relaxed">실링 왁스·자개 인장 오픈 연출, 실시간 하객 답장(RSVP) 대시보드, 가족 공유 링크, 엑셀 다운로드가 포함된 독립 상품입니다.</p>
+              <h3 class="font-serif-lux text-xl font-bold text-neutral-950">모바일 청첩장 (3종 디자인 택 1)</h3>
+              <p class="text-xs sm:text-sm text-neutral-600 leading-relaxed">실링 왁스·자개 인장·실크 리본 오픈 연출, 실시간 하객 답장(RSVP) 대시보드, 가족 공유 링크, 엑셀 다운로드가 포함된 독립 상품입니다.</p>
             </div>
             <div class="space-y-3 pt-3 border-t border-neutral-100">
               <select id="col-opt-inv-theme" class="w-full px-3 py-2.5 bg-[#F7F5F2] border border-neutral-300 text-xs sm:text-sm font-semibold text-neutral-900">
                 <option value="Atelier Dorée (아틀리에 도레)">01 · 아틀리에 도레 (목련 부조 · 실링 왁스)</option>
                 <option value="Najeon Atelier (나전 아틀리에)">02 · 나전 아틀리에 (전통 나전칠기 · 자개 인장)</option>
+                <option value="Atelier Eleganza (아틀리에 엘레간자)">03 · 아틀리에 엘레간자 (실크 리본 · 식순 타임라인)</option>
               </select>
               <div class="flex flex-wrap items-center justify-between gap-2 text-xs font-bold">
                 <span class="text-neutral-600">단품 29,000원 · <strong class="text-[#8C6A3A]">옵션 19,000원</strong></span>
-                <div class="flex items-center gap-3">
+                <div class="flex flex-wrap items-center gap-x-3 gap-y-1">
                   <a href="./pledio_invitation_demo.html" class="text-neutral-700 underline underline-offset-4 hover:text-[#8C6A3A]">아틀리에 도레</a>
                   <a href="./pledio_invitation_najeon.html" class="text-neutral-700 underline underline-offset-4 hover:text-[#8C6A3A]">나전 아틀리에</a>
+                  <a href="./pledio_invitation_eleganza.html" class="text-neutral-700 underline underline-offset-4 hover:text-[#8C6A3A]">아틀리에 엘레간자</a>
                 </div>
               </div>
               <button type="button" onclick="addColOption('invitation')" class="w-full py-3 bg-neutral-950 text-white text-xs sm:text-sm font-bold hover:bg-[#8C6A3A] transition cursor-pointer">내 작업실에 옵션 담기 →</button>
@@ -754,5 +757,5 @@
     }
 
     document.addEventListener('DOMContentLoaded', updateBagBadge);
-  </script>  <script src="./pledio-auth.js?v=19" defer></script>
+  </script>  <script src="./pledio-auth.js?v=20" defer></script>
 </body></html>
