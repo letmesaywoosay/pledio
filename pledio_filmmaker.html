@@ -5231,13 +5231,51 @@
           fmCtx.restore();
 
         } else {
-          // 5. Inverted Matte-Black Hero Centerfold
+          // 5. Inverted Matte-Black Single-Photo Staggered 3-Pillar Triptych
           drawDarkMagBg();
           drawMasthead('CENTERFOLD', true);
-          drawMagPlate(curPhoto, 196, 88, 888, 476, contentAlpha, baseScale, 'up', false, true);
+          const boxX = 190, boxY = 82, boxW = 900, boxH = 500;
+          const pillars = [
+            { x: 190, y: 132, w: 282, h: 434, delay: 0.00, shiftY: (pLocal - 0.5) * 14 },
+            { x: 498, y: 82,  w: 284, h: 500, delay: 0.08, shiftY: -(pLocal - 0.5) * 12 },
+            { x: 808, y: 108, w: 282, h: 462, delay: 0.16, shiftY: (pLocal - 0.5) * 10 }
+          ];
+          if (curPhoto && curPhoto.img) {
+            if (curPhoto.img.tagName === 'VIDEO') fmFrameVideos.add(curPhoto.img);
+            const dims = fmMediaDims(curPhoto.img);
+            const ir = dims.w / dims.h;
+            const cr = boxW / boxH;
+            let dw, dh;
+            if (ir > cr) { dh = boxH * baseScale; dw = dh * ir; } else { dw = boxW * baseScale; dh = dw / ir; }
+            const fy = (curPhoto.focusY == null ? 38 : curPhoto.focusY) / 100;
+            const bf = fmFilter();
+            pillars.forEach(pl => {
+              const pr = Math.max(0, Math.min(1, (trP - pl.delay) / 0.72));
+              const diss = pr * pr * (3 - 2 * pr);
+              const py = pl.y + pl.shiftY;
+              fmCtx.save();
+              fmCtx.globalAlpha = diss;
+              fmCtx.save();
+              fmCtx.beginPath();
+              fmCtx.rect(pl.x, py, pl.w, pl.h);
+              fmCtx.clip();
+              fmCtx.filter = bf === 'none' ? 'contrast(1.05) saturate(0.95)' : bf;
+              fmCtx.drawImage(curPhoto.img, boxX + (boxW - dw) / 2, boxY + (boxH - dh) * fy, dw, dh);
+              fmCtx.filter = 'none';
+              if (diss < 0.99) {
+                fmCtx.fillStyle = `rgba(13,13,15,${(1 - diss) * 0.52})`;
+                fmCtx.fillRect(pl.x, py, pl.w, pl.h);
+              }
+              fmCtx.restore();
+              fmCtx.strokeStyle = 'rgba(255,255,255,0.28)';
+              fmCtx.lineWidth = 1;
+              fmCtx.strokeRect(pl.x + 0.5, py + 0.5, pl.w - 1, pl.h - 1);
+              fmCtx.restore();
+            });
+          }
           fmCtx.save();
           fmCtx.globalAlpha = contentAlpha;
-          fmDrawBilingualSub(fmCtx, chEn, chObj.caption || '가장 찬란하게 빛나는 오늘의 두 사람', cw / 2, 598, 860, 'center', style, true);
+          fmDrawBilingualSub(fmCtx, chEn, chObj.caption || '가장 찬란하게 빛나는 오늘의 두 사람', cw / 2, 604, 860, 'center', style, true);
           fmCtx.restore();
         }
 
@@ -6921,13 +6959,35 @@
             alpha: shutter, sc: 1.05 + beatP * 0.05, reveal: shutter, revealDir: 'up', doubleLine: true, brackets: true, bracketLen: 16
           });
         } else {
-          // Left/Right 2-Column Sharp Split Cut
-          const sw = (cw - 168) / 2;
-          drawSharpFrame(phA, 72, 92, sw, ch - 184, {
-            alpha: shutter, sc: 1.03 + beatP * 0.04, reveal: shutter, revealDir: 'left', brackets: true, bracketLen: 14
-          });
-          drawSharpFrame(phB, 72 + sw + 24, 92, sw, ch - 184, {
-            alpha: shutter, sc: 1.07 - beatP * 0.04, reveal: shutter, revealDir: 'up', brackets: true, bracketLen: 14
+          // Single-Photo Staggered 3-Pillar Triptych (Seamless Hero Photo Sliced Across 3 Architectural Pillars)
+          const boxX = 110, boxY = 76, boxW = 1060, boxH = 568;
+          const pillars = [
+            { x: 110, y: 136, w: 334, h: 476, delay: 0.00, shiftY: (beatP - 0.5) * 14 },
+            { x: 473, y: 76,  w: 334, h: 568, delay: 0.08, shiftY: -(beatP - 0.5) * 12 },
+            { x: 836, y: 112, w: 334, h: 508, delay: 0.16, shiftY: (beatP - 0.5) * 10 }
+          ];
+          const scTrip = 1.03 + beatP * 0.05;
+          pillars.forEach(pl => {
+            const pr = Math.max(0, Math.min(1, (beatP - pl.delay) / 0.34));
+            const diss = pr * pr * (3 - 2 * pr);
+            const py = pl.y + pl.shiftY;
+            fmCtx.save();
+            fmCtx.globalAlpha = diss;
+            fmCtx.save();
+            fmCtx.beginPath();
+            fmCtx.rect(pl.x, py, pl.w, pl.h);
+            fmCtx.clip();
+            drawPhotoInClip(phA, boxX, boxY, boxW, boxH, scTrip, 0, 0);
+            if (diss < 0.99) {
+              fmCtx.fillStyle = `rgba(11,19,36,${(1 - diss) * 0.52})`;
+              fmCtx.fillRect(pl.x, py, pl.w, pl.h);
+            }
+            fmCtx.restore();
+            fmCtx.strokeStyle = 'rgba(230,199,142,0.72)';
+            fmCtx.lineWidth = 1;
+            fmCtx.strokeRect(pl.x + 0.5, py + 0.5, pl.w - 1, pl.h - 1);
+            drawCornerBrackets(pl.x - 5, py - 5, pl.w + 10, pl.h + 10, 12, C_GOLD, diss * 0.85);
+            fmCtx.restore();
           });
         }
 
