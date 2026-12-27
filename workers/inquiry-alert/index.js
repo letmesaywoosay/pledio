@@ -1,4 +1,5 @@
 // Emails each new 1:1 inquiry to the owner. Cloudflare runs this every minute (see wrangler.jsonc).
+// Once an hour it also deletes the studio items of former members whose 90 days are over.
 //
 // The site only saves inquiries to D1, so a mail problem never blocks an inquiry: a row keeps
 // notified_at empty until its email is sent, and is tried again a minute later.
@@ -59,8 +60,24 @@ async function sendAlert(env, inquiry) {
   }
 }
 
+// The site (functions/api/[[route]].js) saves these rows and has the same CREATE TABLE.
+async function deleteExpiredStudios(env) {
+  try {
+    await env.DB.prepare(`CREATE TABLE IF NOT EXISTS withdrawn_studio (
+  member_key TEXT PRIMARY KEY,
+  studio_bag_json TEXT NOT NULL,
+  delete_after TEXT NOT NULL
+)`).run();
+    await env.DB.prepare("DELETE FROM withdrawn_studio WHERE delete_after <= ?1").bind(new Date().toISOString()).run();
+  } catch (err) {
+    console.error(JSON.stringify({ event: "studio_delete_error", message: String(err) }));
+  }
+}
+
 export default {
   async scheduled(controller, env) {
+    if (new Date(controller.scheduledTime).getUTCMinutes() === 0) await deleteExpiredStudios(env);
+
     const { results } = await env.DB.prepare(
       "SELECT id, created_at, topic, name, contact, message FROM inquiries WHERE notified_at IS NULL ORDER BY id LIMIT 20"
     ).all();

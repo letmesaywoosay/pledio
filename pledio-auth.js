@@ -135,9 +135,16 @@
             <p class="font-bold text-neutral-950">바로 삭제되며 되돌릴 수 없습니다</p>
             <ul class="mt-1.5 list-disc pl-5 space-y-1">
               <li>로그인할 때 받은 회원 정보</li>
-              <li>내 작업실에 담은 시안과 상품 (이 기기에 저장된 것 포함)</li>
               <li>모바일 청첩장과 하객이 보낸 참석 답장 (공유하신 링크도 사용할 수 없게 됩니다)</li>
             </ul>
+          </div>
+          <div>
+            <p class="font-bold text-neutral-950">90일 동안 보관한 뒤 삭제됩니다</p>
+            <p class="mt-1.5">내 작업실에 담은 시안(성함·예식 정보 포함)과 상품입니다. 같은 계정으로 다시 가입하시면 이어서 사용하실 수 있도록 보관하며, 다른 용도로는 사용하지 않습니다. 이 기기에 저장된 것은 바로 지워집니다.</p>
+            <label class="mt-2.5 flex items-start gap-2.5 cursor-pointer text-neutral-950">
+              <input type="checkbox" id="withdraw-delete-all" class="mt-1 w-4 h-4 shrink-0 accent-neutral-950">
+              <span>보관하지 않고 내 작업실도 바로 삭제합니다.</span>
+            </label>
           </div>
           <div>
             <p class="font-bold text-neutral-950">남는 정보</p>
@@ -165,7 +172,12 @@
     errorBox.classList.add("hidden");
     let status = 0;
     try {
-      status = (await fetch("/api/auth/withdraw", { method: "POST", credentials: "same-origin" })).status;
+      status = (await fetch("/api/auth/withdraw", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        credentials: "same-origin",
+        body: JSON.stringify({ keepStudio: !document.getElementById("withdraw-delete-all").checked })
+      })).status;
     } catch (e) {}
     if (status !== 200) {
       btn.disabled = false;
@@ -176,9 +188,11 @@
       errorBox.classList.remove("hidden");
       return;
     }
+    const uid = authState.user.id;
     authState.authenticated = false;
     authState.user = null;
     try {
+      localStorage.removeItem(stashKey(uid));
       localStorage.removeItem(BAG_KEY);
       localStorage.removeItem(OWNER_KEY);
       localStorage.setItem("pledio_logged_in", "false");
@@ -190,6 +204,61 @@
     window.closeLoginModal();
     if (typeof window.showToast === "function") window.showToast("탈퇴가 완료되었습니다. 그동안 이용해 주셔서 감사합니다.");
   };
+
+  // The member withdrew within the last 90 days and joined again. Asked once per visit until answered.
+  function askRestoreStudio(deleteAfter, onDone) {
+    const modal = document.getElementById("login-modal");
+    const until = new Date(deleteAfter).toLocaleDateString("ko-KR", { timeZone: "Asia/Seoul", year: "numeric", month: "long", day: "numeric" });
+    modal.innerHTML = `
+      <div class="bg-white max-w-md w-full p-7 sm:p-8 border border-neutral-300 shadow-2xl space-y-6 text-left">
+        <h3 class="font-serif-lux text-2xl font-bold text-neutral-950">이전 작업실을 불러올까요?</h3>
+        <p class="text-sm text-neutral-700 leading-relaxed">탈퇴하시기 전에 담아 두신 시안과 상품을 ${until}까지 보관하고 있습니다. 삭제를 선택하시면 바로 지워지며 되돌릴 수 없습니다.</p>
+        <p id="restore-error" role="alert" class="hidden text-sm font-bold text-red-700"></p>
+        <div class="grid grid-cols-2 gap-2.5">
+          <button type="button" id="restore-yes" class="py-3.5 bg-neutral-950 text-white text-sm font-bold cursor-pointer hover:bg-[#8C6A3A] transition disabled:opacity-50">불러오기</button>
+          <button type="button" id="restore-no" class="py-3.5 border border-neutral-300 text-neutral-900 text-sm font-bold cursor-pointer hover:border-neutral-950 transition disabled:opacity-50">삭제하기</button>
+        </div>
+        <button type="button" id="restore-later" class="block mx-auto text-xs text-neutral-500 underline underline-offset-4 hover:text-neutral-950 cursor-pointer">나중에 정하기</button>
+      </div>
+    `;
+    const buttons = [...modal.querySelectorAll("button")];
+    const answer = async (restore) => {
+      buttons.forEach(b => { b.disabled = true; });
+      let data = null;
+      try {
+        const res = await fetch("/api/studio/restore", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          credentials: "same-origin",
+          body: JSON.stringify({ restore })
+        });
+        if (res.ok) data = await res.json();
+      } catch (e) {}
+      if (!data) {
+        buttons.forEach(b => { b.disabled = false; });
+        const errorBox = document.getElementById("restore-error");
+        errorBox.textContent = "처리하지 못했습니다. 잠시 후 다시 시도해 주세요.";
+        errorBox.classList.remove("hidden");
+        return;
+      }
+      if (restore) {
+        const items = addMissing(readLocalBag(), cleanBag(data.items));
+        localStorage.setItem(BAG_KEY, JSON.stringify(items));
+        writeOwner(authState.user.id, items);
+        if (typeof window.renderBag === "function") window.renderBag();
+        refreshBagBadge();
+      }
+      window.closeLoginModal();
+      if (typeof window.showToast === "function") window.showToast(restore ? "이전 작업실을 불러왔습니다." : "보관된 작업실을 삭제했습니다.");
+      onDone();
+    };
+    document.getElementById("restore-yes").onclick = () => answer(true);
+    document.getElementById("restore-no").onclick = () => answer(false);
+    document.getElementById("restore-later").onclick = () => { window.closeLoginModal(); onDone(); };
+    modal.classList.remove("hidden");
+    modal.classList.add("flex");
+    document.getElementById("restore-yes").focus();
+  }
 
   function ensureLoginModalExists() {
     let modal = document.getElementById("login-modal");
@@ -940,6 +1009,7 @@
         authState.authenticated = Boolean(data.authenticated);
         authState.user = data.user || null;
         authState.onboardingDone = data.onboardingDone !== false;
+        authState.keptStudio = data.keptStudio || null;
         if (data.providers) authState.providers = data.providers;
         if (data.callbacks) authState.callbacks = data.callbacks;
 
@@ -989,11 +1059,21 @@
 
     if (authState.authenticated && authState.user) {
       const p = location.pathname;
-      const isGuestView = p.includes("pledio_invitation_demo") || p.startsWith("/i/");
+      const isGuestView = /pledio_invitation_(demo|najeon|eleganza)/.test(p) || p.startsWith("/i/");
       let localDone = false;
       try { localDone = localStorage.getItem(onboardingLocalKey(authState.user.id)) === "true"; } catch (e) {}
-      if (!isGuestView && !authState.onboardingDone && !localDone) {
-        setTimeout(() => openPledioOnboarding(false), 350);
+      const welcome = () => {
+        if (!authState.onboardingDone && !localDone) setTimeout(() => openPledioOnboarding(false), 350);
+      };
+      const askedKey = "pledio_restore_asked";
+      let asked = false;
+      try { asked = sessionStorage.getItem(askedKey) === authState.keptStudio?.deleteAfter; } catch (e) {}
+      // Not during checkout, where new items would change the order.
+      if (authState.keptStudio && !asked && !isGuestView && !p.includes("pledio_checkout")) {
+        try { sessionStorage.setItem(askedKey, authState.keptStudio.deleteAfter); } catch (e) {}
+        askRestoreStudio(authState.keptStudio.deleteAfter, welcome);
+      } else if (!isGuestView) {
+        welcome();
       }
     }
   }

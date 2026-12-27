@@ -51,6 +51,16 @@ const CREATE_INVITATIONS = `CREATE TABLE IF NOT EXISTS invitations (
 const CREATE_INVITATIONS_SLUG_IDX = `CREATE INDEX IF NOT EXISTS idx_invitations_slug
   ON invitations(slug)`;
 
+// Studio items of members who withdrew, kept so they can carry on if they join again (see keepStudio).
+// workers/inquiry-alert deletes rows past delete_after and has the same CREATE TABLE.
+const KEEP_DAYS = 90;
+const MAX_BAG_CHARS = 120000;
+const CREATE_WITHDRAWN_STUDIO = `CREATE TABLE IF NOT EXISTS withdrawn_studio (
+  member_key TEXT PRIMARY KEY,
+  studio_bag_json TEXT NOT NULL,
+  delete_after TEXT NOT NULL
+)`;
+
 const CREATE_USER_ONBOARDING = `CREATE TABLE IF NOT EXISTS user_onboarding (
   user_id TEXT PRIMARY KEY,
   completed_at TEXT NOT NULL
@@ -780,6 +790,63 @@ async function verifyToken(token, secret) {
   }
 }
 
+// Finds a former member's items when the same person joins again. The member ID itself is not kept.
+async function withdrawnKey(userId, secret) {
+  const sig = await crypto.subtle.sign("HMAC", await getHmacKey(secret), new TextEncoder().encode("withdrawn:" + userId));
+  return b64urlEncodeBytes(new Uint8Array(sig));
+}
+
+// Runs in the withdrawal batch, before the member is deleted.
+async function keepStudio(db, userId, secret, keep) {
+  const memberKey = await withdrawnKey(userId, secret);
+  const deleteAfter = new Date(Date.now() + KEEP_DAYS * 86400000).toISOString();
+  return [
+    db.prepare(CREATE_WITHDRAWN_STUDIO),
+    keep
+      ? db.prepare(`INSERT OR REPLACE INTO withdrawn_studio (member_key, studio_bag_json, delete_after)
+          SELECT ?1, studio_bag_json, ?2 FROM users
+          WHERE id = ?3 AND studio_bag_json IS NOT NULL AND studio_bag_json <> '[]'`).bind(memberKey, deleteAfter, userId)
+      : db.prepare("DELETE FROM withdrawn_studio WHERE member_key = ?1").bind(memberKey)
+  ];
+}
+
+function findKeptStudio(db, memberKey) {
+  return db.prepare("SELECT studio_bag_json, delete_after FROM withdrawn_studio WHERE member_key = ?1 AND delete_after > ?2")
+    .bind(memberKey, new Date().toISOString()).first();
+}
+
+// The member joined again: { restore: true } puts the kept items back, { restore: false } deletes them now.
+async function restoreStudio(request, env, sess, secret) {
+  let restore;
+  try { restore = (await request.json()).restore; } catch {}
+  if (typeof restore !== "boolean") return Response.json({ error: "invalid_json" }, { status: 400 });
+  try {
+    const memberKey = await withdrawnKey(sess.sub, secret);
+    const drop = env.DB.prepare("DELETE FROM withdrawn_studio WHERE member_key = ?1").bind(memberKey);
+    if (!restore) {
+      await drop.run();
+      return Response.json({ ok: true });
+    }
+    const kept = await findKeptStudio(env.DB, memberKey);
+    if (!kept) return Response.json({ error: "not_found" }, { status: 404 });
+    const row = await env.DB.prepare("SELECT studio_bag_json FROM users WHERE id = ?1").bind(sess.sub).first();
+    const items = JSON.parse(row?.studio_bag_json || "[]");
+    for (const item of JSON.parse(kept.studio_bag_json)) {
+      if (!items.some(x => x?.id === item?.id)) items.push(item);
+    }
+    const json = JSON.stringify(items);
+    if (json.length > MAX_BAG_CHARS) return Response.json({ error: "payload_too_large" }, { status: 413 });
+    await env.DB.batch([
+      env.DB.prepare("UPDATE users SET studio_bag_json = ?1 WHERE id = ?2").bind(json, sess.sub),
+      drop
+    ]);
+    return Response.json({ ok: true, items });
+  } catch (err) {
+    console.error(JSON.stringify({ event: "studio_restore_error", message: String(err) }));
+    return Response.json({ error: "failed" }, { status: 500 });
+  }
+}
+
 // For everything that only members may do. A login cookie lasts 30 days and can outlive the account,
 // so the member must still exist. Returns { sess } or { denied: Response }.
 async function requireMember(env, token, secret) {
@@ -957,6 +1024,7 @@ export async function onRequest(context) {
     let studioBag = null;
     let studioBagRead = false;
     let onboardingDone = false;
+    let keptStudio = null;
     if (env.DB) {
       let row;
       try {
@@ -976,6 +1044,10 @@ export async function onRequest(context) {
         const ob = await env.DB.prepare("SELECT completed_at FROM user_onboarding WHERE user_id = ?1").bind(sess.sub).first();
         onboardingDone = Boolean(ob);
       } catch {}
+      try {
+        const kept = await findKeptStudio(env.DB, await withdrawnKey(sess.sub, secret));
+        if (kept) keptStudio = { deleteAfter: kept.delete_after };
+      } catch {} // No table until the first member withdraws.
     }
 
     return Response.json({
@@ -989,6 +1061,7 @@ export async function onRequest(context) {
       },
       studioBag,
       studioBagRead,
+      keptStudio,
       onboardingDone,
       providers: { google: googleReady, kakao: kakaoReady },
       callbacks: {
@@ -1022,14 +1095,18 @@ export async function onRequest(context) {
     return Response.json({ ok: true, onboardingDone: true });
   }
 
-  // 2-1. POST /api/auth/withdraw (delete the member; their inquiries stay, no longer linked to the member)
+  // 2-1. POST /api/auth/withdraw (delete the member; inquiries stay, unlinked; studio items may be kept for 90 days)
   if (path === "/api/auth/withdraw" && method === "POST") {
     if (request.headers.get("Origin") !== origin) return Response.json({ error: "forbidden" }, { status: 403 });
     const sess = await verifyToken(cookies[SESSION_COOKIE], secret);
     if (!sess) return Response.json({ error: "unauthorized" }, { status: 401 });
     if (!env.DB) return Response.json({ error: "unavailable" }, { status: 503 });
+    // Kept only when the page asked for it: pages opened before this change say everything is deleted.
+    let keep = false;
+    try { keep = (await request.json()).keepStudio === true; } catch {}
     try {
       await env.DB.batch([
+        ...await keepStudio(env.DB, sess.sub, secret, keep),
         env.DB.prepare("UPDATE inquiries SET user_id = NULL WHERE user_id = ?1").bind(sess.sub),
         ...unlinkOrders(env.DB, sess.sub),
         ...unlinkRsvp(env.DB, sess.sub),
@@ -1055,7 +1132,7 @@ export async function onRequest(context) {
     if (denied) return denied;
 
     const text = await request.text();
-    if (text.length > 120000) return Response.json({ error: "payload_too_large" }, { status: 413 });
+    if (text.length > MAX_BAG_CHARS) return Response.json({ error: "payload_too_large" }, { status: 413 });
     let parsed;
     try {
       parsed = JSON.parse(text);
@@ -1067,6 +1144,11 @@ export async function onRequest(context) {
     await env.DB.prepare("UPDATE users SET studio_bag_json = ?1 WHERE id = ?2")
       .bind(JSON.stringify(parsed.items), sess.sub).run();
     return Response.json({ ok: true });
+  }
+  if (path === "/api/studio/restore" && method === "POST") {
+    if (!sameOrigin) return forbidden();
+    const { sess, denied } = await member();
+    return denied || restoreStudio(request, env, sess, secret);
   }
 
   // 4. GET /api/auth/google (Start Google OAuth 2.0)
