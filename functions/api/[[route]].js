@@ -567,6 +567,17 @@ async function submitRsvp(request, env, origin) {
   }
 }
 
+// The Korean date on which workers/inquiry-alert deletes the replies: 90 days after the wedding,
+// but at least 7 days after the couple last changed the invitation.
+function rsvpDeleteOn(row) {
+  const day = 24 * 3600 * 1000;
+  let wedding = NaN;
+  try { wedding = Date.parse(String(JSON.parse(row.config_json).basic.weddingDate).slice(0, 10)); } catch {}
+  if (!Number.isFinite(wedding)) return null;
+  const edited = Date.parse(row.updated_at) + 7 * day + 9 * 3600 * 1000;
+  return new Date(Math.max(wedding + 90 * day, edited || 0)).toISOString().slice(0, 10);
+}
+
 async function listRsvp(request, env, origin, sess) {
   if (!env.DB) {
     return Response.json({ error: "unavailable" }, { status: 503 });
@@ -633,10 +644,11 @@ async function listRsvp(request, env, origin, sess) {
       message: r.message || ""
     }));
 
-    let customSlug = null;
+    let customSlug = null, deleteOn = null;
     if (invitationId !== "demo") {
-      const cust = await env.DB.prepare("SELECT slug FROM invitations WHERE id = ?1").bind(invitationId).first();
+      const cust = await env.DB.prepare("SELECT slug, config_json, updated_at FROM invitations WHERE id = ?1").bind(invitationId).first();
       if (cust && cust.slug) customSlug = cust.slug;
+      if (cust) deleteOn = rsvpDeleteOn(cust);
     }
 
     const guestUrl = invitationId === "demo"
@@ -652,6 +664,7 @@ async function listRsvp(request, env, origin, sess) {
       ok: true,
       mode,
       canDelete,
+      deleteOn,
       invitation: {
         id: invitationId,
         guestUrl,

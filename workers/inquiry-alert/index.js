@@ -1,5 +1,6 @@
 // Emails each new 1:1 inquiry to the owner. Cloudflare runs this every minute (see wrangler.jsonc).
-// Once an hour it also deletes the studio items of former members whose 90 days are over.
+// Once an hour it also deletes the studio items of former members whose 90 days are over, and the
+// guest replies of weddings held 90 days ago.
 //
 // The site only saves inquiries to D1, so a mail problem never blocks an inquiry: a row keeps
 // notified_at empty until its email is sent, and is tried again a minute later.
@@ -74,9 +75,33 @@ async function deleteExpiredStudios(env) {
   }
 }
 
+// Guest replies go 90 days after the wedding (Korean date). A date typed wrong must not wipe the list at
+// once, so nothing is deleted within 7 days of the couple's last change to the invitation.
+// rsvpDeleteOn in functions/api/[[route]].js shows the couple the same day.
+async function deleteOldReplies(env) {
+  const day = 24 * 3600 * 1000, now = Date.now();
+  try {
+    await env.DB.prepare(`DELETE FROM rsvp_responses WHERE invitation_id IN (
+  SELECT id FROM (
+    SELECT id, updated_at, CASE WHEN json_valid(config_json) THEN json_extract(config_json, '$.basic.weddingDate') END AS wedding
+    FROM invitations
+  )
+  WHERE wedding GLOB '[0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9]*' AND substr(wedding, 1, 10) <= ?1 AND updated_at <= ?2
+)`).bind(
+      new Date(now + 9 * 3600 * 1000 - 90 * day).toISOString().slice(0, 10),
+      new Date(now - 7 * day).toISOString()
+    ).run();
+  } catch (err) {
+    console.error(JSON.stringify({ event: "reply_delete_error", message: String(err) }));
+  }
+}
+
 export default {
   async scheduled(controller, env) {
-    if (new Date(controller.scheduledTime).getUTCMinutes() === 0) await deleteExpiredStudios(env);
+    if (new Date(controller.scheduledTime).getUTCMinutes() === 0) {
+      await deleteExpiredStudios(env);
+      await deleteOldReplies(env);
+    }
 
     const { results } = await env.DB.prepare(
       "SELECT id, created_at, topic, name, contact, message FROM inquiries WHERE notified_at IS NULL ORDER BY id LIMIT 20"
