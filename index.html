@@ -236,6 +236,7 @@
           <a id="m-cta" href="./pledio_filmmaker" class="block w-full py-3.5 bg-neutral-950 text-white text-center text-xs font-bold tracking-wider uppercase hover:bg-[#8C6A3A] transition cursor-pointer">
             이 그레이드로 만들어보기 →
           </a>
+          <p id="m-soon" class="hidden py-3.5 px-4 bg-[#F7F5F2] border border-neutral-200 text-center text-sm text-neutral-800 leading-relaxed"><strong class="block">준비 중인 테마입니다</strong>지금은 시네마 · 로열 무도회 · 런웨이로 만드실 수 있습니다.</p>
         </div>
       </div>
     </div>
@@ -422,7 +423,7 @@
             </div>
             <div>
               <h3 class="font-serif-lux text-2xl font-bold text-white">테마 세계관</h3>
-              <p class="text-sm text-neutral-300 mt-1.5">시네마 · 로열 무도회 · 런웨이<br/>보딩패스 · 아너(제복) · 볼파크(야구)</p>
+              <p class="text-sm text-neutral-300 mt-1.5">시네마 · 로열 무도회 · 런웨이<br/>준비 중: 보딩패스 · 아너(제복) · 볼파크(야구)</p>
             </div>
             <div class="py-4 border-y border-white/20">
               <div class="text-3xl font-extrabold text-white tabular-nums">149,000원</div>
@@ -744,9 +745,9 @@
         { name: '시네마 (영화 티켓)', sub: '개봉 타이틀 · 엔딩 크레딧 + 절취선 영화표 식권 100매', img: IMGS.cinema, mode: '사진 · 영상', tag: 'SIGNATURE' },
         { name: '로열 무도회', sub: '왁스 실링 + 사교계 호외 + 현악 BGM', img: IMGS.royal, mode: '사진 · 영상', tag: 'SIGNATURE' },
         { name: '런웨이 (프론트 로우)', sub: '흑백 화보 필터 + 패션쇼 출입 패스', img: IMGS.runway, mode: '사진 · 영상', tag: 'SIGNATURE' },
-        { name: '보딩패스 (트래블)', sub: '퍼스트클래스 탑승권 + 여행 스탬프 영상', img: IMGS.boarding, mode: '사진 · 영상', tag: 'SIGNATURE' },
-        { name: '아너 에디션 (제복)', sub: '군인·경찰·소방관 제복 헌정 + 명예 초대권', img: IMGS.honor, mode: '사진 · 영상', tag: '제복 전용' },
-        { name: '볼파크 (야구장 티켓)', sub: '유니폼 스냅 · 라인업 소개 + 입장권 식권', img: IMGS.ballpark, mode: '사진 · 영상', tag: '야구·직관' }
+        { name: '보딩패스 (트래블)', sub: '퍼스트클래스 탑승권 + 여행 스탬프 영상', img: IMGS.boarding, soon: true, mode: '사진 · 영상', tag: 'SIGNATURE' },
+        { name: '아너 에디션 (제복)', sub: '군인·경찰·소방관 제복 헌정 + 명예 초대권', img: IMGS.honor, soon: true, mode: '사진 · 영상', tag: '제복 전용' },
+        { name: '볼파크 (야구장 티켓)', sub: '유니폼 스냅 · 라인업 소개 + 입장권 식권', img: IMGS.ballpark, soon: true, mode: '사진 · 영상', tag: '야구·직관' }
       ],
       // The same ten films, in the same order, as pledio_premium.html.
       premium: [
@@ -791,7 +792,8 @@
       document.getElementById('m-mode').textContent = item.mode;
       document.getElementById('m-title').textContent = item.name;
       document.getElementById('m-desc').textContent = item.sub;
-      const sigThemes = ['cinema', 'royal', 'runway', 'boarding', 'honor', 'ballpark'];
+      // In the order of COLLECTIONS.signature. The studio has no design yet for the ones marked soon.
+      const sigThemes = ['cinema', 'royal', 'runway'];
       const targetUrl = gradeKey === 'premium'
         ? './pledio_premium'
         : gradeKey === 'signature'
@@ -800,6 +802,9 @@
       const cta = document.getElementById('m-cta');
       cta.href = targetUrl;
       cta.onclick = null;
+      cta.classList.toggle('hidden', Boolean(item.soon));
+      cta.classList.toggle('block', !item.soon);
+      document.getElementById('m-soon').classList.toggle('hidden', !item.soon);
       const modal = document.getElementById('theme-modal');
       modal.classList.remove('hidden'); modal.classList.add('flex');
     }
@@ -819,6 +824,7 @@
         <article onclick="openModal('${key}', ${idx})" class="snap-center shrink-0 w-[80vw] sm:w-auto group bg-white border border-neutral-200 flex flex-col cursor-pointer transition hover:border-neutral-950">
           <div class="aspect-[16/10] bg-neutral-100 overflow-hidden relative">
             <img src="${item.img}" alt="${item.name}" style="${item.filter ? 'filter:' + item.filter : ''}" class="w-full h-full object-cover transition duration-700 group-hover:scale-105" />
+            ${item.soon ? '<span class="absolute top-3 left-3 px-2.5 py-1 bg-neutral-950 text-white text-xs font-bold">준비 중</span>' : ''}
           </div>
           <div class="p-5 space-y-1.5">
             <div class="flex items-center justify-between text-xs font-bold text-[#8C6A3A]">
