@@ -326,7 +326,7 @@
             직접 만들어보기 →
           </a>
           <a href="#collection" class="px-7 py-3.5 border border-white/80 text-white text-xs sm:text-sm font-bold tracking-wider uppercase hover:bg-white hover:text-neutral-950 transition">
-            컬렉션 18종 보기
+            컬렉션 22종 보기
           </a>
         </div>
       </div>
@@ -479,7 +479,7 @@
         <div class="flex items-center gap-6 text-xs sm:text-sm font-bold tracking-wider uppercase overflow-x-auto no-scrollbar whitespace-nowrap">
           <button type="button" data-col="basic" onclick="showCol('basic')" class="col-tab pb-2 border-b-2 transition cursor-pointer">BASIC (6)</button>
           <button type="button" data-col="signature" onclick="showCol('signature')" class="col-tab pb-2 border-b-2 transition cursor-pointer">SIGNATURE (6)</button>
-          <button type="button" data-col="premium" onclick="showCol('premium')" class="col-tab pb-2 border-b-2 transition cursor-pointer">PREMIUM · AI 활용 (6)</button>
+          <button type="button" data-col="premium" onclick="showCol('premium')" class="col-tab pb-2 border-b-2 transition cursor-pointer">PREMIUM · AI 활용 (10)</button>
         </div>
       </div>
 
@@ -748,12 +748,17 @@
         { name: '아너 에디션 (제복)', sub: '군인·경찰·소방관 제복 헌정 + 명예 초대권', img: IMGS.honor, mode: '사진 · 영상', tag: '제복 전용' },
         { name: '볼파크 (야구장 티켓)', sub: '유니폼 스냅 · 라인업 소개 + 입장권 식권', img: IMGS.ballpark, mode: '사진 · 영상', tag: '야구·직관' }
       ],
+      // The same ten films, in the same order, as pledio_premium.html.
       premium: [
-        { name: '두 번째 삶 (5장르 스킨)', sub: '현대 웹툰 · 3D 동화 애니 · 조선 사극 · 유럽 로판 · 레트로', img: IMGS.webtoon, mode: 'AI 활용', tag: '오프닝영상' },
+        { name: '우리의 스토리 (뮤직비디오)', sub: '새로 만든 노래 한 곡에 맞춰, 두 사람이 만나 결혼하기까지의 이야기', img: './samples/yunanhido/card.jpg?v=2', mode: 'AI 활용', tag: '식전영상' },
+        { name: '종이 콜라주 (엔딩 크레딧)', sub: '편의점 의자는 장소 협찬, 하객은 특별 출연. 식보다 먼저 올라가는 엔딩 크레딧', img: './samples/credits/card.jpg?v=2', mode: 'AI 활용', tag: '식전영상' },
         { name: '각자의 계절 (성장 · 교차점)', sub: 'AI 어린 시절 복원·모션 + 분할 성장 · 부모님 감사 서사', img: IMGS.growth, mode: 'AI 활용', tag: '식전영상' },
         { name: '우리의 인터뷰 (시네마 다큐)', sub: '6개 질문 답변 + AI 화보 모션 시네마 다큐멘터리', img: IMGS.interview, mode: 'AI 활용', tag: '식전영상' },
-        { name: '최종 선택 (연애 예능)', sub: 'AI 상황 연출 컷·속마음 자막 + 스튜디오 방청권 식권', img: IMGS.reality, mode: 'AI 활용', tag: '오프닝영상' },
         { name: '인스타 아카이브 (피드 시네마)', sub: '보내 주신 인스타 사진에서 AI가 베스트 컷을 고른 릴스 시네마', img: IMGS.classic, mode: 'AI 활용', tag: '식전영상' },
+        { name: '이 사람이랑이라면 (3D 인터뷰)', sub: '3D 애니메이션이 된 두 사람이 소파에 앉아 들려주는 속마음 인터뷰', img: './samples/interview/card.jpg', mode: 'AI 활용', tag: '오프닝영상' },
+        { name: '종신계약 (첩보영화 예고편)', sub: '서로를 잡으라는 명령을 받은 두 요원의 연애 이야기', img: './samples/contract/card.jpg', mode: 'AI 활용', tag: '오프닝영상' },
+        { name: '두 번째 삶 (5장르 스킨)', sub: '현대 웹툰 · 3D 동화 애니 · 조선 사극 · 유럽 로판 · 레트로', img: IMGS.webtoon, mode: 'AI 활용', tag: '오프닝영상' },
+        { name: '최종 선택 (연애 예능)', sub: 'AI 상황 연출 컷·속마음 자막 + 스튜디오 방청권 식권', img: IMGS.reality, mode: 'AI 활용', tag: '오프닝영상' },
         { name: '셀프 축가 뮤직비디오', sub: 'Ableton Live 12 보컬 마스터링 + 가사 자막 시네마 MV', img: IMGS.cinema, mode: 'AI 활용', tag: '오프닝영상' }
       ]
     };
