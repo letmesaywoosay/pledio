@@ -87,14 +87,14 @@
           <span class="font-serif-lux text-2xl font-bold tracking-[0.08em] text-neutral-950 group-hover:text-[#8C6A3A] transition">SIGNATURE</span>
           <span class="text-[11px] text-[#8C6A3A] font-medium mt-0.5">테마 세계관 · BEST</span>
         </a>
+        <a href="./pledio_objet" onclick="toggleMobileMenu(false)" class="group flex flex-col items-center">
+          <span class="text-base font-medium text-neutral-700 group-hover:text-[#8C6A3A] transition">+ 오브제</span>
+          <span class="text-[11px] text-neutral-500 mt-0.5">BASIC·SIGNATURE에 더하는 옵션</span>
+        </a>
+        <span aria-hidden="true" class="w-px h-5 bg-neutral-300"></span>
         <a href="./pledio_premium" onclick="toggleMobileMenu(false)" class="group flex flex-col items-center">
           <span class="font-serif-lux text-2xl font-bold tracking-[0.08em] text-[#8C6A3A] transition">PREMIUM</span>
           <span class="text-[11px] text-neutral-500 mt-0.5">월 10팀 1:1 맞춤 제작</span>
-        </a>
-        <span aria-hidden="true" class="w-px h-5 bg-neutral-300"></span>
-        <a href="./pledio_objet" onclick="toggleMobileMenu(false)" class="group flex flex-col items-center">
-          <span class="text-base font-medium text-neutral-700 group-hover:text-[#8C6A3A] transition">+ 오브제</span>
-          <span class="text-[11px] text-neutral-500 mt-0.5">영상에 더하는 5종 옵션</span>
         </a>
       </div>
 
@@ -176,9 +176,9 @@
       <nav class="hidden md:flex items-center gap-2.5 lg:gap-6 text-xs font-bold tracking-[0.04em] lg:tracking-[0.12em] uppercase">
         <a href="./#basic" class="text-neutral-700 hover:text-[#8C6A3A] pb-1 transition whitespace-nowrap">BASIC</a>
         <a href="./#signature" class="text-neutral-700 hover:text-[#8C6A3A] pb-1 transition whitespace-nowrap">SIGNATURE</a>
-        <a href="./pledio_premium" class="text-[#8C6A3A] hover:text-neutral-950 pb-1 transition whitespace-nowrap">PREMIUM</a>
-        <span aria-hidden="true" class="shrink-0 w-px h-3.5 bg-neutral-300 -mt-1"></span>
         <a href="./pledio_objet" class="nav-active text-neutral-950 font-medium tracking-[0.04em] transition whitespace-nowrap">+ 오브제</a>
+        <span aria-hidden="true" class="shrink-0 w-px h-3.5 bg-neutral-300 -mt-1"></span>
+        <a href="./pledio_premium" class="text-[#8C6A3A] hover:text-neutral-950 pb-1 transition whitespace-nowrap">PREMIUM</a>
 </nav>
       <button type="button" onclick="toggleMobileMenu(true)" class="md:hidden text-left text-xs font-bold tracking-[0.18em] uppercase text-neutral-950 cursor-pointer">
         MENU
@@ -424,20 +424,21 @@
           <h2 class="font-serif-lux text-2xl sm:text-4xl font-bold">대형 스크린에서도 선명하게,<br/>AI 화질 복원 스튜디오</h2>
           <p class="text-sm sm:text-base text-neutral-700 leading-relaxed">
             카톡으로 주고받아 깨진 연애 사진이나 오래된 어린 시절 사진이 예식장 대형 스크린에서 흐릿해지지 않도록 2배~4배 고해상도로 복원합니다.
-            로그인 회원 <strong>1장 무료 체험</strong> 후, <strong>장당 1,000원(10장 이상 최대 9,900원 상한)</strong>으로 부담 없이 이용할 수 있습니다.
+            로그인 회원 <strong>1장 무료 체험</strong> 후, <strong>3장 3,000원, 5장 5,000원, 30장 9,900원</strong>으로 이용하실 수 있습니다. 구매하신 장수는 영상 제작 화면에서 사진을 복원할 때 사용합니다.
           </p>
           <div class="p-4 bg-[#F7F5F2] border border-neutral-200 text-xs text-neutral-600 leading-relaxed">
             ※ AI 복원은 원본 해상도와 빛 조건에 따라 결과 편차가 있을 수 있어 개별 리터칭·환불은 불가하며, 복원 결과가 마음에 들지 않을 경우 클릭 한 번으로 원본 사진으로 즉시 되돌릴 수 있습니다.
           </div>
           <div class="flex flex-wrap items-center gap-3 pt-2">
             <select id="upscale-cnt" aria-label="복원 장수" class="px-4 py-3 bg-[#F7F5F2] border border-neutral-300 text-xs sm:text-sm font-bold">
-              <option value="3000|3장 복원 (장당 1,000원)">3장 복원 — 3,000원</option>
-              <option value="5000|5장 복원 (장당 1,000원)">5장 복원 — 5,000원</option>
-              <option value="9900|10장 이상 무제한 상한팩">10장 이상 상한팩 — 9,900원 (최대 상한)</option>
+              <option value="3000|3장">3장 복원 — 3,000원</option>
+              <option value="5000|5장">5장 복원 — 5,000원</option>
+              <option value="9900|30장">30장 복원 — 9,900원</option>
             </select>
-            <button type="button" onclick="addUpscaleToBag()" class="px-7 py-3 bg-neutral-950 text-white text-xs sm:text-sm font-bold hover:bg-[#8C6A3A] transition cursor-pointer">
-              내 작업실에 담기 →
+            <button type="button" id="upscale-buy" disabled onclick="addUpscaleToBag()" class="px-7 py-3 border border-neutral-300 bg-white text-neutral-800 text-xs sm:text-sm font-bold hover:border-neutral-950 disabled:bg-neutral-100 disabled:text-neutral-600 disabled:hover:border-neutral-300 disabled:cursor-not-allowed transition cursor-pointer">
+              구매 준비 중
             </button>
+            <a href="./pledio_filmmaker#restore" class="px-7 py-3 bg-neutral-950 text-white text-xs sm:text-sm font-bold hover:bg-[#8C6A3A] transition">내 사진으로 1장 무료 체험하기</a>
           </div>
         </div>
         <!-- Interactive Before/After Comparison Slider -->
@@ -509,8 +510,15 @@
     }
     function addUpscaleToBag() {
       const [p, label] = document.getElementById('upscale-cnt').value.split('|');
-      addToStudioBag({ id:'obj-upscale', type:'objet', grade:'all', title:'AI 화질 복원 (' + label + ')', meta:'로그인 1장 무료 체험 · 최대 9,900원 상한 · 원본 복구 지원', price:Number(p), editUrl:'./pledio_objet#upscale' });
+      addToStudioBag({ id:'obj-upscale', type:'objet', grade:'all', title:'AI 화질 복원 (' + label + ')', meta:'영상 제작 화면에서 사용 · 원본 복구 지원', price:Number(p), editUrl:'./pledio_objet#upscale' });
     }
+    // Bought photos only work after an online payment, so the button opens together with payments.
+    fetch('/api/pay/config').then(r => r.json()).then(c => {
+      if (!c.ready) return;
+      const btn = document.getElementById('upscale-buy');
+      btn.disabled = false;
+      btn.textContent = '내 작업실에 담기';
+    }).catch(() => {});
     document.addEventListener('DOMContentLoaded', () => {
       const hash = (location.hash || '').replace('#','');
       if (['invitation','ticket','music','nfc','upscale'].includes(hash)) showObjet(hash);
@@ -669,5 +677,5 @@
     }
 
     document.addEventListener('DOMContentLoaded', updateBagBadge);
-  </script>  <script src="./pledio-auth.js?v=24" defer></script>
+  </script>  <script src="./pledio-auth.js?v=25" defer></script>
 </body></html>

@@ -2,12 +2,14 @@
 // Supports FAL_KEY (fal-ai/esrgan), REPLICATE_API_TOKEN (nightmareai/real-esrgan),
 // and CLIPDROP_API_KEY (clipdrop image-upscaling). Pure Web Standard APIs only.
 
+import { boughtRestorations } from "./_orders.js";
+
 const MAX_DATA_URL_LEN = 10_000_000; // ~7.5MB binary
 
 // Every call costs real money, so the server decides who may use it.
 const FREE_PER_MEMBER = 1;      // matches the "1장 무료 체험(회원당 1회)" policy page
-const TRIES_PER_MEMBER_DAY = 5; // failed tries count too
-const TRIES_TOTAL_DAY = 100;    // whole site, last 24 hours
+const TRIES_PER_MEMBER_DAY = 5; // failed tries count too; two more for each photo bought
+const TRIES_TOTAL_DAY = 100;    // whole site, last 24 hours; does not stop members who still have bought photos
 
 const CREATE_USAGE = `CREATE TABLE IF NOT EXISTS upscale_usage (
   id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -18,15 +20,18 @@ const CREATE_USAGE = `CREATE TABLE IF NOT EXISTS upscale_usage (
 
 const deny = (status, code, message) => Response.json({ ok: false, code, message }, { status });
 
-async function freeLeft(db, userId) {
+// The free photo is used first, then the bought ones.
+async function photosLeft(db, userId) {
   await db.prepare(CREATE_USAGE).run();
-  const row = await db.prepare("SELECT COUNT(*) AS n FROM upscale_usage WHERE user_id = ?1 AND ok = 1").bind(userId).first();
-  return Math.max(0, FREE_PER_MEMBER - row.n);
+  const bought = await boughtRestorations(db, userId);
+  const { n } = await db.prepare("SELECT COUNT(*) AS n FROM upscale_usage WHERE user_id = ?1 AND ok = 1").bind(userId).first();
+  const free = Math.max(0, FREE_PER_MEMBER - n);
+  return { bought, free, paid: Math.max(0, FREE_PER_MEMBER + bought - n) - free };
 }
 
 // Takes one use in a single statement, so parallel requests cannot slip past the limits.
 async function takeUse(db, userId) {
-  await db.prepare(CREATE_USAGE).run();
+  const left = await photosLeft(db, userId);
   const now = Date.now();
   const res = await db.prepare(`
     INSERT INTO upscale_usage (user_id, created_at, ok)
@@ -35,7 +40,8 @@ async function takeUse(db, userId) {
       AND (SELECT COUNT(*) FROM upscale_usage WHERE user_id = ?1 AND created_at > ?3) < ?5
       AND (SELECT COUNT(*) FROM upscale_usage WHERE created_at > ?3) < ?6
   `).bind(userId, new Date(now).toISOString(), new Date(now - 86400000).toISOString(),
-    FREE_PER_MEMBER, TRIES_PER_MEMBER_DAY, TRIES_TOTAL_DAY).run();
+    FREE_PER_MEMBER + left.bought, TRIES_PER_MEMBER_DAY + left.bought * 2,
+    left.paid ? Number.MAX_SAFE_INTEGER : TRIES_TOTAL_DAY).run();
   return res.meta.changes ? res.meta.last_row_id : null;
 }
 
@@ -83,16 +89,17 @@ async function fetchAsDataUrl(url) {
 
 export async function upscaleStatus(env, sess) {
   const provider = detectProvider(env);
-  let left = 0;
+  let left = { free: 0, paid: 0 };
   if (sess && env.DB) {
-    try { left = await freeLeft(env.DB, sess.sub); } catch {}
+    try { left = await photosLeft(env.DB, sess.sub); } catch {}
   }
   return Response.json({
     ok: true,
     configured: Boolean(provider),
     provider,
     signedIn: Boolean(sess),
-    freeLeft: left
+    freeLeft: left.free,
+    paidLeft: left.paid
   });
 }
 
@@ -142,9 +149,10 @@ export async function handleUpscale(request, env, origin, sess) {
     if (!member) return deny(401, "LOGIN_REQUIRED", "로그인이 필요합니다.");
     useId = await takeUse(env.DB, sess.sub);
     if (useId === null) {
-      return await freeLeft(env.DB, sess.sub)
+      const left = await photosLeft(env.DB, sess.sub);
+      return left.free + left.paid
         ? deny(429, "DAILY_LIMIT", "오늘 이용 가능한 횟수를 넘었습니다. 내일 다시 시도해 주세요.")
-        : deny(403, "FREE_USED", "무료 체험(회원당 1장)을 이미 사용하셨습니다.");
+        : deny(403, "NONE_LEFT", "이용할 수 있는 AI 복원 장수를 모두 사용하셨습니다.");
     }
   } catch (err) {
     console.error(JSON.stringify({ event: "upscale_limit_error", message: String(err) }));
@@ -251,7 +259,7 @@ export async function handleUpscale(request, env, origin, sess) {
 
     throw new Error("No provider matched.");
   } catch (err) {
-    // The member got nothing, so give the free use back.
+    // The member got nothing, so give the use back.
     try { await env.DB.prepare("UPDATE upscale_usage SET ok = 0 WHERE id = ?1").bind(useId).run(); } catch {}
     console.error(JSON.stringify({ event: "upscale_error", provider, message: String(err) }));
     return Response.json(

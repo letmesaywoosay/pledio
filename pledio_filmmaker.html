@@ -66,14 +66,14 @@
           <span class="font-serif-lux text-2xl font-bold tracking-[0.08em] text-neutral-950 group-hover:text-[#8C6A3A] transition">SIGNATURE</span>
           <span class="text-[11px] text-[#8C6A3A] font-medium mt-0.5">테마 세계관 · BEST</span>
         </a>
+        <a href="./pledio_objet" onclick="toggleMobileMenu(false)" class="group flex flex-col items-center">
+          <span class="text-base font-medium text-neutral-700 group-hover:text-[#8C6A3A] transition">+ 오브제</span>
+          <span class="text-[11px] text-neutral-500 mt-0.5">BASIC·SIGNATURE에 더하는 옵션</span>
+        </a>
+        <span aria-hidden="true" class="w-px h-5 bg-neutral-300"></span>
         <a href="./pledio_premium" onclick="toggleMobileMenu(false)" class="group flex flex-col items-center">
           <span class="font-serif-lux text-2xl font-bold tracking-[0.08em] text-[#8C6A3A] transition">PREMIUM</span>
           <span class="text-[11px] text-neutral-500 mt-0.5">월 10팀 1:1 맞춤 제작</span>
-        </a>
-        <span aria-hidden="true" class="w-px h-5 bg-neutral-300"></span>
-        <a href="./pledio_objet" onclick="toggleMobileMenu(false)" class="group flex flex-col items-center">
-          <span class="text-base font-medium text-neutral-700 group-hover:text-[#8C6A3A] transition">+ 오브제</span>
-          <span class="text-[11px] text-neutral-500 mt-0.5">영상에 더하는 5종 옵션</span>
         </a>
       </div>
 
@@ -164,6 +164,19 @@
         <div id="upscale-list" class="flex flex-wrap gap-2"></div>
       </div>
 
+      <!-- Shown when there are more low-res photos than restorations left -->
+      <div id="upscale-buy-box" class="hidden border border-[#8C6A3A]/60 bg-[#FAF6EE] p-4 space-y-3 text-xs">
+        <p id="upscale-buy-msg" class="text-neutral-800 leading-relaxed"></p>
+        <div id="upscale-buy-row" class="flex flex-wrap items-center gap-2">
+          <select id="upscale-buy-pack" aria-label="복원 장수" class="px-3 py-2.5 bg-white border border-neutral-300 font-bold">
+            <option value="3000">3장 — 3,000원</option>
+            <option value="5000">5장 — 5,000원</option>
+            <option value="9900">30장 — 9,900원</option>
+          </select>
+          <button type="button" id="upscale-buy-btn" onclick="fmBuyRestorations()" class="px-4 py-2.5 bg-neutral-950 text-white font-bold hover:bg-[#8C6A3A] disabled:bg-neutral-200 disabled:text-neutral-600 disabled:cursor-not-allowed transition cursor-pointer">내 작업실에 담기</button>
+          <a id="upscale-buy-link" href="./pledio_mypage" target="_blank" rel="noopener" class="hidden font-bold underline underline-offset-4 text-neutral-950">새 창에서 결제하기</a>
+        </div>
+      </div>
       <!-- Before / After comparison stage (direct drag divider) -->
       <div id="upscale-stage"
         onpointerdown="fmUpscaleDragStart(event)"
@@ -203,6 +216,9 @@
           <button type="button" id="upscale-revert-btn" onclick="revertUpscaledPhoto()" disabled class="px-4 py-2.5 border border-neutral-300 bg-white text-neutral-800 text-xs font-bold hover:border-neutral-950 disabled:opacity-40 disabled:cursor-not-allowed transition cursor-pointer">
             원본 되돌리기
           </button>
+          <button type="button" id="upscale-save-btn" onclick="fmSaveRestored()" disabled class="px-4 py-2.5 border border-neutral-300 bg-white text-neutral-800 text-xs font-bold hover:border-neutral-950 disabled:opacity-40 disabled:cursor-not-allowed transition cursor-pointer">
+            복원 사진 저장
+          </button>
         </div>
         <button type="button" id="upscale-all-btn" onclick="runUpscaleAll()" class="px-4 py-2.5 border border-[#8C6A3A] text-[#8C6A3A] bg-white text-xs font-bold hover:bg-[#8C6A3A] hover:text-white transition cursor-pointer">
           감지된 저화질 전체 복원
@@ -218,9 +234,9 @@
       <nav class="hidden md:flex items-center gap-2.5 lg:gap-6 text-xs font-bold tracking-[0.04em] lg:tracking-[0.12em] uppercase">
         <a href="./#basic" class="text-neutral-700 hover:text-[#8C6A3A] pb-1 transition whitespace-nowrap">BASIC</a>
         <a href="./#signature" class="text-neutral-700 hover:text-[#8C6A3A] pb-1 transition whitespace-nowrap">SIGNATURE</a>
-        <a href="./pledio_premium" class="text-[#8C6A3A] hover:text-neutral-950 pb-1 transition whitespace-nowrap">PREMIUM</a>
-        <span aria-hidden="true" class="shrink-0 w-px h-3.5 bg-neutral-300 -mt-1"></span>
         <a href="./pledio_objet" class="text-neutral-500 hover:text-[#8C6A3A] pb-1 font-medium tracking-[0.04em] transition whitespace-nowrap">+ 오브제</a>
+        <span aria-hidden="true" class="shrink-0 w-px h-3.5 bg-neutral-300 -mt-1"></span>
+        <a href="./pledio_premium" class="text-[#8C6A3A] hover:text-neutral-950 pb-1 transition whitespace-nowrap">PREMIUM</a>
 </nav>
       <button type="button" onclick="toggleMobileMenu(true)" class="md:hidden text-left text-xs font-bold tracking-[0.18em] uppercase text-neutral-950 cursor-pointer">
         MENU
@@ -1076,6 +1092,10 @@
       setGrade(['basic', 'signature', 'premium'].includes(initG) ? initG : 'basic');
       if (params.get('draft')) fmOpenDraft(fm.grade);
       if (location.hash === '#samples') document.getElementById('samples').scrollIntoView();
+      if (location.hash === '#restore') {
+        document.getElementById('fm-media-title').scrollIntoView({ block: 'center' });
+        showToast('사진을 등록하시면 저화질 사진을 찾아 AI 복원을 안내해 드립니다.');
+      }
       requestAnimationFrame(fmLoop);
     }
 
@@ -2157,6 +2177,7 @@
       t.img = lowImg;
       t.src = lowUrl;
       t.upscaled = false;
+      t.testImg = lowImg;
       Object.assign(t, fmInspectQuality(lowImg));
       fmRenderThumbs();
       fmDraw(fm.elapsed);
@@ -2206,7 +2227,7 @@
         upscaleState.providerInfo = info;
         if (badge) {
           if (info && info.configured) {
-            badge.textContent = !info.signedIn ? '로그인하시면 AI 복원 1장 무료' : (info.freeLeft > 0 ? `AI 복원 무료 ${info.freeLeft}장 남음` : 'AI 복원 무료 체험 사용 완료');
+            badge.textContent = !info.signedIn ? '로그인하시면 AI 복원 1장 무료' : [info.freeLeft && `무료 ${info.freeLeft}장`, info.paidLeft && `구매 ${info.paidLeft}장`].filter(Boolean).join(' · ').replace(/^(.+)$/, 'AI 복원 $1 남음') || '남은 AI 복원 없음';
             badge.className = 'inline-flex items-center px-2.5 py-0.5 text-[11px] font-bold bg-emerald-50 text-emerald-800 border border-emerald-200 rounded-full';
           } else {
             badge.textContent = '로컬 2배 복원 미리보기 (API 키 미설정)';
@@ -2219,6 +2240,68 @@
           badge.textContent = '로컬 2배 복원 미리보기 (오프라인)';
         }
       }
+      renderUpscaleBuyBox();
+    }
+
+    // Test photos never use up a restoration.
+    const fmIsTestPhoto = p => !fmIsOwnMedia(p) || Boolean(p.testImg && p.testImg === (p.originalImg || p.img));
+    const fmNeedsAi = p => p.lowRes && !fmIsTestPhoto(p);
+    const fmHasAiResult = p => Boolean(p.aiResult && p.aiResult.baseImg === (p.originalImg || p.img));
+    const fmRestorationsLeft = () => (upscaleState.providerInfo?.freeLeft || 0) + (upscaleState.providerInfo?.paidLeft || 0);
+    const RESTORATION_PACKS = [[3, 3000], [5, 5000], [30, 9900]]; // same as CATALOG in functions/api/_orders.js
+    let fmPayReady = null;
+
+    async function renderUpscaleBuyBox() {
+      const box = document.getElementById('upscale-buy-box');
+      const info = upscaleState.providerInfo;
+      const need = upscaleState.items.filter(it => fmNeedsAi(it.photo)).length, left = fmRestorationsLeft();
+      const show = Boolean(info?.configured && info.signedIn && need > left);
+      box.classList.toggle('hidden', !show);
+      if (!show) return;
+      const premium = fm.grade === 'premium';
+      document.getElementById('upscale-buy-row').classList.toggle('hidden', premium);
+      const count = `저화질 사진이 ${need}장이고, 남은 AI 복원은 ${left}장입니다.`;
+      const msg = document.getElementById('upscale-buy-msg');
+      if (premium) {
+        msg.textContent = `${count} PREMIUM에는 AI 화질 복원이 포함되어 있어 따로 구매하지 않으셔도 됩니다. 제작할 때 복원해 드립니다.`;
+        return;
+      }
+      const pack = RESTORATION_PACKS.find(([n]) => n >= need - left) || RESTORATION_PACKS.at(-1);
+      if (upscaleState.packFor !== need - left) document.getElementById('upscale-buy-pack').value = String(pack[1]);
+      upscaleState.packFor = need - left;
+      if (fmPayReady === null) {
+        try { fmPayReady = Boolean((await (await fetch('/api/pay/config')).json()).ready); } catch (e) {}
+      }
+      msg.textContent = count + (fmPayReady ? ' 필요한 장수를 구매하시면 이 화면에서 바로 복원하실 수 있습니다.' : ' 추가 구매는 준비 중입니다. 지금은 나머지 사진을 기본 보정으로 처리하실 수 있습니다.');
+      const btn = document.getElementById('upscale-buy-btn');
+      btn.disabled = !fmPayReady;
+      btn.textContent = fmPayReady ? '내 작업실에 담기' : '구매 준비 중';
+    }
+
+    function fmBuyRestorations() {
+      const price = Number(document.getElementById('upscale-buy-pack').value);
+      const [n] = RESTORATION_PACKS.find(p => p[1] === price);
+      pledioAddToBag({ id: 'obj-upscale', type: 'objet', grade: 'all', title: `AI 화질 복원 (${n}장)`, meta: '영상 제작 화면에서 사용 · 원본 복구 지원', price, editUrl: './pledio_objet#upscale' });
+      document.getElementById('upscale-buy-link').classList.remove('hidden');
+      document.getElementById('upscale-buy-msg').textContent = `AI 화질 복원 ${n}장을 내 작업실에 담았습니다. 올리신 사진이 사라지지 않도록 이 창은 닫지 마시고, 새 창에서 결제한 뒤 돌아와 주세요.`;
+    }
+
+    // Back from paying in the other tab: the bought photos can be used at once.
+    window.addEventListener('focus', () => {
+      if (document.getElementById('pledio-upscale-modal').classList.contains('hidden')) return;
+      const before = fmRestorationsLeft();
+      refreshUpscaleProviderStatus().then(() => { if (fmRestorationsLeft() > before) upscaleState.blocked = null; });
+    });
+
+    // Restored photos live only in this page, so let people keep a copy.
+    function fmSaveRestored() {
+      const item = upscaleState.items[upscaleState.selIdx];
+      const src = upscaleState.candidateDataUrl || (item?.photo.upscaled && item.photo.src);
+      if (!src) return;
+      const a = document.createElement('a');
+      a.href = src;
+      a.download = `pledio_복원_${upscaleState.selIdx + 1}.${/^data:image\/png/.test(src) ? 'png' : 'jpg'}`;
+      a.click();
     }
 
     function triggerUpscaleFlow() {
@@ -2304,10 +2387,12 @@
         `현재: ${p.width || '?'}×${p.height || '?'}px` + (p.qualityReason ? ` (${p.qualityReason})` : '');
       document.getElementById('upscale-apply-btn').disabled = !upscaleState.candidateDataUrl;
       document.getElementById('upscale-revert-btn').disabled = !p.originalSrc;
+      document.getElementById('upscale-save-btn').disabled = !(upscaleState.candidateDataUrl || p.upscaled);
+      renderUpscaleBuyBox();
       document.getElementById('upscale-status-msg').textContent =
         upscaleState.candidateDataUrl
           ? '가운데 선을 좌우로 드래그해 비교한 뒤 [복원 이미지 적용]을 눌러 주세요.'
-          : (p.upscaled ? '이미 복원이 적용된 이미지입니다. [원본 되돌리기]로 복구할 수 있습니다.' : '[AI 업스케일 실행] 버튼을 누르면 FHD급 화질 복원을 진행합니다. 가운데 선을 좌우로 드래그해 비교해 보세요.');
+          : (p.upscaled ? '이미 복원이 적용된 이미지입니다. [원본 되돌리기]로 복구할 수 있습니다.' : '[AI 업스케일 실행] 버튼을 누르면 AI 복원 1장을 사용해 화질을 높입니다. 복원된 사진은 이 화면을 닫으면 사라지니 [복원 사진 저장]으로 보관해 주세요.');
     }
 
     function selectUpscaleItem(idx) {
@@ -2475,7 +2560,7 @@
     // Why the server refused the AI version. The photo then gets the basic in-browser correction instead.
     const UPSCALE_REFUSALS = {
       LOGIN_REQUIRED: '로그인하시면 AI 화질 복원 1장을 무료로 체험하실 수 있습니다.',
-      FREE_USED: 'AI 화질 복원 무료 체험(회원당 1장)을 이미 사용하셨습니다.',
+      NONE_LEFT: '이용할 수 있는 AI 화질 복원 장수를 모두 사용하셨습니다.',
       DAILY_LIMIT: '오늘 이용 가능한 AI 화질 복원 횟수를 넘었습니다.'
     };
 
@@ -2488,6 +2573,13 @@
         const fb = fmLocalUpscaleFallback(baseImg, targetScale, strength);
         return { dataUrl: fb.dataUrl, mode: 'local', reason: `${UPSCALE_REFUSALS[upscaleState.blocked]} 이 사진은 기본 보정(${fb.width}×${fb.height}px)으로 처리했습니다.` };
       };
+      if (fmIsTestPhoto(photo)) {
+        const fb = fmLocalUpscaleFallback(baseImg, targetScale, strength);
+        return { dataUrl: fb.dataUrl, mode: 'local', reason: `시험용 사진이라 AI 복원 장수를 쓰지 않고 기본 보정(${fb.width}×${fb.height}px)으로 처리했습니다.` };
+      }
+      // The same photo again: show the result already made instead of using up another one.
+      const made = photo.aiResult;
+      if (made && made.baseImg === baseImg && made.scale === targetScale) return { ...made, mode: 'api' };
       if (upscaleState.blocked) return refused();
       try {
         const res = await fetch('/api/upscale', {
@@ -2504,7 +2596,8 @@
         const data = await res.json();
         if (data && data.ok && data.upscaledDataUrl) {
           refreshUpscaleProviderStatus();
-          return { dataUrl: data.upscaledDataUrl, mode: 'api', provider: data.provider };
+          photo.aiResult = { baseImg, scale: targetScale, dataUrl: data.upscaledDataUrl, provider: data.provider };
+          return { ...photo.aiResult, mode: 'api' };
         }
         if (data && UPSCALE_REFUSALS[data.code]) {
           upscaleState.blocked = data.code;
@@ -2536,6 +2629,7 @@
         const tmpImg = await fmLoadImg(res.dataUrl);
         document.getElementById('upscale-after-img').src = res.dataUrl;
         document.getElementById('upscale-apply-btn').disabled = false;
+        document.getElementById('upscale-save-btn').disabled = false;
         const origW = item.photo.originalImg ? item.photo.originalImg.naturalWidth : item.photo.width;
         const origH = item.photo.originalImg ? item.photo.originalImg.naturalHeight : item.photo.height;
         const newW = tmpImg ? tmpImg.naturalWidth : origW * 2;
@@ -2597,6 +2691,9 @@
         if (typeof showToast === 'function') showToast('복원이 필요한 저화질 사진이 없습니다.');
         return;
       }
+      await refreshUpscaleProviderStatus();
+      const use = Math.min(fmRestorationsLeft(), pending.filter(it => fmNeedsAi(it.photo) && !fmHasAiResult(it.photo)).length);
+      if (use && !confirm(`AI 복원 ${use}장을 사용합니다.${pending.length > use ? ' 나머지 사진은 기본 보정이나 이미 만든 결과로 처리합니다.' : ''} 진행하시겠습니까?`)) return;
       const loading = document.getElementById('upscale-loading');
       const allBtn = document.getElementById('upscale-all-btn');
       const msgEl = document.getElementById('upscale-status-msg');
@@ -7595,7 +7692,7 @@
     }
     fmInit();
   </script>
-  <script src="./pledio-auth.js?v=24" defer></script>
+  <script src="./pledio-auth.js?v=25" defer></script>
   <script>
     function pledioBagCount() {
       try { return JSON.parse(localStorage.getItem('pledio_studio_bag_v1') || '[]').filter(x => x.id !== 'draft-royal-1').length; } catch (e) { return 0; }

@@ -124,6 +124,16 @@
     return true;
   }
 
+  // For pages without their own addToStudioBag(): the same id replaces the earlier choice.
+  window.pledioAddToBag = function (item) {
+    const items = readLocalBag();
+    const idx = items.findIndex(x => x.id === item.id);
+    if (idx >= 0) items[idx] = { ...items[idx], ...item, checked: true }; else items.push({ ...item, checked: true });
+    localStorage.setItem(BAG_KEY, JSON.stringify(items));
+    refreshBagBadge();
+    return syncBagToCloud();
+  };
+
   window.pledioStartOAuth = function (provider, overrideNext) {
     // Only the "save my draft" buttons pass overrideNext; a plain login must not add anything.
     if (overrideNext && !saveFilmmakerDraft()) return;
@@ -170,7 +180,7 @@
           <div>
             <p class="font-bold text-neutral-950">남는 정보</p>
             <p class="mt-1.5">보내 주신 1:1 문의는 상담 기록으로 3년간 보관합니다. 더 일찍 삭제하기를 원하시면 고객센터로 알려 주세요.</p>
-            <p class="mt-1.5">결제하신 주문은 거래 기록으로 보관하며, 다시 가입하셔도 주문 내역에 표시되지 않습니다.</p>
+            <p class="mt-1.5">결제하신 주문은 거래 기록으로 보관하며, 다시 가입하셔도 주문 내역에 표시되지 않습니다. 구매하고 남은 AI 화질 복원 장수도 사용하실 수 없습니다.</p>
           </div>
         </div>
         <p id="withdraw-error" role="alert" class="hidden text-sm font-bold text-red-700"></p>

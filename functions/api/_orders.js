@@ -43,9 +43,11 @@ const CATALOG = {
   "obj-nfc": { kind: "objet", ships: true, prices: [39000], title: "커플 NFC 미니 CD (2개 세트)" },
   "obj-upscale": {
     kind: "objet", prices: [3000, 5000, 9900], title: "AI 화질 복원",
-    options: { 3000: "3장", 5000: "5장", 9900: "10장 이상" }
+    options: { 3000: "3장", 5000: "5장", 9900: "30장" }
   }
 };
+// How many photos each obj-upscale price buys. The same numbers are on pledio_objet.html and pledio_filmmaker.html.
+const RESTORATION_PHOTOS = { 3000: 3, 5000: 5, 9900: 30 };
 // PREMIUM is paid only after the schedule is agreed, so it cannot be ordered here.
 const PREMIUM_IDS = /^(draft-studio-premium|prem-allinone|col-p\d+)$/;
 
@@ -214,6 +216,18 @@ export async function myOrders(env, sess) {
     console.error(JSON.stringify({ event: "order_list_error", message: String(err) }));
     return fail(500, "failed");
   }
+}
+
+// How many AI restorations a member has bought. Test payments charge nobody, but every restoration costs
+// real money, so they give none. A bank transfer counts once the owner has moved the order on in workers/admin.
+export async function boughtRestorations(db, userId) {
+  await db.prepare(CREATE_ORDERS).run();
+  const { results } = await db.prepare(`
+    SELECT items_json FROM orders WHERE user_id = ?1 AND is_test = 0 AND stage <> 'refunded'
+      AND (status = 'paid' OR (status = 'waiting_deposit' AND stage <> 'new'))
+  `).bind(userId).all();
+  return results.flatMap(o => JSON.parse(o.items_json))
+    .reduce((sum, l) => sum + (l.id === "obj-upscale" ? RESTORATION_PHOTOS[l.price] || 0 : 0), 0);
 }
 
 const receipt = order => Response.json({
