@@ -306,6 +306,7 @@
         if (data.method) rows.push(['결제 방법', data.method]);
         rows.push(['주문번호', data.orderId]);
         const actions = [['주문 내역 보기', './pledio_mypage#orders']];
+        if (data.status === 'paid' && data.itemIds.includes('obj-invitation')) actions.unshift(['청첩장 링크 보내러 가기', './pledio_invitation_editor']);
         if (/^https:/.test(data.receiptUrl || '')) actions.push(['영수증 보기', data.receiptUrl]);
         if (data.status === 'waiting_deposit') {
           showMessage('입금을 기다리고 있습니다', '안내받으신 계좌로 입금하시면 주문이 확정됩니다.', actions, rows);

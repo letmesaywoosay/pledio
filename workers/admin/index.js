@@ -67,6 +67,11 @@ async function readAdmin(request, env) {
 }
 
 async function listAll(db) {
+  // Made by the site too; first, so that nothing is left running if the database is down.
+  await db.batch([
+    db.prepare("CREATE TABLE IF NOT EXISTS invitation_access (owner_user_id TEXT PRIMARY KEY, opened_at TEXT NOT NULL)"),
+    db.prepare("CREATE TABLE IF NOT EXISTS invitation_paywall (id INTEGER PRIMARY KEY CHECK (id = 1), since TEXT NOT NULL)")
+  ]);
   const inquiries = db.prepare(
     `SELECT id, created_at, status, topic, name, contact, message FROM inquiries ORDER BY id DESC LIMIT ${LIST_LIMIT}`
   ).all();
@@ -79,12 +84,35 @@ async function listAll(db) {
     if (/no such table/i.test(String(err))) return { results: [] };
     throw err;
   });
-  const [i, o] = await Promise.all([inquiries, orders]);
+  // Which links guests can open. The same rules as isLinkOpen in functions/api/[[route]].js.
+  const paidFor = `SELECT 1 FROM orders o, json_each(o.items_json) l
+    WHERE o.user_id = i.owner_user_id AND o.is_test = 0 AND o.stage <> 'refunded'
+      AND (o.status = 'paid' OR (o.status = 'waiting_deposit' AND o.stage <> 'new'))
+      AND json_extract(l.value, '$.id') = 'obj-invitation'`;
+  const list = paid => db.prepare(`
+    SELECT i.id, i.slug, i.created_at, r.couple_title AS name,
+      CASE WHEN a.owner_user_id IS NOT NULL THEN 'opened'
+        WHEN EXISTS (${paid}) THEN 'paid'
+        WHEN i.created_at < COALESCE((SELECT since FROM invitation_paywall), '9') THEN 'early'
+        ELSE 'closed' END AS link
+    FROM invitations i LEFT JOIN rsvp_invitations r ON r.id = i.id
+      LEFT JOIN invitation_access a ON a.owner_user_id = i.owner_user_id
+    ORDER BY i.created_at DESC LIMIT ${LIST_LIMIT}
+  `).all();
+  const missing = fallback => err => {
+    if (/no such table/i.test(String(err))) return fallback();
+    throw err;
+  };
+  const invitations = list(paidFor)
+    .catch(missing(() => list("SELECT 1 WHERE 0"))) // no orders yet
+    .catch(missing(() => ({ results: [] }))); // no invitations yet
+  const [i, o, v] = await Promise.all([inquiries, orders, invitations]);
   const oldest = new Date();
   oldest.setUTCFullYear(oldest.getUTCFullYear() - INQUIRY_KEEP_YEARS);
   return {
     limit: LIST_LIMIT,
     orders: o.results.map(({ items_json, ...rest }) => ({ ...rest, items: JSON.parse(items_json) })),
+    invitations: v.results,
     inquiries: i.results.map(q => ({ ...q, expired: q.created_at < oldest.toISOString() }))
   };
 }
@@ -106,6 +134,12 @@ async function change(request, env, origin, [kind, id, action]) {
     query = env.DB.prepare("UPDATE inquiries SET status = ?1 WHERE id = ?2").bind(body.status, Number(id));
   } else if (kind === "inquiries" && action === "delete") {
     query = env.DB.prepare("DELETE FROM inquiries WHERE id = ?1").bind(Number(id));
+  } else if (kind === "invitations" && action === "update") {
+    if (typeof body.open !== "boolean") return json({ error: "invalid_field" }, 400);
+    query = body.open
+      ? env.DB.prepare(`INSERT OR REPLACE INTO invitation_access (owner_user_id, opened_at)
+          SELECT owner_user_id, ?2 FROM invitations WHERE id = ?1`).bind(id, new Date().toISOString())
+      : env.DB.prepare("DELETE FROM invitation_access WHERE owner_user_id = (SELECT owner_user_id FROM invitations WHERE id = ?1)").bind(id);
   } else {
     return json({ error: "not_found" }, 404);
   }
@@ -125,7 +159,7 @@ export default {
     try {
       if (request.method === "GET" && pathname === "/") return page(email);
       if (request.method === "GET" && pathname === "/api/list") return json(await listAll(env.DB));
-      const target = pathname.match(/^\/api\/(orders|inquiries)\/([\w-]{1,64})\/(update|delete)$/);
+      const target = pathname.match(/^\/api\/(orders|inquiries|invitations)\/([\w-]{1,64})\/(update|delete)$/);
       if (request.method === "POST" && target) return await change(request, env, origin, target.slice(1));
       return json({ error: "not_found" }, 404);
     } catch (err) {

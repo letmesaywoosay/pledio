@@ -150,8 +150,16 @@
   <!-- LOGIN NOTICE (Shown when guest is not signed in) -->
   <div id="ed-auth-banner" class="hidden max-w-7xl mx-auto px-5 sm:px-8 pt-5">
     <div class="p-4 bg-[#FAF7F2] border border-[#8C6A3A]/40 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs sm:text-sm">
-      <div><strong class="text-[#8C6A3A]">미리보기 체험 중</strong> · 지금 바로 편집해 보실 수 있으며, 고유 링크 저장 및 하객 답장 집계는 로그인 후 이용하실 수 있습니다.</div>
+      <div><strong class="text-[#8C6A3A]">미리보기 체험 중</strong> · 지금 바로 편집해 보실 수 있으며, 고유 링크 저장 및 하객 답장 집계는 로그인 후 이용하실 수 있습니다.<span id="ed-guest-price" class="hidden"> 만들기와 저장은 무료이며, 하객에게 보내실 링크는 결제하신 뒤 열립니다.</span></div>
       <button type="button" onclick="openLoginModal()" class="px-4 py-2 bg-neutral-950 text-white text-xs font-bold whitespace-nowrap cursor-pointer hover:bg-[#8C6A3A]">로그인하기</button>
+    </div>
+  </div>
+
+  <!-- PAYMENT NOTICE (Shown while guests cannot open the link yet) -->
+  <div id="ed-pay-banner" class="hidden max-w-7xl mx-auto px-5 sm:px-8 pt-5">
+    <div class="p-4 bg-[#FAF7F2] border border-[#8C6A3A]/40 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs sm:text-sm">
+      <div class="leading-relaxed"><strong class="block text-[#8C6A3A]">하객에게 보내실 링크는 아직 닫혀 있습니다</strong>만들기와 저장은 무료입니다. 링크는 29,000원을 결제하시면 열립니다. 식전영상과 함께 주문하시면 19,000원입니다.</div>
+      <button type="button" id="btn-buy-link" onclick="buyLink()" class="px-4 py-2.5 bg-neutral-950 text-white text-xs font-bold whitespace-nowrap cursor-pointer hover:bg-[#8C6A3A]">저장하고 링크 열기</button>
     </div>
   </div>
 
@@ -742,6 +750,25 @@
       }
     });
 
+    // The server decides (isLinkOpen in functions/api/[[route]].js); this only shows it.
+    let linkOpen = true;
+    function showLinkState(open) {
+      linkOpen = open !== false;
+      document.getElementById("ed-pay-banner").classList.toggle("hidden", linkOpen);
+      document.getElementById("btn-open-live").classList.toggle("hidden", !linkOpen);
+      document.getElementById("btn-save-copy").classList.toggle("hidden", !linkOpen);
+    }
+
+    async function buyLink() {
+      if (!await saveInvitation(false) || linkOpen) return;
+      const names = { atelier: "아틀리에 도레", najeon: "나전 아틀리에", eleganza: "아틀리에 엘레간자" };
+      await window.pledioAddToBag({
+        id: "obj-invitation", type: "objet", grade: "all", title: "모바일 청첩장 · " + (names[cfg.template] || names.atelier),
+        meta: "하객용 링크 열기 · 식전영상과 함께 주문하시면 19,000원", price: 29000, editUrl: "./pledio_invitation_editor"
+      });
+      window.location.href = "./pledio_mypage";
+    }
+
     async function loadMyInvitation() {
       try {
         const res = await fetch("/api/invitations/me", { credentials: "same-origin" });
@@ -749,12 +776,15 @@
           isLoggedIn = false;
           document.getElementById("ed-auth-banner").classList.remove("hidden");
           populateForm();
+          const pay = await fetch("/api/pay/config").then((r) => r.json()).catch(() => ({}));
+          document.getElementById("ed-guest-price").classList.toggle("hidden", !(pay.ready && !pay.test));
           return;
         }
         const data = await res.json().catch(() => null);
         if (res.ok && data && data.ok) {
           isLoggedIn = true;
           document.getElementById("ed-auth-banner").classList.add("hidden");
+          showLinkState(data.linkOpen);
           if (data.config) cfg = { ...data.config, gallery: data.config.gallery || { photos: [] } };
           selectInvTemplate(cfg.template || "atelier");
           if (data.slug) document.getElementById("ed-slug").value = data.slug;
@@ -817,6 +847,7 @@
           else showToast("저장에 실패했습니다. 잠시 후 다시 시도해 주세요.");
           return;
         }
+        showLinkState(data.linkOpen);
         if (data.slug) document.getElementById("ed-slug").value = data.slug;
         if (data.shareUrl) {
           currentShareUrl = data.shareUrl;
@@ -831,7 +862,7 @@
           showToast(`저장했습니다. 다른 창에서 삭제된 사진 ${before - photos().length}장은 빠졌으니 필요하시면 다시 올려 주세요.`);
           return;
         }
-        if (copyAfter) {
+        if (copyAfter && linkOpen) {
           if (navigator.clipboard && navigator.clipboard.writeText) {
             navigator.clipboard.writeText(currentShareUrl).catch(() => {});
           }
@@ -839,6 +870,7 @@
         } else {
           showToast("청첩장 설정이 안전하게 저장되었습니다.");
         }
+        return true;
       } catch {
         showToast("네트워크 오류로 저장하지 못했습니다.");
       } finally {

@@ -75,6 +75,12 @@ function payKeys(env) {
   return null;
 }
 
+// Real payments are on. With test keys nobody can really pay, so nothing may be locked behind a payment.
+export function paymentsLive(env) {
+  const keys = payKeys(env);
+  return Boolean(keys && !keys.test && env.DB);
+}
+
 export function payConfig(env) {
   const keys = payKeys(env);
   return Response.json(keys && env.DB ? { ready: true, test: keys.test, clientKey: keys.client } : { ready: false });
@@ -264,13 +270,21 @@ export async function myOrders(env, sess) {
 
 // How many AI restorations a member has bought. Test payments charge nobody, but every restoration costs
 // real money, so they give none. A bank transfer counts once the owner has moved the order on in workers/admin.
-export async function boughtRestorations(db, userId) {
+async function paidLines(db, userId) {
   await db.prepare(CREATE_ORDERS).run();
   const { results } = await db.prepare(`
     SELECT items_json FROM orders WHERE user_id = ?1 AND is_test = 0 AND stage <> 'refunded'
       AND (status = 'paid' OR (status = 'waiting_deposit' AND stage <> 'new'))
   `).bind(userId).all();
-  return results.flatMap(o => JSON.parse(o.items_json))
+  return results.flatMap(o => JSON.parse(o.items_json));
+}
+
+export async function boughtInvitation(db, userId) {
+  return (await paidLines(db, userId)).some(l => l.id === "obj-invitation");
+}
+
+export async function boughtRestorations(db, userId) {
+  return (await paidLines(db, userId))
     .reduce((sum, l) => sum + (l.id === "obj-upscale" ? RESTORATION_PHOTOS[l.price] || 0 : 0), 0);
 }
 

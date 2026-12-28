@@ -50,7 +50,8 @@ a { color:inherit; text-underline-offset:4px; }
 .danger { border-color:var(--warn); color:var(--warn); }
 button:disabled { opacity:.5; cursor:default; }
 .expired { color:var(--warn); font-weight:700; }
-@media (max-width:560px) { .who { display:none; } dl { grid-template-columns:72px 1fr; } }
+nav button,.bar a { white-space:nowrap; }
+@media (max-width:560px) { .who,.brand span { display:none; } .bar { gap:4px; } nav { gap:0; } nav button { padding-left:7px; padding-right:7px; } dl { grid-template-columns:72px 1fr; } }
 `;
 
 const JS = String.raw`
@@ -63,15 +64,23 @@ const FILTERS = {
     ['끝난 주문', o => isPaid(o) && isClosed(o)],
     ['결제 안 됨', o => !isPaid(o)]
   ],
-  inquiries: [['답변 전', q => q.status !== 'done'], ['답변 완료', q => q.status === 'done']]
+  inquiries: [['답변 전', q => q.status !== 'done'], ['답변 완료', q => q.status === 'done']],
+  invitations: [['링크 닫힘', v => v.link === 'closed'], ['링크 열림', v => v.link !== 'closed']]
 };
 const EMPTY = {
   orders: ['처리할 주문이 없습니다.', '끝난 주문이 없습니다.', '결제하지 않은 주문이 없습니다.'],
-  inquiries: ['답변할 문의가 없습니다.', '답변한 문의가 없습니다.']
+  inquiries: ['답변할 문의가 없습니다.', '답변한 문의가 없습니다.'],
+  invitations: ['링크가 닫힌 청첩장이 없습니다.', '링크가 열린 청첩장이 없습니다.']
 };
 const isPaid = o => o.status === 'paid' || o.status === 'waiting_deposit';
 const isClosed = o => o.stage === 'delivered' || o.stage === 'refunded';
-let data = { orders:[], inquiries:[] }, tab = 'orders', filter = 0;
+const LINKS = {
+  closed: ['닫힘', '아직 결제하지 않아 하객이 링크를 열 수 없습니다.'],
+  paid: ['결제함', '모바일 청첩장을 결제하셨습니다.'],
+  opened: ['직접 열어 줌', '이 페이지에서 직접 열어 준 링크입니다.'],
+  early: ['열림', '온라인 결제를 열기 전에 저장한 청첩장이라 계속 열려 있습니다.']
+};
+let data = { orders:[], inquiries:[], invitations:[] }, tab = 'orders', filter = 0;
 
 function el(tag, props, ...kids) {
   const node = Object.assign(document.createElement(tag), props || {});
@@ -178,6 +187,27 @@ function inquiryRow(q) {
   ]);
 }
 
+function invitationRow(v) {
+  const name = v.name || '이름 없음', opened = v.link === 'opened';
+  const button = el('button', { type:'button', className:opened ? 'plain' : 'main', textContent:opened ? '직접 열어 준 것 취소' : '링크 열어 주기' });
+  button.onclick = () => {
+    if (opened && !confirm(name + ' 님의 링크를 직접 열어 준 것을 취소할까요?\n결제하지 않으셨다면 하객이 더 이상 볼 수 없습니다.')) return;
+    send('/api/invitations/' + v.id + '/update', { open:!opened }, button, async () => {
+      await load();
+      notice(name + (opened ? ' 님의 링크를 직접 열어 준 것을 취소했습니다.' : ' 님의 청첩장 링크를 열었습니다.'));
+    });
+  };
+  return row('v' + v.id, [
+    el('span', { className:'title', textContent:name }),
+    el('span', { className:'state' + (v.link === 'closed' ? ' todo' : ''), textContent:LINKS[v.link][0] }),
+    el('span', { className:'sub', textContent:'pledio.studio/i/' + v.slug + ' · ' + when(v.created_at) })
+  ], [
+    el('p', { style:'margin:0', textContent:LINKS[v.link][1] }),
+    v.link === 'closed' ? el('p', { className:'sub', style:'margin:0', textContent:'PREMIUM 고객처럼 사이트 밖에서 결제하신 분의 링크를 열어 주실 때 사용합니다.' }) : null,
+    v.link === 'closed' || opened ? el('div', { className:'row' }, button) : null
+  ]);
+}
+
 function row(id, head, body) {
   return el('details', { id:'row-' + id }, el('summary', null, ...head), el('div', { className:'body' }, ...body));
 }
@@ -197,10 +227,10 @@ function render(keepOpen) {
   const word = $('search').value.trim().toLowerCase(), bare = word.replace(/[\s-]/g, '');
   // A search looks through every filter of the tab, so nobody is missed.
   const shown = data[tab].filter(x => word
-    ? [x.name, x.phone, x.email, x.contact, x.id].some(v => { const s = String(v || '').toLowerCase(); return s.includes(word) || (bare && s.replace(/[\s-]/g, '').includes(bare)); })
+    ? [x.name, x.phone, x.email, x.contact, x.id, x.slug].some(v => { const s = String(v || '').toLowerCase(); return s.includes(word) || (bare && s.replace(/[\s-]/g, '').includes(bare)); })
     : FILTERS[tab][filter][1](x));
   const empty = word ? '찾는 결과가 없습니다.' : EMPTY[tab][filter];
-  $('list').replaceChildren(...(shown.length ? shown.map(tab === 'orders' ? orderRow : inquiryRow) : [el('p', { className:'empty', textContent:empty })]));
+  $('list').replaceChildren(...(shown.length ? shown.map({ orders:orderRow, inquiries:inquiryRow, invitations:invitationRow }[tab]) : [el('p', { className:'empty', textContent:empty })]));
   $('more').hidden = data[tab].length < data.limit;
   if (keepOpen) { const open = $('row-' + keepOpen); if (open) open.open = true; }
 }
@@ -227,14 +257,14 @@ export function page(email) {
 <body>
 <header><div class="bar">
   <div class="brand">pledio <span>관리자</span></div>
-  <nav><button type="button" data-tab="orders" data-label="주문">주문</button><button type="button" data-tab="inquiries" data-label="문의">문의</button></nav>
+  <nav><button type="button" data-tab="orders" data-label="주문">주문</button><button type="button" data-tab="inquiries" data-label="문의">문의</button><button type="button" data-tab="invitations" data-label="청첩장">청첩장</button></nav>
   <span class="who">${escapeHtml(email)}</span>
   <a class="who" style="display:inline" href="/cdn-cgi/access/logout">로그아웃</a>
 </div></header>
 <main>
   <p id="notice" role="status" hidden></p>
   <div class="tools">
-    <input id="search" type="search" placeholder="이름, 연락처, 주문번호로 찾기" aria-label="이름, 연락처, 주문번호로 찾기">
+    <input id="search" type="search" placeholder="이름, 연락처, 주문번호, 청첩장 주소로 찾기" aria-label="이름, 연락처, 주문번호, 청첩장 주소로 찾기">
     <span id="filters" class="row"></span>
     <button type="button" id="refresh">새로고침</button>
   </div>

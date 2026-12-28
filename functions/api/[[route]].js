@@ -11,7 +11,7 @@
 //   CREATE INDEX idx_inquiries_unnotified ON inquiries(id) WHERE notified_at IS NULL;
 // workers/inquiry-alert emails the rows whose notified_at is empty.
 
-import { payConfig, quoteOrder, createOrder, myOrders, confirmPayment, unlinkOrders } from "./_orders.js";
+import { payConfig, quoteOrder, createOrder, myOrders, confirmPayment, unlinkOrders, paymentsLive, boughtInvitation } from "./_orders.js";
 import { upscaleStatus, handleUpscale, unlinkUpscale } from "./_upscale.js";
 import { cleanPhotos, withPhotoLinks, uploadPhoto, servePhoto, existingPhotos, deleteUnusedPhotos } from "./_photos.js";
 
@@ -51,6 +51,18 @@ const CREATE_INVITATIONS = `CREATE TABLE IF NOT EXISTS invitations (
 
 const CREATE_INVITATIONS_SLUG_IDX = `CREATE INDEX IF NOT EXISTS idx_invitations_slug
   ON invitations(slug)`;
+
+// Links that the owner opened by hand in workers/admin, for couples who paid outside the site (PREMIUM).
+const CREATE_INVITATION_ACCESS = `CREATE TABLE IF NOT EXISTS invitation_access (
+  owner_user_id TEXT PRIMARY KEY,
+  opened_at TEXT NOT NULL
+)`;
+// One row: when real payments were first seen. Invitations saved before that stay open for good,
+// because their links may already be with the guests.
+const CREATE_INVITATION_PAYWALL = `CREATE TABLE IF NOT EXISTS invitation_paywall (
+  id INTEGER PRIMARY KEY CHECK (id = 1),
+  since TEXT NOT NULL
+)`;
 
 // Studio items of members who withdrew, kept so they can carry on if they join again (see keepStudio).
 // workers/inquiry-alert deletes rows past delete_after and has the same CREATE TABLE.
@@ -280,6 +292,21 @@ async function resolveCanonicalInvitationId(db, rawIdOrSlug) {
   return row ? row.id : null;
 }
 
+// Making and saving an invitation is free; guests can open the link once the couple has paid for it.
+async function isLinkOpen(env, ownerId, savedAt) {
+  if (!paymentsLive(env)) return true;
+  const db = env.DB;
+  await db.batch([
+    db.prepare(CREATE_INVITATION_ACCESS),
+    db.prepare(CREATE_INVITATION_PAYWALL),
+    db.prepare("INSERT OR IGNORE INTO invitation_paywall (id, since) VALUES (1, ?1)").bind(new Date().toISOString())
+  ]);
+  const row = await db.prepare(
+    "SELECT since, EXISTS (SELECT 1 FROM invitation_access WHERE owner_user_id = ?1) AS opened FROM invitation_paywall"
+  ).bind(ownerId).first();
+  return Boolean(row.opened) || Boolean(savedAt && savedAt < row.since) || boughtInvitation(db, ownerId);
+}
+
 async function getMyInvitation(env, origin, sess) {
   if (!sess) return Response.json({ error: "unauthorized" }, { status: 401 });
   if (!env.DB) return Response.json({ error: "unavailable" }, { status: 503 });
@@ -287,7 +314,7 @@ async function getMyInvitation(env, origin, sess) {
   try {
     const rsvpInv = await getOrCreateInvitation(env.DB, sess.sub, sess.name || "");
     const row = await env.DB.prepare(
-      "SELECT id, slug, config_json, updated_at FROM invitations WHERE owner_user_id = ?1"
+      "SELECT id, slug, config_json, created_at, updated_at FROM invitations WHERE owner_user_id = ?1"
     ).bind(sess.sub).first();
 
     let config = DEFAULT_INVITATION_CONFIG;
@@ -307,6 +334,7 @@ async function getMyInvitation(env, origin, sess) {
       shareUrl,
       directUrl,
       familyUrl,
+      linkOpen: await isLinkOpen(env, sess.sub, row?.created_at),
       updatedAt: row ? row.updated_at : null,
       config: withPhotoLinks(config, rsvpInv.id)
     });
@@ -347,6 +375,9 @@ async function saveMyInvitation(request, env, origin, sess) {
 
     config.gallery.photos = await existingPhotos(env, rsvpInv.id, config.gallery.photos);
 
+    // Asked before saving, so that a first save can never look older than the start of payments.
+    const before = await env.DB.prepare("SELECT created_at FROM invitations WHERE owner_user_id = ?1").bind(sess.sub).first();
+    const linkOpen = await isLinkOpen(env, sess.sub, before?.created_at);
     const now = new Date().toISOString();
     const coupleTitle = `${config.basic.brideKo} & ${config.basic.groomKo}`;
     await env.DB.batch([
@@ -372,6 +403,7 @@ async function saveMyInvitation(request, env, origin, sess) {
       shareUrl: `${origin}/i/${encodeURIComponent(requestedSlug)}`,
       directUrl: `${origin}/pledio_invitation_demo?id=${encodeURIComponent(requestedSlug)}`,
       familyUrl: `${origin}/pledio_mypage?inv=${encodeURIComponent(rsvpInv.id)}&token=${encodeURIComponent(rsvpInv.share_token)}#rsvp`,
+      linkOpen,
       updatedAt: now,
       config: withPhotoLinks(config, rsvpInv.id)
     });
@@ -381,12 +413,13 @@ async function saveMyInvitation(request, env, origin, sess) {
   }
 }
 
+// What guests may see: null when there is no such invitation or its link is not open yet.
 // Also used by functions/_invitation_page.js for the link preview.
-export async function findInvitation(db, idOrSlug) {
-  const row = await db.prepare(
-    "SELECT id, slug, config_json, updated_at FROM invitations WHERE slug = ?1 OR id = ?1"
+export async function findInvitation(env, idOrSlug) {
+  const row = await env.DB.prepare(
+    "SELECT id, slug, owner_user_id, config_json, created_at, updated_at FROM invitations WHERE slug = ?1 OR id = ?1"
   ).bind(idOrSlug).first();
-  if (!row) return null;
+  if (!row || !await isLinkOpen(env, row.owner_user_id, row.created_at)) return null;
   let config = DEFAULT_INVITATION_CONFIG;
   try { config = sanitizeInvitationConfig(JSON.parse(row.config_json)); } catch {}
   return { ...row, config };
@@ -401,7 +434,7 @@ async function getPublicInvitation(request, env) {
   }
   try {
     await ensureRsvpTables(env.DB);
-    const row = await findInvitation(env.DB, idOrSlug);
+    const row = await findInvitation(env, idOrSlug);
     if (!row) {
       return Response.json({ ok: true, isDemo: true, notFound: true, invitationId: idOrSlug, slug: idOrSlug, config: null });
     }
@@ -546,6 +579,9 @@ async function submitRsvp(request, env, origin) {
     const canonicalInvitationId = await resolveCanonicalInvitationId(env.DB, invitationId);
     // No such invitation (for example, the couple withdrew): do not keep the guest's details.
     if (!canonicalInvitationId) return Response.json({ error: "not_found" }, { status: 404 });
+    if (paymentsLive(env) && !await findInvitation(env, canonicalInvitationId)) {
+      return Response.json({ error: "not_found" }, { status: 404 });
+    }
 
     const hourAgo = new Date(Date.now() - 3600 * 1000).toISOString();
     const recent = await env.DB.prepare(
@@ -741,6 +777,8 @@ function unlinkRsvp(db, userId) {
     db.prepare(CREATE_RSVP_INVITATIONS),
     db.prepare(CREATE_RSVP_RESPONSES),
     db.prepare(CREATE_INVITATIONS),
+    db.prepare(CREATE_INVITATION_ACCESS),
+    db.prepare("DELETE FROM invitation_access WHERE owner_user_id = ?1").bind(userId),
     // Guests' names and messages go first: they are found through the invitation.
     db.prepare("DELETE FROM rsvp_responses WHERE invitation_id IN (SELECT id FROM rsvp_invitations WHERE owner_user_id = ?1)").bind(userId),
     db.prepare("DELETE FROM rsvp_invitations WHERE owner_user_id = ?1").bind(userId),

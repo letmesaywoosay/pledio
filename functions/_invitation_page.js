@@ -95,7 +95,7 @@ export const invitationPage = template => async context => {
   if (request.method !== "GET" || !id || id === "demo") return context.next();
 
   let inv = null;
-  try { inv = env.DB ? await findInvitation(env.DB, id) : null; }
+  try { inv = env.DB ? await findInvitation(env, id) : null; }
   catch (err) { console.error(JSON.stringify({ event: "invitation_preview_error", message: String(err) })); }
 
   // The couple may have changed the design after sending the link.
