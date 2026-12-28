@@ -4,7 +4,7 @@ Luxury wedding film, custom wedding song, interactive stained-glass mobile invit
 
 ## Pages
 - `/` (`index.html`) — Brand Homepage
-- `/pledio_collection.html` — 24-Theme Collection
+- `/index.html#basic`, `/index.html#signature` — theme line-up (the collection page was removed)
 - `/pledio_objet.html` — 5 Curated Objets (Mobile Invitation, 300g Meal Tickets, Custom Wedding Song, NFC Mini CD, AI Upscale Studio)
 - `/pledio_premium.html` — Monthly 10-Team Limited ALL-IN-ONE Package
 - `/pledio_filmmaker.html` — Live 16:9 Studio & Virtual Wedding Hall Simulator

@@ -961,7 +961,7 @@
               <a href="./pledio_filmmaker?grade=basic" data-ob-go class="w-full px-5 py-3.5 rounded-xl bg-neutral-950 text-white hover:bg-[#8C6A3A] transition flex items-center justify-between">
                 <span>BASIC 자동 배치로 시작하기</span><span>→</span>
               </a>
-              <a href="./pledio_collection#signature" data-ob-go class="w-full px-5 py-3.5 rounded-xl bg-[#FAF8F5] border border-[#8C6A3A]/60 text-neutral-950 hover:border-neutral-950 transition flex items-center justify-between">
+              <a href="./#signature" data-ob-go class="w-full px-5 py-3.5 rounded-xl bg-[#FAF8F5] border border-[#8C6A3A]/60 text-neutral-950 hover:border-neutral-950 transition flex items-center justify-between">
                 <span>SIGNATURE 테마 세계관 보기</span><span>→</span>
               </a>
               <a href="./pledio_mypage" data-ob-go class="w-full px-5 py-3.5 rounded-xl bg-white border border-neutral-300 text-neutral-950 hover:border-neutral-950 transition flex items-center justify-between">

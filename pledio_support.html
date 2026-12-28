@@ -86,17 +86,22 @@
     <nav class="flex-1 flex flex-col justify-center items-center text-center gap-8 py-6 overflow-y-auto">
       <!-- 01. COLLECTION (베이직 · 시그니처 · 프리미엄) -->
       <div class="flex flex-col items-center gap-4">
-        <a href="./pledio_collection#basic" onclick="toggleMobileMenu(false)" class="group flex flex-col items-center">
+        <a href="./#basic" onclick="toggleMobileMenu(false)" class="group flex flex-col items-center">
           <span class="font-serif-lux text-2xl font-bold tracking-[0.08em] text-neutral-950 group-hover:text-[#8C6A3A] transition">BASIC</span>
           <span class="text-[11px] text-neutral-500 mt-0.5">셀프 템플릿</span>
         </a>
-        <a href="./pledio_collection#signature" onclick="toggleMobileMenu(false)" class="group flex flex-col items-center">
+        <a href="./#signature" onclick="toggleMobileMenu(false)" class="group flex flex-col items-center">
           <span class="font-serif-lux text-2xl font-bold tracking-[0.08em] text-neutral-950 group-hover:text-[#8C6A3A] transition">SIGNATURE</span>
           <span class="text-[11px] text-[#8C6A3A] font-medium mt-0.5">테마 세계관 · BEST</span>
         </a>
         <a href="./pledio_premium" onclick="toggleMobileMenu(false)" class="group flex flex-col items-center">
           <span class="font-serif-lux text-2xl font-bold tracking-[0.08em] text-[#8C6A3A] transition">PREMIUM</span>
           <span class="text-[11px] text-neutral-500 mt-0.5">월 10팀 1:1 맞춤 제작</span>
+        </a>
+        <span aria-hidden="true" class="w-px h-5 bg-neutral-300"></span>
+        <a href="./pledio_objet" onclick="toggleMobileMenu(false)" class="group flex flex-col items-center">
+          <span class="text-base font-medium text-neutral-700 group-hover:text-[#8C6A3A] transition">+ 오브제</span>
+          <span class="text-[11px] text-neutral-500 mt-0.5">영상에 더하는 5종 옵션</span>
         </a>
       </div>
 
@@ -175,10 +180,12 @@
   <header class="sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b border-neutral-200">
     <div class="max-w-7xl mx-auto px-5 sm:px-8 h-16 sm:h-20 grid grid-cols-3 items-center">
       <!-- Left Nav -->
-      <nav class="hidden md:flex items-center gap-4 lg:gap-6 text-xs font-bold tracking-[0.12em] uppercase">
-        <a href="./pledio_collection#basic" class="text-neutral-700 hover:text-[#8C6A3A] pb-1 transition whitespace-nowrap">BASIC</a>
-        <a href="./pledio_collection#signature" class="text-neutral-700 hover:text-[#8C6A3A] pb-1 transition whitespace-nowrap">SIGNATURE</a>
+      <nav class="hidden md:flex items-center gap-2.5 lg:gap-6 text-xs font-bold tracking-[0.04em] lg:tracking-[0.12em] uppercase">
+        <a href="./#basic" class="text-neutral-700 hover:text-[#8C6A3A] pb-1 transition whitespace-nowrap">BASIC</a>
+        <a href="./#signature" class="text-neutral-700 hover:text-[#8C6A3A] pb-1 transition whitespace-nowrap">SIGNATURE</a>
         <a href="./pledio_premium" class="text-[#8C6A3A] hover:text-neutral-950 pb-1 transition whitespace-nowrap">PREMIUM</a>
+        <span aria-hidden="true" class="shrink-0 w-px h-3.5 bg-neutral-300 -mt-1"></span>
+        <a href="./pledio_objet" class="text-neutral-500 hover:text-[#8C6A3A] pb-1 font-medium tracking-[0.04em] transition whitespace-nowrap">+ 오브제</a>
 </nav>
       <button type="button" onclick="toggleMobileMenu(true)" class="md:hidden text-left text-xs font-bold tracking-[0.18em] uppercase text-neutral-950 cursor-pointer">
         MENU
@@ -193,7 +200,7 @@
 
       <!-- Right Nav (Brand + Support + My Studio Bag + Login Icon) -->
       <div class="flex justify-end items-center gap-3.5 sm:gap-5">
-        <a href="./pledio_brand" class="hidden xl:inline text-xs font-bold tracking-[0.12em] uppercase text-neutral-700 hover:text-[#8C6A3A] pb-1 transition">브랜드</a>
+        <a href="./pledio_brand" class="hidden lg:inline text-xs font-bold tracking-[0.12em] uppercase text-neutral-700 hover:text-[#8C6A3A] pb-1 transition">브랜드</a>
         <a href="./pledio_support" class="hidden lg:inline text-xs font-bold tracking-[0.12em] uppercase nav-active transition">고객센터</a>
         <a href="./pledio_mypage" class="relative inline-flex items-center gap-1.5 text-xs font-bold tracking-[0.1em] text-neutral-700 hover:text-[#8C6A3A] transition" title="내 작업실 (장바구니)">
           <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" class="w-4 h-4">
@@ -430,24 +437,14 @@
   <footer class="bg-[#F7F5F2] border-t border-neutral-200 mt-20">
     <div class="max-w-7xl mx-auto px-5 sm:px-8 py-14 space-y-10">
       <div class="grid grid-cols-1 md:grid-cols-12 gap-10 pb-10 border-b border-neutral-300">
-        <div class="md:col-span-5 space-y-4">
+        <div class="md:col-span-6 space-y-4">
           <a href="./"><img src="./assets/embed/c9e11b9dd46e.png" width="762" height="300" alt="pledio" class="h-10 w-auto object-contain" /></a>
           <p class="text-xs sm:text-sm text-neutral-700 leading-relaxed max-w-sm">
             세상에 단 하나뿐인 우리 둘의 서사 웨딩송 &amp; 필름 스튜디오.<br/>
             테마 세계관 디자인부터 월 10팀 한정 1:1 올인원 제작까지 정교하게 완성합니다.
           </p>
         </div>
-        <div class="md:col-span-2 space-y-2.5 text-xs">
-          <div class="font-bold tracking-[0.16em] uppercase text-neutral-950">SERVICE</div>
-          <ul class="space-y-2 text-neutral-700">
-            <li><a href="./pledio_collection" class="hover:text-neutral-950">컬렉션 (18종)</a></li>
-            <li><a href="./pledio_objet" class="hover:text-neutral-950">오브제 (5종 옵션)</a></li>
-            <li><a href="./pledio_premium" class="hover:text-neutral-950 font-semibold text-[#8C6A3A]">PREMIUM · 월 10팀</a></li>
-            <li><a href="./pledio_filmmaker" class="hover:text-neutral-950">스튜디오 직접 만들기</a></li>
-            <li><a href="./pledio_brand" class="hover:text-neutral-950">브랜드 스토리</a></li>
-          </ul>
-        </div>
-        <div class="md:col-span-2 space-y-2.5 text-xs">
+        <div class="md:col-span-3 space-y-2.5 text-xs">
           <div class="font-bold tracking-[0.16em] uppercase text-neutral-950">SUPPORT</div>
           <ul class="space-y-2 text-neutral-700">
             <li><a href="./pledio_mypage" class="hover:text-neutral-950">내 작업실 · 장바구니</a></li>
@@ -485,8 +482,7 @@
   </footer>
 
   <!-- MOBILE STICKY BOTTOM BAR -->
-  <div class="fixed bottom-0 inset-x-0 z-40 md:hidden bg-white border-t border-neutral-200 px-4 py-2.5 grid grid-cols-4 gap-1 text-center text-[11px] font-bold">
-    <a href="./pledio_collection" class="py-1.5 text-neutral-800">컬렉션</a>
+  <div class="fixed bottom-0 inset-x-0 z-40 md:hidden bg-white border-t border-neutral-200 px-4 py-2.5 grid grid-cols-3 gap-1 text-center text-[11px] font-bold">
     <a href="./pledio_objet" class="py-1.5 text-neutral-800">오브제</a>
     <a href="./pledio_filmmaker" class="py-1.5 bg-neutral-950 text-white">만들기</a>
     <a href="./pledio_mypage" class="py-1.5 text-neutral-800">내 작업실</a>
@@ -592,5 +588,5 @@
     }
 
     document.addEventListener('DOMContentLoaded', updateBagBadge);
-  </script>  <script src="./pledio-auth.js?v=23" defer></script>
+  </script>  <script src="./pledio-auth.js?v=24" defer></script>
 </body></html>

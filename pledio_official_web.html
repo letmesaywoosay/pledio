@@ -62,14 +62,14 @@
             "name": "BASIC 셀프 식전영상",
             "price": 19000,
             "priceCurrency": "KRW",
-            "url": "https://pledio.studio/pledio_collection"
+            "url": "https://pledio.studio/#collection"
           },
           {
             "@type": "Offer",
             "name": "SIGNATURE 테마 세트",
             "price": 149000,
             "priceCurrency": "KRW",
-            "url": "https://pledio.studio/pledio_collection"
+            "url": "https://pledio.studio/#collection"
           },
           {
             "@type": "Offer",
@@ -146,17 +146,22 @@
     <nav class="flex-1 flex flex-col justify-center items-center text-center gap-8 py-6 overflow-y-auto">
       <!-- 01. COLLECTION (베이직 · 시그니처 · 프리미엄) -->
       <div class="flex flex-col items-center gap-4">
-        <a href="./pledio_collection#basic" onclick="toggleMobileMenu(false)" class="group flex flex-col items-center">
+        <a href="./#basic" onclick="toggleMobileMenu(false)" class="group flex flex-col items-center">
           <span class="font-serif-lux text-2xl font-bold tracking-[0.08em] text-neutral-950 group-hover:text-[#8C6A3A] transition">BASIC</span>
           <span class="text-[11px] text-neutral-500 mt-0.5">셀프 템플릿</span>
         </a>
-        <a href="./pledio_collection#signature" onclick="toggleMobileMenu(false)" class="group flex flex-col items-center">
+        <a href="./#signature" onclick="toggleMobileMenu(false)" class="group flex flex-col items-center">
           <span class="font-serif-lux text-2xl font-bold tracking-[0.08em] text-neutral-950 group-hover:text-[#8C6A3A] transition">SIGNATURE</span>
           <span class="text-[11px] text-[#8C6A3A] font-medium mt-0.5">테마 세계관 · BEST</span>
         </a>
         <a href="./pledio_premium" onclick="toggleMobileMenu(false)" class="group flex flex-col items-center">
           <span class="font-serif-lux text-2xl font-bold tracking-[0.08em] text-[#8C6A3A] transition">PREMIUM</span>
           <span class="text-[11px] text-neutral-500 mt-0.5">월 10팀 1:1 맞춤 제작</span>
+        </a>
+        <span aria-hidden="true" class="w-px h-5 bg-neutral-300"></span>
+        <a href="./pledio_objet" onclick="toggleMobileMenu(false)" class="group flex flex-col items-center">
+          <span class="text-base font-medium text-neutral-700 group-hover:text-[#8C6A3A] transition">+ 오브제</span>
+          <span class="text-[11px] text-neutral-500 mt-0.5">영상에 더하는 5종 옵션</span>
         </a>
       </div>
 
@@ -240,10 +245,12 @@
   <header class="sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b border-neutral-200">
     <div class="max-w-7xl mx-auto px-5 sm:px-8 h-16 sm:h-20 grid grid-cols-3 items-center">
       <!-- Left Nav -->
-      <nav class="hidden md:flex items-center gap-4 lg:gap-6 text-xs font-bold tracking-[0.12em] uppercase">
-        <a href="./pledio_collection#basic" class="hover:text-[#8C6A3A] transition whitespace-nowrap">BASIC</a>
-        <a href="./pledio_collection#signature" class="hover:text-[#8C6A3A] transition whitespace-nowrap">SIGNATURE</a>
+      <nav class="hidden md:flex items-center gap-2.5 lg:gap-6 text-xs font-bold tracking-[0.04em] lg:tracking-[0.12em] uppercase">
+        <a href="./#basic" class="hover:text-[#8C6A3A] transition whitespace-nowrap">BASIC</a>
+        <a href="./#signature" class="hover:text-[#8C6A3A] transition whitespace-nowrap">SIGNATURE</a>
         <a href="./pledio_premium" class="text-[#8C6A3A] hover:text-neutral-950 transition whitespace-nowrap">PREMIUM</a>
+        <span aria-hidden="true" class="shrink-0 w-px h-3.5 bg-neutral-300"></span>
+        <a href="./pledio_objet" class="text-neutral-500 hover:text-[#8C6A3A] font-medium tracking-[0.04em] transition whitespace-nowrap">+ 오브제</a>
 </nav>
       <button type="button" onclick="toggleMobileMenu(true)" class="md:hidden text-left text-xs font-bold tracking-[0.18em] uppercase text-neutral-950 cursor-pointer">
         MENU
@@ -258,7 +265,7 @@
 
       <!-- Right Nav (Brand + Support + My Studio Bag + Login Icon) -->
       <div class="flex items-center justify-end gap-3.5 sm:gap-5 text-xs font-bold tracking-[0.12em] uppercase">
-        <a href="./pledio_brand" class="hidden xl:inline text-neutral-700 hover:text-[#8C6A3A] transition">브랜드</a>
+        <a href="./pledio_brand" class="hidden lg:inline text-neutral-700 hover:text-[#8C6A3A] transition">브랜드</a>
         <a href="./pledio_support" class="hidden lg:inline text-neutral-700 hover:text-[#8C6A3A] transition">고객센터</a>
         <a href="./pledio_mypage" class="inline-flex items-center gap-1.5 text-neutral-800 hover:text-[#8C6A3A] transition" title="내 작업실 (장바구니)">
           <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" class="w-4 h-4">
@@ -463,7 +470,7 @@
     </section>
 
     <!-- 2. LOOKBOOK COLLECTION -->
-    <section id="collection" class="space-y-8">
+    <section id="collection" class="space-y-8 scroll-mt-24">
       <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 border-b border-neutral-300 pb-5">
         <div>
           <div class="text-xs font-bold tracking-[0.24em] uppercase text-[#8C6A3A]">LOOKBOOK · THEMES</div>
@@ -668,10 +675,6 @@
     <img src="./assets/embed/c9e11b9dd46e.png" width="762" height="300" alt="pledio" class="h-9 w-auto mx-auto" />
     <p class="text-xs font-semibold tracking-[0.2em] uppercase text-neutral-700">WEDDING FILM &amp; MUSIC STUDIO · SEOUL</p>
     <div class="flex flex-wrap justify-center gap-x-6 gap-y-2 text-xs font-bold text-neutral-900 pt-2">
-      <a href="./pledio_collection" class="hover:text-[#8C6A3A]">컬렉션</a>
-      <a href="./pledio_objet" class="hover:text-[#8C6A3A]">오브제</a>
-      <a href="./pledio_premium" class="text-[#8C6A3A]">PREMIUM · 월 10팀</a>
-      <a href="./pledio_brand" class="hover:text-[#8C6A3A]">브랜드</a>
       <a href="./pledio_support" class="hover:text-[#8C6A3A]">고객센터</a>
       <a href="./pledio_legal#terms" class="hover:text-[#8C6A3A]">이용약관</a>
       <a href="./pledio_legal#privacy" class="underline underline-offset-4 hover:text-[#8C6A3A]">개인정보처리방침</a>
@@ -1014,9 +1017,23 @@
       }
     }
 
-    showCol('signature');
+    // The BASIC and SIGNATURE menus on every page open this section on their own tab.
+    function openThemes(scroll) {
+      const key = location.hash.slice(1);
+      if (!COLLECTIONS[key]) return false;
+      showCol(key);
+      if (scroll) document.getElementById('collection').scrollIntoView({ block: 'start' });
+      return true;
+    }
+    if (!openThemes(false)) showCol('signature');
+    else window.addEventListener('load', () => openThemes(true));
+    window.addEventListener('hashchange', () => openThemes(true));
+    document.addEventListener('click', e => {
+      const a = e.target.closest('a[href="./#basic"], a[href="./#signature"]');
+      if (a && a.hash === location.hash && location.pathname === a.pathname) { e.preventDefault(); openThemes(true); }
+    });
     renderBuilder();
   </script>
-  <script src="./pledio-auth.js?v=23" defer></script>
+  <script src="./pledio-auth.js?v=24" defer></script>
 </body>
 </html>
