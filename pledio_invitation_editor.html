@@ -136,8 +136,8 @@
 
       <div class="flex flex-wrap items-center gap-2.5">
         <div class="flex items-center bg-[#F7F5F2] border border-neutral-300 px-3 py-2 text-xs">
-          <span class="text-neutral-500 select-none">pledio.studio/i/</span>
-          <input id="ed-slug" type="text" maxlength="40" placeholder="seoyeon-jihoon" class="bg-transparent border-0 text-neutral-950 font-bold w-32 sm:w-40 focus:outline-none focus:shadow-none px-1" />
+          <span class="text-neutral-600 select-none">pledio.studio/i/</span>
+          <input id="ed-slug" aria-label="청첩장 주소" type="text" maxlength="40" placeholder="seoyeon-jihoon" class="bg-transparent border-0 text-neutral-950 font-bold w-32 sm:w-40 focus:outline-none focus:shadow-none px-1" />
         </div>
         <button type="button" id="btn-save" onclick="saveInvitation(false)" class="px-4 py-2.5 border border-neutral-950 text-neutral-950 text-xs font-bold hover:bg-neutral-100 cursor-pointer">저장하기</button>
         <button type="button" id="btn-save-copy" onclick="saveInvitation(true)" class="px-5 py-2.5 bg-neutral-950 text-white text-xs font-bold hover:bg-[#8C6A3A] cursor-pointer">저장 및 링크 복사</button>
@@ -180,17 +180,17 @@
           <div class="text-xs font-bold text-neutral-600">청첩장 디자인 선택 (3종)</div>
           <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
             <button type="button" id="tpl-btn-atelier" onclick="selectInvTemplate('atelier')" class="p-3.5 text-left border-2 border-neutral-950 bg-[#FAF8F5] transition cursor-pointer">
-              <div class="text-[10px] font-bold tracking-[0.18em] uppercase text-[#8C6A3A]">01 · ATELIER DORÉE</div>
+              <div class="text-[11px] font-bold tracking-[0.18em] uppercase text-[#8C6A3A]">01 · ATELIER DORÉE</div>
               <div class="font-serif-lux text-sm font-bold text-neutral-950 mt-0.5">아틀리에 도레</div>
               <div class="text-[11px] text-neutral-600 mt-0.5">목련 부조 · 24K 금박 실링 왁스</div>
             </button>
             <button type="button" id="tpl-btn-najeon" onclick="selectInvTemplate('najeon')" class="p-3.5 text-left border border-neutral-300 bg-white hover:border-neutral-950 transition cursor-pointer">
-              <div class="text-[10px] font-bold tracking-[0.18em] uppercase text-[#8C6A3A]">02 · NAJEON ATELIER</div>
+              <div class="text-[11px] font-bold tracking-[0.18em] uppercase text-[#8C6A3A]">02 · NAJEON ATELIER</div>
               <div class="font-serif-lux text-sm font-bold text-neutral-950 mt-0.5">나전 아틀리에</div>
               <div class="text-[11px] text-neutral-600 mt-0.5">전통 나전칠기 · 자개 인장 오픈</div>
             </button>
             <button type="button" id="tpl-btn-eleganza" onclick="selectInvTemplate('eleganza')" class="p-3.5 text-left border border-neutral-300 bg-white hover:border-neutral-950 transition cursor-pointer">
-              <div class="text-[10px] font-bold tracking-[0.18em] uppercase text-[#8C6A3A]">03 · ATELIER ELEGANZA</div>
+              <div class="text-[11px] font-bold tracking-[0.18em] uppercase text-[#8C6A3A]">03 · ATELIER ELEGANZA</div>
               <div class="font-serif-lux text-sm font-bold text-neutral-950 mt-0.5">아틀리에 엘레간자</div>
               <div class="text-[11px] text-neutral-600 mt-0.5">3D 자수 리본 · 보태니컬 가든</div>
             </button>
@@ -198,30 +198,30 @@
         </div>
         <h2 class="font-serif-lux text-xl font-bold border-b border-neutral-200 pb-3">기본 · 커플 정보</h2>
         <div class="grid grid-cols-2 gap-4 text-xs">
-          <div><label class="block font-bold text-neutral-600 mb-1">신부 성함 (한글) · 필수</label><input id="f-brideKo" oninput="syncFromForm()" type="text" placeholder="예: 서연" class="w-full px-3.5 py-2.5 border border-neutral-300 text-sm" /></div>
-          <div><label class="block font-bold text-neutral-600 mb-1">신랑 성함 (한글) · 필수</label><input id="f-groomKo" oninput="syncFromForm()" type="text" placeholder="예: 지훈" class="w-full px-3.5 py-2.5 border border-neutral-300 text-sm" /></div>
-          <div><label class="block font-bold text-neutral-600 mb-1">신부 영문명</label><input id="f-brideEn" oninput="syncFromForm()" type="text" placeholder="예: Seoyeon" class="w-full px-3.5 py-2.5 border border-neutral-300 text-sm" /></div>
-          <div><label class="block font-bold text-neutral-600 mb-1">신랑 영문명</label><input id="f-groomEn" oninput="syncFromForm()" type="text" placeholder="예: Jihoon" class="w-full px-3.5 py-2.5 border border-neutral-300 text-sm" /></div>
-          <div><label class="block font-bold text-neutral-600 mb-1">예식 일시 (카운트다운·캘린더 자동 연동) · 필수</label><input id="f-weddingDate" aria-label="예식 일시" oninput="syncFromForm()" type="datetime-local" class="w-full px-3.5 py-2.5 border border-neutral-300 text-sm" /></div>
-          <div><label class="block font-bold text-neutral-600 mb-1">답장(RSVP) 마감일</label><input id="f-rsvpDeadline" aria-label="답장 마감일" oninput="syncFromForm()" type="date" class="w-full px-3.5 py-2.5 border border-neutral-300 text-sm" /></div>
+          <div><label for="f-brideKo" class="block font-bold text-neutral-600 mb-1">신부 성함 (한글) · 필수</label><input id="f-brideKo" oninput="syncFromForm()" type="text" placeholder="예: 서연" class="w-full px-3.5 py-2.5 border border-neutral-300 text-sm" /></div>
+          <div><label for="f-groomKo" class="block font-bold text-neutral-600 mb-1">신랑 성함 (한글) · 필수</label><input id="f-groomKo" oninput="syncFromForm()" type="text" placeholder="예: 지훈" class="w-full px-3.5 py-2.5 border border-neutral-300 text-sm" /></div>
+          <div><label for="f-brideEn" class="block font-bold text-neutral-600 mb-1">신부 영문명</label><input id="f-brideEn" oninput="syncFromForm()" type="text" placeholder="예: Seoyeon" class="w-full px-3.5 py-2.5 border border-neutral-300 text-sm" /></div>
+          <div><label for="f-groomEn" class="block font-bold text-neutral-600 mb-1">신랑 영문명</label><input id="f-groomEn" oninput="syncFromForm()" type="text" placeholder="예: Jihoon" class="w-full px-3.5 py-2.5 border border-neutral-300 text-sm" /></div>
+          <div><label for="f-weddingDate" class="block font-bold text-neutral-600 mb-1">예식 일시 (카운트다운·캘린더 자동 연동) · 필수</label><input id="f-weddingDate" aria-label="예식 일시" oninput="syncFromForm()" type="datetime-local" class="w-full px-3.5 py-2.5 border border-neutral-300 text-sm" /></div>
+          <div><label for="f-rsvpDeadline" class="block font-bold text-neutral-600 mb-1">답장(RSVP) 마감일</label><input id="f-rsvpDeadline" aria-label="답장 마감일" oninput="syncFromForm()" type="date" class="w-full px-3.5 py-2.5 border border-neutral-300 text-sm" /></div>
         </div>
 
         <div class="space-y-3 text-xs">
-          <div><label class="block font-bold text-neutral-600 mb-1">초대 인용 문구</label><textarea id="f-greetingQuote" aria-label="초대 인용 문구" oninput="syncFromForm()" rows="2" class="w-full px-3.5 py-2.5 border border-neutral-300 text-sm"></textarea></div>
-          <div><label class="block font-bold text-neutral-600 mb-1">초대 본문 문구</label><textarea id="f-greetingBody" aria-label="초대 본문 문구" oninput="syncFromForm()" rows="3" class="w-full px-3.5 py-2.5 border border-neutral-300 text-sm"></textarea></div>
+          <div><label for="f-greetingQuote" class="block font-bold text-neutral-600 mb-1">초대 인용 문구</label><textarea id="f-greetingQuote" aria-label="초대 인용 문구" oninput="syncFromForm()" rows="2" class="w-full px-3.5 py-2.5 border border-neutral-300 text-sm"></textarea></div>
+          <div><label for="f-greetingBody" class="block font-bold text-neutral-600 mb-1">초대 본문 문구</label><textarea id="f-greetingBody" aria-label="초대 본문 문구" oninput="syncFromForm()" rows="3" class="w-full px-3.5 py-2.5 border border-neutral-300 text-sm"></textarea></div>
         </div>
 
         <div class="border-t border-neutral-200 pt-5 space-y-4 text-xs">
           <div class="font-bold text-neutral-800">양가 혼주 성함 · 연락처 <span class="font-normal text-neutral-500">(입력하신 분만 표시됩니다)</span></div>
           <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
-            <div><label class="block text-neutral-500 mb-1">신부 아버지</label><input id="f-brideFather" oninput="syncFromForm()" type="text" placeholder="성함" class="w-full px-3 py-2 border border-neutral-300 text-sm" /></div>
-            <div><label class="block text-neutral-500 mb-1">신부 어머니</label><input id="f-brideMother" oninput="syncFromForm()" type="text" placeholder="성함" class="w-full px-3 py-2 border border-neutral-300 text-sm" /></div>
-            <div><label class="block text-neutral-500 mb-1">관계 (예: 장녀)</label><input id="f-brideRole" oninput="syncFromForm()" type="text" placeholder="예: 장녀" class="w-full px-3 py-2 border border-neutral-300 text-sm" /></div>
-            <div><label class="block text-neutral-500 mb-1">신부측 연락처</label><input id="f-brideFatherPhone" oninput="syncFromForm()" type="tel" placeholder="입력 시에만 표시" class="w-full px-3 py-2 border border-neutral-300 text-sm" /></div>
-            <div><label class="block text-neutral-500 mb-1">신랑 아버지</label><input id="f-groomFather" oninput="syncFromForm()" type="text" placeholder="성함" class="w-full px-3 py-2 border border-neutral-300 text-sm" /></div>
-            <div><label class="block text-neutral-500 mb-1">신랑 어머니</label><input id="f-groomMother" oninput="syncFromForm()" type="text" placeholder="성함" class="w-full px-3 py-2 border border-neutral-300 text-sm" /></div>
-            <div><label class="block text-neutral-500 mb-1">관계 (예: 장남)</label><input id="f-groomRole" oninput="syncFromForm()" type="text" placeholder="예: 장남" class="w-full px-3 py-2 border border-neutral-300 text-sm" /></div>
-            <div><label class="block text-neutral-500 mb-1">신랑측 연락처</label><input id="f-groomFatherPhone" oninput="syncFromForm()" type="tel" placeholder="입력 시에만 표시" class="w-full px-3 py-2 border border-neutral-300 text-sm" /></div>
+            <div><label for="f-brideFather" class="block text-neutral-500 mb-1">신부 아버지</label><input id="f-brideFather" oninput="syncFromForm()" type="text" placeholder="성함" class="w-full px-3 py-2 border border-neutral-300 text-sm" /></div>
+            <div><label for="f-brideMother" class="block text-neutral-500 mb-1">신부 어머니</label><input id="f-brideMother" oninput="syncFromForm()" type="text" placeholder="성함" class="w-full px-3 py-2 border border-neutral-300 text-sm" /></div>
+            <div><label for="f-brideRole" class="block text-neutral-500 mb-1">관계 (예: 장녀)</label><input id="f-brideRole" oninput="syncFromForm()" type="text" placeholder="예: 장녀" class="w-full px-3 py-2 border border-neutral-300 text-sm" /></div>
+            <div><label for="f-brideFatherPhone" class="block text-neutral-500 mb-1">신부측 연락처</label><input id="f-brideFatherPhone" oninput="syncFromForm()" type="tel" placeholder="입력 시에만 표시" class="w-full px-3 py-2 border border-neutral-300 text-sm" /></div>
+            <div><label for="f-groomFather" class="block text-neutral-500 mb-1">신랑 아버지</label><input id="f-groomFather" oninput="syncFromForm()" type="text" placeholder="성함" class="w-full px-3 py-2 border border-neutral-300 text-sm" /></div>
+            <div><label for="f-groomMother" class="block text-neutral-500 mb-1">신랑 어머니</label><input id="f-groomMother" oninput="syncFromForm()" type="text" placeholder="성함" class="w-full px-3 py-2 border border-neutral-300 text-sm" /></div>
+            <div><label for="f-groomRole" class="block text-neutral-500 mb-1">관계 (예: 장남)</label><input id="f-groomRole" oninput="syncFromForm()" type="text" placeholder="예: 장남" class="w-full px-3 py-2 border border-neutral-300 text-sm" /></div>
+            <div><label for="f-groomFatherPhone" class="block text-neutral-500 mb-1">신랑측 연락처</label><input id="f-groomFatherPhone" oninput="syncFromForm()" type="tel" placeholder="입력 시에만 표시" class="w-full px-3 py-2 border border-neutral-300 text-sm" /></div>
           </div>
           <label class="inline-flex items-center gap-2.5 pt-2 cursor-pointer text-sm">
             <input id="f-bilingual" onchange="syncFromForm()" type="checkbox" class="w-4 h-4 accent-neutral-950" />
@@ -235,12 +235,12 @@
         <h2 class="font-serif-lux text-xl font-bold border-b border-neutral-200 pb-3">식장 · 타임라인 · 교통 안내</h2>
         <p class="text-sm text-neutral-600 leading-relaxed">입력하신 항목만 청첩장에 표시됩니다.</p>
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs">
-          <div><label class="block font-bold text-neutral-600 mb-1">예식장명 (한글) · 필수</label><input id="f-venueKo" oninput="syncFromForm()" type="text" placeholder="예식장 이름" class="w-full px-3.5 py-2.5 border border-neutral-300 text-sm" /></div>
-          <div><label class="block font-bold text-neutral-600 mb-1">예식장명 (영문)</label><input id="f-venueEn" oninput="syncFromForm()" type="text" placeholder="예식장 영문 이름" class="w-full px-3.5 py-2.5 border border-neutral-300 text-sm" /></div>
-          <div><label class="block font-bold text-neutral-600 mb-1">홀명</label><input id="f-hallName" oninput="syncFromForm()" type="text" placeholder="예: 2층 그랜드홀" class="w-full px-3.5 py-2.5 border border-neutral-300 text-sm" /></div>
-          <div><label class="block font-bold text-neutral-600 mb-1">주소</label><input id="f-address" oninput="syncFromForm()" type="text" placeholder="도로명 주소" class="w-full px-3.5 py-2.5 border border-neutral-300 text-sm" /></div>
-          <div><label class="block font-bold text-neutral-600 mb-1">네이버 지도 링크</label><input id="f-naverMapUrl" oninput="syncFromForm()" type="url" placeholder="https://map.naver.com/..." class="w-full px-3.5 py-2.5 border border-neutral-300 text-sm" /></div>
-          <div><label class="block font-bold text-neutral-600 mb-1">카카오맵 링크</label><input id="f-kakaoMapUrl" oninput="syncFromForm()" type="url" placeholder="https://map.kakao.com/..." class="w-full px-3.5 py-2.5 border border-neutral-300 text-sm" /></div>
+          <div><label for="f-venueKo" class="block font-bold text-neutral-600 mb-1">예식장명 (한글) · 필수</label><input id="f-venueKo" oninput="syncFromForm()" type="text" placeholder="예식장 이름" class="w-full px-3.5 py-2.5 border border-neutral-300 text-sm" /></div>
+          <div><label for="f-venueEn" class="block font-bold text-neutral-600 mb-1">예식장명 (영문)</label><input id="f-venueEn" oninput="syncFromForm()" type="text" placeholder="예식장 영문 이름" class="w-full px-3.5 py-2.5 border border-neutral-300 text-sm" /></div>
+          <div><label for="f-hallName" class="block font-bold text-neutral-600 mb-1">홀명</label><input id="f-hallName" oninput="syncFromForm()" type="text" placeholder="예: 2층 그랜드홀" class="w-full px-3.5 py-2.5 border border-neutral-300 text-sm" /></div>
+          <div><label for="f-address" class="block font-bold text-neutral-600 mb-1">주소</label><input id="f-address" oninput="syncFromForm()" type="text" placeholder="도로명 주소" class="w-full px-3.5 py-2.5 border border-neutral-300 text-sm" /></div>
+          <div><label for="f-naverMapUrl" class="block font-bold text-neutral-600 mb-1">네이버 지도 링크</label><input id="f-naverMapUrl" oninput="syncFromForm()" type="url" placeholder="https://map.naver.com/..." class="w-full px-3.5 py-2.5 border border-neutral-300 text-sm" /></div>
+          <div><label for="f-kakaoMapUrl" class="block font-bold text-neutral-600 mb-1">카카오맵 링크</label><input id="f-kakaoMapUrl" oninput="syncFromForm()" type="url" placeholder="https://map.kakao.com/..." class="w-full px-3.5 py-2.5 border border-neutral-300 text-sm" /></div>
         </div>
 
         <div class="border-t border-neutral-200 pt-5 space-y-3">
@@ -252,7 +252,7 @@
         </div>
 
         <div class="border-t border-neutral-200 pt-5 space-y-3 text-xs">
-          <div><label class="block font-bold text-neutral-600 mb-1">드레스코드 문구</label><input id="f-dressCodeLabel" oninput="syncFromForm()" type="text" placeholder="예: 화사한 세미 정장" class="w-full px-3.5 py-2.5 border border-neutral-300 text-sm" /></div>
+          <div><label for="f-dressCodeLabel" class="block font-bold text-neutral-600 mb-1">드레스코드 문구</label><input id="f-dressCodeLabel" oninput="syncFromForm()" type="text" placeholder="예: 화사한 세미 정장" class="w-full px-3.5 py-2.5 border border-neutral-300 text-sm" /></div>
           <div>
             <div class="flex items-center justify-between mb-1.5">
               <span class="font-bold text-neutral-600">드레스코드 컬러 스와치</span>
@@ -263,9 +263,9 @@
         </div>
 
         <div class="border-t border-neutral-200 pt-5 space-y-3 text-xs">
-          <div><label class="block font-bold text-neutral-600 mb-1">지하철 안내</label><input id="f-subwayInfo" oninput="syncFromForm()" type="text" placeholder="예: 2호선 강남역 1번 출구 도보 5분" class="w-full px-3.5 py-2.5 border border-neutral-300 text-sm" /></div>
-          <div><label class="block font-bold text-neutral-600 mb-1">주차 · 발렛 안내</label><input id="f-parkingInfo" oninput="syncFromForm()" type="text" placeholder="예: 건물 지하 주차장 2시간 무료" class="w-full px-3.5 py-2.5 border border-neutral-300 text-sm" /></div>
-          <div><label class="block font-bold text-neutral-600 mb-1">셔틀 · 대절버스 안내</label><input id="f-shuttleInfo" oninput="syncFromForm()" type="text" placeholder="예: 역 앞에서 10분 간격 운행" class="w-full px-3.5 py-2.5 border border-neutral-300 text-sm" /></div>
+          <div><label for="f-subwayInfo" class="block font-bold text-neutral-600 mb-1">지하철 안내</label><input id="f-subwayInfo" oninput="syncFromForm()" type="text" placeholder="예: 2호선 강남역 1번 출구 도보 5분" class="w-full px-3.5 py-2.5 border border-neutral-300 text-sm" /></div>
+          <div><label for="f-parkingInfo" class="block font-bold text-neutral-600 mb-1">주차 · 발렛 안내</label><input id="f-parkingInfo" oninput="syncFromForm()" type="text" placeholder="예: 건물 지하 주차장 2시간 무료" class="w-full px-3.5 py-2.5 border border-neutral-300 text-sm" /></div>
+          <div><label for="f-shuttleInfo" class="block font-bold text-neutral-600 mb-1">셔틀 · 대절버스 안내</label><input id="f-shuttleInfo" oninput="syncFromForm()" type="text" placeholder="예: 역 앞에서 10분 간격 운행" class="w-full px-3.5 py-2.5 border border-neutral-300 text-sm" /></div>
         </div>
       </div>
 
@@ -327,7 +327,7 @@
           </label>
           <div class="flex items-center justify-between p-3.5 border border-neutral-200">
             <span>최대 동반 인원</span>
-            <select id="r-maxCompanions" onchange="syncFromForm()" class="px-2.5 py-1 border border-neutral-300 text-xs font-bold">
+            <select id="r-maxCompanions" aria-label="최대 동반 인원" onchange="syncFromForm()" class="px-2.5 py-1 border border-neutral-300 text-xs font-bold">
               <option value="2">2명</option><option value="3">3명</option><option value="4">4명</option><option value="6">6명</option><option value="10">10명</option>
             </select>
           </div>
@@ -470,15 +470,15 @@
       // Timeline
       document.getElementById("timeline-editor").innerHTML = (cfg.venue.timeline || []).map((it, i) => `
         <div class="flex gap-2 items-center">
-          <input type="text" value="${esc(it.time)}" oninput="cfg.venue.timeline[${i}].time=this.value;pushPreview()" placeholder="17:00" class="w-24 px-2.5 py-2 border border-neutral-300 text-xs" />
-          <input type="text" value="${esc(it.title)}" oninput="cfg.venue.timeline[${i}].title=this.value;pushPreview()" placeholder="순서 제목" class="flex-1 px-2.5 py-2 border border-neutral-300 text-xs" />
+          <input type="text" value="${esc(it.time)}" aria-label="식순 ${i+1} 시간" oninput="cfg.venue.timeline[${i}].time=this.value;pushPreview()" placeholder="17:00" class="w-24 px-2.5 py-2 border border-neutral-300 text-xs" />
+          <input type="text" value="${esc(it.title)}" aria-label="식순 ${i+1} 제목" oninput="cfg.venue.timeline[${i}].title=this.value;pushPreview()" placeholder="순서 제목" class="flex-1 px-2.5 py-2 border border-neutral-300 text-xs" />
           <button type="button" onclick="cfg.venue.timeline.splice(${i},1);renderDynamicLists();pushPreview()" class="px-2.5 py-2 text-xs text-neutral-400 hover:text-red-600 cursor-pointer">삭제</button>
         </div>`).join("");
 
       // Swatches
       document.getElementById("swatch-editor").innerHTML = (cfg.venue.dressSwatches || []).map((hex, i) => `
         <div class="flex items-center gap-1.5 border border-neutral-200 px-2 py-1 bg-[#FAF7F2]">
-          <input type="color" value="${esc(hex)}" oninput="cfg.venue.dressSwatches[${i}]=this.value.toUpperCase();pushPreview()" class="w-6 h-6 border-0 bg-transparent cursor-pointer" />
+          <input type="color" value="${esc(hex)}" aria-label="드레스코드 색 ${i+1}" oninput="cfg.venue.dressSwatches[${i}]=this.value.toUpperCase();pushPreview()" class="w-6 h-6 border-0 bg-transparent cursor-pointer" />
           <button type="button" onclick="cfg.venue.dressSwatches.splice(${i},1);renderDynamicLists();pushPreview()" class="text-[11px] text-neutral-400 hover:text-red-600 cursor-pointer">×</button>
         </div>`).join("");
 
@@ -487,9 +487,9 @@
         const list = cfg.basic.accounts[side] || [];
         document.getElementById(`acc-${side}-editor`).innerHTML = list.map((a, i) => `
           <div class="grid grid-cols-12 gap-2 items-center">
-            <input type="text" value="${esc(a.label)}" oninput="cfg.basic.accounts.${side}[${i}].label=this.value;pushPreview()" placeholder="예: 신부 김서연" class="col-span-3 px-2.5 py-2 border border-neutral-300 text-xs" />
-            <input type="text" value="${esc(a.bank)}" oninput="cfg.basic.accounts.${side}[${i}].bank=this.value;pushPreview()" placeholder="은행명" class="col-span-3 px-2.5 py-2 border border-neutral-300 text-xs" />
-            <input type="text" value="${esc(a.number)}" oninput="cfg.basic.accounts.${side}[${i}].number=this.value;pushPreview()" placeholder="계좌번호" class="col-span-5 px-2.5 py-2 border border-neutral-300 text-xs" />
+            <input type="text" value="${esc(a.label)}" aria-label="계좌 ${i+1} 이름" oninput="cfg.basic.accounts.${side}[${i}].label=this.value;pushPreview()" placeholder="예: 신부 김서연" class="col-span-3 px-2.5 py-2 border border-neutral-300 text-xs" />
+            <input type="text" value="${esc(a.bank)}" aria-label="계좌 ${i+1} 은행" oninput="cfg.basic.accounts.${side}[${i}].bank=this.value;pushPreview()" placeholder="은행명" class="col-span-3 px-2.5 py-2 border border-neutral-300 text-xs" />
+            <input type="text" value="${esc(a.number)}" aria-label="계좌 ${i+1} 번호" oninput="cfg.basic.accounts.${side}[${i}].number=this.value;pushPreview()" placeholder="계좌번호" class="col-span-5 px-2.5 py-2 border border-neutral-300 text-xs" />
             <button type="button" onclick="cfg.basic.accounts.${side}.splice(${i},1);renderDynamicLists();pushPreview()" class="col-span-1 text-xs text-neutral-400 hover:text-red-600 cursor-pointer">삭제</button>
           </div>`).join("");
       });
@@ -497,7 +497,7 @@
       // Meal options
       document.getElementById("meal-editor").innerHTML = (cfg.rsvp.mealOptions || []).map((opt, i) => `
         <div class="flex gap-2 items-center">
-          <input type="text" value="${esc(opt)}" oninput="cfg.rsvp.mealOptions[${i}]=this.value;pushPreview()" placeholder="식사 선택지" class="flex-1 px-3 py-2 border border-neutral-300 text-xs" />
+          <input type="text" value="${esc(opt)}" aria-label="식사 선택지 ${i+1}" oninput="cfg.rsvp.mealOptions[${i}]=this.value;pushPreview()" placeholder="식사 선택지" class="flex-1 px-3 py-2 border border-neutral-300 text-xs" />
           <button type="button" onclick="cfg.rsvp.mealOptions.splice(${i},1);renderDynamicLists();pushPreview()" class="px-2.5 py-2 text-xs text-neutral-400 hover:text-red-600 cursor-pointer">삭제</button>
         </div>`).join("");
     }

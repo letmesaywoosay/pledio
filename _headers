@@ -1,3 +1,8 @@
+# Other sites may not show these pages inside theirs. The invitation preview is on the same site.
+/*
+  X-Frame-Options: SAMEORIGIN
+  Content-Security-Policy: frame-ancestors 'self'
+
 # File names here change with their content.
 /assets/embed/*
   Cache-Control: public, max-age=31536000, immutable

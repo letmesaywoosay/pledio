@@ -81,6 +81,47 @@ export function payConfig(env) {
 }
 
 // The same discounts as renderBag() in pledio_mypage.html.
+// The names on pledio_filmmaker.html for the codes that fmDraftDesign() there saves.
+const DRAFT_NAMES = {
+  theme: { cinema: "시네마 티켓", royal: "로열 무도회", runway: "런웨이 흑백" },
+  tpl: {
+    b1: "미니멀 화이트 · 아이보리", b2: "미니멀 화이트 · 웜 베이지", b3: "미니멀 모노 · 느와르",
+    b4: "에디토리얼 매거진 · 모노", b5: "보태니컬 가든 · 세이지", b6: "미드나잇 네이비 · 골드"
+  },
+  transition: { fade: "크로스 페이드", slide: "슬라이드", zoom: "줌 디졸브", flash: "화이트 플래시" },
+  lut: { none: "원본", cinema: "필름", bw: "흑백", warm: "웜톤" },
+  bgm: {
+    ivory_piano: "아이보리 피아노", warm_beige: "웜 베이지 채플", mono_noir: "모노 느와르",
+    editorial_chic: "에디토리얼 리비에라", botanical_violin: "보태니컬 바이올린", premiere: "Grand Premiere"
+  }
+};
+
+// The saved draft as lines the owner can read on the admin page. It never changes the price.
+function describeDraft(d, grade) {
+  if (!d || typeof d !== "object") return "";
+  const text = (v, max = 500) => typeof v === "string" ? v.replace(/\s+/g, " ").trim().slice(0, max) : "";
+  const name = (kind, code) => typeof code === "string" && Object.hasOwn(DRAFT_NAMES[kind], code) ? DRAFT_NAMES[kind][code] : "";
+  const basic = grade === "basic";
+  const captions = Array.isArray(d.captions) ? d.captions.slice(0, basic ? 5 : 8) : [];
+  const media = Array.isArray(d.media) ? d.media : [];
+  const scene = i => basic ? `CH 0${i + 1}` : `S0${i + 1}`;
+  const files = captions.map((_, i) => Number.isInteger(media[i]) && media[i] > 0 ? `${scene(i)} ${media[i]}개` : "").filter(Boolean);
+  return [
+    ["테마", basic ? "" : name("theme", d.theme)],
+    ["템플릿", basic ? name("tpl", d.tpl) : ""],
+    ["길이", basic && [3, 4, 5].includes(d.runtime) ? `${d.runtime}분` : ""],
+    ["장면 전환", basic ? name("transition", d.transition) : ""],
+    ["색감", name("lut", d.lut)],
+    ["음악", text(d.ownMusic, 200) ? `직접 올린 음악 (${text(d.ownMusic, 200)})` : name("bgm", d.bgm) || "기본 음악"],
+    ["신랑 · 신부", [text(d.groom, 100), text(d.bride, 100)].filter(Boolean).join(" · ")],
+    ["날짜", text(d.date, 100)],
+    ["예식장", text(d.venue, 200)],
+    ["첫 문구", text(d.quote)],
+    ...captions.map((c, i) => [`${scene(i)} 자막`, text(c)]),
+    ["올린 사진·영상", files.join(", ")]
+  ].filter(([, v]) => v).map(([k, v]) => `${k}: ${v}`).join("\n");
+}
+
 export function priceItems(requested) {
   if (!Array.isArray(requested) || !requested.length) return { error: "empty" };
   if (requested.length > 30) return { error: "too_many_items" };
@@ -97,7 +138,10 @@ export function priceItems(requested) {
       id, price, kind: product.kind, grade: product.grade, ships: Boolean(product.ships),
       title: option ? `${product.title} ${option}` : product.title,
       // What the customer picked or typed on the page (song mood, couple names). Only for reading.
-      detail: [item.title, item.meta].filter(x => typeof x === "string").join(" / ").slice(0, 300)
+      detail: [
+        [item.title, item.meta].filter(x => typeof x === "string").join(" / ").slice(0, 300),
+        id.startsWith("draft-studio-") ? describeDraft(item.design, product.grade) : ""
+      ].filter(Boolean).join("\n")
     });
   }
 

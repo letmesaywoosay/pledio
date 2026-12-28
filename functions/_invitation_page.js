@@ -110,6 +110,9 @@ export const invitationPage = template => async context => {
   headers.delete("ETag");
   headers.delete("Content-Length");
   headers.set("Cache-Control", "private, no-cache");
+  // _headers only covers files, not answers made here.
+  headers.set("X-Frame-Options", "SAMEORIGIN");
+  headers.set("Content-Security-Policy", "frame-ancestors 'self'");
   const { readable, finished } = withHead(res.body, headTags(url.origin, template, inv));
   context.waitUntil(finished);
   return new Response(readable, { status: 200, headers });

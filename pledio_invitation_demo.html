@@ -34,7 +34,7 @@
       --ink-muted: #706a5f;
       --gold: #b59254;
       --gold-light: #d7be8a;
-      --gold-dark: #8c6d38;
+      --gold-dark: #806231;
       --gold-line: rgba(181, 146, 84, 0.34);
       --gold-hairline: rgba(181, 146, 84, 0.22);
       --shadow-card: 0 28px 80px rgba(28, 34, 29, 0.18), 0 6px 20px rgba(28, 34, 29, 0.08);
@@ -247,7 +247,7 @@
 
     .envelope-top-note__brand {
       font-family: var(--font-sans);
-      font-size: 9.5px;
+      font-size: 11px;
       letter-spacing: 0.34em;
       color: var(--gold-dark);
     }
@@ -277,7 +277,7 @@
 
     .envelope-bottom-cue__cta {
       font-family: var(--font-sans);
-      font-size: 10.5px;
+      font-size: 11px;
       letter-spacing: 0.22em;
       color: var(--gold-dark);
       padding: 7px 18px;
@@ -321,7 +321,7 @@
       border: 1px solid var(--gold-line);
       backdrop-filter: blur(8px);
       font-family: var(--font-sans);
-      font-size: 10.5px;
+      font-size: 11px;
       letter-spacing: 0.14em;
     }
     .lang-btn { border: none; background: none; cursor: pointer; padding: 2px 3px; color: var(--ink-muted); }
@@ -397,8 +397,8 @@
 
     .hero-eyebrow {
       font-family: var(--font-sans);
-      font-size: clamp(8.5px, 2.3cqw, 10.5px);
-      letter-spacing: 0.3em;
+      font-size: clamp(11px, 2.3cqw, 12px);
+      letter-spacing: 0.06em;
       color: var(--gold-dark);
       text-transform: uppercase;
     }
@@ -458,16 +458,16 @@
 
     .hero-date {
       font-family: var(--font-sans);
-      font-size: clamp(9.5px, 2.65cqw, 11.5px);
+      font-size: clamp(11px, 2.65cqw, 12px);
       font-weight: 500;
-      letter-spacing: 0.22em;
+      letter-spacing: 0.08em;
       color: var(--obsidian-soft);
     }
 
     .hero-venue {
       font-family: var(--font-sans);
-      font-size: clamp(8.5px, 2.35cqw, 10.5px);
-      letter-spacing: 0.2em;
+      font-size: clamp(11px, 2.35cqw, 12px);
+      letter-spacing: 0.03em;
       color: var(--ink-muted);
     }
 
@@ -484,15 +484,15 @@
       font-family: var(--font-display);
       font-style: italic;
       font-size: 13px;
-      color: var(--gold);
+      color: var(--gold-dark);
       letter-spacing: 0.14em;
       margin-bottom: 6px;
     }
 
     .eyebrow {
       font-family: var(--font-sans);
-      font-size: clamp(9px, 2.4cqw, 11px);
-      letter-spacing: 0.28em;
+      font-size: clamp(11px, 2.4cqw, 12px);
+      letter-spacing: 0.16em;
       text-transform: uppercase;
       color: var(--gold-dark);
     }
@@ -605,7 +605,7 @@
 
     .cd-unit {
       font-family: var(--font-sans);
-      font-size: clamp(8px, 2.1cqw, 9.5px);
+      font-size: clamp(11px, 2.1cqw, 12px);
       letter-spacing: 0.18em;
       color: var(--ink-muted);
     }
@@ -679,7 +679,7 @@
 
     .contact-pill__role {
       font-family: var(--font-sans);
-      font-size: 10px;
+      font-size: 11px;
       letter-spacing: 0.1em;
       color: var(--gold-dark);
     }
@@ -777,7 +777,7 @@
       align-items: center;
       gap: 5px;
       font-family: var(--font-sans);
-      font-size: 9.5px;
+      font-size: 11px;
       letter-spacing: 0.08em;
       color: var(--ink-muted);
     }
@@ -1353,7 +1353,7 @@
     }
     .folio-caption-idx {
       font-family: var(--font-sans);
-      font-size: 9.5px;
+      font-size: 11px;
       letter-spacing: 0.22em;
       color: var(--gold-dark);
     }
@@ -1424,7 +1424,7 @@
 
     .folio-cover__kicker {
       font-family: var(--font-sans);
-      font-size: 9.5px;
+      font-size: 11px;
       letter-spacing: 0.3em;
       color: var(--gold-dark);
     }
@@ -1444,7 +1444,7 @@
       border: 1px solid var(--gold-line);
       background: rgba(250, 247, 240, 0.85);
       font-family: var(--font-sans);
-      font-size: 10.5px;
+      font-size: 11px;
       letter-spacing: 0.18em;
       color: var(--obsidian);
       box-shadow: 0 6px 16px rgba(28, 34, 28, 0.08);
@@ -1461,7 +1461,7 @@
       background: linear-gradient(180deg, #c6a568 0%, #9a7940 100%);
       color: #faf7f0;
       font-family: var(--font-sans);
-      font-size: 9px;
+      font-size: 11px;
       letter-spacing: 0.16em;
       writing-mode: vertical-rl;
       box-shadow: -4px 4px 12px rgba(34, 26, 14, 0.18);
@@ -1917,7 +1917,7 @@
 
             <form class="rsvp-form" id="rsvpForm" novalidate>
               <input type="text" id="rsvpWebsite" tabindex="-1" autocomplete="off" hidden aria-hidden="true" />
-              <input type="text" id="guestName" class="underline-input" maxlength="50" placeholder="성함 / Full name" data-i18n-placeholder="phName" required />
+              <input type="text" id="guestName" aria-label="성함 · Full name" class="underline-input" maxlength="50" placeholder="성함 / Full name" data-i18n-placeholder="phName" required />
 
               <div class="inline-row" id="rsvpSideRow">
                 <span data-i18n="labelSide">하객 구분</span>
@@ -1937,7 +1937,7 @@
 
               <div id="attendExtras" style="display:flex;flex-direction:column;gap:14px">
                 <div id="rsvpCountWrap">
-                  <select id="guestCount" class="underline-input">
+                  <select id="guestCount" aria-label="참석 인원 · Guests" class="underline-input">
                     <option value="1" data-i18n="g1">본인 1명 참석</option>
                     <option value="2" data-i18n="g2">동반 포함 2명</option>
                     <option value="3" data-i18n="g3">동반 포함 3명</option>
@@ -1945,7 +1945,7 @@
                   </select>
                 </div>
                 <div id="rsvpMealWrap">
-                  <select id="mealChoice" class="underline-input">
+                  <select id="mealChoice" aria-label="식사 선택 · Meal" class="underline-input">
                     <option value="이탈리안 양식 코스" data-i18n="m1">식사: 이탈리안 양식 코스</option>
                     <option value="프리미엄 한식 코스" data-i18n="m2">식사: 프리미엄 한식 코스</option>
                     <option value="비건 / 알레르기 맞춤" data-i18n="m3">식사: 비건 / 알레르기 맞춤</option>
@@ -1953,7 +1953,7 @@
                   </select>
                 </div>
                 <div id="rsvpAllergyWrap" hidden>
-                  <input type="text" id="guestAllergy" class="underline-input" maxlength="120" placeholder="알레르기 또는 식사 특이사항 (선택)" data-i18n-placeholder="phAllergy" />
+                  <input type="text" id="guestAllergy" aria-label="알레르기 또는 식사 특이사항 · Dietary notes" class="underline-input" maxlength="120" placeholder="알레르기 또는 식사 특이사항 (선택)" data-i18n-placeholder="phAllergy" />
                 </div>
                 <label class="inline-row" id="rsvpShuttleWrap" style="cursor:pointer" hidden>
                   <span data-i18n="labelShuttle">셔틀 · 대절버스 탑승</span>
@@ -1962,7 +1962,7 @@
               </div>
 
               <div id="rsvpMsgWrap">
-                <input type="text" id="guestMsg" class="underline-input" maxlength="500" placeholder="축하 메시지 또는 요청사항" data-i18n-placeholder="phMsg" />
+                <input type="text" id="guestMsg" aria-label="축하 메시지 · Message" class="underline-input" maxlength="500" placeholder="축하 메시지 또는 요청사항" data-i18n-placeholder="phMsg" />
               </div>
 
               <p style="font-size:11.5px;line-height:1.7;text-align:center;color:var(--ink-muted)"><span data-i18n="privacyNote">보내 주신 내용은 신랑·신부님과 가족께 전달되며, 예식 준비에만 사용하고, 예식 90일 뒤 삭제합니다.</span> <a href="/pledio_legal#privacy-guest" target="_blank" rel="noopener" style="color:inherit;text-decoration:underline;text-underline-offset:3px" data-i18n="privacyLink">개인정보 안내</a></p>

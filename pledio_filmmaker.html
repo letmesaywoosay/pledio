@@ -148,10 +148,10 @@
     <div class="bg-white max-w-3xl w-full p-6 sm:p-8 border border-neutral-300 shadow-2xl space-y-5 max-h-[92vh] overflow-y-auto">
       <div class="flex items-start justify-between gap-4 border-b border-neutral-200 pb-4">
         <div class="space-y-1">
-          <div class="text-xs font-bold tracking-[0.2em] uppercase text-[#8C6A3A]">AI IMAGE RESTORATION · 실제 화질 복원 스튜디오</div>
+          <div class="text-xs font-bold tracking-[0.2em] uppercase text-[#8C6A3A]">AI 사진 화질 복원</div>
           <h3 class="font-serif-lux text-xl sm:text-2xl font-bold text-neutral-950">저화질 사진 감지 &amp; FHD 화질 복원 비교</h3>
           <div class="flex flex-wrap items-center gap-2 pt-1">
-            <span id="upscale-provider-badge" class="inline-flex items-center px-2.5 py-0.5 text-[11px] font-bold bg-[#F7F5F2] text-neutral-700 border border-neutral-200 rounded-full">API 상태 확인 중...</span>
+            <span id="upscale-provider-badge" class="inline-flex items-center px-2.5 py-0.5 text-[11px] font-bold bg-[#F7F5F2] text-neutral-700 border border-neutral-200 rounded-full">남은 장수 확인 중</span>
             <span id="upscale-res-info" class="text-[11px] font-semibold text-neutral-600 tabular-nums"></span>
           </div>
         </div>
@@ -192,8 +192,8 @@
         <div id="upscale-divider" class="absolute top-0 bottom-0 w-0.5 bg-[#E6C78E] shadow-md pointer-events-none" style="left: 50%;">
           <div class="w-9 h-9 rounded-full bg-white/95 border-2 border-[#8C6A3A] shadow-lg flex items-center justify-center text-neutral-950 text-xs font-extrabold absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2">↔</div>
         </div>
-        <span class="absolute top-3 left-3 px-2.5 py-1 text-[10px] font-bold bg-black/75 text-white rounded-full pointer-events-none">원본 (Before)</span>
-        <span class="absolute top-3 right-3 px-2.5 py-1 text-[10px] font-bold bg-[#8C6A3A] text-white rounded-full pointer-events-none">복원 (After)</span>
+        <span class="absolute top-3 left-3 px-2.5 py-1 text-[11px] font-bold bg-black/75 text-white rounded-full pointer-events-none">원본 (Before)</span>
+        <span class="absolute top-3 right-3 px-2.5 py-1 text-[11px] font-bold bg-[#8C6A3A] text-white rounded-full pointer-events-none">복원 (After)</span>
         <div id="upscale-loading" class="hidden absolute inset-0 bg-black/60 items-center justify-center text-white text-sm font-bold pointer-events-none">
           FHD 화질 복원 처리 중...
         </div>
@@ -209,7 +209,7 @@
             <button type="button" data-upstr="strong" onclick="setUpscaleStrength('strong')" class="upstr-btn px-2.5 py-1 rounded-full cursor-pointer bg-neutral-950 text-white">강하게</button>
           </div>
           <button type="button" id="upscale-run-btn" onclick="runUpscaleSelected()" class="px-4 py-2.5 bg-neutral-950 text-white text-xs font-bold hover:bg-[#8C6A3A] transition cursor-pointer">
-            AI 업스케일 실행
+            AI 복원하기
           </button>
           <button type="button" id="upscale-apply-btn" onclick="applyUpscaledPhoto()" disabled class="px-4 py-2.5 bg-[#E6C78E] text-neutral-950 text-xs font-bold hover:brightness-95 disabled:opacity-40 disabled:cursor-not-allowed transition cursor-pointer">
             복원 이미지 적용
@@ -261,7 +261,7 @@
             <path d="M16 10a4 4 0 0 1-8 0" />
           </svg>
           <span class="hidden sm:inline">내 작업실</span>
-          <span id="studio-bag-count" class="inline-flex items-center justify-center min-w-[18px] h-[18px] px-1 text-[10px] font-bold bg-neutral-950 text-white rounded-full">0</span>
+          <span id="studio-bag-count" class="inline-flex items-center justify-center min-w-[18px] h-[18px] px-1 text-[11px] font-bold bg-neutral-950 text-white rounded-full">0</span>
         </a>
         <button type="button" onclick="openLoginModal()" aria-label="로그인" title="로그인" class="inline-flex items-center justify-center w-8 h-8 text-neutral-800 hover:text-[#8C6A3A] transition cursor-pointer">
           <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" class="w-5 h-5">
@@ -292,7 +292,7 @@
           <!-- Signature-only Virtual Hall Simulator + Wedding Hall DB Search -->
           <div id="hall-controls" class="flex flex-wrap items-center gap-2 text-xs font-bold">
             <div class="relative">
-              <input id="fm-hall-search" type="text" oninput="fmSearchHallDB(this.value)" onfocus="fmSearchHallDB(this.value)" placeholder="내 예식장 검색 (예: 신라호텔, 더채플, 라움)" class="w-56 sm:w-64 px-3 py-1.5 bg-white/10 border border-white/25 text-white placeholder-neutral-400 text-xs focus:outline-none focus:border-[#E6C78E]" />
+              <input id="fm-hall-search" type="text" aria-label="예식장 검색" oninput="fmSearchHallDB(this.value)" onfocus="fmSearchHallDB(this.value)" placeholder="내 예식장 검색 (예: 신라호텔, 더채플, 라움)" class="w-56 sm:w-64 px-3 py-1.5 bg-white/10 border border-white/25 text-white placeholder-neutral-400 text-xs focus:outline-none focus:border-[#E6C78E]" />
               <div id="fm-hall-dropdown" class="hidden absolute left-0 right-0 top-full mt-1 bg-neutral-900 border border-white/20 shadow-2xl z-30 max-h-56 overflow-y-auto"></div>
             </div>
             <button type="button" data-hall="plain" onclick="fmSetHall('plain')" class="fm-hall px-3 py-1.5 border cursor-pointer">기본 16:9</button>
@@ -325,7 +325,7 @@
           <div class="flex flex-wrap items-center gap-2.5 sm:gap-3">
             <button type="button" id="fm-play" onclick="fmTogglePlay()" class="px-5 py-2 bg-white text-neutral-950 text-xs font-bold cursor-pointer shrink-0 hover:bg-[#E6C78E] transition rounded-full">일시정지</button>
             <button type="button" id="fm-bgm-btn" onclick="fmToggleBgm()" class="px-3.5 py-2 border border-[#E6C78E]/70 text-[#E6C78E] text-xs font-bold cursor-pointer shrink-0 hover:bg-[#E6C78E] hover:text-neutral-950 transition rounded-full">🔇 BGM 켜기</button>
-            <select id="fm-bgm-select" onchange="fmSelectBgmTrack(this.value)" title="배경음악 선택" class="px-2.5 py-1.5 bg-white/10 border border-white/20 text-white text-[11px] font-semibold rounded-full cursor-pointer focus:outline-none focus:border-[#E6C78E]">
+            <select id="fm-bgm-select" onchange="fmSelectBgmTrack(this.value)" title="배경음악 선택" aria-label="배경음악 선택" class="px-2.5 py-1.5 bg-white/10 border border-white/20 text-white text-[11px] font-semibold rounded-full cursor-pointer focus:outline-none focus:border-[#E6C78E]">
               <option value="ivory_piano" class="bg-neutral-900 text-white">아이보리 피아노 (미니멀 감성)</option>
               <option value="warm_beige" class="bg-neutral-900 text-white">웜 베이지 채플 (어쿠스틱)</option>
               <option value="mono_noir" class="bg-neutral-900 text-white">모노 느와르 (첼로 · 피아노)</option>
@@ -404,7 +404,7 @@
       <div id="sig-theme-bar" class="hidden bg-white border border-neutral-300 p-5 sm:p-6 flex flex-wrap items-center justify-between gap-4">
         <div>
           <div class="text-xs font-bold tracking-[0.2em] uppercase text-[#8C6A3A]">SIGNATURE EXCLUSIVE · 세계관 연출 선택</div>
-          <div class="text-sm font-bold text-neutral-950 mt-0.5">모바일 청첩장 10초 티저와 본식 영상의 무드가 하나로 연결됩니다</div>
+          <div class="text-sm font-bold text-neutral-950 mt-0.5">식전영상과 실물 식권이 같은 테마로 이어집니다</div>
         </div>
         <div class="flex flex-wrap gap-2 text-xs font-bold">
           <button type="button" data-st="cinema" onclick="fmSetTheme('cinema')" class="st-btn px-4 py-2 border cursor-pointer">시네마 티켓</button>
@@ -500,7 +500,7 @@
           <div class="bg-[#F7F5F2] border border-neutral-200 p-4 space-y-3.5 text-xs">
             <div class="space-y-1.5 pb-2.5 border-b border-neutral-200">
               <div id="fm-sel-scene-label" class="text-[11px] font-bold text-[#8C6A3A]">S01 · 타이틀 (00:00 ~ 00:12)</div>
-              <input id="fm-scene-caption" type="text" oninput="fmSyncSceneCaption(this.value)" placeholder="이 씬에 표시될 자막을 입력하세요" class="w-full px-3 py-1.5 bg-white border border-neutral-300 text-neutral-950 text-xs font-semibold focus:outline-none focus:border-neutral-950" />
+              <input id="fm-scene-caption" type="text" aria-label="선택한 장면의 자막" oninput="fmSyncSceneCaption(this.value)" placeholder="이 씬에 표시될 자막을 입력하세요" class="w-full px-3 py-1.5 bg-white border border-neutral-300 text-neutral-950 text-xs font-semibold focus:outline-none focus:border-neutral-950" />
             </div>
             <div class="space-y-2">
               <div class="flex items-center justify-between">
@@ -1164,7 +1164,7 @@
             class="text-left rounded-xl border px-3 py-2 transition cursor-pointer ${active ? 'bg-neutral-950 text-white border-neutral-950' : 'bg-white text-neutral-700 border-neutral-200 hover:border-neutral-950'}">
             <div class="flex items-center justify-between gap-1">
               <span class="font-bold text-[11.5px]">${m}분 (0${m}:00)</span>
-              <span class="text-[10px] font-semibold ${active ? 'text-[#E6C78E]' : 'text-[#8C6A3A]'}">베스트 ${info.ideal}장</span>
+              <span class="text-[11px] font-semibold ${active ? 'text-[#E6C78E]' : 'text-[#8C6A3A]'}">베스트 ${info.ideal}장</span>
             </div>
             <div class="text-[11px] mt-0.5 ${active ? 'text-neutral-200' : 'text-neutral-500'}">권장 ${info.min}~${info.max}장</div>
           </button>`;
@@ -1174,13 +1174,13 @@
         <div class="flex flex-wrap items-center justify-between gap-2">
           <div class="text-[11.5px] font-bold text-neutral-900">사진·영상 등록 참고 가이드 · 현재 선택 ${curMin}분 (${fmFmtTime(curMin * 60000)})</div>
           <div class="flex flex-wrap items-center gap-1.5">
-            <span class="inline-flex items-center px-2.5 py-0.5 rounded-full border text-[10.5px] font-bold bg-white text-neutral-800 border-neutral-300">🎬 영상 ${vidCount}/${FM_MAX_VIDEOS}</span>
-            <span class="inline-flex items-center px-2.5 py-0.5 rounded-full border text-[10.5px] font-bold ${statusCls}">${statusText}</span>
+            <span class="inline-flex items-center px-2.5 py-0.5 rounded-full border text-[11px] font-bold bg-white text-neutral-800 border-neutral-300">🎬 영상 ${vidCount}/${FM_MAX_VIDEOS}</span>
+            <span class="inline-flex items-center px-2.5 py-0.5 rounded-full border text-[11px] font-bold ${statusCls}">${statusText}</span>
           </div>
         </div>
         <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">${cards}</div>
         <div class="text-[11px] text-neutral-600 leading-relaxed">
-          <strong class="text-neutral-800">권장 챕터 배분 (${curMin}분 기준):</strong> ${g.chapters.join(' · ')} <span class="text-neutral-400">(장당 ${g.pace} · 영상 최대 ${FM_MAX_VIDEOS}개 자동 화질 최적화)</span>
+          <strong class="text-neutral-800">권장 챕터 배분 (${curMin}분 기준):</strong> ${g.chapters.join(' · ')} <span class="text-neutral-600">(장당 ${g.pace} · 영상 최대 ${FM_MAX_VIDEOS}개 자동 화질 최적화)</span>
         </div>`;
     }
 
@@ -1845,7 +1845,7 @@
         <div class="flex flex-wrap items-center justify-between gap-2">
           <div>
             <div class="text-xs font-bold text-[#8C6A3A]">${ch.code} · ${ch.title} 등록 내역 (${photos.length}장)</div>
-            <div class="text-[11px] text-neutral-500">${chIdx === 1 ? '어린 시절 사진, 양가 부모님 사진, 두 분의 연애 스냅을 함께 넣어 구성해 보세요. (드래그 앤 드롭 지원)' : '이 영역이나 위 챕터 카드에 사진/폴더를 드래그 앤 드롭하면 바로 추가됩니다.'}</div>
+            <div class="text-[11px] text-neutral-600">${chIdx === 1 ? '어린 시절 사진, 양가 부모님 사진, 두 분의 연애 스냅을 함께 넣어 구성해 보세요. (드래그 앤 드롭 지원)' : '이 영역이나 위 챕터 카드에 사진/폴더를 드래그 앤 드롭하면 바로 추가됩니다.'}</div>
           </div>
           <label class="px-3 py-1.5 rounded-lg bg-neutral-950 text-white text-[11px] font-bold hover:bg-[#8C6A3A] transition cursor-pointer shrink-0">
             + 사진·영상 추가
@@ -1862,7 +1862,7 @@
               </div>
               <div class="min-w-0 flex-1">
                 <div class="text-xs font-bold text-neutral-900 truncate">${esc(p.name || '샘플 이미지')}</div>
-                <div class="text-[10px] text-neutral-500 flex items-center gap-1.5 flex-wrap">
+                <div class="text-[11px] text-neutral-500 flex items-center gap-1.5 flex-wrap">
                   <span class="tabular-nums">${p.width || '?'}×${p.height || '?'}px</span>
                   ${p.isVideo
                     ? (p.encodingStatus === 'encoding'
@@ -1877,8 +1877,8 @@
               </div>
               <div class="flex items-center gap-1 shrink-0">
                 <div class="flex flex-col gap-0.5">
-                  <button type="button" onclick="fmMoveChapterPhoto(${chIdx}, ${pi}, -1)" ${pi === 0 ? 'disabled' : ''} title="위로" aria-label="위로 이동" class="px-1.5 py-0.5 text-[9px] leading-none border border-neutral-300 rounded-md bg-white hover:border-neutral-950 disabled:opacity-30 cursor-pointer">▲</button>
-                  <button type="button" onclick="fmMoveChapterPhoto(${chIdx}, ${pi}, 1)" ${pi === photos.length - 1 ? 'disabled' : ''} title="아래로" aria-label="아래로 이동" class="px-1.5 py-0.5 text-[9px] leading-none border border-neutral-300 rounded-md bg-white hover:border-neutral-950 disabled:opacity-30 cursor-pointer">▼</button>
+                  <button type="button" onclick="fmMoveChapterPhoto(${chIdx}, ${pi}, -1)" ${pi === 0 ? 'disabled' : ''} title="위로" aria-label="위로 이동" class="px-1.5 py-0.5 text-[11px] leading-none border border-neutral-300 rounded-md bg-white hover:border-neutral-950 disabled:opacity-30 cursor-pointer">▲</button>
+                  <button type="button" onclick="fmMoveChapterPhoto(${chIdx}, ${pi}, 1)" ${pi === photos.length - 1 ? 'disabled' : ''} title="아래로" aria-label="아래로 이동" class="px-1.5 py-0.5 text-[11px] leading-none border border-neutral-300 rounded-md bg-white hover:border-neutral-950 disabled:opacity-30 cursor-pointer">▼</button>
                 </div>
                 <label class="px-2 py-1 text-[11px] font-bold border border-neutral-300 rounded-md bg-[#F7F5F2] hover:bg-neutral-950 hover:text-white cursor-pointer transition">
                   변경
@@ -1973,7 +1973,7 @@
         // Nudge Basic -> Signature
         document.getElementById('nudge-eyebrow').textContent = 'UPGRADE TO SIGNATURE';
         document.getElementById('nudge-title').textContent = '영화 티켓 · 로열 무도회 세계관과 예식장 가상 스크린 미리보기까지 원하시나요?';
-        document.getElementById('nudge-desc').textContent = 'SIGNATURE에서는 세계관 테마 전환, 흑백/웜톤 화보 필터, 어두운 호텔홀·밝은 채플홀 가상 스크린 검증, 모바일 청첩장 10초 티저와 300g 실물 식권까지 한 번에 연결됩니다.';
+        document.getElementById('nudge-desc').textContent = 'SIGNATURE에서는 세계관 테마 전환, 흑백/웜톤 화보 필터, 어두운 호텔홀·밝은 채플홀 가상 스크린 미리보기, 300g 실물 식권 100매까지 함께 받으실 수 있습니다.';
         const btn = document.getElementById('nudge-btn');
         btn.textContent = 'SIGNATURE 제작 화면 보기 →';
         btn.onclick = () => { setGrade('signature'); window.scrollTo({ top: 0, behavior: 'smooth' }); };
@@ -2036,14 +2036,14 @@
           return `
           <div ondragenter="fmCardDragOver(event, this)" ondragover="fmCardDragOver(event, this)" ondragleave="fmCardDragLeave(event, this)" ondrop="fmCardDrop(event, this, 'basic', ${i})" class="border-2 p-2 rounded-2xl bg-white transition ${i === fm.basicSelCh ? 'border-neutral-950 shadow-sm' : 'border-neutral-200 hover:border-neutral-400'}">
             <div class="flex items-center justify-between gap-1 mb-1">
-              <span class="text-[10px] font-bold text-[#8C6A3A] truncate">${ch.code} · ${fmFmtTime(ch.start)}</span>
-              <span class="text-[10px] font-bold text-neutral-600 shrink-0">${(ch.photos || []).length}장</span>
+              <span class="text-[11px] font-bold text-[#8C6A3A] truncate">${ch.code} · ${fmFmtTime(ch.start)}</span>
+              <span class="text-[11px] font-bold text-neutral-600 shrink-0">${(ch.photos || []).length}장</span>
             </div>
             <button type="button" onclick="fmSelectPhoto(${i})" class="relative w-full aspect-[16/10] rounded-lg overflow-hidden bg-neutral-100 block cursor-pointer">
               <img src="${rep.poster || rep.src}" class="w-full h-full object-cover" />
-              <span class="absolute bottom-1 left-1 text-[10px] px-1.5 py-0.5 bg-black/70 text-white font-bold">${ch.title}</span>
-              ${(ch.photos || []).some(p => p.isVideo) ? '<span class="absolute top-1 left-1 text-[10px] px-1.5 py-0.5 bg-black/75 text-[#E6C78E] font-bold">영상</span>' : ''}
-              ${hasLow ? '<span class="absolute top-1 right-1 text-[10px] px-1.5 py-0.5 bg-[#8C6A3A] text-white font-bold">저화질</span>' : (hasUp ? '<span class="absolute top-1 right-1 text-[10px] px-1.5 py-0.5 bg-emerald-700 text-white font-bold">복원됨</span>' : '')}
+              <span class="absolute bottom-1 left-1 text-[11px] px-1.5 py-0.5 bg-black/70 text-white font-bold">${ch.title}</span>
+              ${(ch.photos || []).some(p => p.isVideo) ? '<span class="absolute top-1 left-1 text-[11px] px-1.5 py-0.5 bg-black/75 text-[#E6C78E] font-bold">영상</span>' : ''}
+              ${hasLow ? '<span class="absolute top-1 right-1 text-[11px] px-1.5 py-0.5 bg-[#8C6A3A] text-white font-bold">저화질</span>' : (hasUp ? '<span class="absolute top-1 right-1 text-[11px] px-1.5 py-0.5 bg-emerald-700 text-white font-bold">복원됨</span>' : '')}
             </button>
             <label class="mt-2 w-full py-1.5 rounded-lg border border-neutral-300 bg-[#F7F5F2] hover:bg-neutral-950 hover:text-white hover:border-neutral-950 text-neutral-800 text-[11px] font-bold text-center block cursor-pointer transition">
               사진·영상 등록/변경
@@ -2079,13 +2079,13 @@
       box.innerHTML = fm.scenes.map((sc, i) => `
         <div ondragenter="fmCardDragOver(event, this)" ondragover="fmCardDragOver(event, this)" ondragleave="fmCardDragLeave(event, this)" ondrop="fmCardDrop(event, this, 'signature', ${i})" class="border-2 p-2 rounded-2xl bg-white transition ${i === fm.sel ? 'border-neutral-950 shadow-sm' : 'border-neutral-200 hover:border-neutral-400'}">
           <div class="flex items-center justify-between gap-1 mb-1">
-            <span class="text-[10px] font-bold text-[#8C6A3A] truncate">${sc.code} · ${fmFmtTime(sc.start)}</span>
-            <span class="text-[10px] font-bold text-neutral-700 truncate">${sc.title}</span>
+            <span class="text-[11px] font-bold text-[#8C6A3A] truncate">${sc.code} · ${fmFmtTime(sc.start)}</span>
+            <span class="text-[11px] font-bold text-neutral-700 truncate">${sc.title}</span>
           </div>
           <button type="button" onclick="fmSelectPhoto(${i})" class="relative w-full aspect-[16/10] rounded-lg overflow-hidden bg-neutral-100 block cursor-pointer">
             <img src="${sc.poster || sc.src}" class="w-full h-full object-cover" />
-            ${sc.isVideo ? `<span class="absolute top-1 left-1 text-[10px] px-1.5 py-0.5 bg-black/75 text-[#E6C78E] font-bold">${sc.encodingStatus === 'encoding' ? '최적화중' : '영상'}</span>` : ''}
-            ${sc.lowRes ? '<span class="absolute top-1 right-1 text-[10px] px-1.5 py-0.5 bg-[#8C6A3A] text-white font-bold">저화질</span>' : (sc.upscaled ? '<span class="absolute top-1 right-1 text-[10px] px-1.5 py-0.5 bg-emerald-700 text-white font-bold">복원됨</span>' : '')}
+            ${sc.isVideo ? `<span class="absolute top-1 left-1 text-[11px] px-1.5 py-0.5 bg-black/75 text-[#E6C78E] font-bold">${sc.encodingStatus === 'encoding' ? '최적화중' : '영상'}</span>` : ''}
+            ${sc.lowRes ? '<span class="absolute top-1 right-1 text-[11px] px-1.5 py-0.5 bg-[#8C6A3A] text-white font-bold">저화질</span>' : (sc.upscaled ? '<span class="absolute top-1 right-1 text-[11px] px-1.5 py-0.5 bg-emerald-700 text-white font-bold">복원됨</span>' : '')}
           </button>
           <label class="mt-2 w-full py-1.5 rounded-lg border border-neutral-300 bg-[#F7F5F2] hover:bg-neutral-950 hover:text-white hover:border-neutral-950 text-neutral-800 text-[11px] font-bold text-center block cursor-pointer transition">
             사진·영상 등록
@@ -2231,14 +2231,14 @@
             badge.textContent = !info.signedIn ? '로그인하시면 AI 복원 1장 무료' : [info.freeLeft && `무료 ${info.freeLeft}장`, info.paidLeft && `구매 ${info.paidLeft}장`].filter(Boolean).join(' · ').replace(/^(.+)$/, 'AI 복원 $1 남음') || '남은 AI 복원 없음';
             badge.className = 'inline-flex items-center px-2.5 py-0.5 text-[11px] font-bold bg-emerald-50 text-emerald-800 border border-emerald-200 rounded-full';
           } else {
-            badge.textContent = '로컬 2배 복원 미리보기 (API 키 미설정)';
+            badge.textContent = '지금은 기본 보정만 사용할 수 있습니다';
             badge.className = 'inline-flex items-center px-2.5 py-0.5 text-[11px] font-bold bg-[#FAF6EE] text-[#8C6A3A] border border-[#8C6A3A]/40 rounded-full';
           }
         }
       } catch (e) {
         upscaleState.providerInfo = { configured: false, provider: null };
         if (badge) {
-          badge.textContent = '로컬 2배 복원 미리보기 (오프라인)';
+          badge.textContent = '지금은 기본 보정만 사용할 수 있습니다';
         }
       }
       renderUpscaleBuyBox();
@@ -2393,7 +2393,7 @@
       document.getElementById('upscale-status-msg').textContent =
         upscaleState.candidateDataUrl
           ? '가운데 선을 좌우로 드래그해 비교한 뒤 [복원 이미지 적용]을 눌러 주세요.'
-          : (p.upscaled ? '이미 복원이 적용된 이미지입니다. [원본 되돌리기]로 복구할 수 있습니다.' : '[AI 업스케일 실행] 버튼을 누르면 AI 복원 1장을 사용해 화질을 높입니다. 복원된 사진은 이 화면을 닫으면 사라지니 [복원 사진 저장]으로 보관해 주세요.');
+          : (p.upscaled ? '이미 복원이 적용된 이미지입니다. [원본 되돌리기]로 복구할 수 있습니다.' : '[AI 복원하기] 버튼을 누르면 AI 복원 1장을 사용해 화질을 높입니다. 복원된 사진은 이 화면을 닫으면 사라지니 [복원 사진 저장]으로 보관해 주세요.');
     }
 
     function selectUpscaleItem(idx) {
@@ -2608,11 +2608,11 @@
         return {
           dataUrl: fb.dataUrl,
           mode: 'local',
-          reason: `로컬 4단계 고강도 복원(${strength === 'strong' ? '강하게' : '표준'} · ${fb.width}×${fb.height}px) 완료.` + (data && data.code === 'API_KEY_REQUIRED' ? ' (외부 Real-ESRGAN API 키 미설정)' : '')
+          reason: `AI 복원을 연결하지 못해 기본 보정(${fb.width}×${fb.height}px)을 적용했습니다.`
         };
       } catch (err) {
         const fb = fmLocalUpscaleFallback(baseImg, targetScale, strength);
-        return { dataUrl: fb.dataUrl, mode: 'local', reason: `로컬 4단계 고강도 복원(${fb.width}×${fb.height}px) 완료.` };
+        return { dataUrl: fb.dataUrl, mode: 'local', reason: `AI 복원을 연결하지 못해 기본 보정(${fb.width}×${fb.height}px)을 적용했습니다.` };
       }
     }
 
@@ -2637,7 +2637,7 @@
         const newH = tmpImg ? tmpImg.naturalHeight : origH * 2;
         document.getElementById('upscale-res-info').textContent = `${origW}×${origH}px → ${newW}×${newH}px`;
         msgEl.textContent = res.mode === 'api'
-          ? `AI 업스케일 완료 (${String(res.provider).toUpperCase()}). 슬라이더로 비교 후 [복원 이미지 적용]을 눌러 주세요.`
+          ? `AI 복원을 마쳤습니다. 슬라이더로 비교 후 [복원 이미지 적용]을 눌러 주세요.`
           : `${res.reason} 슬라이더로 비교 후 [복원 이미지 적용]을 눌러 주세요.`;
       } finally {
         loading.classList.add('hidden'); loading.classList.remove('flex');
@@ -2858,23 +2858,25 @@
         b.className = b.dataset.lut === l
           ? 'fm-lut py-1.5 border border-neutral-950 bg-neutral-950 text-white text-xs font-bold cursor-pointer'
           : (locked
-            ? 'fm-lut py-1.5 border border-dashed border-neutral-300 bg-neutral-100 text-neutral-400 text-xs font-bold cursor-pointer'
+            ? 'fm-lut py-1.5 border border-dashed border-neutral-300 bg-neutral-100 text-neutral-600 text-xs font-bold cursor-pointer'
             : 'fm-lut py-1.5 border border-neutral-300 bg-white text-neutral-700 text-xs font-bold cursor-pointer');
       });
     }
+    // Each hall sets its own rules for handing over the film, so none are stated here.
+    const HALL_INFO = '영상 규격 16:9 FHD · 제출 방법과 시기는 예식장에 확인해 주십시오';
     const STUDIO_HALL_DB = [
-      { name:'서울 신라호텔 다이너스티홀', mode:'dark', label:'어두운 호텔 LED', info:'16:9 FHD · 예식 3일 전 USB/메일 · 어두운 조명 대비 선명한 런웨이/로열 추천' },
-      { name:'롯데호텔 서울 크리스탈볼룸', mode:'dark', label:'어두운 호텔 LED', info:'16:9 FHD · 예식 3~5일 전 USB 리허설 · 대형 LED 월 -14 LUFS 권장' },
-      { name:'조선 팰리스 강남 더 그레이트 홀', mode:'dark', label:'어두운 호텔 LED', info:'16:9 FHD · 예식 1주 전 메일 전달 · 높은 천고·골드 샹들리에 무드' },
-      { name:'그랜드 하얏트 서울 그랜드볼룸', mode:'dark', label:'어두운 호텔 LED', info:'16:9 FHD · 예식 3일 전 USB 테스트 · 웅장한 홀 사운드 최적화' },
-      { name:'더채플앳청담 / 논현', mode:'chapel', label:'밝은 채플 우드홀', info:'16:9 FHD · 예식 1주 전 이메일/USB · 자연 채광 웜톤 화보 필터 추천' },
-      { name:'아펠가모 (반포·잠실·선릉·공덕)', mode:'chapel', label:'밝은 채플 우드홀', info:'16:9 FHD · 예식 1주 전 전용 메일 · 우드 톤 채플 자막 가독성 최적화' },
-      { name:'빌라드지디 (청담·수서·강남)', mode:'chapel', label:'모던 하우스홀', info:'16:9 FHD · 예식 3일 전 USB · 플라워 아치 무드·시네마 티켓 추천' },
-      { name:'라움아트센터 마제스틱볼룸', mode:'dark', label:'어두운 럭셔리홀', info:'16:9 FHD · 예식 1주 전 담당 PD 전달 · 로열 무도회 테마 매칭률 최상' },
-      { name:'엘리에나호텔 그랜드볼룸', mode:'dark', label:'어두운 호텔 LED', info:'16:9 FHD · 예식 3일 전 USB · 대형 LED 스크린 고해상도 AI 복원 권장' },
-      { name:'보테가마지오 서울숲', mode:'chapel', label:'모던 하우스홀', info:'16:9 FHD · 예식 5일 전 메일 · 따뜻한 아이보리 톤 필터 조화 우수' },
-      { name:'더링크호텔 베일리홀', mode:'dark', label:'어두운 호텔 LED', info:'16:9 FHD · 예식 3일 전 USB · 시네마틱 어두운 무드 최적화' },
-      { name:'루이비스컨벤션 (중구·문정)', mode:'chapel', label:'밝은 채플 우드홀', info:'16:9 FHD · 예식 1주 전 메일/USB · 화사한 조명 대비 자막 선명도 확보' }
+      { name:'서울 신라호텔 다이너스티홀', mode:'dark', label:'어두운 호텔 LED' },
+      { name:'롯데호텔 서울 크리스탈볼룸', mode:'dark', label:'어두운 호텔 LED' },
+      { name:'조선 팰리스 강남 더 그레이트 홀', mode:'dark', label:'어두운 호텔 LED' },
+      { name:'그랜드 하얏트 서울 그랜드볼룸', mode:'dark', label:'어두운 호텔 LED' },
+      { name:'더채플앳청담 / 논현', mode:'chapel', label:'밝은 채플 우드홀' },
+      { name:'아펠가모 (반포·잠실·선릉·공덕)', mode:'chapel', label:'밝은 채플 우드홀' },
+      { name:'빌라드지디 (청담·수서·강남)', mode:'chapel', label:'모던 하우스홀' },
+      { name:'라움아트센터 마제스틱볼룸', mode:'dark', label:'어두운 럭셔리홀' },
+      { name:'엘리에나호텔 그랜드볼룸', mode:'dark', label:'어두운 호텔 LED' },
+      { name:'보테가마지오 서울숲', mode:'chapel', label:'모던 하우스홀' },
+      { name:'더링크호텔 베일리홀', mode:'dark', label:'어두운 호텔 LED' },
+      { name:'루이비스컨벤션 (중구·문정)', mode:'chapel', label:'밝은 채플 우드홀' }
     ];
 
     function fmSearchHallDB(val) {
@@ -2887,7 +2889,7 @@
         dd.innerHTML = matches.map((h, i) => `
           <button type="button" onclick="fmApplyHallFromDB('${h.name.replace(/'/g,"\\'")}')" class="w-full text-left px-3 py-2.5 hover:bg-white/10 border-b border-white/10 last:border-0 cursor-pointer flex items-center justify-between gap-2">
             <span class="text-xs text-white font-semibold truncate">${h.name}</span>
-            <span class="text-[10px] text-[#E6C78E] shrink-0">${h.label}</span>
+            <span class="text-[11px] text-[#E6C78E] shrink-0">${h.label}</span>
           </button>
         `).join('');
       }
@@ -2925,13 +2927,13 @@
         wrap.className = 'relative overflow-hidden transition-all duration-300 px-8 sm:px-14 py-4 bg-gradient-to-b from-black via-neutral-900 to-stone-900 text-[#E6C78E] border border-[#E6C78E]/30';
         hold.className = 'relative w-[86%] mx-auto ring-2 ring-[#E6C78E]/40 transition-all duration-300';
         top.textContent = hallObj ? ('LIVE HALL SIMULATION · ' + hallObj.name + ' (' + hallObj.label + ')') : 'DARK HOTEL BALLROOM · 대형 LED 시뮬레이션';
-        bot.textContent = hallObj ? hallObj.info : '어두운 호텔홀 조명 환경 미리보기';
+        bot.textContent = hallObj ? HALL_INFO : '어두운 호텔홀 조명 환경 미리보기';
         top.classList.remove('hidden'); bot.classList.remove('hidden');
       } else {
         wrap.className = 'relative overflow-hidden transition-all duration-300 px-8 sm:px-14 py-4 bg-gradient-to-b from-stone-100 via-amber-50/70 to-stone-200 text-neutral-900 border border-stone-300';
         hold.className = 'relative w-[84%] mx-auto ring-4 ring-white shadow-xl transition-all duration-300';
         top.textContent = hallObj ? ('LIVE HALL SIMULATION · ' + hallObj.name + ' (' + hallObj.label + ')') : 'BRIGHT CHAPEL HALL · 자연광 채플홀 시뮬레이션';
-        bot.textContent = hallObj ? hallObj.info : '밝은 채플홀 환경 · 자막 가독성 확인';
+        bot.textContent = hallObj ? HALL_INFO : '밝은 채플홀 환경 · 자막 가독성 확인';
         top.classList.remove('hidden'); bot.classList.remove('hidden');
       }
     }
