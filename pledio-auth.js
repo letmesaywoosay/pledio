@@ -81,8 +81,24 @@
     return u.pathname + u.search + u.hash;
   }
 
+  function storeDraft(draft) {
+    const items = readLocalBag();
+    const idx = items.findIndex(x => x.id === draft.id);
+    if (idx >= 0) items[idx] = draft; else items.unshift(draft);
+    localStorage.setItem(BAG_KEY, JSON.stringify(items));
+    // Saved while logged out: it belongs to whoever logs in now, even if it replaced a member's draft.
+    const owner = readOwner();
+    if (!authState.authenticated && owner) writeOwner(owner.id, items.filter(x => owner.ids.includes(x.id) && x.id !== draft.id));
+  }
+
   // Returns false when the member chose not to replace an earlier draft.
   function saveFilmmakerDraft() {
+    // pledio_cinema.html makes its own studio item and asks before replacing another one.
+    if (window.pledioDraft) {
+      const draft = window.pledioDraft.item();
+      if (draft) storeDraft(draft);
+      return Boolean(draft);
+    }
     // `fm` is the Filmmaker page's top-level const, so it is not a property of window.
     if (typeof fm !== "undefined") {
       try {
@@ -112,12 +128,7 @@
           savedAt: new Date().toISOString(),
           ...(design && { design })
         };
-        const idx = items.findIndex(x => x.id === draft.id);
-        if (idx >= 0) items[idx] = draft; else items.unshift(draft);
-        localStorage.setItem(BAG_KEY, JSON.stringify(items));
-        // Saved while logged out: it belongs to whoever logs in now, even if it replaced a member's draft.
-        const owner = readOwner();
-        if (!authState.authenticated && owner) writeOwner(owner.id, items.filter(x => owner.ids.includes(x.id) && x.id !== draft.id));
+        storeDraft(draft);
         fm.openDraft = id;
       } catch (e) {}
     }
@@ -133,6 +144,8 @@
     refreshBagBadge();
     return syncBagToCloud();
   };
+
+  window.pledioMemberId = () => authState.authenticated && authState.user ? authState.user.id : null;
 
   window.pledioStartOAuth = function (provider, overrideNext) {
     // Only the "save my draft" buttons pass overrideNext; a plain login must not add anything.
@@ -227,6 +240,8 @@
       localStorage.removeItem(stashKey(uid));
       localStorage.removeItem(BAG_KEY);
       localStorage.removeItem(OWNER_KEY);
+      // The pictures and clips of the cinema film, which pledio_cinema.html keeps in this browser.
+      try { indexedDB.deleteDatabase("pledio_cinema"); } catch (e) {}
       localStorage.setItem("pledio_logged_in", "false");
     } catch (e) {}
     if (typeof window.renderBag === "function") window.renderBag();
@@ -453,8 +468,8 @@
         <p class="text-sm text-neutral-700 leading-relaxed">
           지금 바로 결제하지 않으셔도 됩니다. 카카오톡 또는 Google로 간편 로그인하시면 <strong class="text-neutral-950">내 작업실에 문구와 설정이 저장</strong>되어 모바일·PC 어디서든 이어서 수정하실 수 있습니다.
         </p>
-        ${socialButtonsHtml("/pledio_mypage", "시안 저장하기")}
-        <div class="text-xs text-neutral-600 leading-relaxed">사진·영상과 직접 올리신 음악은 저장되지 않으므로, 이어서 수정하실 때 다시 올려 주셔야 합니다.</div>
+        ${socialButtonsHtml(window.pledioDraft ? window.pledioDraft.next : "/pledio_mypage", "시안 저장하기")}
+        <div class="text-xs text-neutral-600 leading-relaxed">${window.pledioDraft ? window.pledioDraft.note : "사진·영상과 직접 올리신 음악은 저장되지 않으므로, 이어서 수정하실 때 다시 올려 주셔야 합니다."}</div>
       </div>
     `;
 
@@ -464,6 +479,11 @@
       if (authState.authenticated) {
         if (!saveFilmmakerDraft()) return;
         const synced = syncBagToCloud();
+        if (window.pledioDraft) {
+          refreshBagBadge();
+          window.showToast(window.pledioDraft.done);
+          return;
+        }
         // Leaving the page would lose the photos, which are not saved.
         if (typeof fmHasOwnMedia === "function" && fmHasOwnMedia()) {
           history.replaceState({}, "", location.pathname + "?grade=" + fm.grade + "&draft=1");

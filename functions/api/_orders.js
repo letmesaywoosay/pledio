@@ -29,7 +29,7 @@ const CATALOG = {
   "col-b11": film(29000, "에디토리얼 매거진 · 샌드"),
   "col-b12": film(29000, "부모님 감사 인사 (식중)"),
   "col-s1": theme("로열 무도회"),
-  "col-s2": theme("시네마 티켓"),
+  "col-s2": theme("시네마 '오늘, 개봉'"),
   "col-s3": theme("런웨이 흑백"),
   "col-s4": theme("보딩패스"),
   "col-s5": theme("아너 에디션"),
@@ -89,7 +89,7 @@ export function payConfig(env) {
 // The same discounts as renderBag() in pledio_mypage.html.
 // The names on pledio_filmmaker.html for the codes that fmDraftDesign() there saves.
 const DRAFT_NAMES = {
-  theme: { cinema: "시네마 티켓", royal: "로열 무도회", runway: "런웨이 흑백" },
+  theme: { cinema: "시네마 '오늘, 개봉'", royal: "로열 무도회", runway: "런웨이 흑백" },
   tpl: {
     b1: "미니멀 화이트 · 아이보리", b2: "미니멀 화이트 · 웜 베이지", b3: "미니멀 모노 · 느와르",
     b4: "에디토리얼 매거진 · 모노", b5: "보태니컬 가든 · 세이지", b6: "미드나잇 네이비 · 골드"
@@ -107,6 +107,7 @@ function describeDraft(d, grade) {
   if (!d || typeof d !== "object") return "";
   const text = (v, max = 500) => typeof v === "string" ? v.replace(/\s+/g, " ").trim().slice(0, max) : "";
   const name = (kind, code) => typeof code === "string" && Object.hasOwn(DRAFT_NAMES[kind], code) ? DRAFT_NAMES[kind][code] : "";
+  if (grade === "signature" && d.v === 2 && d.theme === "cinema") return describeCinema(d, text);
   const basic = grade === "basic";
   const captions = Array.isArray(d.captions) ? d.captions.slice(0, basic ? 5 : 8) : [];
   const media = Array.isArray(d.media) ? d.media : [];
@@ -125,6 +126,33 @@ function describeDraft(d, grade) {
     ["첫 문구", text(d.quote)],
     ...captions.map((c, i) => [`${scene(i)} 자막`, text(c)]),
     ["올린 사진·영상", files.join(", ")]
+  ].filter(([, v]) => v).map(([k, v]) => `${k}: ${v}`).join("\n");
+}
+
+// The design that pledio-cinema.js saves. The names are the scenes on pledio_cinema.html.
+const CINEMA_SLOTS = [
+  ["groom", "신랑 소개"], ["bride", "신부 소개"], ["couple", "영화 제목"], ["first1", "첫 만남 1"], ["first2", "첫 만남 2"],
+  ...[1, 2, 3, 4].flatMap(j => [[`season${j}_1`, `추억 ${j}의 첫째`], [`season${j}_2`, `추억 ${j}의 둘째`]]),
+  ["quiet", "조용한 장면"], ["climax1", "하이라이트 1"], ["climax2", "하이라이트 2"], ["climax3", "하이라이트 3"], ["climax4", "하이라이트 4"], ["poster", "포스터"]
+];
+function describeCinema(d, text) {
+  const met = Array.isArray(d.met) && d.met[0] > 0 && d.met[1] > 0 ? `${Math.floor(d.met[0])}월 ${Math.floor(d.met[1])}일` : "";
+  const credits = (Array.isArray(d.credits) ? d.credits.slice(0, 10) : []).filter(Array.isArray).map(([a, b]) => [text(a, 12), text(b, 24)]).filter(([, b]) => b);
+  const file = id => {
+    const name = text(d.names?.[id], 120), p = d.pos?.[id];
+    if (!name) return "";
+    const at = Number.isFinite(p?.start) ? `${p.start.toFixed(1)}초부터` : "";
+    const focus = Array.isArray(p?.focus) && p.focus.length === 2 && p.focus.every(Number.isFinite) ? `위치 ${p.focus.map(v => v.toFixed(3)).join(", ")}` : "";
+    return [name, at, focus].filter(Boolean).join(" / ");
+  };
+  return [
+    ["테마", DRAFT_NAMES.theme.cinema], ["제목", text(d.title, 10)],
+    ["신랑", [text(d.groom, 12), text(d.groom_en, 24)].filter(Boolean).join(" · ")], ["신부", [text(d.bride, 12), text(d.bride_en, 24)].filter(Boolean).join(" · ")],
+    ["신랑 소개 글", text(d.gl, 22)], ["신부 소개 글", text(d.bl, 18)],
+    ["예식", [text(d.date, 10), text(d.time, 12)].filter(Boolean).join(" ")], ["예식장", [text(d.venue, 20), text(d.hall, 20)].filter(Boolean).join(" · ")], ["처음 만난 날", met],
+    ["첫 만남 자막", text(d.cf, 24)], ...[1, 2, 3, 4].map(j => [`추억 ${j} 자막`, text(d["s" + j], 14)]), ["조용한 장면 자막", text(d.cq, 24)], ["마지막 자막", text(d.cl, 24)],
+    ...credits.map(([a, b]) => ["엔딩 크레딧", [a, b].filter(Boolean).join(" ")]), ["마무리 글", text(d.closing, 16)],
+    ...CINEMA_SLOTS.map(([id, name]) => [`파일 ${name}`, file(id)])
   ].filter(([, v]) => v).map(([k, v]) => `${k}: ${v}`).join("\n");
 }
 

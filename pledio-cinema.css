@@ -1,0 +1,139 @@
+/* The making screen of the cinema film, pledio_cinema.html. Raise ?v= there after a change.
+   Class names start with c- so they never meet Tailwind's, which the login window uses. */
+:root { --ink: #0a0a0a; --stage: #0d0c0b; --line: #e4e0d8; --soft: #f7f5f0; --mute: #6b655c; --gold: #e6c78a; --brass: #7d5f2e; --warn: #9a4b12; }
+body { margin: 0; font-size: 15px; line-height: 1.55; color: var(--ink); background: #fff; word-break: keep-all; overflow-wrap: anywhere; }
+.c-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.c-app button { cursor: pointer; }
+.c-app :focus-visible, .c-dialog :focus-visible { outline: 2px solid var(--brass); outline-offset: 2px; }
+.c-app { height: 100vh; height: 100dvh; display: grid; grid-template: 64px minmax(0, 1fr) auto / minmax(0, 1fr) 440px; grid-template-areas: "head head" "stage panel" "strip panel"; }
+
+.c-head { grid-area: head; display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 24px; padding: 0 28px; border-bottom: 1px solid var(--line); }
+.c-head img { height: 40px; width: auto; display: block; }
+.c-steps { display: flex; gap: 6px; margin: 0; padding: 0; list-style: none; }
+.c-steps button { padding: 8px 16px; border-radius: 99px; color: var(--mute); font-weight: 600; white-space: nowrap; }
+.c-steps [aria-current] { background: var(--ink); color: #fff; }
+.c-right { display: flex; justify-content: flex-end; align-items: center; gap: 18px; font-size: 14px; color: var(--mute); }
+.c-right a { color: var(--ink); font-weight: 600; white-space: nowrap; }
+
+.c-stick { display: contents; }
+.c-stage { grid-area: stage; background: var(--stage); display: flex; flex-direction: column; justify-content: center; padding: 20px 36px; min-height: 0; }
+.c-frame, .c-under { width: min(100%, calc((100dvh - 330px) * 2.388)); margin: 0 auto; }
+.c-frame { position: relative; aspect-ratio: 1920 / 804; background: #000; overflow: hidden; }
+.c-frame img, .c-frame video { max-width: none; user-select: none; -webkit-user-drag: none; }
+.c-frame text { white-space: pre; }
+.c-frame.edit text[data-k] { cursor: pointer; }
+.c-frame.edit.started text.ex { opacity: .5; }
+.c-frame.edit text.on { fill: var(--gold); }
+.c-frame.edit text.ink.on { fill: #8a5a10; }
+.c-frame.moving { cursor: grab; touch-action: none; outline: 2px solid var(--gold); outline-offset: -2px; }
+.c-tag { position: absolute; z-index: 2; left: 10px; top: 10px; background: rgba(0, 0, 0, .66); color: #fff; font-size: 13px; padding: 3px 10px; border-radius: 6px; pointer-events: none; }
+.c-under { margin-top: 14px; display: flex; align-items: center; gap: 16px; color: #cfc8ba; font-size: 14px; min-height: 44px; }
+.c-under b { color: #fff; font-weight: 600; }
+.c-under #now { white-space: nowrap; }
+.c-under input { flex: 1; min-width: 40px; accent-color: var(--gold); cursor: pointer; }
+.c-play { width: 44px; height: 44px; flex: none; border-radius: 50%; background: var(--gold); color: var(--ink); display: grid; place-items: center; }
+.c-time { margin-left: auto; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.c-sound { white-space: nowrap; min-height: 36px; text-decoration: underline; text-underline-offset: 3px; }
+
+.c-strip { grid-area: strip; background: var(--stage); padding: 4px 36px 22px; display: flex; align-items: flex-start; gap: 4px; overflow-x: auto; scrollbar-width: none; }
+.c-strip::-webkit-scrollbar { display: none; }
+.c-strip button { flex: var(--w) 0 0; min-width: 74px; text-align: left; color: #a79f90; font-size: 13px; line-height: 1.35; white-space: nowrap; }
+.c-strip i { display: block; height: 56px; margin-bottom: 7px; background: #222 center 30% / cover; opacity: .8; border-top: 3px solid transparent; }
+.c-strip [aria-current] { color: #fff; }
+.c-strip [aria-current] i { opacity: 1; border-color: var(--gold); }
+.c-strip small { display: block; font-size: 13px; color: #e9a56b; }
+
+.c-panel { grid-area: panel; border-left: 1px solid var(--line); display: flex; flex-direction: column; min-height: 0; }
+.c-panel[inert] { opacity: .5; }
+.c-body { flex: 1; overflow-y: auto; padding: 26px 28px 20px; }
+.c-body h2 { font-size: 23px; line-height: 1.3; font-weight: 700; margin: 0 0 6px; letter-spacing: -.01em; }
+.c-lead { margin: 0 0 22px; color: var(--mute); }
+.c-hint { font-size: 13.5px; color: var(--mute); margin: 6px 0 0; }
+.c-hint.warn { color: var(--warn); }
+.c-two { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.c-field { margin-bottom: 16px; min-width: 0; }
+.c-label { display: flex; justify-content: space-between; font-weight: 600; font-size: 14px; margin-bottom: 6px; }
+.c-label i { font-style: normal; font-weight: 400; color: var(--mute); }
+.c-app input[type=text], .c-app input[type=date], .c-app select { width: 100%; height: 48px; padding: 0 14px; border: 1px solid #cfc9be; border-radius: 10px; background: #fff; color: var(--ink); }
+.c-app input::placeholder { color: #8d877c; }
+.c-app input[type=text]:focus, .c-app input[type=date]:focus, .c-app select:focus { border-color: var(--ink); outline: 0; box-shadow: 0 0 0 1px var(--ink); }
+
+.c-bulk { display: block; width: 100%; text-align: left; background: var(--ink); color: #fff; border-radius: 12px; padding: 15px 18px; margin-bottom: 22px; font-weight: 700; }
+.c-bulk small { display: block; font-weight: 400; color: #cfc8ba; font-size: 13.5px; }
+.c-media { display: flex; gap: 14px; align-items: center; padding: 10px; border: 1px solid var(--line); border-radius: 12px; margin-bottom: 10px; }
+.c-media.on { border-color: var(--ink); box-shadow: 0 0 0 1px var(--ink); }
+.c-media > div { min-width: 0; }
+.c-media p { margin: 0; font-weight: 600; font-size: 14px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.c-pic { position: relative; flex: none; width: 96px; height: 64px; border-radius: 6px; background: var(--soft) center 30% / cover; }
+.c-pic em { position: absolute; right: 4px; bottom: 4px; background: rgba(0, 0, 0, .72); color: #fff; font: 600 11px/1.6 inherit; font-style: normal; font-size: 11px; padding: 0 6px; border-radius: 4px; }
+.c-acts { display: flex; flex-wrap: wrap; gap: 0 14px; font-size: 14px; }
+.c-acts button, .c-check button { color: var(--brass); text-decoration: underline; text-underline-offset: 3px; min-height: 32px; white-space: nowrap; }
+.c-empty { display: block; width: 100%; border: 1.5px dashed #a79f90; border-radius: 12px; padding: 18px; margin-bottom: 10px; background: var(--soft); color: #4d483f; font-weight: 600; text-align: center; }
+.c-empty small { display: block; font-size: 13.5px; font-weight: 400; color: var(--mute); }
+.c-tool { border: 1px solid var(--ink); border-radius: 12px; padding: 14px; margin: -2px 0 14px; background: var(--soft); }
+.c-tool input[type=range] { width: 100%; accent-color: var(--brass); }
+.c-tool input:disabled { opacity: .4; }
+.c-tool .c-btn { min-height: 42px; width: 100%; margin-top: 8px; }
+.c-film { position: relative; height: 46px; display: flex; overflow: hidden; border-radius: 6px; margin: 8px 0; background: #222; }
+.c-film i { flex: 1; background: center / cover; }
+.c-film b { position: absolute; top: 0; bottom: 0; border: 3px solid var(--gold); border-radius: 6px; box-shadow: 0 0 0 999px rgba(0, 0, 0, .58); }
+.c-group { padding: 16px 0 6px; border-top: 1px solid var(--line); }
+.c-pair { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 8px; }
+.c-pair button { position: relative; height: 92px; border-radius: 10px; background: var(--soft) center 30% / cover; font-size: 14px; font-weight: 600; color: #4d483f; }
+.c-pair .add { border: 1.5px dashed #a79f90; }
+.c-pair .on { box-shadow: 0 0 0 2px #fff, 0 0 0 4px var(--ink); }
+.c-credit { display: grid; grid-template-columns: 112px 1fr auto; gap: 8px; align-items: center; margin-bottom: 10px; }
+.c-credit button { min-height: 44px; padding: 0 4px; color: var(--brass); text-decoration: underline; text-underline-offset: 3px; }
+
+.c-check { list-style: none; margin: 0 0 22px; padding: 0; }
+.c-check li { display: flex; gap: 12px; padding: 13px 0; border-bottom: 1px solid var(--line); align-items: center; }
+.c-check div { flex: 1; min-width: 0; }
+.c-check b { display: block; font-size: 14.5px; }
+.c-check .need b { color: var(--warn); }
+.c-check span { color: var(--mute); font-size: 14px; }
+.c-sum { background: var(--soft); border-radius: 12px; padding: 16px 18px; margin-bottom: 16px; }
+.c-sum div { display: flex; justify-content: space-between; gap: 16px; padding: 3px 0; }
+.c-sum div > :last-child { text-align: right; }
+.c-sum .total { font-weight: 700; font-size: 17px; border-top: 1px solid var(--line); margin-top: 8px; padding-top: 10px; }
+.c-nav { border-top: 1px solid var(--line); padding: 14px 28px; display: flex; gap: 10px; background: #fff; }
+.c-btn { flex: 1; min-height: 50px; padding: 0 12px; border-radius: 10px; font-weight: 700; border: 1px solid var(--ink); background: #fff; color: var(--ink); }
+.c-btn.main { flex: 1.7; background: var(--ink); color: #fff; }
+
+.c-dialog { border: 0; border-radius: 16px; padding: 24px; width: min(560px, calc(100vw - 32px)); max-height: calc(100dvh - 48px); margin: auto; }
+.c-dialog::backdrop { background: rgba(0, 0, 0, .6); }
+.c-dialog h2 { font-size: 19px; font-weight: 700; margin: 0 0 16px; }
+.c-dialog > div { display: grid; grid-template-columns: repeat(auto-fill, minmax(112px, 1fr)); gap: 12px; margin-bottom: 18px; }
+.c-dialog > div button { text-align: left; font-size: 13px; line-height: 1.35; }
+.c-dialog > div i { display: block; height: 68px; border-radius: 8px; margin-bottom: 5px; background: var(--soft) center 30% / cover; border: 1px solid var(--line); }
+.c-dialog > div button:disabled { opacity: .35; }
+.c-dialog .c-btn { width: 100%; }
+#login-modal > div, #save-modal > div, #login-modal button.w-full, #save-modal button.w-full { border-radius: 14px; }
+
+@media (max-width: 900px) {
+  .c-app { height: auto; min-height: 100dvh; display: block; padding-bottom: 84px; }
+  .c-head { display: flex; justify-content: space-between; height: 52px; padding: 0 12px 0 16px; gap: 8px; }
+  .c-head img { height: 32px; }
+  .c-right { display: none; }
+  .c-steps { gap: 0; }
+  .c-steps button { padding: 7px 10px; font-size: 13.5px; }
+  .c-stick { display: block; position: sticky; top: 0; z-index: 5; background: var(--stage); }
+  .c-stage { display: block; padding: 0; }
+  .c-frame, .c-under { width: 100%; }
+  .c-under { margin: 0; padding: 8px 16px; gap: 12px; font-size: 13px; min-height: 52px; }
+  .c-play { width: 36px; height: 36px; }
+  .c-strip { padding: 2px 16px 10px; gap: 6px; }
+  .c-strip button { flex: 0 0 74px; font-size: 12px; }
+  .c-strip i { height: 36px; margin-bottom: 4px; }
+  .c-strip small { position: absolute; width: 8px; height: 8px; margin: -50px 0 0 62px; border-radius: 50%; background: #e9a56b; font-size: 0; }
+  .c-panel { display: block; border: 0; }
+  .c-body { padding: 20px 16px; overflow: visible; }
+  .c-body h2 { font-size: 21px; }
+  .c-nav { position: fixed; left: 0; right: 0; bottom: 0; z-index: 6; padding: 12px 16px; }
+  .c-app input[type=text], .c-app input[type=date], .c-app select { font-size: 16px; }
+  body.typing .c-strip, body.typing .c-nav { display: none; }
+  body.typing .c-body { padding-bottom: 300px; }
+}
+@media (max-width: 360px) { .c-steps button { padding: 7px 7px; font-size: 12.5px; } }
+
+/* The notice sits above the two buttons. */
+#pledio-toast { bottom: 96px !important; }

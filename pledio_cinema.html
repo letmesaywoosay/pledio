@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>시네마 식전영상 '오늘, 개봉' 만들기 — pledio</title>
+  <link rel="icon" type="image/png" href="./favicon.png?v=2" />
+  <link rel="apple-touch-icon" href="./favicon.png?v=2" />
+  <meta name="description" content="두 사람의 사진과 영상, 자막을 장면마다 넣고 영화관 콘셉트의 식전영상 '오늘, 개봉'을 바로 재생해 보십시오. 회원가입 없이 무료로 만들어 볼 수 있습니다." />
+  <link rel="canonical" href="https://pledio.studio/pledio_cinema" />
+  <meta property="og:type" content="website" />
+  <meta property="og:locale" content="ko_KR" />
+  <meta property="og:site_name" content="pledio" />
+  <meta property="og:title" content="시네마 식전영상 '오늘, 개봉' 만들기 — pledio" />
+  <meta property="og:description" content="사진과 영상, 자막을 장면마다 넣고 영화관 콘셉트의 식전영상을 바로 재생해 보십시오." />
+  <meta property="og:url" content="https://pledio.studio/pledio_cinema" />
+  <meta property="og:image" content="https://pledio.studio/assets/cinema/film/thumb.jpg" />
+  <meta property="og:image:width" content="1280" />
+  <meta property="og:image:height" content="720" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <script src="./assets/vendor/tailwindcss-3.4.17.js"></script>
+  <link rel="preload" href="./assets/fonts/SUIT-Variable.woff2" as="font" type="font/woff2" crossorigin />
+  <link rel="stylesheet" href="./assets/fonts/suit.css?v=1" />
+  <link href="https://fonts.googleapis.com/css2?family=EB+Garamond:wght@400;500&family=League+Gothic&family=Noto+Serif+KR:wght@500;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="./pledio-cinema.css?v=1" />
+</head>
+<body>
+  <h1 class="c-sr">시네마 식전영상 '오늘, 개봉' 만들기</h1>
+  <div class="c-app" id="app">
+    <header class="c-head">
+      <a href="./" title="pledio 홈"><img src="./pledio-logo.png" alt="pledio 홈" /></a>
+      <ol class="c-steps" id="steps" aria-label="만드는 순서"></ol>
+      <div class="c-right"><span class="c-saved" id="saved" role="status"></span><a href="./pledio_mypage">내 작업실</a></div>
+    </header>
+    <div class="c-stick">
+      <section class="c-stage" aria-label="영상 미리보기">
+        <div class="c-frame" id="frame"></div>
+        <div class="c-under">
+          <button type="button" class="c-play" id="play" aria-label="처음부터 재생"><svg width="16" height="18" viewBox="0 0 16 18" aria-hidden="true"><path id="play-icon" d="M1 1l14 8-14 8z" fill="currentColor" /></svg></button>
+          <span id="now"></span>
+          <input type="range" id="scrub" min="0" max="143.9" step="0.1" value="0" aria-label="재생 위치" hidden />
+          <span class="c-time" id="time"></span>
+          <button type="button" class="c-sound" id="sound" aria-pressed="true">소리 켜짐</button>
+        </div>
+      </section>
+      <nav class="c-strip" id="strip" aria-label="장면 목록"></nav>
+    </div>
+    <main class="c-panel">
+      <div class="c-body" id="body"></div>
+      <div class="c-nav" id="nav"></div>
+    </main>
+  </div>
+  <input type="file" id="pick" hidden />
+  <dialog class="c-dialog" id="swap" aria-labelledby="swap-title">
+    <h2 id="swap-title">어느 자리와 바꾸시겠습니까?</h2>
+    <div id="swap-list"></div>
+    <button type="button" class="c-btn" id="swap-close">닫기</button>
+  </dialog>
+  <div id="save-modal" class="fixed inset-0 z-50 bg-black/60 hidden items-center justify-center p-4" onclick="if(event.target===this) closeSaveModal()"></div>
+  <audio id="music"></audio>
+  <noscript>이 화면을 사용하려면 브라우저에서 자바스크립트를 켜 주십시오.</noscript>
+  <script src="./pledio-cinema-film.js?v=1"></script>
+  <script src="./pledio-cinema.js?v=1"></script>
+  <script src="./pledio-auth.js?v=26" defer></script>
+</body>
+</html>
