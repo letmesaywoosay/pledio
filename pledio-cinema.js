@@ -1,5 +1,6 @@
 // The making screen of the cinema film, pledio_cinema.html. Raise ?v= there after a change.
-// Pictures and clips never leave this browser: they are kept in IndexedDB. Only text and settings go to the
+// Pictures and clips are kept in this browser (IndexedDB). They leave it only when the customer orders and agrees to
+// send the originals (functions/api/_originals.js). Saving sends only text and settings to the
 // member's studio, as the item "draft-studio-signature" (see pledio-auth.js). describeDraft() in
 // functions/api/_orders.js turns the same design into lines for the admin page.
 (function () {
@@ -128,7 +129,7 @@
 
   async function keepMedia(id) {
     const m = media[id];
-    try { await put('m/' + id, { name: m.name, video: m.video, w: m.w, h: m.h, dur: m.dur, file: m.file, shot: m.shot }); m.lost = false; } catch {
+    try { await put('m/' + id, { name: m.name, video: m.video, w: m.w, h: m.h, dur: m.dur, file: m.file, shot: m.shot, crc: m.crc }); m.lost = false; } catch {
       m.lost = true;
       say('이 기기의 저장 공간이 부족합니다. 이 화면을 닫으면 방금 넣은 파일은 다시 올리셔야 합니다.');
     }
@@ -201,13 +202,14 @@
     draw();
     const lost = SLOTS.filter(id => D.names[id] && !media[id]);
     if (D.at) note('이 기기에 저장했습니다');
+    if (who !== 'guest') api('').then(r => { if (r.ok) { sent = r.data.sent; if (step === 2) draw(); } });
     if (lost.length) say(`저장하신 문구를 불러왔습니다. 사진과 영상 ${lost.length}개는 이 기기에 없으므로 다시 올려 주시기 바랍니다.`);
   }
 
   // ---------- Saving to the member's studio (called by pledio-auth.js) ----------
   window.pledioDraft = {
     next: '/pledio_cinema?draft=1',
-    note: '사진과 영상은 서버로 보내지 않고 이 기기의 브라우저에만 보관합니다. 다른 기기에서 이어서 만드실 때는 다시 올려 주셔야 합니다.',
+    note: '사진과 영상은 이 기기의 브라우저에만 보관하며, 주문하실 때만 pledio로 보냅니다. 다른 기기에서 이어서 만드실 때는 다시 올려 주셔야 합니다.',
     done: '문구와 설정을 내 작업실에 저장했습니다. 사진과 영상은 이 기기에만 보관됩니다.',
     // null when the member keeps the draft of another theme.
     item() {
@@ -233,17 +235,22 @@
     const end = fn => () => { clearTimeout(t); e.removeEventListener(ok, a); e.removeEventListener('error', b); fn(); }, a = end(done), b = end(() => no(new Error('load'))), t = setTimeout(b, ms);
     e.addEventListener(ok, a); e.addEventListener('error', b);
   });
-  function small(source, w, h, max) {
+  function small(source, w, h, max, quality = .87) {
     const k = Math.min(1, max / Math.max(w, h)), c = document.createElement('canvas');
     c.width = Math.max(1, Math.round(w * k)); c.height = Math.max(1, Math.round(h * k));
     const g = c.getContext('2d');
     g.fillStyle = '#fff'; g.fillRect(0, 0, c.width, c.height); g.drawImage(source, 0, 0, c.width, c.height);
-    return new Promise((ok, no) => c.toBlob(b => b ? ok(b) : no(new Error('canvas')), 'image/jpeg', .87));
+    return new Promise((ok, no) => c.toBlob(b => b ? ok(b) : no(new Error('canvas')), 'image/jpeg', quality));
   }
   async function readFile(f) {
     if (/\.(heic|heif)$/i.test(f.name) || /hei[cf]/.test(f.type)) {
       // Safari can open HEIC; other browsers cannot.
-      try { const b = await createImageBitmap(f); b.close(); } catch { throw `${f.name}: HEIC 사진은 이 브라우저에서 열 수 없습니다. JPG로 바꾸시거나 iPhone에서 올려 주십시오.`; }
+      // The film tool cannot, so a JPG copy takes its place.
+      try {
+        const b = await createImageBitmap(f), jpg = await small(b, b.width, b.height, 4096, .95);
+        b.close();
+        f = new File([jpg], f.name.replace(/\.hei[cf]$/i, '') + '.jpg', { type: 'image/jpeg' });
+      } catch { throw `${f.name}: HEIC 사진은 이 브라우저에서 열 수 없습니다. JPG로 바꾸시거나 iPhone에서 올려 주십시오.`; }
     }
     if (isVideo(f)) {
       if (f.size > 500e6) throw `${f.name}: 영상은 500MB까지 올릴 수 있습니다.`;
@@ -444,11 +451,11 @@
     const { need, more } = gaps(), rows = [...need.map(x => ({ ...x, need: true })), ...more];
     target = rows;
     const count = SLOTS.filter(id => media[id]);
-    return `<h2>${need.length ? `아직 채울 곳이 ${need.length}개 있습니다` : '거의 다 됐습니다'}</h2><p class="c-lead">${need.length ? '아래에서 하나씩 채워 주십시오.' : '영상을 처음부터 재생해 보시고, 아래 내용을 확인해 주십시오.'}</p>
+    return sentBox() + `<h2>${need.length ? `아직 채울 곳이 ${need.length}개 있습니다` : '거의 다 됐습니다'}</h2><p class="c-lead">${need.length ? '아래에서 하나씩 채워 주십시오.' : '영상을 처음부터 재생해 보시고, 아래 내용을 확인해 주십시오.'}</p>
       <ul class="c-check">${rows.map((x, i) => `<li class="${x.need || x.low ? 'need' : ''}"><div><b>${esc(x.b)}</b><span>${esc(x.s)}</span></div><button type="button" data-do="go" data-id="${i}" aria-label="${esc(x.b)}: ${x.act}">${x.act}</button></li>`).join('')}
       <li><div><b>이름, 날짜, 예식장</b><span>${esc([val('groom'), val('bride')].filter(Boolean).join(' · ') || '이름 없음')}, ${esc(D.date ? shown('date').text : '날짜 없음')} ${esc(val('time'))}, ${esc(val('venue') || '예식장 없음')} ${esc(val('hall'))}</span></div><button type="button" data-do="basics">고치기</button></li></ul>
       <div class="c-sum"><div><span>시네마 식전영상 '${esc(shown('title').text)}'</span><span>2분 24초</span></div><div><span>넣은 사진과 영상</span><span>${count.length}개</span></div><div><span>받는 파일</span><span>FHD MP4</span></div><div><span>실물 식권</span><span>100매 포함</span></div><div class="total"><span>SIGNATURE</span><span>149,000원</span></div></div>
-      <p class="c-hint">지금은 사진과 영상이 pledio로 전송되지 않고 이 기기에만 보관됩니다. 주문하시면 원본을 보내는 방법을 안내해 드리고, 받은 원본으로 고화질 영상을 만들어 드립니다. 원본은 예식일부터 90일 뒤 삭제합니다.</p>`;
+      <p class="c-hint">사진과 영상은 지금 이 기기에만 있습니다. 주문하실 때 원본을 pledio로 보내시면 그 원본으로 고화질 영상을 만들어 드립니다. 받은 원본은 예식일부터 90일 뒤 삭제합니다.</p>`;
   }
 
   function art(s) {
@@ -464,7 +471,7 @@
   function centre() { const on = $('strip').children[cur]; if (on) $('strip').scrollLeft = on.offsetLeft - $('strip').clientWidth / 2 + on.clientWidth / 2; }
   function nav() {
     $('steps').innerHTML = ['기본 정보', '장면 채우기', '확인·주문'].map((t, i) => `<li><button type="button" data-step="${i}" ${i === step ? 'aria-current="step"' : ''}>${t}</button></li>`).join('');
-    const next = step === 0 ? '장면 채우기' : step === 2 ? '이 영상 주문하기' : cur < SCENES.length - 1 ? `다음: ${SCENES[cur + 1].name}` : '확인·주문';
+    const next = step === 0 ? '장면 채우기' : step === 2 ? (!sent ? '이 영상 주문하기' : sent.designAt === D.at ? '원본을 보냈습니다' : '바꾼 내용 다시 보내기') : cur < SCENES.length - 1 ? `다음: ${SCENES[cur + 1].name}` : '확인·주문';
     $('nav').innerHTML = (step ? `<button type="button" class="c-btn" data-nav="back">${step === 2 ? '작업실에 저장' : '이전'}</button>` : '') + `<button type="button" class="c-btn main" data-nav="next">${next}</button>`;
   }
   function draw() {
@@ -591,11 +598,154 @@
   async function order() {
     const n = gaps().need.length;
     if (n) { say(`아직 채울 곳이 ${n}개 있습니다. 위 목록에서 먼저 채워 주십시오.`); body.scrollTop = 0; scrollTo(0, 0); return; }
+    if (who === 'guest') return save();
+    if (sent && sent.designAt === D.at && !await payOpen()) return say('원본을 이미 보내셨습니다. 사진이나 글을 바꾸시면 다시 보내실 수 있습니다.');
     const item = window.pledioDraft.item();
     if (!item) return;
     await keep();
     await window.pledioAddToBag(item);
-    location.href = './pledio_checkout';
+    if (sent && sent.designAt === D.at) location.href = './pledio_checkout'; else askSend(item.design);
+  }
+
+  // ---------- Sending the originals ----------
+  let sent = null, sending = null; // sent: what pledio already has; sending: the AbortController of a send under way
+  const mb = n => n >= 1e9 ? (n / 1e9).toFixed(1) + 'GB' : Math.max(1, Math.round(n / 1e6)) + 'MB';
+  const koreanDay = s => { const [y, m, d] = s.split('-').map(Number); return `${y}년 ${m}월 ${d}일`; };
+  async function api(path, options) {
+    try {
+      const r = await fetch('/api/originals' + path, { credentials: 'same-origin', ...options });
+      return { ok: r.ok, status: r.status, data: await r.json().catch(() => ({})) };
+    } catch (e) { if (e.name === 'AbortError') throw e; return { ok: false, status: 0, data: {} }; }
+  }
+  function sentBox() {
+    if (!sent) return '';
+    const day = koreanDay(new Date(Date.parse(sent.at) + 9 * 3600000).toISOString().slice(0, 10));
+    return `<div class="c-sent"><b>${day}에 원본 ${sent.count}개(${mb(sent.bytes)})를 보내셨습니다</b><p>${sent.designAt === D.at ? '' : '그 뒤에 바꾸신 내용은 아직 보내지 않았습니다. '}${sent.confirmed ? '주문을 확인했습니다. ' : ''}${koreanDay(sent.deleteOn)}에 자동으로 삭제합니다.</p><button type="button" data-do="unsend">보낸 원본 지금 삭제</button></div>`;
+  }
+  async function unsend() {
+    if (!confirm('pledio로 보내신 사진과 영상 원본을 지금 삭제하시겠습니까?\n\n삭제하면 이 원본으로 영상을 만들 수 없습니다. 이 기기에 있는 사진과 영상은 지워지지 않습니다.')) return;
+    const r = await api('', { method: 'DELETE' });
+    if (!r.ok) return say('삭제하지 못했습니다. 잠시 후 다시 시도해 주십시오.');
+    sent = null; draw(); say('보내신 원본을 삭제했습니다.');
+  }
+
+  function extOf(m) {
+    const t = m.file.type, e = (m.file.name || m.name).split('.').pop().toLowerCase();
+    if (m.video) return t === 'video/webm' || e === 'webm' ? 'webm' : t === 'video/quicktime' || e === 'mov' ? 'mov' : 'mp4';
+    return t === 'image/png' ? 'png' : t === 'image/webp' ? 'webp' : 'jpg';
+  }
+  const TABLE = Uint32Array.from({ length: 256 }, (_, n) => { for (let i = 0; i < 8; i++) n = n >>> 1 ^ (n & 1 ? 0xedb88320 : 0); return n; });
+  async function checksum(file, stop) {
+    let c = ~0;
+    for (let at = 0; at < file.size; at += 4 << 20) {
+      if (stop.aborted) throw new DOMException('', 'AbortError');
+      for (const b of new Uint8Array(await file.slice(at, at + (4 << 20)).arrayBuffer())) c = c >>> 8 ^ TABLE[(c ^ b) & 255];
+    }
+    return (~c >>> 0).toString(16).padStart(8, '0');
+  }
+  const box = $('send');
+  const payOpen = async () => { try { const p = await (await fetch('/api/pay/config')).json(); return Boolean(p.ready && !p.test); } catch { return false; } };
+  const later = (ms, stop) => new Promise((ok, no) => { const t = setTimeout(ok, ms); stop.addEventListener('abort', () => { clearTimeout(t); no(new DOMException('', 'AbortError')); }, { once: true }); });
+
+  async function askSend(design) {
+    const ids = SLOTS.filter(id => media[id]), size = ids.reduce((a, id) => a + media[id].file.size, 0);
+    if (size > 3e9) return say(`원본은 모두 합쳐 3GB까지 보낼 수 있습니다. 지금은 ${mb(size)}입니다. 긴 영상을 짧게 잘라 다시 넣어 주십시오.`);
+    const live = await payOpen();
+    box.innerHTML = `<h2 id="send-title">원본을 보내고 주문합니다</h2>
+      <p>사진과 영상 ${ids.length}개, 모두 ${mb(size)}입니다. ${size > 1e8 ? '용량이 크므로 Wi-Fi에서 보내시기를 권합니다. ' : ''}${live ? '모두 보내면 결제 화면으로 넘어갑니다.' : '모두 보내면 주문 요청이 접수되고, 적어 주신 연락처로 결제와 제작 일정을 안내해 드립니다.'}</p>
+      <label class="c-label" for="send-contact">연락처</label><input type="text" id="send-contact" maxlength="100" autocomplete="tel" placeholder="휴대폰 번호 또는 이메일" value="${esc(sent?.contact || '')}" />
+      <div class="c-agree"><input type="checkbox" id="send-agree" /><label for="send-agree">사진과 영상 원본, 적어 주신 글과 연락처를 pledio로 보내는 데 동의합니다. (필수)</label></div>
+      <p class="c-hint">영상 제작과 주문 안내에만 사용합니다. 예식일부터 90일 뒤 삭제하며, 주문이 확인되지 않으면 30일 뒤 삭제합니다. 그 전에도 이 화면에서 직접 삭제하실 수 있습니다. 동의하지 않으시면 원본을 보내지 않으며, 이 화면은 그대로 이용하실 수 있습니다. <a href="./pledio_legal#privacy" target="_blank" rel="noopener">개인정보처리방침</a></p>
+      <p class="c-hint warn" id="send-error" role="alert"></p>
+      <div class="c-row"><button type="button" class="c-btn" id="send-close">닫기</button><button type="button" class="c-btn main" id="send-go">보내고 주문하기</button></div>`;
+    $('send-close').onclick = () => box.close();
+    $('send-go').onclick = () => {
+      const contact = $('send-contact').value.replace(/\s+/g, ' ').trim(), digits = contact.replace(/\D/g, '');
+      const bad = !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(contact) && !(digits.length >= 9 && digits.length <= 13 && /^[\d\s()+-]+$/.test(contact)) ? '휴대폰 번호나 이메일을 확인해 주십시오.' : !$('send-agree').checked ? '원본을 보내시려면 동의에 표시해 주십시오.' : '';
+      $('send-error').textContent = bad;
+      if (!bad) send(design, ids, contact, size);
+    };
+    box.showModal();
+  }
+  // Escape or Back must not hide the window while files are on their way. Browsers may close it anyway, so it opens again.
+  box.addEventListener('cancel', e => { if (sending) e.preventDefault(); });
+  box.addEventListener('close', () => { if (sending) box.showModal(); });
+
+  const PROBLEM = {
+    401: '로그인이 끝났습니다. 다시 로그인한 뒤 이어서 보내 주십시오.', 413: '파일이 너무 큽니다. 긴 영상을 짧게 잘라 다시 넣어 주십시오.',
+    503: '지금은 원본을 받을 수 없습니다. 잠시 후 다시 시도하시거나 1:1 문의로 알려 주십시오.', 0: '인터넷 연결이 끊겼습니다. 연결을 확인하고 다시 눌러 주십시오. 보낸 곳부터 이어서 보냅니다.'
+  };
+  async function send(design, ids, contact, size) {
+    const control = sending = new AbortController(), stop = control.signal;
+    let lock = null;
+    busy++;
+    box.innerHTML = `<h2 id="send-title">원본을 보내고 있습니다</h2><p id="send-now" role="status">파일을 확인하고 있습니다.</p><progress id="send-bar" max="${size}" value="0" aria-label="보낸 양"></progress><p class="c-hint">다 보낼 때까지 이 화면을 닫지 말아 주십시오. 중간에 멈춰도 다음에 이어서 보낼 수 있습니다.</p><div class="c-row"><button type="button" class="c-btn" id="send-stop">그만 보내기</button></div>`;
+    $('send-stop').onclick = () => control.abort();
+    const failed = (r, text) => Object.assign(new Error('send'), { text: text || PROBLEM[r.status] || '원본을 보내지 못했습니다. 다시 누르시면 보낸 곳부터 이어서 보냅니다.' });
+    try {
+      lock = await navigator.wakeLock?.request('screen').catch(() => null);
+      const files = [];
+      for (const id of ids) {
+        const m = media[id];
+        if (!m.crc) {
+          try { m.crc = await checksum(m.file, stop); } catch (e) { throw e.name === 'AbortError' ? e : failed({}, `${slotName(id)}의 파일을 읽지 못했습니다. 다시 올려 주십시오.`); }
+          put('m/' + id, { name: m.name, video: m.video, w: m.w, h: m.h, dur: m.dur, file: m.file, shot: m.shot, crc: m.crc }).catch(() => {});
+        }
+        files.push({ slot: id, name: m.name, ext: extOf(m), size: m.file.size, crc: m.crc });
+      }
+      const json = body => ({ method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body), signal: stop });
+      const begin = await api('/start', json({ files }));
+      if (!begin.ok) throw failed(begin);
+      const { token, piece } = begin.data, have = new Set(begin.data.have), jobs = [], seen = new Set();
+      let done = 0;
+      for (const f of files) {
+        const key = `${f.crc}-${f.size}`;
+        if (seen.has(key)) { done += f.size; continue; } // the same file in two scenes is sent once
+        seen.add(key);
+        for (let n = 0; n * piece < f.size; n++) {
+          const part = media[f.slot].file.slice(n * piece, (n + 1) * piece);
+          if (have.has(`${key}/${n}`)) done += part.size; else jobs.push({ f, part, path: `/${key}/${n}` });
+        }
+      }
+      const show = () => { $('send-bar').value = done; $('send-now').textContent = `${mb(size)} 중 ${done ? mb(done) : '0MB'}를 보냈습니다. (${Math.floor(done / size * 100)}%)`; };
+      show();
+      let broken = null;
+      await Promise.all([0, 1, 2].map(async () => {
+        while (jobs.length && !broken) {
+          const job = jobs.shift();
+          try {
+            for (let tries = 0; ; tries++) {
+              const r = await api(job.path, { method: 'PUT', headers: { 'Content-Type': 'application/octet-stream' }, body: job.part, signal: stop });
+              if (r.ok) break;
+              if (r.data.error === 'wrong_type') throw failed(r, `${slotName(r.data.slot)}의 파일 형식을 확인할 수 없습니다. JPG나 MP4로 바꿔 다시 올려 주십시오.`);
+              if ((r.status && r.status < 500) || r.status === 503 || tries === 4) throw failed(r);
+              await later([1000, 3000, 6000, 12000][tries], stop);
+            }
+            done += job.part.size;
+            show();
+          } catch (e) { broken ||= e; }
+        }
+      }));
+      if (broken) throw broken;
+      $('send-now').textContent = '모두 보냈습니다. 확인하고 있습니다.';
+      const end = await api('/finish', json({ token, contact, agree: true, design }));
+      if (!end.ok) throw failed(end);
+      sent = end.data.sent;
+      if (end.data.live) { busy--; sending = null; location.href = './pledio_checkout'; return; }
+      box.innerHTML = `<h2 id="send-title">주문 요청을 접수했습니다</h2><p>원본 ${sent.count}개를 모두 받았습니다. 적어 주신 연락처(${esc(sent.contact)})로 결제와 제작 일정을 안내해 드리겠습니다.</p><p class="c-hint">보내신 원본은 ${koreanDay(sent.deleteOn)}에 자동으로 삭제하며, 주문이 확인되면 예식일부터 90일 뒤까지 보관합니다.</p><div class="c-row"><button type="button" class="c-btn main" id="send-done">확인</button></div>`;
+      $('send-done').onclick = () => box.close();
+    } catch (e) {
+      const stopped = e.name === 'AbortError';
+      control.abort();
+      if (!stopped && !e.text) console.error(e);
+      box.innerHTML = `<h2 id="send-title">${stopped ? '보내기를 멈췄습니다' : '원본을 다 보내지 못했습니다'}</h2><p>${esc(stopped ? '아직 주문되지 않았습니다. 다시 누르시면 보낸 곳부터 이어서 보냅니다. 끝까지 보내지 않으시면 이미 보낸 부분은 7일 뒤 삭제합니다.' : e.text || '잠시 후 다시 시도해 주십시오.')}</p><div class="c-row"><button type="button" class="c-btn" id="send-close">닫기</button><button type="button" class="c-btn main" id="send-again">이어서 보내기</button></div>`;
+      $('send-close').onclick = () => box.close();
+      $('send-again').onclick = () => send(design, ids, contact, size);
+    }
+    busy--;
+    if (sending === control) sending = null;
+    lock?.release?.().catch(() => {});
+    draw();
   }
 
   body.onclick = e => {
@@ -611,6 +761,7 @@
       swap: () => askSwap(id),
       remove: () => { stop(); if (confirm(`${slotName(id)}에서 '${media[id].name}'을(를) 빼시겠습니까?`)) remove(id); },
       basics: () => go(0, 0),
+      unsend: () => unsend(),
       credit: () => { D.credits.push(['', '']); changed(); redo(); $('f-credit' + (D.credits.length - 1)).focus(); },
       uncredit: () => { D.credits.splice(Number(id), 1); changed(); redraw(); redo(); },
       go: () => { const x = target[Number(id)]; x.step === 0 ? go(0, 0, '', x.key) : go(1, x.scene, x.slot, x.key); }

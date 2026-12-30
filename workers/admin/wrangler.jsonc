@@ -8,5 +8,6 @@
   "d1_databases": [
     { "binding": "DB", "database_name": "pledio-db", "database_id": "ebd4e99d-ce65-47f4-a9c1-3fbb31b9ad1f" }
   ],
+  "r2_buckets": [{ "binding": "PHOTOS", "bucket_name": "pledio-invitation-photos" }],
   "observability": { "enabled": true }
 }

@@ -22,7 +22,7 @@
   <link rel="preload" href="./assets/fonts/SUIT-Variable.woff2" as="font" type="font/woff2" crossorigin />
   <link rel="stylesheet" href="./assets/fonts/suit.css?v=1" />
   <link href="https://fonts.googleapis.com/css2?family=EB+Garamond:wght@400;500&family=League+Gothic&family=Noto+Serif+KR:wght@500;600&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="./pledio-cinema.css?v=1" />
+  <link rel="stylesheet" href="./pledio-cinema.css?v=2" />
 </head>
 <body>
   <h1 class="c-sr">시네마 식전영상 '오늘, 개봉' 만들기</h1>
@@ -45,7 +45,7 @@
       </section>
       <nav class="c-strip" id="strip" aria-label="장면 목록"></nav>
     </div>
-    <main class="c-panel">
+    <main class="c-panel" inert>
       <div class="c-body" id="body"></div>
       <div class="c-nav" id="nav"></div>
     </main>
@@ -56,11 +56,12 @@
     <div id="swap-list"></div>
     <button type="button" class="c-btn" id="swap-close">닫기</button>
   </dialog>
+  <dialog class="c-dialog c-send" id="send" aria-labelledby="send-title"></dialog>
   <div id="save-modal" class="fixed inset-0 z-50 bg-black/60 hidden items-center justify-center p-4" onclick="if(event.target===this) closeSaveModal()"></div>
   <audio id="music"></audio>
   <noscript>이 화면을 사용하려면 브라우저에서 자바스크립트를 켜 주십시오.</noscript>
   <script src="./pledio-cinema-film.js?v=1"></script>
-  <script src="./pledio-cinema.js?v=1"></script>
-  <script src="./pledio-auth.js?v=26" defer></script>
+  <script src="./pledio-cinema.js?v=2"></script>
+  <script src="./pledio-auth.js?v=27" defer></script>
 </body>
 </html>

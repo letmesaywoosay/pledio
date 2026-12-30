@@ -137,3 +137,21 @@ body { margin: 0; font-size: 15px; line-height: 1.55; color: var(--ink); backgro
 
 /* The notice sits above the two buttons. */
 #pledio-toast { bottom: 96px !important; }
+
+/* Sending the originals */
+.c-send { width: min(480px, calc(100vw - 32px)); }
+.c-send p { margin: 0 0 16px; }
+.c-send .c-hint { margin: 0 0 14px; }
+.c-send a { color: var(--brass); text-decoration: underline; text-underline-offset: 3px; }
+.c-send input[type=text] { width: 100%; min-height: 48px; padding: 0 14px; font-size: 16px; border: 1px solid #a79f90; border-radius: 10px; margin-bottom: 16px; }
+.c-send > .c-agree { display: flex; gap: 10px; align-items: flex-start; margin-bottom: 12px; }
+.c-agree input { flex: none; width: 22px; height: 22px; margin: 1px 0 0; accent-color: var(--ink); }
+.c-send > .c-row { display: flex; gap: 10px; margin: 4px 0 0; }
+.c-send > .c-row button { text-align: center; font-size: inherit; }
+.c-send progress { display: block; width: 100%; height: 10px; margin: 0 0 16px; appearance: none; border: 0; border-radius: 5px; overflow: hidden; background: var(--line); }
+.c-send progress::-webkit-progress-bar { background: var(--line); }
+.c-send progress::-webkit-progress-value { background: var(--brass); }
+.c-send progress::-moz-progress-bar { background: var(--brass); }
+.c-sent { background: var(--soft); border-radius: 12px; padding: 14px 18px; margin-bottom: 22px; }
+.c-sent p { margin: 4px 0 2px; color: var(--mute); font-size: 14px; }
+.c-sent button { color: var(--brass); text-decoration: underline; text-underline-offset: 3px; min-height: 36px; font-size: 14px; }

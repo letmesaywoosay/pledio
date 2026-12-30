@@ -6,6 +6,8 @@
 // Payments stay off until TOSS_CLIENT_KEY and TOSS_SECRET_KEY (the "payment widget" key pair) are set
 // in Cloudflare. Keys that start with "test_" never charge anyone; such orders are saved with is_test = 1.
 
+import { confirmOriginals } from "./_originals.js";
+
 const film = (price, title) => ({ kind: "film", grade: "basic", prices: [price], title });
 const theme = title => ({ kind: "film", grade: "signature", prices: [149000], title });
 
@@ -393,6 +395,9 @@ export async function confirmPayment(request, env, origin) {
     // Charged but not saved. The page retries, and the idempotency key makes that safe.
     console.error(JSON.stringify({ event: "order_save_error", orderId, message: String(err) }));
     return fail(500, "retry");
+  }
+  if (status === "paid" && JSON.parse(order.items_json).some(l => l.id === "draft-studio-signature")) {
+    await confirmOriginals(env, order.user_id).catch(err => console.error(JSON.stringify({ event: "originals_confirm_error", message: String(err) })));
   }
   return receipt(done);
 }

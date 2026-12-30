@@ -1,4 +1,4 @@
-// admin.pledio.studio: orders and inquiries for the owner.
+// admin.pledio.studio: orders, originals and inquiries for the owner.
 //
 // Cloudflare Access asks who the visitor is before this Worker runs, and the Worker checks Access's
 // signed token again, so nothing is shown if Access is ever removed or misconfigured.
@@ -10,6 +10,7 @@
 // Pushing to GitHub does not deploy this Worker; run `npx wrangler deploy` in this folder.
 
 import { page } from "./page.js";
+import { listOriginals, confirmOriginal, deleteOriginal, zipOriginal } from "./originals.js";
 
 const ORDER_STAGES = ["new", "photos", "making", "delivered", "refunded"];
 const INQUIRY_STATUSES = ["new", "done"];
@@ -106,13 +107,14 @@ async function listAll(db) {
   const invitations = list(paidFor)
     .catch(missing(() => list("SELECT 1 WHERE 0"))) // no orders yet
     .catch(missing(() => ({ results: [] }))); // no invitations yet
-  const [i, o, v] = await Promise.all([inquiries, orders, invitations]);
+  const [i, o, v, originals] = await Promise.all([inquiries, orders, invitations, listOriginals(db, LIST_LIMIT)]);
   const oldest = new Date();
   oldest.setUTCFullYear(oldest.getUTCFullYear() - INQUIRY_KEEP_YEARS);
   return {
     limit: LIST_LIMIT,
     orders: o.results.map(({ items_json, ...rest }) => ({ ...rest, items: JSON.parse(items_json) })),
     invitations: v.results,
+    originals,
     inquiries: i.results.map(q => ({ ...q, expired: q.created_at < oldest.toISOString() }))
   };
 }
@@ -123,6 +125,11 @@ async function change(request, env, origin, [kind, id, action]) {
   const body = await request.json().catch(() => null);
   if (!body || typeof body !== "object") return json({ error: "invalid_json" }, 400);
 
+  if (kind === "originals") {
+    if (action === "update" && typeof body.confirmed !== "boolean") return json({ error: "invalid_field" }, 400);
+    const done = action === "update" ? await confirmOriginal(env.DB, id, body.confirmed) : await deleteOriginal(env, id);
+    return done ? json({ ok: true }) : json({ error: "not_found" }, 404);
+  }
   let query;
   if (kind === "orders" && action === "update") {
     if (!ORDER_STAGES.includes(body.stage) || typeof body.memo !== "string" || body.memo.length > 2000) {
@@ -159,7 +166,9 @@ export default {
     try {
       if (request.method === "GET" && pathname === "/") return page(email);
       if (request.method === "GET" && pathname === "/api/list") return json(await listAll(env.DB));
-      const target = pathname.match(/^\/api\/(orders|inquiries|invitations)\/([\w-]{1,64})\/(update|delete)$/);
+      const zip = pathname.match(/^\/api\/originals\/([0-9a-f]{32})\/zip$/);
+      if (request.method === "GET" && zip) return await zipOriginal(env, zip[1]) || json({ error: "not_found" }, 404);
+      const target = pathname.match(/^\/api\/(orders|originals|inquiries|invitations)\/([\w-]{1,64})\/(update|delete)$/);
       if (request.method === "POST" && target) return await change(request, env, origin, target.slice(1));
       return json({ error: "not_found" }, 404);
     } catch (err) {

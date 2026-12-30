@@ -64,11 +64,13 @@ const FILTERS = {
     ['끝난 주문', o => isPaid(o) && isClosed(o)],
     ['결제 안 됨', o => !isPaid(o)]
   ],
+  originals: [['확인할 주문', r => !r.confirmed_at], ['확인한 주문', r => r.confirmed_at]],
   inquiries: [['답변 전', q => q.status !== 'done'], ['답변 완료', q => q.status === 'done']],
   invitations: [['링크 닫힘', v => v.link === 'closed'], ['링크 열림', v => v.link !== 'closed']]
 };
 const EMPTY = {
   orders: ['처리할 주문이 없습니다.', '끝난 주문이 없습니다.', '결제하지 않은 주문이 없습니다.'],
+  originals: ['확인할 원본이 없습니다.', '확인한 원본이 없습니다.'],
   inquiries: ['답변할 문의가 없습니다.', '답변한 문의가 없습니다.'],
   invitations: ['링크가 닫힌 청첩장이 없습니다.', '링크가 열린 청첩장이 없습니다.']
 };
@@ -80,7 +82,7 @@ const LINKS = {
   opened: ['직접 열어 줌', '이 페이지에서 직접 열어 준 링크입니다.'],
   early: ['열림', '온라인 결제를 열기 전에 저장한 청첩장이라 계속 열려 있습니다.']
 };
-let data = { orders:[], inquiries:[], invitations:[] }, tab = 'orders', filter = 0;
+let data = { orders:[], originals:[], inquiries:[], invitations:[] }, tab = 'orders', filter = 0;
 
 function el(tag, props, ...kids) {
   const node = Object.assign(document.createElement(tag), props || {});
@@ -187,6 +189,36 @@ function inquiryRow(q) {
   ]);
 }
 
+const size = n => n >= 1e9 ? (n / 1e9).toFixed(1) + 'GB' : Math.max(1, Math.round(n / 1e6)) + 'MB';
+function originalRow(r) {
+  const done = Boolean(r.confirmed_at);
+  const mark = el('button', { type:'button', className:done ? 'plain' : 'main', textContent:done ? '확인 취소' : '주문 확인으로 표시' });
+  mark.onclick = () => send('/api/originals/' + r.id + '/update', { confirmed:!done }, mark, async () => {
+    await load();
+    notice(r.name + ' 님 원본을 ' + (done ? '확인 전으로' : '확인한 주문으로') + ' 옮겼습니다.');
+  });
+  const remove = el('button', { type:'button', className:'danger', textContent:'원본 삭제' });
+  remove.onclick = () => {
+    if (!confirm(r.name + ' 님의 사진과 영상 원본을 삭제할까요?\n되돌릴 수 없습니다.')) return;
+    send('/api/originals/' + r.id + '/delete', {}, remove, () => {
+      data.originals = data.originals.filter(x => x !== r);
+      render();
+      notice(r.name + ' 님의 원본을 삭제했습니다.');
+    });
+  };
+  return row('r' + r.id, [
+    el('span', { className:'title', textContent:r.name }),
+    el('span', { className:'state' + (done ? '' : ' todo'), textContent:done ? '확인함' : '확인 전' }),
+    el('span', { className:'sub', textContent:'예식 ' + r.wedding_date + ' · 보냄 ' + when(r.sent_at) })
+  ], [
+    facts([['연락처', contact(r.contact)], ['영상', "시네마 '" + r.title + "'"], ['예식', [r.wedding_date, r.time, r.venue].filter(Boolean).join(' ')],
+      ['원본', r.count + '개, ' + size(r.bytes)], ['삭제 예정', r.delete_on + (done ? ' (예식 90일 뒤)' : '')]]),
+    done ? null : el('p', { className:'sub', style:'margin:0', textContent:'주문을 확인하지 않으면 위 날짜에 자동으로 지워집니다. 확인하면 예식 90일 뒤까지 보관합니다.' }),
+    el('div', { className:'row' }, el('a', { className:'main', style:'text-decoration:none;display:inline-flex;align-items:center', href:'/api/originals/' + r.id + '/zip', textContent:'원본 내려받기 (ZIP)' }), mark, remove),
+    el('p', { className:'sub', style:'margin:0', textContent:'압축을 풀면 나오는 폴더를 시네마 영상 제작 도구에 그대로 넣으면 됩니다.' })
+  ]);
+}
+
 function invitationRow(v) {
   const name = v.name || '이름 없음', opened = v.link === 'opened';
   const button = el('button', { type:'button', className:opened ? 'plain' : 'main', textContent:opened ? '직접 열어 준 것 취소' : '링크 열어 주기' });
@@ -230,7 +262,7 @@ function render(keepOpen) {
     ? [x.name, x.phone, x.email, x.contact, x.id, x.slug].some(v => { const s = String(v || '').toLowerCase(); return s.includes(word) || (bare && s.replace(/[\s-]/g, '').includes(bare)); })
     : FILTERS[tab][filter][1](x));
   const empty = word ? '찾는 결과가 없습니다.' : EMPTY[tab][filter];
-  $('list').replaceChildren(...(shown.length ? shown.map({ orders:orderRow, inquiries:inquiryRow, invitations:invitationRow }[tab]) : [el('p', { className:'empty', textContent:empty })]));
+  $('list').replaceChildren(...(shown.length ? shown.map({ orders:orderRow, originals:originalRow, inquiries:inquiryRow, invitations:invitationRow }[tab]) : [el('p', { className:'empty', textContent:empty })]));
   $('more').hidden = data[tab].length < data.limit;
   if (keepOpen) { const open = $('row-' + keepOpen); if (open) open.open = true; }
 }
@@ -257,7 +289,7 @@ export function page(email) {
 <body>
 <header><div class="bar">
   <div class="brand">pledio <span>관리자</span></div>
-  <nav><button type="button" data-tab="orders" data-label="주문">주문</button><button type="button" data-tab="inquiries" data-label="문의">문의</button><button type="button" data-tab="invitations" data-label="청첩장">청첩장</button></nav>
+  <nav><button type="button" data-tab="orders" data-label="주문">주문</button><button type="button" data-tab="originals" data-label="원본">원본</button><button type="button" data-tab="inquiries" data-label="문의">문의</button><button type="button" data-tab="invitations" data-label="청첩장">청첩장</button></nav>
   <span class="who">${escapeHtml(email)}</span>
   <a class="who" style="display:inline" href="/cdn-cgi/access/logout">로그아웃</a>
 </div></header>

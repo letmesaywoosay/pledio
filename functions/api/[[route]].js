@@ -14,6 +14,7 @@
 import { payConfig, quoteOrder, createOrder, myOrders, confirmPayment, unlinkOrders, paymentsLive, boughtInvitation } from "./_orders.js";
 import { upscaleStatus, handleUpscale, unlinkUpscale } from "./_upscale.js";
 import { cleanPhotos, withPhotoLinks, uploadPhoto, servePhoto, existingPhotos, deleteUnusedPhotos } from "./_photos.js";
+import { handleOriginals, removeOriginals } from "./_originals.js";
 
 // ---- Real-time Mobile Invitation RSVP (Cloudflare D1) ----
 const CREATE_RSVP_INVITATIONS = `CREATE TABLE IF NOT EXISTS rsvp_invitations (
@@ -1169,6 +1170,7 @@ export async function onRequest(context) {
         await env.DB.prepare(CREATE_RSVP_INVITATIONS).run();
         const inv = await env.DB.prepare("SELECT id FROM rsvp_invitations WHERE owner_user_id = ?1").bind(sess.sub).first();
         if (inv) await deleteUnusedPhotos(env, inv.id, []);
+        await removeOriginals(env, sess.sub);
       }
       await env.DB.batch([
         ...await keepStudio(env.DB, sess.sub, secret, keep),
@@ -1471,7 +1473,14 @@ export async function onRequest(context) {
     return getPublicInvitation(request, env);
   }
 
-  // 12. AI Image Upscaling
+  // 12. Originals for a cinema film
+  if (path === "/api/originals" || path.startsWith("/api/originals/")) {
+    if (method !== "GET" && !sameOrigin) return forbidden();
+    const { sess, denied } = await member();
+    return denied || handleOriginals(request, env, sess, method, path.slice("/api/originals".length));
+  }
+
+  // 13. AI Image Upscaling
   if (path === "/api/upscale/status" && method === "GET") {
     return upscaleStatus(env, await verifyToken(cookies[SESSION_COOKIE], secret));
   }

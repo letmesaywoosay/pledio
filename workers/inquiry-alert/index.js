@@ -1,6 +1,6 @@
 // Emails each new 1:1 inquiry to the owner. Cloudflare runs this every minute (see wrangler.jsonc).
 // Once an hour it also deletes the studio items of former members whose 90 days are over, and the
-// guest replies of weddings held 90 days ago.
+// guest replies of weddings held 90 days ago, and the originals of cinema films whose day has come.
 //
 // The site only saves inquiries to D1, so a mail problem never blocks an inquiry: a row keeps
 // notified_at empty until its email is sent, and is tried again a minute later.
@@ -96,11 +96,42 @@ async function deleteOldReplies(env) {
   }
 }
 
+// functions/api/_originals.js sets delete_on and explains the storage. A send that was never finished goes after 7 days.
+async function deleteOldOriginals(env) {
+  if (!env.PHOTOS) return;
+  const day = 24 * 3600 * 1000, now = Date.now();
+  let rows;
+  try {
+    rows = (await env.DB.prepare(`SELECT id, files_json, pending_json, delete_on <= ?1 AS due FROM originals
+      WHERE delete_on <= ?1 OR (pending_json IS NOT NULL AND updated_at <= ?2) LIMIT 20`)
+      .bind(new Date(now + 9 * 3600 * 1000).toISOString().slice(0, 10), new Date(now - 7 * day).toISOString()).all()).results;
+  } catch (err) {
+    if (!/no such table/i.test(String(err))) console.error(JSON.stringify({ event: "originals_delete_error", message: String(err) }));
+    return;
+  }
+  for (const row of rows) {
+    try {
+      const files = row.due ? [] : JSON.parse(row.files_json || "[]"), keep = new Set(files.map(f => `${f.crc}-${f.size}`)), prefix = `originals/${row.id}/`, drop = [];
+      let cursor;
+      do {
+        const page = await env.PHOTOS.list({ prefix, cursor });
+        drop.push(...page.objects.map(o => o.key).filter(k => !keep.has(k.slice(prefix.length).split("/")[0])));
+        cursor = page.truncated ? page.cursor : undefined;
+      } while (cursor);
+      for (let i = 0; i < drop.length; i += 1000) await env.PHOTOS.delete(drop.slice(i, i + 1000));
+      await (files.length ? env.DB.prepare("UPDATE originals SET pending_json = NULL WHERE id = ?1") : env.DB.prepare("DELETE FROM originals WHERE id = ?1")).bind(row.id).run();
+    } catch (err) {
+      console.error(JSON.stringify({ event: "originals_delete_error", id: row.id, message: String(err) }));
+    }
+  }
+}
+
 export default {
   async scheduled(controller, env) {
     if (new Date(controller.scheduledTime).getUTCMinutes() === 0) {
       await deleteExpiredStudios(env);
       await deleteOldReplies(env);
+      await deleteOldOriginals(env);
     }
 
     const { results } = await env.DB.prepare(
