@@ -79,7 +79,7 @@ export function filmJob(d, files) {
     title: text(d.title, 10), groom: text(d.groom, 12), groom_en: text(d.groom_en, 24), bride: text(d.bride, 12), bride_en: text(d.bride_en, 24),
     groom_line: text(d.gl, 22), bride_line: text(d.bl, 18), date: d.date, time: text(d.time, 12), venue: text(d.venue, 20), hall: text(d.hall, 20),
     first_met: met, cap_first: text(d.cf, 24), cap_seasons: [1, 2, 3, 4].map(j => text(d["s" + j], 14)), cap_quiet: text(d.cq, 24),
-    cap_last: text(d.cl, 24), closing: text(d.closing, 16), credits, media
+    cap_last: text(d.cl, 24), closing: text(d.closing, 16), guide: d.guide === true, credits, media
   };
 }
 

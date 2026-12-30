@@ -195,7 +195,7 @@
     const g0 = group(), c0 = layer(g0); picture(c0, 'p01');
     const d0 = shade(g0), r0 = shade(g0, 'background:radial-gradient(ellipse 900px 330px at 960px 578px,#000,transparent)');
     const logo = el(g0, 'img', 'position:absolute;left:750px;top:520px;width:420px;transform:translateY(-50%);visibility:hidden'); logo.alt = ''; logo.dataset.src = ART + 'logo.webp'; pictures.push(logo);
-    words(g0, 'cast'); words(g0, 'quietPhone');
+    words(g0, 'cast'); words(g0, 'quietPhone').setAttribute('data-guide', ''); // hidden when the guide is in front
     // Ticket, then tearing it
     const g1 = group(), c1 = layer(g1); picture(c1, 'p02'); words(c1, 'ticket'); const d1 = shade(g1);
     const g2 = group(), c2 = layer(g2);

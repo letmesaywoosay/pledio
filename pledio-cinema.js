@@ -38,17 +38,27 @@
     { id: 'climax', name: '하이라이트', a: 80, b: 96, slots: ['climax1', 'climax2', 'climax3', 'climax4'], min: 2, fields: ['cl'], lead: '프러포즈와 웨딩 촬영처럼 가장 보여 주고 싶은 장면을 넣어 주십시오.' },
     { id: 'poster', name: '포스터', a: 96, b: 108, still: 104, slots: ['poster'], lead: '예식 날짜와 함께 걸리는 포스터입니다. 세로 사진이 잘 어울립니다.' },
     { id: 'guide', name: '예식 안내', a: 108, b: 116, still: 113, art: 'p11', lead: '기본 정보에 적은 시간과 장소가 그대로 나옵니다.' },
-    { id: 'credits', name: '엔딩 크레딧', a: 116, b: 144, still: 123.4, art: 'p12', lead: '고마운 분들의 이름이 영화처럼 올라갑니다.' }
+    { id: 'credits', name: '엔딩 크레딧', a: 116, b: 144, still: 123.4, art: 'p12', lead: '고마운 분들의 이름이 영화처럼 올라갑니다.' },
+    // Last in this list so the other numbers stay as they are, but first in the film: the 40 seconds before second 0.
+    { id: 'intro', name: '관람 안내', a: -40, b: 0, still: -40, art: 'guide' }
   ];
+  const INTRO = SCENES.length - 1, LEAD = 40; // LEAD: seconds of the guide, in guide.mp4 and at the start of sound.m4a
+  const FLOW = [INTRO, ...SCENES.keys()].slice(0, SCENES.length).filter(i => i !== 0); // the order of 다음 and 이전
+  const sceneAt = t => t < 0 ? INTRO : SCENES.findIndex(s => t < s.b && s.a >= 0);
   const sceneOf = slot => SCENES.findIndex(s => s.slots?.includes(slot));
   const slotName = slot => { const s = SCENES[sceneOf(slot)], i = s.slots.indexOf(slot); return s.groups ? `추억 ${(i >> 1) + 1}의 ${i % 2 ? '둘째' : '첫째'}` : s.slots.length > 1 ? `${s.name} ${i + 1}` : s.name; };
 
-  const blank = () => ({ title: FIELDS.title[2], closing: FIELDS.closing[2], date: '', met: [0, 0], credits: [['제작', ''], ['', ''], ['우정 출연', ''], ['특별 출연', '오늘 와 주신 모든 분']], pos: {}, names: {}, at: '' });
+  const blank = () => ({ title: FIELDS.title[2], closing: FIELDS.closing[2], date: '', met: [0, 0], credits: [['제작', ''], ['', ''], ['우정 출연', ''], ['특별 출연', '오늘 와 주신 모든 분']], pos: {}, names: {}, guide: true, at: '' });
   let D = blank();
   const media = {};          // slot: { name, video, w, h, dur, url, view, file, shot }
   let who = 'guest', ready = false, step = 0, cur = 0, slot = '', focusKey = '', moving = '', playing = false, watching = false, muted = false, pending = null, target = null;
   const film = Film(frame), tag = document.createElement('div');
   tag.className = 'c-tag'; tag.textContent = '예시 사진'; tag.hidden = true;
+  const intro = document.createElement('div');
+  intro.className = 'c-intro'; intro.hidden = true;
+  intro.innerHTML = `<video muted playsinline preload="none"></video>`;
+  const introFilm = intro.firstChild;
+  introFilm.muted = true; // the sound is in sound.m4a, together with the music
 
   // ---------- Text on the film ----------
   const started = () => Boolean(D.at);
@@ -79,6 +89,7 @@
   }
   function redraw() {
     frame.classList.toggle('started', started());
+    frame.classList.toggle('guided', D.guide); // the guide already asks to silence phones
     film.setText(shown, creditRows());
     mark();
   }
@@ -161,6 +172,7 @@
       if (p && typeof p === 'object') out.pos[id] = { ...(Array.isArray(p.focus) && p.focus.length === 2 && p.focus.every(unit) && { focus: p.focus }), ...(Number.isFinite(p.start) && p.start >= 0 && { start: p.start }) };
       if (typeof n === 'string') out.names[id] = line(n, 120);
     }
+    out.guide = d.guide === true; // drafts from before the guide stay without it
     out.at = typeof d.at === 'string' ? line(d.at, 30) : '';
     return out;
   }
@@ -223,7 +235,7 @@
         title: `${val('groom') || '신랑'} & ${val('bride') || '신부'} · SIGNATURE 시네마 식전영상`,
         meta: [D.date ? shown('date').text : '예식일 미정', val('venue') || '예식장 미정'].join(' · '),
         editUrl: './pledio_cinema?draft=1', savedAt: new Date().toISOString(),
-        design: { v: 2, theme: 'cinema', ...text, date: D.date, met: D.met, credits: D.credits.map(([a, b]) => [a.trim(), b.trim()]), names: D.names, pos: D.pos, at: D.at }
+        design: { v: 2, theme: 'cinema', ...text, date: D.date, met: D.met, credits: D.credits.map(([a, b]) => [a.trim(), b.trim()]), names: D.names, pos: D.pos, guide: D.guide, at: D.at }
       };
     }
   };
@@ -415,6 +427,14 @@
     return s.slots.length > 1 && !s.groups && s.slots.filter(x => media[x]).length >= s.min;
   }
 
+  const filmLength = () => D.guide ? '3분 4초' : '2분 24초';
+  function introPanel() {
+    const pick = (v, t, small) => `<label class="c-pick"><input type="radio" name="guide" value="${v}" ${D.guide === Boolean(v) ? 'checked' : ''} /><span><b>${t}</b><small>${small}</small></span></label>`;
+    return `<h2>관람 안내</h2><p class="c-lead">신랑 신부의 친구들로 나오는 캐릭터 네 명이 영화 시작 전에 하객분들께 인사드립니다. 휴대폰은 진동으로, 입장할 때는 큰 박수로, 식권은 잘 챙기시도록 안내합니다.</p>
+      <div role="radiogroup" aria-label="관람 안내">${pick(1, '영상 앞에 넣기', '안내 40초가 붙어 전체 3분 4초가 됩니다.')}${pick(0, '넣지 않기', '바로 영화가 시작되며 전체 2분 24초입니다.')}</div>
+      <p class="c-hint">안내 문구와 캐릭터는 정해져 있어 바꿀 수 없습니다. 등장인물은 AI로 만든 가상의 캐릭터입니다.</p>`;
+  }
+
   function panel() {
     const s = SCENES[cur];
     if (step === 0) return `<h2>두 분과 예식 정보를 알려 주십시오</h2><p class="c-lead">한 번만 적으면 티켓, 포스터, 예식 안내, 엔딩에 모두 들어갑니다. 미리보기의 예시 사진은 AI로 만든 가상의 커플입니다.</p>
@@ -423,6 +443,7 @@
       <div class="c-two">${field('venue') + field('hall')}</div>
       <div class="c-field"><span class="c-label" id="met-label">처음 만난 날</span><div class="c-two" role="group" aria-labelledby="met-label"><select id="f-met" data-m="0" aria-label="월">${options(12, '월', D.met[0])}</select><select data-m="1" aria-label="일">${options(31, '일', D.met[1])}</select></div><p class="c-hint" id="seat">${seat()}</p></div>`;
     if (step === 2) return summary();
+    if (cur === INTRO) return introPanel();
     let h = cur === 1 && SLOTS.some(id => !media[id]) ? `<button type="button" class="c-bulk" data-do="bulk">사진과 영상 한꺼번에 올리기<small>고르신 순서대로 빈 장면에 나눠 넣습니다. 자리는 나중에 바꿀 수 있습니다.</small></button>` : '';
     h += `<h2>${s.name}</h2><p class="c-lead">${s.lead || ''}</p>`;
     if (s.groups) return h + s.groups.map(j => {
@@ -454,7 +475,7 @@
     return sentBox() + `<h2>${need.length ? `아직 채울 곳이 ${need.length}개 있습니다` : '거의 다 됐습니다'}</h2><p class="c-lead">${need.length ? '아래에서 하나씩 채워 주십시오.' : '영상을 처음부터 재생해 보시고, 아래 내용을 확인해 주십시오.'}</p>
       <ul class="c-check">${rows.map((x, i) => `<li class="${x.need || x.low ? 'need' : ''}"><div><b>${esc(x.b)}</b><span>${esc(x.s)}</span></div><button type="button" data-do="go" data-id="${i}" aria-label="${esc(x.b)}: ${x.act}">${x.act}</button></li>`).join('')}
       <li><div><b>이름, 날짜, 예식장</b><span>${esc([val('groom'), val('bride')].filter(Boolean).join(' · ') || '이름 없음')}, ${esc(D.date ? shown('date').text : '날짜 없음')} ${esc(val('time'))}, ${esc(val('venue') || '예식장 없음')} ${esc(val('hall'))}</span></div><button type="button" data-do="basics">고치기</button></li></ul>
-      <div class="c-sum"><div><span>시네마 식전영상 '${esc(shown('title').text)}'</span><span>2분 24초</span></div><div><span>넣은 사진과 영상</span><span>${count.length}개</span></div><div><span>받는 파일</span><span>FHD MP4</span></div><div><span>실물 식권</span><span>100매 포함</span></div><div class="total"><span>SIGNATURE</span><span>149,000원</span></div></div>
+      <div class="c-sum"><div><span>시네마 식전영상 '${esc(shown('title').text)}'</span><span>${filmLength()}</span></div><div><span>관람 안내</span><span>${D.guide ? '40초, 영상 앞에 넣음' : '넣지 않음'}</span></div><div><span>넣은 사진과 영상</span><span>${count.length}개</span></div><div><span>받는 파일</span><span>FHD MP4</span></div><div><span>실물 식권</span><span>100매 포함</span></div><div class="total"><span>SIGNATURE</span><span>149,000원</span></div></div>
       <p class="c-hint">사진과 영상은 지금 이 기기에만 있습니다. 주문하실 때 원본을 pledio로 보내시면 그 원본으로 고화질 영상을 만들어 드립니다. 받은 원본은 예식일부터 90일 뒤 삭제합니다.</p>`;
   }
 
@@ -465,13 +486,13 @@
   }
   function strip() {
     const { need } = gaps(), any = SLOTS.some(id => media[id]), box = $('strip');
-    box.innerHTML = SCENES.map((s, i) => `<button type="button" data-i="${i}" style="--w:${Math.sqrt(s.b - s.a)}" ${i === cur ? 'aria-current="true"' : ''}><i style="background-image:url(${art(s)})"></i>${s.name}${any && need.some(x => x.scene === i) ? '<small>채워 주십시오</small>' : ''}</button>`).join('');
+    box.innerHTML = [INTRO, ...SCENES.keys()].slice(0, SCENES.length).map(i => [SCENES[i], i]).map(([s, i]) => `<button type="button" data-i="${i}" style="--w:${Math.sqrt(s.b - s.a)}" ${i === cur ? 'aria-current="true"' : ''}><i style="background-image:url(${art(s)})"></i>${s.name}${any && need.some(x => x.scene === i) ? '<small>채워 주십시오</small>' : i === INTRO && !D.guide ? '<small class="off">넣지 않음</small>' : ''}</button>`).join('');
     centre();
   }
-  function centre() { const on = $('strip').children[cur]; if (on) $('strip').scrollLeft = on.offsetLeft - $('strip').clientWidth / 2 + on.clientWidth / 2; }
+  function centre() { const on = $('strip').querySelector(`[data-i="${cur}"]`); if (on) $('strip').scrollLeft = on.offsetLeft - $('strip').clientWidth / 2 + on.clientWidth / 2; }
   function nav() {
     $('steps').innerHTML = ['기본 정보', '장면 채우기', '확인·주문'].map((t, i) => `<li><button type="button" data-step="${i}" ${i === step ? 'aria-current="step"' : ''}>${t}</button></li>`).join('');
-    const next = step === 0 ? '장면 채우기' : step === 2 ? (!sent ? '이 영상 주문하기' : sent.designAt === D.at ? '원본을 보냈습니다' : '바꾼 내용 다시 보내기') : cur < SCENES.length - 1 ? `다음: ${SCENES[cur + 1].name}` : '확인·주문';
+    const next = step === 0 ? '장면 채우기' : step === 2 ? (!sent ? '이 영상 주문하기' : sent.designAt === D.at ? '원본을 보냈습니다' : '바꾼 내용 다시 보내기') : cur !== FLOW.at(-1) ? `다음: ${SCENES[FLOW[FLOW.indexOf(cur) + 1]].name}` : '확인·주문';
     $('nav').innerHTML = (step ? `<button type="button" class="c-btn" data-nav="back">${step === 2 ? '작업실에 저장' : '이전'}</button>` : '') + `<button type="button" class="c-btn main" data-nav="next">${next}</button>`;
   }
   function draw() {
@@ -493,9 +514,10 @@
   }
   function label(t) {
     const s = SCENES[cur], many = film.shots.filter(x => s.slots?.includes(x.id)), i = many.findIndex(x => t >= x.a && t < x.b);
-    $('now').innerHTML = t < 8 && watching ? '<b>시작</b>' : `<b>${s.name}</b>${many.length > 1 && i >= 0 ? ` ${i + 1}/${many.length}` : ''}`;
-    $('time').textContent = watching ? `${clock(t)} / 2:24` : `${clock(s.a)} ~ ${clock(s.b)}`;
-    const shot = film.shotAt(t);
+    $('now').innerHTML = t >= 0 && t < 8 && watching ? '<b>시작</b>' : `<b>${s.name}</b>${many.length > 1 && i >= 0 ? ` ${i + 1}/${many.length}` : ''}`;
+    const plus = D.guide || t < 0 ? LEAD : 0;
+    $('time').textContent = watching ? `${clock(t + plus)} / ${clock(film.length + plus)}` : `${clock(s.a + plus)} ~ ${clock(s.b + plus)}`;
+    const shot = t < 0 ? null : film.shotAt(t);
     tag.hidden = !shot || Boolean(media[shot.id]);
   }
   function still() {
@@ -503,55 +525,71 @@
     const t = stillTime();
     frame.classList.add('edit');
     frame.classList.toggle('moving', Boolean(moving));
-    film.render(t); label(t); mark();
+    show(t); label(t); mark();
+  }
+  // One clock for both parts: below 0 is the guide, from 0 on the film.
+  let now = 0, going = false; // going: the picture is really moving, not waiting for a file
+  function show(t) {
+    now = t;
+    film.render(Math.max(0, t));
+    intro.hidden = t >= 0;
+    intro.classList.toggle('on', watching);
+    $('skip').hidden = t >= 0 || !watching;
+    if (t >= 0 || !watching || !introFilm.src) { introFilm.pause(); return; }
+    const want = t + LEAD, off = Math.abs(introFilm.currentTime - want);
+    if (going) {
+      if (introFilm.paused) { introFilm.currentTime = want; introFilm.play().catch(() => {}); } else if (off > .3) introFilm.currentTime = want;
+    } else { introFilm.pause(); if (off > .04) introFilm.currentTime = want; }
   }
 
   const music = $('music');
   // Fetched whole, because a browser can only jump to any second of a file that it has or can ask for in parts.
   let song;
-  const loadMusic = () => song ||= fetch(ART + 'music.m4a').then(r => { if (!r.ok) throw r; return r.blob(); }).then(b => { music.src = URL.createObjectURL(b); }).catch(() => { song = null; });
+  const loadMusic = () => song ||= fetch(ART + 'sound.m4a').then(r => { if (!r.ok) throw r; return r.blob(); }).then(b => { music.src = URL.createObjectURL(b); }).catch(() => { song = null; });
+  let introWait;
+  const loadIntro = () => introWait ||= fetch(ART + 'guide.mp4').then(r => { if (!r.ok) throw r; return r.blob(); }).then(b => { introFilm.src = URL.createObjectURL(b); introFilm.preload = 'auto'; introFilm.load(); return wait(introFilm, 'loadeddata', 5000); }).catch(() => { introWait = null; });
   addEventListener('pointerdown', loadMusic, { once: true });
   function sing() {
     if (!music.src || !playing) return null;
-    music.muted = muted; music.currentTime = film.time;
+    music.muted = muted; music.currentTime = now + LEAD;
     return music.play().catch(e => { if (e.name === 'NotAllowedError') { muted = true; icon(); } });
   }
   let last = 0, raf = 0;
   function icon() {
     $('play-icon').setAttribute('d', playing ? 'M1 1h5v16H1zM10 1h5v16h-5z' : 'M1 1l14 8-14 8z');
     $('play').setAttribute('aria-label', playing ? '멈추기' : watching ? '이어서 재생' : '처음부터 재생');
-    $('scrub').hidden = !watching;
+    $('scrub').hidden = !watching; $('scrub').min = D.guide ? -LEAD : 0;
     $('sound').textContent = muted ? '소리 꺼짐' : '소리 켜짐'; $('sound').setAttribute('aria-pressed', !muted);
   }
   function tick(ts) {
     if (!playing) return;
-    let t = film.time + Math.min(.25, (ts - last) / 1000);
+    let t = now + Math.min(.25, (ts - last) / 1000);
     last = ts;
     // Follow the music closely, without jumping when its clock ticks unevenly.
-    if (!music.paused && music.readyState > 2) { const gap = music.currentTime - t; t += Math.abs(gap) > .4 ? gap : gap * .08; }
+    if (!music.paused && music.readyState > 2) { const gap = music.currentTime - LEAD - t; t += Math.abs(gap) > .4 ? gap : gap * .08; }
     if (t >= film.length - .1) { stop(); return; }
-    film.render(t); label(t);
+    show(t); label(t);
     $('scrub').value = t;
-    const i = SCENES.findIndex(s => t < s.b);
-    if (i >= 0 && i !== cur) { cur = i; [...$('strip').children].forEach((b, k) => k === i ? b.setAttribute('aria-current', 'true') : b.removeAttribute('aria-current')); centre(); label(t); }
+    const i = sceneAt(t);
+    if (i >= 0 && i !== cur) { cur = i; point(); centre(); label(t); }
     raf = requestAnimationFrame(tick);
   }
-  async function play(from) {
-    if (!watching) { watching = true; back = [step, cur, slot]; moving = ''; focusKey = ''; film.render(from ?? 0); }
-    else if (from != null) film.render(from);
+  const point = () => $('strip').querySelectorAll('[data-i]').forEach(b => Number(b.dataset.i) === cur ? b.setAttribute('aria-current', 'true') : b.removeAttribute('aria-current'));
+  async function play() {
+    if (!watching) { watching = true; back = [step, cur, slot]; moving = ''; focusKey = ''; show(D.guide ? -LEAD : 0); }
     frame.classList.remove('edit', 'moving');
     playing = true; icon();
-    await Promise.all([film.load(), Promise.race([loadMusic(), new Promise(r => setTimeout(r, 4000))])]);
+    await Promise.all([film.load(), now < 0 && Promise.race([loadIntro(), new Promise(r => setTimeout(r, 8000))]), Promise.race([loadMusic(), new Promise(r => setTimeout(r, 4000))])]);
     if (!playing) return;
     await Promise.race([sing(), new Promise(r => setTimeout(r, 1000))]);
     if (!playing) return;
-    film.running = true;
+    film.running = going = true;
     last = performance.now();
     cancelAnimationFrame(raf);
     raf = requestAnimationFrame(tick);
   }
   let back = [0, 0, ''];
-  function pause() { playing = false; cancelAnimationFrame(raf); music.pause(); film.running = false; icon(); }
+  function pause() { playing = false; cancelAnimationFrame(raf); music.pause(); film.running = going = false; introFilm.pause(); icon(); }
   function stop() {
     if (!watching) return;
     pause(); watching = false;
@@ -560,10 +598,12 @@
   }
   $('play').onclick = () => playing ? pause() : play();
   $('sound').onclick = () => { muted = !muted; music.muted = muted; if (!muted && music.paused) sing(); icon(); };
+  const jump = t => { if (t < 0) loadIntro().then(() => watching && show(now)); show(t); music.currentTime = t + LEAD; };
+  $('skip').onclick = () => jump(0);
   $('scrub').oninput = e => {
     const t = Number(e.target.value);
-    film.render(t); music.currentTime = t;
-    const i = SCENES.findIndex(s => t < s.b); if (i !== cur && i >= 0) { cur = i; strip(); }
+    jump(t);
+    const i = sceneAt(t); if (i !== cur && i >= 0) { cur = i; strip(); }
     label(t);
   };
   document.addEventListener('visibilitychange', () => { if (document.hidden && playing) pause(); });
@@ -577,12 +617,12 @@
     if (matchMedia('(max-width:900px)').matches) scrollTo(0, 0);
     if (key) { const i = $('f-' + key); i?.focus({ preventScroll: true }); i?.scrollIntoView({ block: 'center' }); }
   }
-  $('steps').onclick = e => { const b = e.target.closest('[data-step]'); if (b) { const i = Number(b.dataset.step); go(i, i === 1 ? Math.max(1, cur) : i === 2 ? 8 : 0); } };
+  $('steps').onclick = e => { const b = e.target.closest('[data-step]'); if (b) { const i = Number(b.dataset.step); go(i, i === 1 ? cur || INTRO : i === 2 ? 8 : 0); } };
   $('strip').onclick = e => {
     const b = e.target.closest('[data-i]');
     if (!b) return;
     const i = Number(b.dataset.i);
-    if (playing) { cur = i; film.render(SCENES[i].a); music.currentTime = SCENES[i].a; return; }
+    if (playing && (i !== INTRO || D.guide)) { cur = i; point(); jump(SCENES[i].a); return; }
     go(i ? 1 : 0, i);
   };
   $('nav').onclick = e => {
@@ -590,9 +630,9 @@
     if (!b) return;
     if (b.dataset.nav === 'back') {
       if (step === 2) return save();
-      return cur > 1 ? go(1, cur - 1) : go(0, 0);
+      return cur !== FLOW[0] ? go(1, FLOW[FLOW.indexOf(cur) - 1]) : go(0, 0);
     }
-    if (step === 0) go(1, 1); else if (step === 2) order(); else if (cur < SCENES.length - 1) go(1, cur + 1); else go(2, 8);
+    if (step === 0) go(1, FLOW[0]); else if (step === 2) order(); else if (cur !== FLOW.at(-1)) go(1, FLOW[FLOW.indexOf(cur) + 1]); else go(2, 8);
   };
   const save = () => window.openSaveModal ? window.openSaveModal('저장하고 원할 때 이어서 만드세요') : say('잠시 후 다시 눌러 주십시오.');
   async function order() {
@@ -775,6 +815,7 @@
   }
   body.oninput = e => {
     const i = e.target;
+    if (i.name === 'guide') { stop(); D.guide = i.value === '1'; changed(); redraw(); strip(); icon(); still(); return; }
     if (i.dataset.f) {
       const k = i.dataset.f;
       // While Korean is being typed the box may hold one letter too many; it is cut when the field is left.
@@ -805,7 +846,7 @@
     focusKey = k; moving = '';
     if (step === 0) cur = BASIC_SCENE[k] || (k.endsWith('_en') ? (k[0] === 'g' ? 1 : 2) : 0);
     else if (CAPTION_SLOTS[k]) slot = CAPTION_SLOTS[k].find(id => media[id]) || slot;
-    [...$('strip').children].forEach((b, n) => n === cur ? b.setAttribute('aria-current', 'true') : b.removeAttribute('aria-current'));
+    point();
     still();
   });
   body.addEventListener('focusout', e => {
@@ -862,7 +903,7 @@
   }
 
   // ---------- Start ----------
-  frame.appendChild(tag);
+  frame.append(intro, tag);
   document.querySelector('.c-panel').inert = true;
   syncMedia(); redraw(); draw(); icon();
   film.load();

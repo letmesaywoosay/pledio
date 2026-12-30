@@ -148,7 +148,7 @@ function describeCinema(d, text) {
     return [name, at, focus].filter(Boolean).join(" / ");
   };
   return [
-    ["테마", DRAFT_NAMES.theme.cinema], ["제목", text(d.title, 10)],
+    ["테마", DRAFT_NAMES.theme.cinema], ["제목", text(d.title, 10)], ["관람 안내 40초", typeof d.guide === "boolean" ? (d.guide ? "넣음" : "넣지 않음") : ""],
     ["신랑", [text(d.groom, 12), text(d.groom_en, 24)].filter(Boolean).join(" · ")], ["신부", [text(d.bride, 12), text(d.bride_en, 24)].filter(Boolean).join(" · ")],
     ["신랑 소개 글", text(d.gl, 22)], ["신부 소개 글", text(d.bl, 18)],
     ["예식", [text(d.date, 10), text(d.time, 12)].filter(Boolean).join(" ")], ["예식장", [text(d.venue, 20), text(d.hall, 20)].filter(Boolean).join(" · ")], ["처음 만난 날", met],
