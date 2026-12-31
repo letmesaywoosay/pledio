@@ -4,7 +4,7 @@
 // member's studio, as the item "draft-studio-signature" (see pledio-auth.js). describeDraft() in
 // functions/api/_orders.js turns the same design into lines for the admin page.
 (function () {
-  const Film = window.PledioCinemaFilm, { ART, SLOTS, SAMPLES } = Film;
+  const Film = window.PledioCinemaFilm, { ART, SLOTS } = Film;
   const $ = id => document.getElementById(id), app = $('app'), frame = $('frame'), body = $('body');
   const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const clock = s => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
@@ -52,8 +52,7 @@
   let D = blank();
   const media = {};          // slot: { name, video, w, h, dur, url, view, file, shot }
   let who = 'guest', ready = false, step = 0, cur = 0, slot = '', focusKey = '', moving = '', playing = false, watching = false, muted = false, pending = null, target = null;
-  const film = Film(frame), tag = document.createElement('div');
-  tag.className = 'c-tag'; tag.textContent = '예시 사진'; tag.hidden = true;
+  const film = Film(frame);
   const intro = document.createElement('div');
   intro.className = 'c-intro'; intro.hidden = true;
   intro.innerHTML = `<video muted playsinline preload="none"></video>`;
@@ -437,7 +436,7 @@
 
   function panel() {
     const s = SCENES[cur];
-    if (step === 0) return `<h2>두 분과 예식 정보를 알려 주십시오</h2><p class="c-lead">한 번만 적으면 티켓, 포스터, 예식 안내, 엔딩에 모두 들어갑니다. 미리보기의 예시 사진은 AI로 만든 가상의 커플입니다.</p>
+    if (step === 0) return `<h2>두 분과 예식 정보를 알려 주십시오</h2><p class="c-lead">한 번만 적으면 티켓, 포스터, 예식 안내, 엔딩에 모두 들어갑니다. 사진은 다음 단계에서 등록합니다.</p>
       <div class="c-two">${field('groom') + field('bride')}</div><div class="c-two">${field('groom_en') + field('bride_en')}</div>
       <div class="c-two"><div class="c-field"><label class="c-label" for="f-date">예식 날짜</label><input type="date" id="f-date" data-f="date" min="2026-01-01" max="2039-12-31" value="${D.date}" /></div>${field('time')}</div>
       <div class="c-two">${field('venue') + field('hall')}</div>
@@ -482,7 +481,7 @@
   function art(s) {
     if (s.art) return `${ART}${s.art}.webp`;
     const id = s.slots.find(x => media[x]) || s.slots[0];
-    return media[id]?.view || SAMPLES[id].url;
+    return media[id]?.view || `${ART}empty_big.webp`;
   }
   function strip() {
     const { need } = gaps(), any = SLOTS.some(id => media[id]), box = $('strip');
@@ -517,8 +516,6 @@
     $('now').innerHTML = t >= 0 && t < 8 && watching ? '<b>시작</b>' : `<b>${s.name}</b>${many.length > 1 && i >= 0 ? ` ${i + 1}/${many.length}` : ''}`;
     const plus = D.guide || t < 0 ? LEAD : 0;
     $('time').textContent = watching ? `${clock(t + plus)} / ${clock(film.length + plus)}` : `${clock(s.a + plus)} ~ ${clock(s.b + plus)}`;
-    const shot = t < 0 ? null : film.shotAt(t);
-    tag.hidden = !shot || Boolean(media[shot.id]);
   }
   function still() {
     if (watching) return;
@@ -903,7 +900,7 @@
   }
 
   // ---------- Start ----------
-  frame.append(intro, tag);
+  frame.append(intro);
   document.querySelector('.c-panel').inert = true;
   syncMedia(); redraw(); draw(); icon();
   film.load();

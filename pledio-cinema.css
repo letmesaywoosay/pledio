@@ -26,7 +26,6 @@ body { margin: 0; font-size: 15px; line-height: 1.55; color: var(--ink); backgro
 .c-frame.edit text.on { fill: var(--gold); }
 .c-frame.edit text.ink.on { fill: #8a5a10; }
 .c-frame.moving { cursor: grab; touch-action: none; outline: 2px solid var(--gold); outline-offset: -2px; }
-.c-tag { position: absolute; z-index: 2; left: 10px; top: 10px; background: rgba(0, 0, 0, .66); color: #fff; font-size: 13px; padding: 3px 10px; border-radius: 6px; pointer-events: none; }
 .c-frame.guided [data-guide] { display: none; }
 .c-intro { position: absolute; inset: 0; z-index: 1; background: #000 url(./assets/cinema/film/guide.webp) center / cover; }
 .c-intro[hidden], .c-intro video, #skip[hidden] { display: none; }

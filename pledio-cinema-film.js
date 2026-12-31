@@ -18,10 +18,9 @@
   };
   const SEASONS = [1, 2, 3, 4].flatMap(j => [`season${j}_1`, `season${j}_2`]);
   const SLOTS = ['groom', 'bride', 'couple', 'first1', 'first2', ...SEASONS, 'quiet', 'climax1', 'climax2', 'climax3', 'climax4', 'poster'];
-  // The couple in the sample pictures was made with AI. dy is where each picture sits in the sample film.
-  const SAMPLE_DY = [0, 0, 0, 0, 0, 0, 38, 16, 14, 34, 0, 26, 40, 0, 78, 88, 74, 10, 0];
-  const SAMPLES = Object.fromEntries(SLOTS.map((id, i) => [id, {
-    sample: true, url: `${ART}a${String(i + 1).padStart(2, '0')}.webp`, dy: SAMPLE_DY[i], ...(id === 'poster' ? { w: 1664, h: 2496 } : { w: 2720, h: 1530 })
+  // Until a customer adds a picture, its place shows a plain picture that says so.
+  const SAMPLES = Object.fromEntries(SLOTS.map(id => [id, {
+    sample: true, dy: 0, ...(id === 'poster' ? { url: `${ART}empty_poster.webp`, w: 1280, h: 1920 } : { url: `${ART}${{ groom: 'empty_big', bride: 'empty_big', couple: 'empty_title' }[id] || 'empty'}.webp`, w: 1920, h: 1080 })
   }]));
 
   const clamp = (v, a, b) => Math.min(Math.max(v, a), b);
@@ -83,8 +82,8 @@
       x: iw - w > 1 ? [w / 2 / iw, 1 - w / 2 / iw] : none, y: ih - h > 1 ? [h * ty / ih, (ih - h + h * ty) / ih] : none
     });
     if (shot.quad) {
-      const s = quadSize(QUADS[shot.id]), wide = A > s.a, c = cut(wide ? ih * s.a : iw, wide ? ih : iw / s.a, m.sample ? .3 : .42);
-      if (m.sample) c.y0 = (ih - c.h) * .3;
+      const s = quadSize(QUADS[shot.id]), wide = A > s.a, c = cut(wide ? ih * s.a : iw, wide ? ih : iw / s.a, m.sample ? .5 : .42);
+      if (m.sample) c.y0 = (ih - c.h) * (shot.id === 'poster' ? .3 : .5);
       return { mode: 'quad', ...c, seen: c.w, perX: c.w / iw / (s.seen * s.a), perY: c.h / ih / s.seen };
     }
     if (A < 1.15) {
