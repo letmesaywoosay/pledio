@@ -544,7 +544,7 @@
   let song;
   const loadMusic = () => song ||= fetch(ART + 'sound.m4a').then(r => { if (!r.ok) throw r; return r.blob(); }).then(b => { music.src = URL.createObjectURL(b); }).catch(() => { song = null; });
   let introWait;
-  const loadIntro = () => introWait ||= fetch(ART + 'guide.mp4').then(r => { if (!r.ok) throw r; return r.blob(); }).then(b => { introFilm.src = URL.createObjectURL(b); introFilm.preload = 'auto'; introFilm.load(); return wait(introFilm, 'loadeddata', 5000); }).catch(() => { introWait = null; });
+  const loadIntro = () => introWait ||= fetch(ART + 'guide.mp4?v=2').then(r => { if (!r.ok) throw r; return r.blob(); }).then(b => { introFilm.src = URL.createObjectURL(b); introFilm.preload = 'auto'; introFilm.load(); return wait(introFilm, 'loadeddata', 5000); }).catch(() => { introWait = null; });
   addEventListener('pointerdown', loadMusic, { once: true });
   function sing() {
     if (!music.src || !playing) return null;

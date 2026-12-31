@@ -27,7 +27,7 @@ body { margin: 0; font-size: 15px; line-height: 1.55; color: var(--ink); backgro
 .c-frame.edit text.ink.on { fill: #8a5a10; }
 .c-frame.moving { cursor: grab; touch-action: none; outline: 2px solid var(--gold); outline-offset: -2px; }
 .c-frame.guided [data-guide] { display: none; }
-.c-intro { position: absolute; inset: 0; z-index: 1; background: #000 url(./assets/cinema/film/guide.webp) center / cover; }
+.c-intro { position: absolute; inset: 0; z-index: 1; background: #000 url(./assets/cinema/film/guide.webp?v=2) center / cover; }
 .c-intro[hidden], .c-intro video, #skip[hidden] { display: none; }
 .c-intro.on video { display: block; width: 100%; height: 100%; }
 .c-under { margin-top: 14px; display: flex; align-items: center; gap: 16px; color: #cfc8ba; font-size: 14px; min-height: 44px; }
