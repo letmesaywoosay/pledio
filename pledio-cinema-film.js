@@ -11,10 +11,10 @@
 
   // Corners of the screens and the poster frame in the background pictures.
   const QUADS = {
-    groom: [[800, 128], [1386, 277], [1386, 624], [800, 654]],
-    bride: [[534, 277], [1120, 128], [1120, 654], [534, 624]],
-    couple: [[490, 232], [1420, 232], [1420, 716], [490, 716]],
-    poster: [[1202, 151], [1547, 151], [1547, 694], [1202, 694]]
+    groom: [[828, 285], [1496, 162], [1496, 664], [832, 619]],
+    bride: [[424, 162], [1092, 285], [1088, 619], [424, 664]],
+    couple: [[536, 234], [1387, 234], [1386, 650], [538, 650]],
+    poster: [[1091, 132], [1427, 132], [1427, 652], [1091, 652]]
   };
   const SEASONS = [1, 2, 3, 4].flatMap(j => [`season${j}_1`, `season${j}_2`]);
   const SLOTS = ['groom', 'bride', 'couple', 'first1', 'first2', ...SEASONS, 'quiet', 'climax1', 'climax2', 'climax3', 'climax4', 'poster'];
@@ -111,8 +111,9 @@
   function layers(v, rows) {
     const plain = t => ({ text: t }), join = (...k) => ({ text: k.map(x => v(x).text).join(' · '), example: k.every(x => v(x).example) });
     const names = join('groom', 'bride'), seat = v('met');
-    const ticket = (k, oy, px) => {
-      const X = x => px + (x - 1273) * k, Y = y => oy + (y - 270) * k;
+    // 761 and 1480 are the middles of the two parts of the ticket, cy is its middle from top to bottom.
+    const ticket = (k, cy) => {
+      const X = x => x === 800 ? 761 : 1480, Y = y => cy + (y - 540) * k;
       return text(X(800), Y(480), 64 * k, SERIF, 'middle', names, 'groom', { color: INK, weight: 600, gap: 4 * k, max: 820 * k })
         + text(X(800), Y(580), 40 * k, SANS, 'middle', { text: `${v('date').text}  ${v('time').text}`, example: v('date').example }, 'date', { color: INK, gap: 2 * k })
         + text(X(800), Y(646), 40 * k, SANS, 'middle', v('venue'), 'venue', { color: INK, gap: 2 * k, max: 820 * k })
@@ -125,20 +126,20 @@
       text(x, 612, 38, SANS, 'start', v(line), line, { max })
     ];
     const caption = k => text(960, 884, 46, SANS, 'middle', v(k), k, { gap: 1, max: 1500 });
-    const [groomA, groomB] = person(130, 'groom', 'gl', 620), [brideA, brideB] = person(1400, 'bride', 'bl', 470);
+    const [groomA, groomB] = person(130, 'groom', 'gl', 560), [brideA, brideB] = person(1420, 'bride', 'bl', 450);
     return {
       cast: text(960, 664, 42, SANS, 'middle', { text: names.text + ' 주연' }, '', { gap: 4, max: 1300 }),
-      quietPhone: text(960, 852, 38, SANS, 'middle', plain('휴대폰은 진동으로 바꿔 주세요')),
-      ticket: ticket(1, 270, 1273), torn: ticket(1.3, 95, 960),
+      quietPhone: text(960, 765, 38, SANS, 'middle', plain('휴대폰은 진동으로 바꿔 주세요')),
+      ticket: ticket(1.15, 540), torn: ticket(1.15, 478),
       once: text(960, 908, 46, SERIF, 'middle', plain('세상에 단 한 번 상영되는 영화'), '', { gap: 3 }),
       groomA, groomB, brideA, brideB,
-      title: text(955, 515, 118, SERIF, 'middle', v('title'), 'title', { weight: 600, gap: 12, max: 820 }),
+      title: text(962, 482, 112, SERIF, 'middle', v('title'), 'title', { weight: 600, gap: 12, max: 740 }),
       cf: caption('cf'), s1: caption('s1'), s2: caption('s2'), s3: caption('s3'), s4: caption('s4'), cq: caption('cq'), cl: caption('cl'),
-      poster: text(1374, 618, 46, SERIF, 'middle', v('title'), 'title', { weight: 600, gap: 4, max: 300 })
-        + text(1374, 662, 34, NARROW, 'middle', plain(`${v('groom_en').text}   ${v('bride_en').text}`.toUpperCase()), '', { weight: 400, gap: 2, max: 300 }),
+      poster: text(1259, 577, 46, SERIF, 'middle', v('title'), 'title', { weight: 600, gap: 4, max: 300 })
+        + text(1259, 621, 34, NARROW, 'middle', plain(`${v('groom_en').text}   ${v('bride_en').text}`.toUpperCase()), '', { weight: 400, gap: 2, max: 300 }),
       openLabel: text(180, 345, 40, SANS, 'start', plain('개봉일'), '', { weight: 600, gap: 4 }),
       openDate: text(180, 470, 116, LATIN, 'start', v('date'), 'date', { weight: 400, gap: 4 }),
-      stub: `<g transform="rotate(10 1300 565)">${text(1312, 500, 46, SANS, 'middle', { text: `${seat.text[0]}열`, example: seat.example }, 'met', { color: INK, weight: 600, gap: 2 })}${text(1312, 640, 124, LATIN, 'middle', { text: seat.text[1], example: seat.example }, 'met', { color: INK })}</g>`,
+      stub: `<g transform="rotate(8 1300 545)">${text(1302, 482, 46, SANS, 'middle', { text: `${seat.text[0]}열`, example: seat.example }, 'met', { color: INK, weight: 600, gap: 2 })}${text(1302, 622, 124, LATIN, 'middle', { text: seat.text[1], example: seat.example }, 'met', { color: INK })}</g>`,
       time: text(130, 395, 110, SERIF, 'start', v('time'), 'time', { weight: 600, gap: 4, max: 860 }),
       place: text(130, 520, 56, SERIF, 'start', v('venue'), 'venue', { gap: 3, max: 860 }) + text(130, 596, 56, SERIF, 'start', v('hall'), 'hall', { gap: 3, max: 860 }),
       here: text(130, 740, 42, SANS, 'start', plain('지금 계신 이곳에서 상영합니다')),
@@ -199,14 +200,15 @@
     // Ticket, then tearing it
     const g1 = group(), c1 = layer(g1); picture(c1, 'p02'); words(c1, 'ticket'); const d1 = shade(g1);
     const g2 = group(), c2 = layer(g2);
-    picture(c2, 'p02', 'transform:scale(3);transform-origin:0 0;filter:brightness(.32)');
+    // The velvet beside the ticket, seen through the gap after tearing
+    picture(c2, 'p02', 'transform:translateX(1262px);filter:brightness(.45)');
     const jag = [], half = side => {
-      const h = layer(c2, 'transform-origin:962px 90px');
-      picture(h, 'p03', 'top:-95px');
-      h.style.clipPath = `polygon(${side ? '1960px -200px' : '-40px -200px'},962px -200px,${jag.join()},962px 1300px,${side ? '1960px 1300px' : '-40px 1300px'})`;
+      const h = layer(c2, 'transform-origin:1282px 150px');
+      picture(h, 'p03', 'top:-62px');
+      h.style.clipPath = `polygon(${side ? '1960px -200px' : '-40px -200px'},1282px -200px,${jag.join()},1282px 1300px,${side ? '1960px 1300px' : '-40px 1300px'})`;
       return h;
     };
-    for (let y = 96, s = 7; y <= 800; y += 11) { s = (s * 73 + 41) % 101; jag.push(`${(962 + (s - 50) * .22 + 9 * Math.sin(y / 60)).toFixed(1)}px ${y}px`); }
+    for (let y = 161, s = 7; y <= 797; y += 11) { s = (s * 73 + 41) % 101; jag.push(`${(1282 + (s - 50) * .22 + 9 * Math.sin(y / 60)).toFixed(1)}px ${y}px`); }
     const tornL = half(0), tornR = half(1); words(tornL, 'torn'); const tornCopy = words(tornR, 'tornR');
     el(g2, 'div', BOX + 'background:linear-gradient(transparent 795px,rgba(0,0,0,.92) 865px)'); words(g2, 'once');
 
@@ -245,13 +247,13 @@
     words(roll, 'credits');
     // Doors
     const g12 = group(), c12 = layer(g12); picture(c12, 'p13');
-    const light = el(c12, 'div', 'position:absolute;left:765px;top:198px;width:390px;height:597px;background:#FFEBCC;visibility:hidden');
+    const light = el(c12, 'div', 'position:absolute;left:779px;top:304px;width:362px;height:548px;background:#FFEBCC;visibility:hidden');
     const door = side => {
-      const x = side ? 960 : 765, b = el(c12, 'div', `position:absolute;left:${x}px;top:198px;width:195px;height:597px;overflow:hidden;visibility:hidden;transform-origin:${side ? 195 : 0}px 282px`);
-      picture(b, 'p13', `left:-${x}px;top:-198px`);
+      const x = side ? 960 : 779, b = el(c12, 'div', `position:absolute;left:${x}px;top:304px;width:181px;height:548px;overflow:hidden;visibility:hidden;transform-origin:${side ? 181 : 0}px 256px`);
+      picture(b, 'p13', `left:-${x}px;top:-304px`);
       return b;
     };
-    const doorL = door(0), doorR = door(1), burst = shade(c12, 'background:radial-gradient(ellipse 1100px 800px at 960px 500px,#FFD69E,transparent)');
+    const doorL = door(0), doorR = door(1), burst = shade(c12, 'background:radial-gradient(ellipse 1100px 800px at 960px 575px,#FFD69E,transparent)');
     const paper = shade(g12, 'background:#E9DFCC'); words(g12, 'closing');
     // Over everything
     const leak = shade(root, 'background:linear-gradient(90deg,rgba(255,173,92,.95),rgba(255,173,92,.35) 18%,transparent 42%);mix-blend-mode:screen');
@@ -368,14 +370,14 @@
         show(svgs.torn, .9); show(tornCopy, .9); show(svgs.once, ease(16.2, 16.8, t));
       } else if (at === g3.g || at === g4.g) {
         const a = at === g3.g ? 20 : 28, s = at === g3.g ? g3 : g4, k = at === g3.g ? 'groom' : 'bride', out = 1 - ease(a + 7.5, a + 7.9, t);
-        lit(s, k, t, a, a + 8, at === g3.g ? 1090 : 830, 420); show(svgs[k + 'A'], ease(a + 1, a + 1.8, t) * out); show(svgs[k + 'B'], ease(a + 2.4, a + 3.2, t) * out);
+        lit(s, k, t, a, a + 8, at === g3.g ? 1160 : 760, 420); show(svgs[k + 'A'], ease(a + 1, a + 1.8, t) * out); show(svgs[k + 'B'], ease(a + 2.4, a + 3.2, t) * out);
       } else if (at === g5.g) {
         const k = ease(36.1, 37, t), e = ease(39.8, 40.5, t), u = clamp((t - 42.7) / 1.3, 0, 1);
         show(g5.photo, k * (1 - .74 * e)); show(g5.d, 1 - (.34 + .58 * k - .3 * e)); show(svgs.title, ease(40.4, 41.2, t));
-        cam(g5.c, (1 + .03 * (t - 36) / 8) * (1 + 1.15 * u * u), 955, 474); bl = ease(43.55, 43.98, t);
+        cam(g5.c, (1 + .03 * (t - 36) / 8) * (1 + 1.38 * u * u), 962, 442); bl = ease(43.55, 43.98, t);
       } else if (at === g6) {
         const w = ease(46.9, 47.95, t);
-        cam(c6, 1 + .07 * (t - 44) / 4, 850, 540); show(d6, .9 * (1 - ease(44, 46.8, t))); show(glow, w * 1.25); glow.style.transform = `scale(${1 + 5 * w * w})`; fl = ease(47.4, 47.95, t);
+        cam(c6, 1 + .07 * (t - 44) / 4, 900, 530); show(d6, .9 * (1 - ease(44, 46.8, t))); show(glow, w * 1.25); glow.style.transform = `scale(${1 + 5 * w * w})`; fl = ease(47.4, 47.95, t);
       } else if (at === g7) {
         let cap = '', a = 0;
         if (t < 52) { cap = 'cf'; a = ease(48.7, 49.2, t) * (1 - ease(51.7, 52, t)); }
@@ -389,10 +391,10 @@
         const starts = [[51.6, .9, 1, .5], [55.8, 1.3, 0, .6], [59.8, 1.3, 1, .6], [63.8, 1.3, 0, .6], [67.8, 1.3, 1, .6], ...shots.filter(s => /^climax/.test(s.id)).map((s, i) => [s.a - .15, 1.8, i % 2, .75])];
         for (const [s0, d, side, g] of starts) if (t >= s0 && t < s0 + d) { lk = Math.sin(Math.PI * (t - s0) / d) ** 1.4 * g; lkSide = side; }
       } else if (at === g8) {
-        cam(c8, 1 + .05 * (t - 72) / 4, 1080, 600); show(d8, 1 - (.35 + .65 * ease(72, 73, t)) * (1 - .35 * ease(74.6, 76, t)));
+        cam(c8, 1 + .05 * (t - 72) / 4, 1110, 760); show(d8, 1 - (.35 + .65 * ease(72, 73, t)) * (1 - .35 * ease(74.6, 76, t)));
       } else if (at === g9) {
         const u = ease(96, 99.4, t), out = 1 - ease(107.3, 107.9, t);
-        cam(c9, 2.3 - 1.3 * u + .03 * (t - 96) / 12, 1374 * (1 - u) + 960 * u, 400 * (1 - u) + 540 * u, -414 * (1 - u), 140 * (1 - u));
+        cam(c9, 2.3 - 1.3 * u + .03 * (t - 96) / 12, 1259 * (1 - u) + 960 * u, 392 * (1 - u) + 540 * u, -299 * (1 - u), 148 * (1 - u));
         show(svgs.poster); show(svgs.openLabel, ease(99.4, 100.2, t) * out); show(svgs.openDate, ease(100, 101, t) * out); bl = Math.max(1 - ease(96, 96.5, t), ease(107.4, 107.98, t));
       } else if (at === g10) {
         cam(c10, 1 + .04 * (t - 108) / 8, 1300, 560); show(svgs.stub, .92);
@@ -403,7 +405,7 @@
       } else {
         const o = ease(132.35, 135.3, t);
         cam(c12, 1 + .05 * ease(132, 136, t), 960, 500); [light, doorL, doorR].forEach(e => show(e, o > 0 ? 1 : 0)); show(burst, o * .62);
-        doorL.style.transform = `perspective(609px) rotateY(${84 * o}deg)`; doorR.style.transform = `perspective(609px) rotateY(${-84 * o}deg)`;
+        doorL.style.transform = `perspective(566px) rotateY(${84 * o}deg)`; doorR.style.transform = `perspective(566px) rotateY(${-84 * o}deg)`;
         show(paper, ease(134.3, 136, t)); show(svgs.closing, ease(136.3, 137.1, t)); bl = Math.max(1 - ease(132, 132.5, t), ease(142, 143.6, t));
       }
       for (const s of shots) {
