@@ -486,7 +486,7 @@
   }
   function strip() {
     const { need } = gaps(), any = SLOTS.some(id => media[id]), box = $('strip');
-    box.innerHTML = [INTRO, ...SCENES.keys()].slice(0, SCENES.length).map(i => [SCENES[i], i]).map(([s, i]) => `<button type="button" data-i="${i}" style="--w:${Math.sqrt(s.b - s.a)}" ${i === cur ? 'aria-current="true"' : ''}><i style="background-image:url(${art(s)})"></i>${s.name}${any && need.some(x => x.scene === i) ? '<small>채워 주십시오</small>' : i === INTRO && !D.guide ? '<small class="off">넣지 않음</small>' : ''}</button>`).join('');
+    box.innerHTML = [INTRO, ...SCENES.keys()].slice(0, SCENES.length).map(i => [SCENES[i], i]).map(([s, i]) => `<button type="button" data-i="${i}" ${i === cur ? 'aria-current="true"' : ''}><i style="background-image:url(${art(s)})"></i>${s.name}${any && need.some(x => x.scene === i) ? '<small>채워 주십시오</small>' : i === INTRO && !D.guide ? '<small class="off">넣지 않음</small>' : ''}</button>`).join('');
     centre();
   }
   function centre() { const on = $('strip').querySelector(`[data-i="${cur}"]`); if (on) $('strip').scrollLeft = on.offsetLeft - $('strip').clientWidth / 2 + on.clientWidth / 2; }

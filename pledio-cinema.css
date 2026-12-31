@@ -39,12 +39,13 @@ body { margin: 0; font-size: 15px; line-height: 1.55; color: var(--ink); backgro
 .c-time { margin-left: auto; white-space: nowrap; font-variant-numeric: tabular-nums; }
 .c-sound { white-space: nowrap; min-height: 36px; text-decoration: underline; text-underline-offset: 3px; }
 
-.c-strip { grid-area: strip; background: var(--stage); padding: 4px 36px 22px; display: flex; align-items: flex-start; gap: 4px; overflow-x: auto; scrollbar-width: none; }
+.c-strip { grid-area: strip; background: var(--stage); padding: 4px 36px 22px; display: flex; align-items: flex-start; justify-content: safe center; gap: 4px; overflow-x: auto; scrollbar-width: none; }
 .c-strip::-webkit-scrollbar { display: none; }
-.c-strip button { flex: var(--w) 0 0; min-width: 74px; text-align: left; color: #a79f90; font-size: 13px; line-height: 1.35; white-space: nowrap; }
-.c-strip i { display: block; height: 56px; margin-bottom: 7px; background: #222 center 30% / cover; opacity: .8; border-top: 3px solid transparent; }
+.c-strip button { position: relative; flex: 1 0 0; min-width: 73px; max-width: 124px; text-align: left; color: #a79f90; font-size: 13px; line-height: 1.35; white-space: nowrap; }
+/* The whole picture shows, tall ones with black at the sides. A wide window never cuts it. */
+.c-strip i { display: block; aspect-ratio: 16 / 9; margin-bottom: 7px; background: #000 center / contain no-repeat; opacity: .8; }
 .c-strip [aria-current] { color: #fff; }
-.c-strip [aria-current] i { opacity: 1; border-color: var(--gold); }
+.c-strip [aria-current] i { opacity: 1; box-shadow: 0 -3px var(--gold); }
 .c-strip small { display: block; font-size: 13px; color: #e9a56b; }
 .c-strip small.off { color: inherit; }
 
@@ -133,9 +134,9 @@ body { margin: 0; font-size: 15px; line-height: 1.55; color: var(--ink); backgro
   .c-play { width: 36px; height: 36px; }
   .c-strip { padding: 2px 16px 10px; gap: 6px; }
   .c-strip button { flex: 0 0 74px; font-size: 12px; }
-  .c-strip i { height: 36px; margin-bottom: 4px; }
+  .c-strip i { margin-bottom: 4px; }
   .c-strip small.off { display: none; }
-  .c-strip small { position: absolute; width: 8px; height: 8px; margin: -50px 0 0 62px; border-radius: 50%; background: #e9a56b; font-size: 0; }
+  .c-strip small { position: absolute; top: 5px; right: 5px; width: 8px; height: 8px; border-radius: 50%; background: #e9a56b; font-size: 0; }
   .c-panel { display: block; border: 0; }
   .c-body { padding: 20px 16px; overflow: visible; }
   .c-body h2 { font-size: 21px; }
