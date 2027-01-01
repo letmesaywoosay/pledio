@@ -179,7 +179,7 @@
     .card img, .card video { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; }
     .caps { position:absolute; left:0; right:0; z-index:40; opacity:0; visibility:hidden; transition:opacity .5s var(--ease),visibility .5s; } .caps.show { opacity:1; visibility:visible; }
     .cap { position:absolute; left:0; right:0; top:0; padding:0 24px; text-align:center; opacity:0; visibility:hidden; transform:translateY(10px); transition:opacity .25s var(--ease),transform .5s var(--ease),visibility .25s; } .caps.show .cap.show { opacity:1; visibility:visible; transform:none; transition-delay:.12s; }
-    .cap h3 { font-size:clamp(26px,2.3vw,34px); line-height:1.4 !important; } .cap p { margin-top:4px; font-size:16px; line-height:1.65 !important; color:var(--ink2); word-break:keep-all; text-wrap:balance; }
+    .cap h3 { font-size:clamp(26px,2.3vw,34px); line-height:1.4 !important; } .cap p { margin-top:4px; font-size:16px; line-height:1.65 !important; color:var(--ink2); word-break:keep-all; text-wrap:balance; } .cap p.fine { margin-top:6px; font-size:13px; line-height:1.6 !important; }
     .dots { position:absolute; z-index:40; left:50%; bottom:clamp(8px,2.2vh,24px); display:flex; transform:translateX(-50%); } .dots button { width:44px; height:32px; display:grid; place-items:center; cursor:pointer; } .dots i { display:block; width:28px; height:1px; background:var(--ink); opacity:.3; transition:opacity .3s,box-shadow .3s; } .dots button[aria-current=true] i { opacity:1; box-shadow:0 1px 0 var(--ink); }
 
     /* 3. Maker */
@@ -346,13 +346,13 @@
       <div class="card" data-ratio="1.25" data-still="./assets/home/screening.webp" data-small="./assets/home/screening-small"><video src="./assets/home/screening.mp4" poster="./assets/home/screening.webp" muted loop playsinline preload="none" aria-label="상영실 스크린에 시네마, 로열, 런웨이, 보태니컬 가든, 각자의 계절, 우리의 인터뷰 테마가 차례로 비치는 장면"></video></div>
       <div class="card" data-ratio="0.66" data-still="./assets/atelier/envelope-poster.webp"><video src="./assets/home/invitations.mp4" poster="./assets/atelier/envelope-poster.webp" muted loop playsinline preload="none" aria-label="아틀리에 도레, 나전 아틀리에, 아틀리에 엘레간자 모바일 청첩장이 차례로 열리는 모습"></video></div>
       <div class="card" data-ratio="0.8" data-still="./assets/home/tickets.webp"><video src="./assets/home/tickets.mp4" poster="./assets/home/tickets.webp" muted loop playsinline preload="none" aria-label="리넨 위에 놓인 시네마, 로열, 보태니컬 가든 실물 식권이 차례로 보이는 장면"></video></div>
-      <div class="card" data-ratio="0.8" data-still="./assets/home/arch-song.webp"><img src="./assets/home/arch-song.webp" alt="조명이 켜진 정원에서 춤추는 두 사람" /></div>
+      <div class="card" data-ratio="0.8" data-still="./assets/home/song.webp" data-small="./assets/home/song-small"><video src="./assets/home/song.mp4" poster="./assets/home/song.webp" muted loop playsinline preload="none" aria-label="커스텀 웨딩송 앨범의 앞면과 뒷면이 나란히 서 있고, 유난히도 빛나던 계절, 너를 만난 가을, 오늘의 약속 세 가지 표지로 차례로 바뀌는 장면"></video></div>
       <div class="card" data-ratio="0.8" data-still="./assets/home/keyring.webp"><video src="./assets/home/keyring.mp4" poster="./assets/home/keyring.webp" muted loop playsinline preload="none" aria-label="투명 케이스에 담긴 NFC 미니 CD 키링 위에 겹쳐 놓은 스마트폰에서 식전영상이 재생되는 장면"></video></div>
     <div class="caps" id="caps">
       <div class="cap"><h3 class="ser">식전영상 · 오프닝영상</h3><p>예식이 시작되기 전, 두 사람의 이야기를 먼저 상영합니다.</p><a class="lnk" href="./pledio_themes">컬렉션 보기</a></div>
       <div class="cap"><h3 class="ser">모바일 청첩장</h3><p>봉투를 열면 초대가 시작되고, 답장까지 한곳에서 확인합니다.</p><a class="lnk" href="./pledio_objet#invitation">청첩장 보기</a></div>
       <div class="cap"><h3 class="ser">실물 식권</h3><p>영상과 같은 디자인의 300g 티켓 100매를 인쇄해 보내 드립니다.</p><a class="lnk" href="./pledio_objet#ticket">식권 보기</a></div>
-      <div class="cap"><h3 class="ser">커스텀 웨딩송</h3><p>두 사람의 이야기를 가사에 담아 새로 만드는 노래입니다.</p><a class="lnk" href="./pledio_objet#music">웨딩송 보기</a></div>
+      <div class="cap"><h3 class="ser">커스텀 웨딩송</h3><p>두 사람의 이야기를 가사에 담아 새로 만드는 노래입니다.</p><p class="fine">음원 파일로 전해 드리며, 실물 CD는 제공되지 않습니다.</p><a class="lnk" href="./pledio_objet#music">웨딩송 보기</a></div>
       <div class="cap"><h3 class="ser">NFC 미니 CD</h3><p>휴대폰에 대면 그날의 영상과 노래가 다시 열립니다.</p><a class="lnk" href="./pledio_objet#nfc">앨범 들어보기</a></div>
     </div>
     <div class="dots" id="dots" role="group" aria-label="다섯 가지 구성 넘겨 보기"><button type="button" onclick="panoTo(0)" aria-label="식전영상 · 오프닝영상"><i></i></button><button type="button" onclick="panoTo(1)" aria-label="모바일 청첩장"><i></i></button><button type="button" onclick="panoTo(2)" aria-label="실물 식권"><i></i></button><button type="button" onclick="panoTo(3)" aria-label="커스텀 웨딩송"><i></i></button><button type="button" onclick="panoTo(4)" aria-label="NFC 미니 CD"><i></i></button></div>
@@ -470,7 +470,7 @@
       document.body.classList.toggle('cov', s < .17);
       if (home) {
         // sizes: the middle card is taller and as wide as its own picture wants, the others stand turned on both sides, a little out of focus
-        const room = H - bar, words = small ? 268 : 204, ch = Math.min(room * (small ? .58 : .62), room - words - 24), cy = bar + Math.max(20, (room - ch - words) * .45) + ch / 2, sh = ch * .86, sw = sh * (small ? .62 : .74), lim = W * (small ? .68 : .6);
+        const room = H - bar, words = small ? 296 : 226, ch = Math.min(room * (small ? .58 : .62), room - words - 24), cy = bar + Math.max(20, (room - ch - words) * .45) + ch / 2, sh = ch * .86, sw = sh * (small ? .62 : .74), lim = W * (small ? .68 : .6);
         const q = Math.max(0, (s - PANO.at) / PANO.step), b = Math.min(4, Math.floor(q)), p = b >= 4 ? 4 : b + soft(cut(q - b, PANO.hold, 1)), fan = soft(cut(s, .3, 1.02));
         const o = cards.findIndex(c => c.i === 0), lo = Math.floor(p), wide = c => Math.min(ch * c.r, lim);
         const side = mix(wide(cards[o + lo]), wide(cards[o + Math.min(4, lo + 1)]), p - lo) / 2 + sw * (small ? .14 : .17), step = small ? sw * .3 : Math.max(40, Math.min(sw * .32, Math.min(W * .41, ch * 1.15) - side - sw * .44));   // two cards on each side, never wider than the text column
