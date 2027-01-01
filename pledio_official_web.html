@@ -163,9 +163,9 @@
     .on .ln > span { transform:none; } .off .ln > span { transform:translateY(-112%); transition-duration:.7s; }
 
     /* Header: clear over the cover, paper after it */
-    body > header { border-color:transparent !important; background:var(--paper) url(./assets/home/paper.webp) !important; backdrop-filter:none !important; } body > header, body > header * { transition:color .3s var(--ease) !important; }
+    body > header:not(#_) { border-color:transparent !important; background:none !important; backdrop-filter:none !important; box-shadow:none !important; } body > header, body > header * { transition:color .45s var(--ease) !important; }
+    body > header::before { content:''; position:absolute; inset:0; z-index:-1; background:var(--paper) url(./assets/home/paper.webp); box-shadow:0 1px 0 rgba(23,18,12,calc(.16 * var(--logo-in,1))); opacity:var(--bar-in,1); } body > header a[aria-label="pledio 홈"] { opacity:var(--logo-in,1); } body > header a[aria-label="pledio 홈"]:focus-visible { opacity:1; }
     body.cov > header { background:none !important; } body.cov > header, body.cov > header * { color:#F6F0E6 !important; } body.cov > header .bg-neutral-950 { background:rgba(246,240,230,.2) !important; }
-    body.cov > header img { filter:brightness(0) invert(.96); }
 
     /* 1. Cover and panorama, pinned: the cover shrinks into the first card, the others fan out from behind it, then each comes to the middle */
     #hero { margin-top:calc(var(--bar) * -1); height:610vh; height:610svh; position:relative; }
@@ -599,7 +599,9 @@
       const pin = $('pano'), W = pin.clientWidth, H = pin.clientHeight, bar = document.querySelector('body > header').offsetHeight;
       const k = ($('hero').offsetHeight - H) / PANO.end, s = (y - $('hero').offsetTop) / k, small = W < H || W <= 640;   // s counts screens
       const box = archBox(W, H), home = s < PANO.end + 1.2;
-      document.body.classList.toggle('cov', s < .14);
+      // the paper of the header comes up with the scroll; the logo follows once it has paper to stand on
+      const hd = document.querySelector('body > header').style; hd.setProperty('--bar-in', cut(s, .04, .32).toFixed(3)); hd.setProperty('--logo-in', soft(cut(s, .34, .86)).toFixed(3));
+      document.body.classList.toggle('cov', s < .17);
       if (home) {
         // sizes: the middle card is taller and as wide as its own picture wants, the others stand turned on both sides, a little out of focus
         const room = H - bar, words = small ? 268 : 204, ch = Math.min(room * (small ? .58 : .62), room - words - 24), cy = bar + Math.max(20, (room - ch - words) * .45) + ch / 2, sh = ch * .86, sw = sh * (small ? .62 : .74), lim = W * (small ? .68 : .6);
