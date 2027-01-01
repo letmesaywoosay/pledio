@@ -134,6 +134,124 @@
   <link rel="stylesheet" href="./pledio-theme.css?v=8" />
   <link rel="preload" href="./assets/fonts/SUIT-Variable.woff2" as="font" type="font/woff2" crossorigin />
   <link rel="stylesheet" href="./assets/fonts/suit.css?v=1" />
+  <style>
+    /* Home page, design draft. One accent (#8C6A3A), warm neutrals, no card boxes around content. */
+    :root { --ink:#1f1b16; --ink2:#5b5348; --ink3:#766d60; --line:rgba(31,27,22,.12); --paper:#F7F5F2; --gold:#8C6A3A; --ease:cubic-bezier(.22,1,.36,1); }
+    #pledio-scroll-progress { display:none; }
+    .pledio-reveal { opacity:1 !important; transform:none !important; }
+    .h-wrap { width:100%; max-width:1280px; margin:0 auto; padding:0 32px; }
+    .h-main { padding:0 32px; max-width:1280px; margin:0 auto; color:var(--ink); }
+    .h-main > section { padding-top:112px; scroll-margin-top:0; }
+    .h-h2 { font-size:38px; line-height:1.36; font-weight:700; letter-spacing:-.015em; text-wrap:balance; }
+    .h-lead { font-size:17px; line-height:1.75; color:var(--ink2); max-width:36rem; }
+    .h-btn { display:inline-flex; align-items:center; justify-content:center; min-height:48px; padding:0 22px; border-radius:10px !important; font-size:15px; font-weight:600; white-space:nowrap; transition:background-color .16s var(--ease),color .16s var(--ease),border-color .16s var(--ease),transform .16s var(--ease); }
+    .h-btn:active { transform:scale(.98); }
+    .h-solid { background:var(--ink); color:#fff; } .h-solid:hover { background:var(--gold); }
+    .h-line { border:1px solid rgba(31,27,22,.24); color:var(--ink); } .h-line:hover { border-color:var(--ink); }
+    .h-text { font-size:15px; font-weight:600; color:var(--ink); text-decoration:underline; text-decoration-color:rgba(31,27,22,.28); text-underline-offset:6px; text-decoration-thickness:1px; }
+    .h-text:hover { text-decoration-color:var(--gold); color:var(--gold); }
+    #hero a:focus-visible, #hero button:focus-visible { outline:2px solid #E6C78E; outline-offset:3px; }
+    .h-main a:focus-visible, .h-main button:focus-visible { outline:2px solid var(--gold); outline-offset:3px; }
+
+    /* Hero: the lights go down and the couple's film comes up on the screen */
+    #hero { position:relative; background:#0b0806; color:#fff; overflow:hidden; height:min(calc(100svh - 80px),50vw); min-height:600px; }
+    .h-shot { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; object-position:72% 50%; opacity:0; transition:opacity .5s var(--ease); }
+    .h-shot.on { opacity:1; }
+    .h-copy { position:relative; height:100%; display:flex; flex-direction:column; justify-content:flex-start; padding-top:clamp(96px,11vw,168px); padding-bottom:88px; pointer-events:none; }
+    .h-copy > * { pointer-events:auto; max-width:30rem; }
+    #hero-title { font-size:clamp(40px,3.9vw,56px); line-height:1.3 !important; font-weight:600; letter-spacing:-.02em; }
+    #hero-sub { margin-top:20px; font-size:17px; line-height:1.75 !important; color:rgba(255,255,255,.8); }
+    .h-acts { margin-top:32px; display:flex; flex-wrap:wrap; align-items:center; gap:12px 24px; }
+    #hero .h-solid { background:#F6F1E8; color:#1f1b16; } #hero .h-solid:hover { background:#E6C78E; }
+    #hero .h-text { color:#fff; text-decoration-color:rgba(255,255,255,.4); }
+    .h-pick { position:absolute; left:0; right:0; bottom:28px; }
+    .h-pick div { display:flex; gap:28px; }
+    .h-pick button { min-height:44px; font-size:15px; font-weight:500; color:rgba(255,255,255,.66); border-radius:0 !important; transition:color .16s var(--ease); cursor:pointer; }
+    .h-pick button span { padding-bottom:6px; border-bottom:1px solid transparent; }
+    .h-pick button:hover { color:#fff; } .h-pick button[aria-pressed=true] { color:#fff; } .h-pick button[aria-pressed=true] span { border-color:#E6C78E; }
+
+    /* Studio preview */
+    .h-studio { display:grid; grid-template-columns:5fr 7fr; gap:64px; align-items:center; }
+    .h-studio .h-lead { margin:20px 0 32px; }
+    .h-view { background:#14110d; border-radius:18px; padding:12px; box-shadow:0 18px 48px rgba(31,27,22,.14); }
+    .h-view img { display:block; width:100%; height:auto; border-radius:6px; }
+    .h-form { display:grid; grid-template-columns:1fr 1fr 1.6fr; gap:8px; padding-top:12px; }
+    .h-form div { background:#231e18; border-radius:6px; padding:10px 14px; color:#F3ECDF; font-size:15px; font-weight:500; line-height:1.5; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+    .h-form small { display:block; font-size:12px; font-weight:400; color:#B0A594; }
+
+    /* Three grades: one table, rows line up */
+    .h-head { display:flex; align-items:flex-end; justify-content:space-between; gap:24px; margin-bottom:40px; }
+    .h-head .h-lead { margin-top:12px; }
+    .h-grades { display:grid; grid-template-columns:repeat(3,1fr); grid-template-rows:repeat(5,auto); border-top:1px solid var(--ink); }
+    .h-grade { display:grid; grid-row:span 5; grid-template-rows:subgrid; padding:32px 32px 8px; border-left:1px solid var(--line); }
+    .h-grade:first-child { border-left:0; padding-left:0; } .h-grade:last-child { padding-right:0; }
+    .h-grade h3 { font-size:24px; line-height:1.4; font-weight:700; }
+    .h-grade .who { font-size:15px; line-height:1.7; color:var(--ink2); margin-top:4px; }
+    .h-price { margin-top:24px; font-size:34px; line-height:1.2; font-weight:700; letter-spacing:-.02em; font-variant-numeric:tabular-nums; }
+    .h-price small { margin-left:4px; font-size:16px; font-weight:500; color:var(--ink2); letter-spacing:0; }
+    .h-note { margin-top:8px; font-size:14px; line-height:1.65; color:var(--ink2); }
+    .h-grade ul { margin:24px 0 32px; display:grid; gap:12px; align-content:start; font-size:15px; line-height:1.65; }
+    .h-grade li { display:grid; grid-template-columns:16px 1fr; gap:10px; } .h-grade li svg { width:16px; height:16px; margin-top:4px; color:var(--gold); }
+    .h-grade .h-btn { width:100%; align-self:end; }
+
+    /* Themes: two films lead, the rest follow */
+    .h-tabs { display:flex; gap:28px; } .h-tabs button { min-height:44px; font-size:15px; font-weight:500; color:var(--ink3); border-radius:0 !important; white-space:nowrap; cursor:pointer; }
+    .h-tabs button span { padding-bottom:6px; border-bottom:2px solid transparent; } .h-tabs button:hover { color:var(--ink); }
+    .h-tabs button[aria-pressed=true] { color:var(--ink); font-weight:700; } .h-tabs button[aria-pressed=true] span { border-color:var(--ink); }
+    #col-grid { display:grid; grid-template-columns:repeat(4,1fr); gap:40px 24px; }
+    .h-theme { text-align:left; cursor:pointer; border-radius:14px !important; display:block; align-self:start; }
+    .h-theme:nth-child(-n+2) { grid-column:span 2; }
+    .h-theme img { display:block; width:100%; aspect-ratio:16/10; object-fit:cover; border-radius:14px; transition:filter .18s var(--ease); background:var(--paper); }
+    .h-theme:hover img { filter:brightness(1.07); } .h-theme:hover b { color:var(--gold); }
+    .h-theme b { display:block; margin-top:16px; font-size:17px; line-height:1.5; font-weight:700; transition:color .16s var(--ease); }
+    .h-theme:nth-child(-n+2) b { font-size:22px; }
+    .h-theme p { margin-top:4px; font-size:15px; line-height:1.65; color:var(--ink2); }
+    .h-theme i { font-style:normal; font-size:14px; font-weight:400; color:var(--ink3); margin-left:8px; white-space:nowrap; }
+
+    /* Invitations */
+    .h-inv { display:grid; grid-template-columns:repeat(3,1fr); gap:24px; }
+    .h-inv img { display:block; width:100%; aspect-ratio:4/5; object-fit:cover; border-radius:14px; }
+    .h-inv h3 { margin-top:20px; font-size:20px; font-weight:700; line-height:1.5; } .h-inv p { margin:4px 0 16px; font-size:15px; line-height:1.65; color:var(--ink2); }
+    .h-inv nav { display:flex; gap:24px; }
+    .h-facts { display:grid; grid-template-columns:repeat(3,1fr); gap:24px; margin-top:56px; padding-top:24px; border-top:1px solid var(--line); font-size:15px; line-height:1.7; color:var(--ink2); }
+    .h-facts b { display:block; color:var(--ink); font-weight:700; }
+
+    /* NFC album */
+    .h-band { background:var(--paper); margin-top:112px; }
+    .h-nfc { display:grid; grid-template-columns:7fr 5fr; gap:64px; align-items:center; padding-top:88px; padding-bottom:88px; color:var(--ink); }
+    .h-nfc .h-lead { margin:20px 0 32px; }
+    .h-nfc .h-facts { grid-template-columns:1fr 1fr; margin-top:0; max-width:38rem; }
+    .h-player { background:#fff; border-radius:18px; padding:20px; box-shadow:0 12px 36px rgba(31,27,22,.08); max-width:400px; width:100%; justify-self:end; }
+    .h-now { display:grid; grid-template-columns:64px 1fr 44px; gap:16px; align-items:center; }
+    #archive .arc-item { width:100%; min-height:48px; display:flex; justify-content:space-between; align-items:center; text-align:left; font-size:15px; border:0 !important; border-top:1px solid var(--line) !important; border-radius:0 !important; color:var(--ink2); cursor:pointer; }
+    .h-player .arc-item.on { color:var(--ink); font-weight:700; } .h-player .arc-badge { font-size:14px; font-weight:400; color:var(--gold); }
+
+    /* Closing */
+    .h-end { display:flex; justify-content:space-between; align-items:center; gap:40px; padding-bottom:112px; }
+    .h-end .h-lead { margin-top:16px; }
+
+    @media (max-width:900px) {
+      .h-main > section { padding-top:80px; }
+      .h-h2 { font-size:28px; } .h-lead { font-size:16px; }
+      #hero { height:auto; min-height:0; display:flex; flex-direction:column; }
+      .h-shots { position:relative; height:74vw; max-height:460px; } .h-shot { object-position:67% 50%; }
+      .h-copy { padding-top:4px; padding-bottom:20px; } #hero-title { font-size:34px; } #hero-sub { font-size:16px; margin-top:12px; min-height:3.5em; }
+      .h-acts { margin-top:24px; }
+      .h-pick { position:static; order:1; } .h-pick div { gap:0; justify-content:space-between; padding-bottom:12px; } .h-copy { order:2; padding-bottom:40px; }
+      .h-studio, .h-nfc { grid-template-columns:1fr; gap:40px; } .h-nfc { padding-top:72px; padding-bottom:72px; } .h-player { justify-self:stretch; max-width:none; } .h-band { margin-top:80px; }
+      .h-form { grid-template-columns:1fr 1fr; } .h-form div:last-child { grid-column:span 2; }
+      .h-head { display:block; margin-bottom:24px; } .h-head .h-btn { margin-top:20px; } .h-theme:nth-child(n+3) b { font-size:16px; } .h-tabs { margin-top:16px; gap:20px; } .h-tabs button { font-size:15px; }
+      .h-grades { display:block; } .h-grade { display:block; padding:28px 0 36px; border-left:0; border-top:1px solid var(--line); } .h-grade:first-child { border-top:0; }
+      .h-end { display:block; padding-bottom:80px; } .h-end .h-acts .h-btn { width:100%; }
+    }
+    @media (max-width:640px) {
+      .h-wrap, .h-main { padding-left:20px; padding-right:20px; }
+      #col-grid { grid-template-columns:1fr 1fr; gap:32px 16px; } .h-theme b { font-size:16px; } .h-theme:nth-child(-n+2) b { font-size:20px; } .h-theme:nth-child(n+3) p { font-size:14px; }
+      .h-inv { grid-template-columns:1fr; gap:48px; } .h-facts { grid-template-columns:1fr; gap:16px; } .h-nfc .h-facts { grid-template-columns:1fr; }
+      .h-head .h-btn { margin-top:20px; }
+    }
+    @media (prefers-reduced-motion:reduce) { .h-shot,.h-btn,.h-theme img { transition:none; } }
+  </style>
 </head>
 <body class="antialiased m-0 p-0 pb-20 md:pb-0">
 
@@ -288,400 +406,166 @@
     </div>
   </header>
 
-  <!-- PRADA-STYLE FULL-BLEED CINEMATIC MOTION HERO -->
-  <section class="relative w-full h-[80vh] min-h-[540px] max-h-[820px] bg-neutral-950 overflow-hidden">
-    <!-- 4 Full-Bleed Animated Slides -->
-    <div id="hero-slides" class="absolute inset-0">
-      <div class="hero-slide active">
-        <img fetchpriority="high" src="./assets/embed/f5d6be7355df.jpg" width="840" height="472" alt="The Royal Society" />
-      </div>
-      <div class="hero-slide">
-        <img src="./assets/embed/eab1317a8850.jpg" width="840" height="472" alt="Runway Front Row" />
-      </div>
-      <div class="hero-slide">
-        <img src="./assets/embed/f3a029edba3c.jpg" width="1600" height="900" alt="" />
-      </div>
-      <div class="hero-slide">
-        <img src="./assets/embed/459557236da1.jpg" width="840" height="472" alt="Second Life Webtoon" />
+  <!-- HERO: a dark screening room; the chosen theme plays on the screen -->
+  <section id="hero" aria-label="pledio 소개">
+    <div class="h-shots">
+      <img class="h-shot on" src="./assets/home/screen-cinema.webp" width="1920" height="960" fetchpriority="high" alt="어두운 상영관 스크린에 해변을 걷는 두 사람의 식전영상이 상영되는 장면" />
+      <img class="h-shot" src="./assets/home/screen-royal.webp" width="1920" height="960" alt="스크린에 로열 무도회 테마의 신랑 소개 장면이 상영되는 모습" />
+      <img class="h-shot" src="./assets/home/screen-runway.webp" width="1920" height="960" alt="스크린에 런웨이 테마의 흑백 장면이 상영되는 모습" />
+      <img class="h-shot" src="./assets/home/screen-second.webp" width="1920" height="960" alt="스크린에 두 번째 삶 테마의 그림 장면이 상영되는 모습" />
+    </div>
+    <div class="h-wrap h-copy">
+      <h1 id="hero-title">오늘, 개봉.<br/>두 사람이 주연인 영화</h1>
+      <p id="hero-sub">사진과 영상을 넣고 글을 적으면 최대 3분 4초 식전영상이 화면에서 바로 완성되어 보입니다.</p>
+      <div class="h-acts">
+        <a href="./pledio_filmmaker" class="h-btn h-solid">직접 만들어보기</a>
+        <a href="#collection" class="h-text">컬렉션 22종 보기</a>
       </div>
     </div>
-
-    <!-- High-Contrast Dark Gradient Scrim for Effortless Legibility -->
-    <div class="absolute inset-0 bg-gradient-to-t from-black/80 via-black/35 to-black/25"></div>
-
-    <!-- Hero Foreground Content -->
-    <div class="relative z-10 max-w-7xl mx-auto h-full px-6 sm:px-10 pb-12 sm:pb-16 flex flex-col justify-end">
-      <div class="max-w-4xl space-y-4 text-white">
-        <div id="hero-tag" class="text-xs sm:text-sm font-bold tracking-[0.26em] uppercase text-[#E6C78E]">
-          01 / 04 · SIGNATURE · THE ROYAL BALL
-        </div>
-        <h1 id="hero-title" class="font-serif-lux text-3xl sm:text-5xl md:text-6xl font-normal leading-[1.18] tracking-tight drop-shadow-md">
-          세상에 단 하나뿐인,<br/>우리 둘의 서사 <span class="whitespace-nowrap">웨딩송 &amp; 필름</span>
-        </h1>
-        <p id="hero-sub" class="text-sm sm:text-base text-white/90 leading-relaxed max-w-2xl font-normal">
-          사진만 바꾸는 공장형 템플릿이 아닌,<br class="hidden sm:inline" /> 커스텀 웨딩송·실물 티켓 식권·NFC 앨범까지 하나의 세계관으로 완성합니다.
-        </p>
-
-        <div class="pt-3 flex flex-wrap items-center gap-4">
-          <a href="./pledio_filmmaker" class="px-7 py-3.5 bg-white text-neutral-950 text-xs sm:text-sm font-bold tracking-wider uppercase hover:bg-[#E6C78E] transition">
-            직접 만들어보기 →
-          </a>
-          <a href="#collection" class="px-7 py-3.5 border border-white/80 text-white text-xs sm:text-sm font-bold tracking-wider uppercase hover:bg-white hover:text-neutral-950 transition">
-            컬렉션 22종 보기
-          </a>
-        </div>
-      </div>
-
-      <!-- Slide Controls (Prada-style Minimal Bar) -->
-      <div class="mt-8 pt-4 border-t border-white/25 flex items-center justify-between text-white text-xs font-semibold">
-        <div class="flex items-center gap-3">
-          <button type="button" onclick="goHero(0)" class="hero-dot px-2 py-1 border-b-2 border-white cursor-pointer">01 로열 무도회</button>
-          <button type="button" onclick="goHero(1)" class="hero-dot px-2 py-1 border-b-2 border-transparent text-white/65 hover:text-white cursor-pointer">02 런웨이</button>
-          <button type="button" onclick="goHero(2)" class="hero-dot px-2 py-1 border-b-2 border-transparent text-white/65 hover:text-white cursor-pointer hidden sm:inline">03 오늘, 개봉</button>
-          <button type="button" onclick="goHero(3)" class="hero-dot px-2 py-1 border-b-2 border-transparent text-white/65 hover:text-white cursor-pointer hidden sm:inline">04 두 번째 삶 (AI)</button>
-        </div>
-        <button type="button" onclick="nextHero()" class="tracking-widest uppercase hover:text-[#E6C78E] cursor-pointer">NEXT →</button>
-      </div>
-    </div>
+    <div class="h-pick"><div class="h-wrap" role="group" aria-label="스크린에 볼 테마">
+      <button type="button" onclick="goHero(0)" aria-pressed="true"><span>오늘, 개봉</span></button>
+      <button type="button" onclick="goHero(1)" aria-pressed="false"><span>로열 무도회</span></button>
+      <button type="button" onclick="goHero(2)" aria-pressed="false"><span>런웨이</span></button>
+      <button type="button" onclick="goHero(3)" aria-pressed="false"><span>두 번째 삶</span></button>
+    </div></div>
   </section>
 
-  <main class="max-w-7xl mx-auto px-5 sm:px-8 py-16 sm:py-24 space-y-24">
+  <main class="h-main">
 
-    <!-- EDITORIAL SPLIT CAMPAIGN BANNER: FILMMAKER SEPARATE PAGE CTA -->
-    <section class="bg-[#F7F5F2] border border-neutral-200 grid grid-cols-1 lg:grid-cols-2 items-center">
-      <div class="p-8 sm:p-12 lg:p-16 flex flex-col justify-center space-y-5">
-        <div class="text-xs font-bold tracking-[0.22em] uppercase text-[#8C6A3A]">INTERACTIVE STUDIO · SEPARATE PAGE</div>
-        <h2 class="font-serif-lux text-2xl sm:text-4xl font-bold text-neutral-950 leading-snug">
-          내 사진으로 지금 바로,<br/>우리 둘의 식전영상 미리보기
-        </h2>
-        <p class="text-sm sm:text-base text-neutral-700 leading-relaxed">
-          회원가입 없이 전용 제작 페이지에서 사진과 예식 정보를 넣어보세요.
-          자동 화보 색감 통일·어두운 호텔홀/밝은 채플홀 가상 스크린 검증까지 실시간으로 체험할 수 있습니다.
-        </p>
-        <div class="pt-2">
-          <a href="./pledio_filmmaker" class="inline-block px-8 py-4 bg-neutral-950 text-white text-xs sm:text-sm font-bold tracking-wider uppercase hover:bg-[#8C6A3A] transition">
-            식전영상 직접 만들기 페이지 열기 →
-          </a>
-        </div>
+    <section class="h-studio">
+      <div>
+        <h2 class="h-h2">내 사진으로 지금 바로,<br/>우리 둘의 식전영상 미리보기</h2>
+        <p class="h-lead">회원가입 없이 전용 제작 페이지에서 사진과 예식 정보를 넣어보세요. 자동 화보 색감 통일·어두운 호텔홀/밝은 채플홀 가상 스크린 검증까지 실시간으로 체험할 수 있습니다.</p>
+        <a href="./pledio_filmmaker" class="h-btn h-solid">식전영상 직접 만들기</a>
       </div>
-      <div class="p-5 sm:p-8 lg:p-10">
-        <div class="relative aspect-[4/3] w-full bg-neutral-900 overflow-hidden shadow-sm">
-        <img src="./assets/embed/9856f99ade55.jpg" width="840" height="472" alt="Live Filmmaker Studio" loading="lazy" class="w-full h-full object-cover" />
-        <div class="absolute inset-0 bg-gradient-to-t from-black/65 via-transparent to-transparent flex items-end p-6 sm:p-7">
-          <div class="text-white space-y-1">
-            <div class="text-xs font-bold tracking-[0.2em] text-[#E6C78E] uppercase">LIVE CANVAS PREVIEW</div>
-            <div class="text-sm sm:text-base font-bold">가상 예식장 스크린 &amp; 자동 화보 색감 통일 미리보기</div>
-          </div>
-        </div>
-        </div>
+      <div class="h-view">
+        <img src="./assets/home/maker-film.webp" width="1280" height="720" loading="lazy" alt="이름과 예식 정보를 넣으면 완성되는 BASIC 식전영상 첫 장면" />
+        <div class="h-form" aria-hidden="true"><div><small>신랑 이름</small>김도현</div><div><small>신부 이름</small>이서윤</div><div><small>예식 일시</small>2027. 10. 23 SAT 12:30</div></div>
       </div>
     </section>
 
-    <!-- 1. THREE GRADES (CRISP HIGH-CONTRAST READABILITY) -->
-    <section id="grades" class="space-y-10">
-      <div class="text-center max-w-2xl mx-auto space-y-2.5">
-        <div class="text-xs font-bold tracking-[0.24em] uppercase text-[#8C6A3A]">THREE GRADES</div>
-        <h2 class="font-serif-lux text-2xl sm:text-4xl font-bold text-neutral-950">세 가지 그레이드</h2>
-        <p class="text-sm sm:text-base text-neutral-700">
-          최저가 자동생성 템플릿에 필요한 옵션만 끼워 담거나, 올인원 세계관 · AI 활용 커스텀 스토리로 완성하세요.
-        </p>
-      </div>
-
-      <div class="grid grid-cols-1 lg:grid-cols-3 gap-6 items-stretch">
-        <!-- 01 BASIC -->
-        <article class="bg-white border border-neutral-300 p-8 flex flex-col justify-between gap-7">
-          <div class="space-y-5">
-            <div class="flex items-center justify-between text-xs font-bold">
-              <span class="tracking-widest text-neutral-600 uppercase">01 · BASIC</span>
-              <span class="px-2.5 py-1 bg-neutral-100 text-neutral-900">사진 · 영상 · 최저가</span>
-            </div>
-            <div>
-              <h3 class="font-serif-lux text-2xl font-bold text-neutral-950">셀프 자동생성 템플릿</h3>
-              <p class="text-sm text-neutral-700 mt-1.5">감성 식전영상 템플릿 · 필요한 옵션만 자유롭게 추가</p>
-            </div>
-            <div class="py-4 border-y border-neutral-200">
-              <div class="text-3xl font-extrabold text-neutral-950 tabular-nums">19,000원<span class="text-sm font-medium text-neutral-600"> ~</span></div>
-              <div class="text-xs font-semibold text-neutral-600 mt-1">모바일 청첩장(+1.9만) · 실물 식권 100매(+2.9만) 옵션</div>
-            </div>
-            <ul class="space-y-3 text-sm text-neutral-800 leading-relaxed">
-              <li class="flex items-start gap-2.5"><svg class="w-3.5 h-3.5 mt-1 shrink-0 text-[#8C6A3A]" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="15.2" r="6" stroke="currentColor" stroke-width="2"/><path d="M9.4 2.5h5.2l2.1 2.6L12 10 7.3 5.1z" fill="currentColor"/></svg><span>실시간 미리보기 · <strong>자동 색감 통일</strong></span></li>
-              <li class="flex items-start gap-2.5"><svg class="w-3.5 h-3.5 mt-1 shrink-0 text-[#8C6A3A]" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="15.2" r="6" stroke="currentColor" stroke-width="2"/><path d="M9.4 2.5h5.2l2.1 2.6L12 10 7.3 5.1z" fill="currentColor"/></svg><span>러닝타임 3~5분 선택 · 사진 자동 배치</span></li>
-              <li class="flex items-start gap-2.5"><svg class="w-3.5 h-3.5 mt-1 shrink-0 text-[#8C6A3A]" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="15.2" r="6" stroke="currentColor" stroke-width="2"/><path d="M9.4 2.5h5.2l2.1 2.6L12 10 7.3 5.1z" fill="currentColor"/></svg><span class="text-neutral-600">모청 · 300g 식권 · 맞춤 OST 자유 추가</span></li>
-            </ul>
-          </div>
-          <a href="./pledio_filmmaker?grade=basic" class="block w-full py-3.5 border-2 border-neutral-950 text-neutral-950 text-center text-xs font-bold tracking-widest uppercase hover:bg-neutral-950 hover:text-white transition">
-            BASIC 직접 만들어보기 →
-          </a>
+    <section id="grades">
+      <div class="h-head"><div>
+        <h2 class="h-h2">세 가지 그레이드</h2>
+        <p class="h-lead">최저가 자동생성 템플릿에 필요한 옵션만 끼워 담거나, 올인원 세계관 · AI 활용 커스텀 스토리로 완성하세요.</p>
+      </div></div>
+      <div class="h-grades">
+        <article class="h-grade">
+          <div><h3>BASIC</h3><p class="who">셀프 자동생성 템플릿<br/>필요한 옵션만 자유롭게 추가</p></div>
+          <div class="h-price">19,000원<small>부터</small></div>
+          <p class="h-note">모바일 청첩장 +1.9만, 실물 식권 100매 +2.9만</p>
+          <ul>
+            <li><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="15.2" r="6" stroke="currentColor" stroke-width="1.8"/><path d="M9.4 2.5h5.2l2.1 2.6L12 10 7.3 5.1z" fill="currentColor"/></svg><span>실시간 미리보기와 자동 색감 통일</span></li>
+            <li><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="15.2" r="6" stroke="currentColor" stroke-width="1.8"/><path d="M9.4 2.5h5.2l2.1 2.6L12 10 7.3 5.1z" fill="currentColor"/></svg><span>러닝타임 3~5분 선택, 사진 자동 배치</span></li>
+            <li><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="15.2" r="6" stroke="currentColor" stroke-width="1.8"/><path d="M9.4 2.5h5.2l2.1 2.6L12 10 7.3 5.1z" fill="currentColor"/></svg><span>모바일 청첩장, 300g 식권, 맞춤 OST 자유 추가</span></li>
+          </ul>
+          <a href="./pledio_filmmaker?grade=basic" class="h-btn h-line">BASIC 직접 만들어보기</a>
         </article>
-
-        <!-- 02 SIGNATURE -->
-        <article class="bg-neutral-950 text-white border-2 border-neutral-950 p-8 flex flex-col justify-between gap-7 shadow-xl relative">
-          <div class="space-y-5">
-            <div class="flex items-center justify-between text-xs font-bold">
-              <span class="tracking-widest text-[#E6C78E] uppercase">02 · SIGNATURE ★</span>
-              <span class="px-2.5 py-1 bg-[#E6C78E] text-neutral-950">BEST · 테마 디자인</span>
-            </div>
-            <div>
-              <h3 class="font-serif-lux text-2xl font-bold text-white">테마 세계관</h3>
-              <p class="text-sm text-neutral-300 mt-1.5">시네마 · 로열 무도회 · 런웨이<br/>준비 중: 보딩패스 · 아너(제복) · 볼파크(야구)</p>
-            </div>
-            <div class="py-4 border-y border-white/20">
-              <div class="text-3xl font-extrabold text-white tabular-nums">149,000원</div>
-              <div class="text-xs font-semibold text-[#E6C78E] mt-1">테마 식전영상 + 300g 식권 100매 포함 · 모청 옵션(+1.9만)</div>
-            </div>
-            <ul class="space-y-3 text-sm text-neutral-100 leading-relaxed">
-              <li class="flex items-start gap-2.5"><svg class="w-3.5 h-3.5 mt-1 shrink-0 text-[#E6C78E]" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="15.2" r="6" stroke="currentColor" stroke-width="2"/><path d="M9.4 2.5h5.2l2.1 2.6L12 10 7.3 5.1z" fill="currentColor"/></svg><span><strong>선택한 테마 디자인</strong>이 식전영상·실물 식권까지 일관 적용</span></li>
-              <li class="flex items-start gap-2.5"><svg class="w-3.5 h-3.5 mt-1 shrink-0 text-[#E6C78E]" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="15.2" r="6" stroke="currentColor" stroke-width="2"/><path d="M9.4 2.5h5.2l2.1 2.6L12 10 7.3 5.1z" fill="currentColor"/></svg><span><strong>모바일 청첩장</strong> 옵션 추가 가능</span></li>
-              <li class="flex items-start gap-2.5"><svg class="w-3.5 h-3.5 mt-1 shrink-0 text-[#E6C78E]" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="15.2" r="6" stroke="currentColor" stroke-width="2"/><path d="M9.4 2.5h5.2l2.1 2.6L12 10 7.3 5.1z" fill="currentColor"/></svg><span><strong>NFC 미니 CD 앨범</strong> 전용 옵션 해금</span></li>
-              <li class="flex items-start gap-2.5"><svg class="w-3.5 h-3.5 mt-1 shrink-0 text-[#E6C78E]" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="15.2" r="6" stroke="currentColor" stroke-width="2"/><path d="M9.4 2.5h5.2l2.1 2.6L12 10 7.3 5.1z" fill="currentColor"/></svg><span>RSVP 대시보드(엑셀·가족 공유) · 가상 예식장 검증</span></li>
-            </ul>
-          </div>
-          <a href="./pledio_filmmaker?grade=signature" class="block w-full py-3.5 bg-[#E6C78E] text-neutral-950 text-center text-xs font-bold tracking-widest uppercase hover:bg-white transition">
-            SIGNATURE 직접 만들어보기 →
-          </a>
+        <article class="h-grade">
+          <div><h3>SIGNATURE</h3><p class="who">테마 세계관<br/>시네마, 로열 무도회, 런웨이</p></div>
+          <div class="h-price">149,000원</div>
+          <p class="h-note">테마 식전영상과 300g 식권 100매 포함, 모바일 청첩장 +1.9만</p>
+          <ul>
+            <li><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="15.2" r="6" stroke="currentColor" stroke-width="1.8"/><path d="M9.4 2.5h5.2l2.1 2.6L12 10 7.3 5.1z" fill="currentColor"/></svg><span>선택한 테마 디자인이 식전영상과 실물 식권까지 일관 적용</span></li>
+            <li><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="15.2" r="6" stroke="currentColor" stroke-width="1.8"/><path d="M9.4 2.5h5.2l2.1 2.6L12 10 7.3 5.1z" fill="currentColor"/></svg><span>모바일 청첩장 옵션 추가 가능</span></li>
+            <li><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="15.2" r="6" stroke="currentColor" stroke-width="1.8"/><path d="M9.4 2.5h5.2l2.1 2.6L12 10 7.3 5.1z" fill="currentColor"/></svg><span>NFC 미니 CD 앨범 옵션 선택 가능</span></li>
+            <li><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="15.2" r="6" stroke="currentColor" stroke-width="1.8"/><path d="M9.4 2.5h5.2l2.1 2.6L12 10 7.3 5.1z" fill="currentColor"/></svg><span>RSVP 대시보드(엑셀·가족 공유), 가상 예식장 검증</span></li>
+            <li><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="15.2" r="6" stroke="currentColor" stroke-width="1.8"/><path d="M9.4 2.5h5.2l2.1 2.6L12 10 7.3 5.1z" fill="currentColor"/></svg><span>보딩패스, 아너(제복), 볼파크(야구)는 준비 중</span></li>
+          </ul>
+          <a href="./pledio_filmmaker?grade=signature" class="h-btn h-solid">SIGNATURE 직접 만들어보기</a>
         </article>
-
-        <!-- 03 PREMIUM -->
-        <article class="bg-white border border-neutral-300 p-8 flex flex-col justify-between gap-7">
-          <div class="space-y-5">
-            <div class="flex items-center justify-between text-xs font-bold">
-              <span class="tracking-widest text-[#8C6A3A] uppercase">03 · PREMIUM</span>
-              <span class="px-2.5 py-1 bg-neutral-950 text-[#E6C78E]">월 10팀 한정 · ALL-IN-ONE</span>
-            </div>
-            <div>
-              <h3 class="font-serif-lux text-2xl font-bold text-neutral-950">1:1 맞춤 올인원 패키지</h3>
-              <p class="text-sm text-neutral-700 mt-1.5">식전영상 또는 오프닝영상 · 9컷 스토리보드 컨펌</p>
-            </div>
-            <div class="py-4 border-y border-neutral-200">
-              <div class="text-3xl font-extrabold text-neutral-950 tabular-nums">350,000원<span class="text-sm font-medium text-neutral-600"> ~</span></div>
-              <div class="text-xs font-bold text-[#8C6A3A] mt-1">전 오브제 기본 포함 · 본식 하이라이트(AFTER FILM) 특전</div>
-            </div>
-            <ul class="space-y-3 text-sm text-neutral-800 leading-relaxed">
-              <li class="flex items-start gap-2.5"><svg class="w-3.5 h-3.5 mt-1 shrink-0 text-[#8C6A3A]" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="15.2" r="6" stroke="currentColor" stroke-width="2"/><path d="M9.4 2.5h5.2l2.1 2.6L12 10 7.3 5.1z" fill="currentColor"/></svg><span><strong>두 번째 삶(5장르)</strong> · 각자의 계절 · 다큐 · 연애예능 · OST MV</span></li>
-              <li class="flex items-start gap-2.5"><svg class="w-3.5 h-3.5 mt-1 shrink-0 text-[#8C6A3A]" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="15.2" r="6" stroke="currentColor" stroke-width="2"/><path d="M9.4 2.5h5.2l2.1 2.6L12 10 7.3 5.1z" fill="currentColor"/></svg><span>가사·컨셉 기반 <strong>커스텀 웨딩송</strong> (보컬 마스터링 포함)</span></li>
-              <li class="flex items-start gap-2.5"><svg class="w-3.5 h-3.5 mt-1 shrink-0 text-[#8C6A3A]" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="15.2" r="6" stroke="currentColor" stroke-width="2"/><path d="M9.4 2.5h5.2l2.1 2.6L12 10 7.3 5.1z" fill="currentColor"/></svg><span><strong>모바일 청첩장(3종 택 1)</strong> · 300g 식권 100매 · NFC 2개 · AI 복원 포함</span></li>
-              <li class="flex items-start gap-2.5"><svg class="w-3.5 h-3.5 mt-1 shrink-0 text-[#8C6A3A]" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="15.2" r="6" stroke="currentColor" stroke-width="2"/><path d="M9.4 2.5h5.2l2.1 2.6L12 10 7.3 5.1z" fill="currentColor"/></svg><span><strong>PREMIUM 독점 특전:</strong> 예식 후 본식 하이라이트 (AFTER FILM)</span></li>
-            </ul>
-          </div>
-          <a href="./pledio_premium" class="block w-full py-3.5 border-2 border-neutral-950 text-neutral-950 text-center text-xs font-bold tracking-widest uppercase hover:bg-neutral-950 hover:text-white transition">
-            PREMIUM 월 10팀 예약 페이지 →
-          </a>
+        <article class="h-grade">
+          <div><h3>PREMIUM</h3><p class="who">1:1 맞춤 올인원 패키지<br/>월 10팀 한정</p></div>
+          <div class="h-price">350,000원<small>부터</small></div>
+          <p class="h-note">모든 오브제 기본 포함, 본식 하이라이트 제공</p>
+          <ul>
+            <li><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="15.2" r="6" stroke="currentColor" stroke-width="1.8"/><path d="M9.4 2.5h5.2l2.1 2.6L12 10 7.3 5.1z" fill="currentColor"/></svg><span>식전영상 또는 오프닝영상, 9컷 스토리보드 컨펌</span></li>
+            <li><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="15.2" r="6" stroke="currentColor" stroke-width="1.8"/><path d="M9.4 2.5h5.2l2.1 2.6L12 10 7.3 5.1z" fill="currentColor"/></svg><span>두 번째 삶(5장르), 각자의 계절, 다큐, 연애예능, OST MV</span></li>
+            <li><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="15.2" r="6" stroke="currentColor" stroke-width="1.8"/><path d="M9.4 2.5h5.2l2.1 2.6L12 10 7.3 5.1z" fill="currentColor"/></svg><span>가사·컨셉 기반 커스텀 웨딩송(보컬 마스터링 포함)</span></li>
+            <li><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="15.2" r="6" stroke="currentColor" stroke-width="1.8"/><path d="M9.4 2.5h5.2l2.1 2.6L12 10 7.3 5.1z" fill="currentColor"/></svg><span>모바일 청첩장(3종 택 1), 300g 식권 100매, NFC 2개, AI 복원 포함</span></li>
+            <li><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="15.2" r="6" stroke="currentColor" stroke-width="1.8"/><path d="M9.4 2.5h5.2l2.1 2.6L12 10 7.3 5.1z" fill="currentColor"/></svg><span>예식 후 본식 하이라이트(AFTER FILM)</span></li>
+          </ul>
+          <a href="./pledio_premium" class="h-btn h-line">PREMIUM 예약 안내 보기</a>
         </article>
       </div>
     </section>
 
-    <!-- 2. LOOKBOOK COLLECTION -->
-    <section id="collection" class="space-y-8 scroll-mt-24">
-      <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 border-b border-neutral-300 pb-5">
-        <div>
-          <div class="text-xs font-bold tracking-[0.24em] uppercase text-[#8C6A3A]">LOOKBOOK · THEMES</div>
-          <h2 class="font-serif-lux text-2xl sm:text-4xl font-bold text-neutral-950 mt-1">테마 컬렉션</h2>
-        </div>
-        <div class="flex items-center gap-6 text-xs sm:text-sm font-bold tracking-wider uppercase overflow-x-auto no-scrollbar whitespace-nowrap">
-          <button type="button" data-col="basic" onclick="showCol('basic')" class="col-tab pb-2 border-b-2 transition cursor-pointer">BASIC (6)</button>
-          <button type="button" data-col="signature" onclick="showCol('signature')" class="col-tab pb-2 border-b-2 transition cursor-pointer">SIGNATURE (6)</button>
-          <button type="button" data-col="premium" onclick="showCol('premium')" class="col-tab pb-2 border-b-2 transition cursor-pointer">PREMIUM · AI 활용 (10)</button>
+    <section id="collection">
+      <div class="h-head">
+        <h2 class="h-h2">테마 컬렉션</h2>
+        <div class="h-tabs" role="group" aria-label="등급별 테마">
+          <button type="button" data-col="basic" onclick="showCol('basic')" class="col-tab"><span>BASIC 6</span></button>
+          <button type="button" data-col="signature" onclick="showCol('signature')" class="col-tab"><span>SIGNATURE 6</span></button>
+          <button type="button" data-col="premium" onclick="showCol('premium')" class="col-tab"><span>PREMIUM 10</span></button>
         </div>
       </div>
-
-      <div class="sm:hidden text-xs font-semibold text-neutral-600 text-right">좌우로 밀어서 보기 →</div>
-      <div id="col-grid" class="flex sm:grid sm:grid-cols-2 lg:grid-cols-3 gap-6 overflow-x-auto sm:overflow-visible snap-x snap-mandatory no-scrollbar pb-2 sm:pb-0"></div>
+      <div id="col-grid"></div>
     </section>
 
-    <!-- 2.5 MOBILE INVITATION SHOWCASE -->
-    <section id="invitations" class="space-y-8">
-      <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 border-b border-neutral-300 pb-5">
-        <div>
-          <div class="text-xs font-bold tracking-[0.24em] uppercase text-[#8C6A3A]">MOBILE INVITATION · COUTURE</div>
-          <h2 class="font-serif-lux text-2xl sm:text-4xl font-bold text-neutral-950 mt-1">모바일 청첩장</h2>
-        </div>
-        <div class="flex flex-wrap items-center gap-4 text-xs sm:text-sm">
-          <span class="font-semibold text-neutral-600">영상 동시 제작 시 19,000원 · 단품 29,000원</span>
-          <a href="./pledio_invitation_editor" class="px-4 py-2 bg-neutral-950 text-white text-xs font-bold tracking-wider uppercase hover:bg-[#8C6A3A] transition whitespace-nowrap">청첩장 직접 꾸미기 →</a>
-        </div>
+    <section id="invitations">
+      <div class="h-head">
+        <div><h2 class="h-h2">모바일 청첩장</h2><p class="h-lead">영상 동시 제작 시 19,000원, 단품 29,000원</p></div>
+        <a href="./pledio_invitation_editor" class="h-btn h-line">청첩장 직접 꾸미기</a>
       </div>
-
-      <div class="sm:hidden text-xs font-semibold text-neutral-600 text-right">좌우로 밀어서 보기 →</div>
-      <div class="flex sm:grid sm:grid-cols-2 lg:grid-cols-3 gap-6 overflow-x-auto sm:overflow-visible snap-x snap-mandatory no-scrollbar pb-2 sm:pb-0">
-        <!-- Card 1: Atelier Dorée -->
-        <article class="snap-center shrink-0 w-[80vw] sm:w-auto group bg-white border border-neutral-200 flex flex-col transition hover:border-neutral-950">
-          <div class="aspect-[4/5] bg-neutral-100 overflow-hidden relative">
-            <img src="./assets/atelier/envelope-poster.webp" alt="아틀리에 도레 모바일 청첩장" class="w-full h-full object-cover transition duration-700 group-hover:scale-105" />
-          </div>
-          <div class="p-5 flex-1 flex flex-col justify-between gap-4">
-            <div class="space-y-1.5">
-              <div class="text-xs font-bold text-[#8C6A3A]">SIGNATURE · WAX SEAL</div>
-              <div class="font-serif-lux text-base sm:text-lg font-bold text-neutral-950">아틀리에 도레 (Atelier Dorée)</div>
-              <p class="text-xs sm:text-sm text-neutral-700 leading-snug">실링 왁스 봉투 개봉 영상 · 3D 화보 카드 · 답장(RSVP) 폼</p>
-            </div>
-            <div class="grid grid-cols-2 gap-2.5 pt-2 border-t border-neutral-100">
-              <a href="./pledio_invitation_demo" target="_blank" rel="noopener" class="py-2.5 border border-neutral-300 text-center text-xs font-bold text-neutral-900 hover:border-neutral-950 transition">미리보기</a>
-              <a href="./pledio_invitation_editor?template=atelier" class="py-2.5 bg-neutral-950 text-white text-center text-xs font-bold hover:bg-[#8C6A3A] transition">직접 꾸미기</a>
-            </div>
-          </div>
-        </article>
-
-        <!-- Card 2: Najeon Atelier -->
-        <article class="snap-center shrink-0 w-[80vw] sm:w-auto group bg-white border border-neutral-200 flex flex-col transition hover:border-neutral-950">
-          <div class="aspect-[4/5] bg-neutral-100 overflow-hidden relative">
-            <img src="./assets/najeon/najeon-03.webp" alt="나전 아틀리에 모바일 청첩장" class="w-full h-full object-cover transition duration-700 group-hover:scale-105" />
-          </div>
-          <div class="p-5 flex-1 flex flex-col justify-between gap-4">
-            <div class="space-y-1.5">
-              <div class="text-xs font-bold text-[#8C6A3A]">KOREAN HERITAGE · 자개</div>
-              <div class="font-serif-lux text-base sm:text-lg font-bold text-neutral-950">나전 아틀리에 (Najeon Atelier)</div>
-              <p class="text-xs sm:text-sm text-neutral-700 leading-snug">전통 자개 노리개 봉투 개봉 · 한옥 정원 세밀화 · 계좌/답장</p>
-            </div>
-            <div class="grid grid-cols-2 gap-2.5 pt-2 border-t border-neutral-100">
-              <a href="./pledio_invitation_najeon" target="_blank" rel="noopener" class="py-2.5 border border-neutral-300 text-center text-xs font-bold text-neutral-900 hover:border-neutral-950 transition">미리보기</a>
-              <a href="./pledio_invitation_editor?template=najeon" class="py-2.5 bg-neutral-950 text-white text-center text-xs font-bold hover:bg-[#8C6A3A] transition">직접 꾸미기</a>
-            </div>
-          </div>
-        </article>
-
-        <!-- Card 3: Atelier Eleganza -->
-        <article class="snap-center shrink-0 w-[80vw] sm:w-auto group bg-white border border-neutral-200 flex flex-col transition hover:border-neutral-950">
-          <div class="aspect-[4/5] bg-neutral-100 overflow-hidden relative">
-            <img src="./assets/eleganza/eleganza-cover.webp" alt="아틀리에 엘레간자 모바일 청첩장" class="w-full h-full object-cover transition duration-700 group-hover:scale-105" />
-          </div>
-          <div class="p-5 flex-1 flex flex-col justify-between gap-4">
-            <div class="space-y-1.5">
-              <div class="text-xs font-bold text-[#8C6A3A]">COUTURE · RIBBON GATEFOLD</div>
-              <div class="font-serif-lux text-base sm:text-lg font-bold text-neutral-950">아틀리에 엘레간자 (Atelier Eleganza)</div>
-              <p class="text-xs sm:text-sm text-neutral-700 leading-snug">입체 자수 실크 리본 게이트폴드 · 식순 타임라인 · 최대 20장 화보</p>
-            </div>
-            <div class="grid grid-cols-2 gap-2.5 pt-2 border-t border-neutral-100">
-              <a href="./pledio_invitation_eleganza" target="_blank" rel="noopener" class="py-2.5 border border-neutral-300 text-center text-xs font-bold text-neutral-900 hover:border-neutral-950 transition">미리보기</a>
-              <a href="./pledio_invitation_editor?template=eleganza" class="py-2.5 bg-neutral-950 text-white text-center text-xs font-bold hover:bg-[#8C6A3A] transition">직접 꾸미기</a>
-            </div>
-          </div>
-        </article>
+      <div class="h-inv">
+        <article><img src="./assets/atelier/envelope-poster.webp" loading="lazy" alt="아틀리에 도레 모바일 청첩장" /><h3>아틀리에 도레</h3><p>실링 왁스 봉투 개봉 영상, 3D 화보 카드, 답장(RSVP) 폼</p><nav aria-label="아틀리에 도레"><a class="h-text" href="./pledio_invitation_demo" target="_blank" rel="noopener">미리보기</a><a class="h-text" href="./pledio_invitation_editor?template=atelier">직접 꾸미기</a></nav></article>
+        <article><img src="./assets/najeon/najeon-03.webp" loading="lazy" alt="나전 아틀리에 모바일 청첩장" /><h3>나전 아틀리에</h3><p>전통 자개 노리개 봉투 개봉, 한옥 정원 세밀화, 계좌와 답장</p><nav aria-label="나전 아틀리에"><a class="h-text" href="./pledio_invitation_najeon" target="_blank" rel="noopener">미리보기</a><a class="h-text" href="./pledio_invitation_editor?template=najeon">직접 꾸미기</a></nav></article>
+        <article><img src="./assets/eleganza/eleganza-cover.webp" loading="lazy" alt="아틀리에 엘레간자 모바일 청첩장" /><h3>아틀리에 엘레간자</h3><p>입체 자수 실크 리본 게이트폴드, 식순 타임라인, 최대 20장 화보</p><nav aria-label="아틀리에 엘레간자"><a class="h-text" href="./pledio_invitation_eleganza" target="_blank" rel="noopener">미리보기</a><a class="h-text" href="./pledio_invitation_editor?template=eleganza">직접 꾸미기</a></nav></article>
       </div>
-
-      <div class="bg-[#F7F5F2] border border-neutral-200 p-6 grid grid-cols-1 sm:grid-cols-3 gap-5 text-xs sm:text-sm">
-        <div>
-          <div class="font-bold text-neutral-950">신랑측 · 신부측 계좌 안내</div>
-          <p class="text-neutral-700 mt-1">계좌번호를 나누어 안내하고, 하객이 바로 복사할 수 있습니다.</p>
-        </div>
-        <div>
-          <div class="font-bold text-neutral-950">실시간 답장(RSVP) 관리</div>
-          <p class="text-neutral-700 mt-1">참석 여부·동반 인원·식사 선택을 한곳에서 확인합니다.</p>
-        </div>
-        <div>
-          <div class="font-bold text-neutral-950">식전영상 동시 제작 특가</div>
-          <p class="text-neutral-700 mt-1">영상과 함께 주문하시면 19,000원에 제작해 드립니다.</p>
-        </div>
-      </div>
-    </section>
-
-    <!-- 3. NFC MINI CD PERMANENT ARCHIVE -->
-    <section id="archive" class="bg-[#F7F5F2] border border-neutral-200 p-8 sm:p-14">
-      <div class="grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
-        <div class="lg:col-span-6 space-y-5">
-          <div class="text-xs font-bold tracking-[0.24em] uppercase text-[#8C6A3A]">NFC MINI CD</div>
-          <h2 class="font-serif-lux text-2xl sm:text-4xl font-bold text-neutral-950 leading-snug">
-            결혼식을 작게 소장하는<br/>커플 디지털 앨범
-          </h2>
-          <p class="text-sm sm:text-base text-neutral-700 leading-relaxed">
-            커플 NFC 미니 CD 키링을 스마트폰 뒷면에 톡 대면,
-            <strong class="text-neutral-950">커스텀 웨딩송과 식전영상</strong>이 열립니다.
-            함께 보이는 화면은 구성을 보여 드리는 예시입니다.
-          </p>
-          <div class="pt-4 border-t border-neutral-300 grid grid-cols-1 sm:grid-cols-2 gap-5 text-sm">
-            <div>
-              <div class="font-bold text-neutral-950">본식 하이라이트 (식후)</div>
-              <p class="text-neutral-700 mt-1 text-xs sm:text-sm">PREMIUM 고객님께 예식 한 달 뒤 본식 스냅으로 제작해 앨범에 추가해 드립니다</p>
-            </div>
-            <div>
-              <div class="font-bold text-neutral-950">앱 설치 없이 바로</div>
-              <p class="text-neutral-700 mt-1 text-xs sm:text-sm">키링을 스마트폰에 대면 앱을 설치하지 않아도 열립니다</p>
-            </div>
-          </div>
-        </div>
-
-        <!-- Crisp Archive Player -->
-        <div class="lg:col-span-6 flex justify-center">
-          <div class="w-full max-w-[360px] bg-white border border-neutral-300 p-6 shadow-lg space-y-5">
-            <div class="flex items-center justify-between text-xs font-bold tracking-wider uppercase text-neutral-600 pb-3 border-b border-neutral-200">
-              <span>PLEDIO ARCHIVE</span>
-              <span class="text-[#8C6A3A]">예시 화면</span>
-            </div>
-
-            <div class="bg-[#F7F5F2] border border-neutral-200 p-4 space-y-3">
-              <div class="flex items-center gap-4">
-              <div id="cd-disc" style="width:56px;height:56px;" class="w-14 h-14 rounded-full overflow-hidden border-2 border-[#8C6A3A] relative shrink-0 spin-cd spin-paused">
-                <img src="./assets/embed/f5d6be7355df.jpg" width="840" height="472" alt="Album Art" loading="lazy" class="w-full h-full object-cover" />
-                <div class="absolute inset-0 m-auto w-3.5 h-3.5 rounded-full bg-white border border-[#8C6A3A]"></div>
-              </div>
-              <div class="min-w-0 flex-1">
-                <div id="arc-eyebrow" class="text-xs font-bold text-[#8C6A3A]">TRACK 01 · CUSTOM OST</div>
-                <div id="arc-title" class="font-serif-lux text-sm font-bold text-neutral-950 truncate mt-0.5">유난히도 빛나던 계절</div>
-                <div class="text-xs text-neutral-600 mt-0.5">도현 &amp; 서윤 · 2027.10.23</div>
-              </div>
-              <button type="button" id="cd-btn" onclick="toggleCd()" aria-label="재생" class="w-9 h-9 rounded-full border-2 border-neutral-950 text-neutral-950 text-xs font-bold flex items-center justify-center shrink-0 cursor-pointer hover:bg-neutral-950 hover:text-white transition">▶</button>
-              </div>
-              <div class="space-y-1">
-                <div class="w-full h-1 bg-neutral-200 rounded-full overflow-hidden cursor-pointer" onclick="seekArc(event)">
-                  <div id="arc-progress" class="h-full bg-[#8C6A3A] transition-all duration-150" style="width:0%"></div>
-                </div>
-                <div class="flex justify-between text-[11px] text-neutral-600 tabular-nums">
-                  <span id="arc-cur">0:00</span>
-                  <span id="arc-dur">0:00</span>
-                </div>
-              </div>
-              <audio id="arc-audio" preload="none"></audio>
-            </div>
-
-            <div class="space-y-2 text-xs sm:text-sm font-medium">
-              <button type="button" onclick="selectTrack(0)" class="arc-item w-full bg-white border-2 border-neutral-950 px-4 py-3 flex items-center justify-between text-left cursor-pointer">
-                <span class="text-neutral-950 font-semibold">01 · 커스텀 웨딩송 (OST)</span>
-                <span class="arc-badge text-xs font-bold text-[#8C6A3A]">▶ 듣기</span>
-              </button>
-              <button type="button" onclick="selectTrack(1)" class="arc-item w-full bg-white border border-neutral-300 px-4 py-3 flex items-center justify-between text-left cursor-pointer hover:border-neutral-950">
-                <span class="text-neutral-900">02 · 식전영상 본편 (FHD)</span>
-                <span class="arc-badge text-xs text-neutral-600">듣기</span>
-              </button>
-              <button type="button" onclick="selectTrack(2)" class="arc-item w-full bg-white border border-dashed border-[#8C6A3A] px-4 py-3 flex items-center justify-between text-left cursor-pointer hover:bg-[#FAF7F2]">
-                <span class="text-[#8C6A3A] font-bold">03 · 본식 하이라이트 (식후)</span>
-                <span class="arc-badge text-xs font-bold text-[#8C6A3A]">듣기</span>
-              </button>
-            </div>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- 4. CALM LUXURY CLOSING BANNER -->
-    <section class="bg-neutral-950 text-white p-10 sm:p-16 text-center space-y-5">
-      <div class="text-xs font-bold tracking-[0.26em] uppercase text-[#E6C78E]">BEGIN YOUR STORY</div>
-      <h2 class="font-serif-lux text-2xl sm:text-4xl font-normal leading-snug">
-        결제 부담 없이,<br/>지금 내 사진으로 시안부터 만들어 보세요
-      </h2>
-      <p class="text-sm sm:text-base text-neutral-300 max-w-xl mx-auto leading-relaxed">
-        완성된 시안을 내 작업실에 저장해 두고, 예식 일정에 맞춰 필요한 구성만 차분하게 선택하실 수 있습니다.
-      </p>
-      <div class="pt-3 flex flex-wrap justify-center gap-4">
-        <a href="./pledio_filmmaker?grade=basic" class="px-8 py-4 bg-white text-neutral-950 text-xs sm:text-sm font-bold tracking-wider uppercase hover:bg-[#E6C78E] transition">
-          무료로 시안 만들기 →
-        </a>
-        <a href="./pledio_filmmaker?grade=premium" class="px-8 py-4 border border-white/60 text-white text-xs sm:text-sm font-bold tracking-wider uppercase hover:bg-white hover:text-neutral-950 transition">
-          PREMIUM 샘플 보기
-        </a>
+      <div class="h-facts">
+        <div><b>신랑측 · 신부측 계좌 안내</b>계좌번호를 나누어 안내하고, 하객이 바로 복사할 수 있습니다.</div>
+        <div><b>실시간 답장(RSVP) 관리</b>참석 여부·동반 인원·식사 선택을 한곳에서 확인합니다.</div>
+        <div><b>식전영상 동시 제작 특가</b>영상과 함께 주문하시면 19,000원에 제작해 드립니다.</div>
       </div>
     </section>
   </main>
 
+  <div id="archive" class="h-band"><div class="h-main h-nfc">
+    <div>
+      <h2 class="h-h2">결혼식을 작게 소장하는<br/>커플 디지털 앨범</h2>
+      <p class="h-lead">커플 NFC 미니 CD 키링을 스마트폰 뒷면에 톡 대면, 커스텀 웨딩송과 식전영상이 열립니다. 함께 보이는 화면은 구성을 보여 드리는 예시입니다.</p>
+      <div class="h-facts">
+        <div><b>본식 하이라이트 (식후)</b>PREMIUM 고객님께 예식 한 달 뒤 본식 스냅으로 제작해 앨범에 추가해 드립니다.</div>
+        <div><b>앱 설치 없이 바로</b>키링을 스마트폰에 대면 앱을 설치하지 않아도 열립니다.</div>
+      </div>
+    </div>
+    <div class="h-player">
+      <div class="h-now">
+        <div id="cd-disc" class="rounded-full overflow-hidden relative spin-cd spin-paused" style="width:64px;height:64px"><img src="./assets/embed/f5d6be7355df.jpg" width="840" height="472" alt="" loading="lazy" class="w-full h-full object-cover" /><div class="absolute inset-0 m-auto w-3.5 h-3.5 rounded-full bg-white"></div></div>
+        <div class="min-w-0"><div id="arc-title" class="truncate" style="font-size:16px;font-weight:700">유난히도 빛나던 계절</div><div style="font-size:14px;color:var(--ink2)">도현 &amp; 서윤, 2027.10.23</div></div>
+        <button type="button" id="cd-btn" onclick="toggleCd()" aria-label="재생" class="cursor-pointer" style="width:44px;height:44px;border-radius:50% !important;background:var(--ink);color:#fff;display:grid;place-items:center"></button>
+      </div>
+      <div style="margin:20px 0 12px"><div class="w-full cursor-pointer" style="padding:8px 0" onclick="seekArc(event)"><div style="height:4px;border-radius:4px;background:#E9E4DB;overflow:hidden"><div id="arc-progress" style="height:100%;width:0;background:var(--gold)"></div></div></div>
+      <div class="flex justify-between tabular-nums" style="font-size:13px;color:var(--ink2)"><span id="arc-cur">0:00</span><span id="arc-dur">0:00</span></div></div>
+      <audio id="arc-audio" preload="none"></audio><span id="arc-eyebrow" hidden></span>
+      <button type="button" onclick="selectTrack(0)" class="arc-item on"><span>커스텀 웨딩송 (OST)</span><span class="arc-badge">듣기</span></button>
+      <button type="button" onclick="selectTrack(1)" class="arc-item"><span>식전영상 본편 (FHD)</span><span class="arc-badge">듣기</span></button>
+      <button type="button" onclick="selectTrack(2)" class="arc-item"><span>본식 하이라이트 (식후)</span><span class="arc-badge">듣기</span></button>
+    </div>
+  </div></div>
+
+  <div class="h-main"><section class="h-end" style="padding-top:112px">
+    <div>
+      <h2 class="h-h2">결제 부담 없이,<br/>지금 내 사진으로 시안부터 만들어 보세요</h2>
+      <p class="h-lead">완성된 시안을 내 작업실에 저장해 두고, 예식 일정에 맞춰 필요한 구성만 차분하게 선택하실 수 있습니다.</p>
+    </div>
+    <div class="h-acts" style="flex-shrink:0">
+      <a href="./pledio_filmmaker?grade=basic" class="h-btn h-solid">무료로 시안 만들기</a>
+      <a href="./pledio_filmmaker?grade=premium" class="h-btn h-line">PREMIUM 샘플 보기</a>
+    </div>
+  </section></div>
+
   <!-- FOOTER -->
   <footer class="bg-[#F7F5F2] border-t border-neutral-200 py-14 px-6 text-center space-y-4">
     <img src="./assets/embed/c9e11b9dd46e.png" width="762" height="300" alt="pledio" class="h-9 w-auto mx-auto" />
-    <p class="text-xs font-semibold tracking-[0.2em] uppercase text-neutral-700">WEDDING FILM &amp; MUSIC STUDIO · SEOUL</p>
+    <p class="text-sm text-neutral-700">Wedding film &amp; music studio, Seoul</p>
     <div class="flex flex-wrap justify-center gap-x-6 gap-y-2 text-xs font-bold text-neutral-900 pt-2">
       <a href="./pledio_support" class="hover:text-[#8C6A3A]">고객센터</a>
       <a href="./pledio_legal#terms" class="hover:text-[#8C6A3A]">이용약관</a>
       <a href="./pledio_legal#privacy" class="underline underline-offset-4 hover:text-[#8C6A3A]">개인정보처리방침</a>
       <a href="./pledio_legal#refund" class="hover:text-[#8C6A3A]">취소·환불 및 AI 보정 정책</a>
     </div>
-    <p class="text-[11px] text-neutral-600 max-w-2xl mx-auto leading-relaxed pt-2">
+    <p class="text-[13px] text-neutral-600 max-w-3xl mx-auto leading-relaxed pt-2">
       상호명: pledio · 대표자: [대표자명 준비중] · 사업자등록번호: [000-00-00000 준비중] · 통신판매업신고번호: [제 2026-서울-0000호 준비중]<br/>
       사업장 소재지: [사업장 주소 준비중] · 고객센터: letmesaywoosay@gmail.com · © 2026 pledio. All rights reserved.
     </p>
@@ -690,12 +574,9 @@
   <!-- MOBILE STICKY BOTTOM BAR -->
   <div class="md:hidden fixed bottom-0 inset-x-0 z-30 bg-white/95 backdrop-blur-md border-t border-neutral-300 px-5 py-3 flex items-center justify-between gap-4">
     <div>
-      <div class="text-xs font-bold text-[#8C6A3A]">PLEDIO STUDIO</div>
       <div class="text-sm font-bold text-neutral-950">무료로 내 시안 만들기</div>
     </div>
-    <a href="./pledio_filmmaker" class="px-5 py-2.5 bg-neutral-950 text-white text-xs font-bold tracking-wider uppercase">
-      직접 만들기 →
-    </a>
+    <a href="./pledio_filmmaker" class="px-5 py-2.5 bg-neutral-950 text-white text-sm font-semibold">직접 만들기</a>
   </div>
 
   <script>
@@ -706,31 +587,31 @@
       growth: './assets/embed/291f56940aa9.jpg', interview: './assets/embed/b9b7b3421c82.jpg', reality: './assets/embed/ce7a3c682389.jpg'
     };
 
-    // HERO SLIDESHOW (PRADA-STYLE AUTO MOTION)
+    // HERO: the screen changes only when a theme is chosen
     const HERO_META = [
-      { tag: '01 / 04 · SIGNATURE · THE ROYAL BALL', title: '세상에 단 하나뿐인,<br/>우리 둘의 서사 <span class="whitespace-nowrap">웨딩송 &amp; 필름</span>', sub: '사진만 바꾸는 공장형 템플릿이 아닌,<br class="hidden sm:inline" /> 커스텀 웨딩송·실물 티켓 식권·NFC 앨범까지 하나의 세계관으로 완성합니다.' },
-      { tag: '02 / 04 · SIGNATURE · RUNWAY FRONT ROW', title: '화보가 영화가 되는 순간,<br/>프론트 로우 초대장', sub: '흑백 에디토리얼 색감 보정과 패션쇼 출입 패스 실물 식권으로<br class="hidden sm:inline" /> 가장 세련된 웨딩 무드를 연출합니다.' },
-      { tag: '03 / 04 · SIGNATURE · CINEMA', title: '오늘, 개봉.<br/>두 사람이 주연인 영화', sub: '사진과 영상을 넣고 글을 적으면<br class="hidden sm:inline" /> 최대 3분 4초 식전영상이 화면에서 바로 완성되어 보입니다.' },
-      { tag: '04 / 04 · PREMIUM · AI DIRECTED STORY', title: '두 번째 삶에서도,<br/>내 선택은 당신이었다', sub: '어린 시절부터 웨딩까지 5가지 장르(현대 웹툰·3D 동화·조선 사극·유럽 로판·레트로)로<br class="hidden sm:inline" /> 완성하는 AI 스토리 숏드라마입니다.' }
-    ];
-    let heroIdx = 0;
-    let heroTimer = setInterval(() => goHero((heroIdx + 1) % 4), 5200);
-
+      {
+            "title": "오늘, 개봉.<br/>두 사람이 주연인 영화",
+            "sub": "사진과 영상을 넣고 글을 적으면 최대 3분 4초 식전영상이 화면에서 바로 완성되어 보입니다."
+      },
+      {
+            "title": "세상에 단 하나뿐인,<br/>우리 둘의 서사 <span class=\"whitespace-nowrap\">웨딩송 &amp; 필름</span>",
+            "sub": "사진만 바꾸는 공장형 템플릿이 아닌, 커스텀 웨딩송·실물 티켓 식권·NFC 앨범까지 하나의 세계관으로 완성합니다."
+      },
+      {
+            "title": "화보가 영화가 되는 순간,<br/>프론트 로우 초대장",
+            "sub": "흑백 에디토리얼 색감 보정과 패션쇼 출입 패스 실물 식권으로 가장 세련된 웨딩 무드를 연출합니다."
+      },
+      {
+            "title": "두 번째 삶에서도,<br/>내 선택은 당신이었다",
+            "sub": "어린 시절부터 웨딩까지 5가지 장르(현대 웹툰·3D 동화·조선 사극·유럽 로판·레트로)로 완성하는 AI 스토리 숏드라마입니다."
+      }
+];
     function goHero(idx) {
-      heroIdx = idx;
-      clearInterval(heroTimer);
-      heroTimer = setInterval(() => goHero((heroIdx + 1) % 4), 5200);
-      document.querySelectorAll('.hero-slide').forEach((s, i) => s.classList.toggle('active', i === idx));
-      document.querySelectorAll('.hero-dot').forEach((d, i) => {
-        d.className = i === idx
-          ? 'hero-dot px-2 py-1 border-b-2 border-white text-white cursor-pointer' + (i >= 2 ? ' hidden sm:inline' : '')
-          : 'hero-dot px-2 py-1 border-b-2 border-transparent text-white/65 hover:text-white cursor-pointer' + (i >= 2 ? ' hidden sm:inline' : '');
-      });
-      document.getElementById('hero-tag').textContent = HERO_META[idx].tag;
+      document.querySelectorAll('.h-shot').forEach((el, i) => el.classList.toggle('on', i === idx));
+      document.querySelectorAll('.h-pick button').forEach((el, i) => el.setAttribute('aria-pressed', String(i === idx)));
       document.getElementById('hero-title').innerHTML = HERO_META[idx].title;
       document.getElementById('hero-sub').innerHTML = HERO_META[idx].sub;
     }
-    function nextHero() { goHero((heroIdx + 1) % 4); }
 
     const COLLECTIONS = {
       basic: [
@@ -814,28 +695,13 @@
     }
 
     function showCol(key) {
-      document.querySelectorAll('.col-tab').forEach(b => {
-        const active = b.dataset.col === key;
-        b.className = active
-          ? 'col-tab pb-2 border-b-2 border-neutral-950 text-neutral-950 transition cursor-pointer'
-          : 'col-tab pb-2 border-b-2 border-transparent text-neutral-500 hover:text-neutral-950 transition cursor-pointer';
-      });
+      document.querySelectorAll('.col-tab').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.col === key)));
       document.getElementById('col-grid').innerHTML = COLLECTIONS[key].map((item, idx) => `
-        <article onclick="openModal('${key}', ${idx})" class="snap-center shrink-0 w-[80vw] sm:w-auto group bg-white border border-neutral-200 flex flex-col cursor-pointer transition hover:border-neutral-950">
-          <div class="aspect-[16/10] bg-neutral-100 overflow-hidden relative">
-            <img src="${item.img}" alt="${item.name}" style="${item.filter ? 'filter:' + item.filter : ''}" class="w-full h-full object-cover transition duration-700 group-hover:scale-105" />
-            ${item.soon ? '<span class="absolute top-3 left-3 px-2.5 py-1 bg-neutral-950 text-white text-xs font-bold">준비 중</span>' : ''}
-          </div>
-          <div class="p-5 space-y-1.5">
-            <div class="flex items-center justify-between text-xs font-bold text-[#8C6A3A]">
-              <span>${item.tag}</span>
-              <span class="text-neutral-500 group-hover:text-neutral-950 transition">상세 →</span>
-            </div>
-            <div class="font-serif-lux text-base font-bold text-neutral-950">${item.name}</div>
-            <p class="text-xs sm:text-sm text-neutral-700 leading-snug">${item.sub}</p>
-          </div>
-        </article>
-      `).join('');
+        <button type="button" onclick="openModal('${key}', ${idx})" class="h-theme">
+          <img src="${item.img}" alt="" loading="lazy" style="${item.filter ? 'filter:' + item.filter : ''}" />
+          <b>${item.name}${item.soon ? '<i>준비 중</i>' : ''}</b>
+          <p>${item.sub}</p>
+        </button>`).join('');
     }
 
     const TRACKS = [
@@ -858,17 +724,15 @@
       const btn = document.getElementById('cd-btn');
       if (disc) disc.classList.toggle('spin-paused', !cdPlaying);
       if (btn) {
-        btn.textContent = cdPlaying ? '❚❚' : '▶';
+        btn.innerHTML = cdPlaying
+          ? '<svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M4 2.5h3v11H4zM9 2.5h3v11H9z"/></svg>'
+          : '<svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M4.5 2.2v11.6L13.5 8z"/></svg>';
         btn.setAttribute('aria-label', cdPlaying ? '일시정지' : '재생');
       }
       document.querySelectorAll('.arc-item').forEach((el, i) => {
         const active = i === cdTrack;
-        el.style.borderWidth = active ? '2px' : '1px';
-        el.style.borderColor = active ? '#111111' : (i === 2 ? '#8C6A3A' : '#d4d4d4');
-        const badge = el.querySelector('.arc-badge');
-        if (badge) {
-          badge.textContent = active ? (cdPlaying ? '재생 중' : '일시정지') : '듣기';
-        }
+        el.classList.toggle('on', active);
+        el.querySelector('.arc-badge').textContent = active && cdPlaying ? '재생 중' : '듣기';
       });
     }
 
@@ -929,6 +793,7 @@
     }
 
     document.addEventListener('DOMContentLoaded', () => {
+      syncCdUi();
       const audio = document.getElementById('arc-audio');
       if (!audio) return;
       audio.addEventListener('timeupdate', () => {
