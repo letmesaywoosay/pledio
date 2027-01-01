@@ -127,9 +127,6 @@
     }
 
     /* Subtle CD Spin */
-    @keyframes spinSlow { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
-    .spin-cd { animation: spinSlow 14s linear infinite; }
-    .spin-paused { animation-play-state: paused; }
   </style>
   <link rel="stylesheet" href="./pledio-theme.css?v=8" />
   <link rel="preload" href="./assets/fonts/SUIT-Variable.woff2" as="font" type="font/woff2" crossorigin />
@@ -138,7 +135,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gowun+Batang&display=swap" />
   <style>
-    /* Home page, lookbook draft. Paper, ink and one brown; the motion lives in three places: the cover with the panorama, the film wall and the closing hall. */
+    /* Home page, lookbook draft. Paper, ink and one brown; the motion lives in two places: the cover with the panorama, and the film wall. */
     :root { --ink:#17120c; --ink2:#5a4c3e; --ink3:#77685a; --line:rgba(23,18,12,.16); --paper:#F0E9DE; --gold:#855F33; --ease:cubic-bezier(.22,1,.36,1); --serif:'Gowun Batang','Batang',serif; --bar:80px; }
     body { background:var(--paper) url(./assets/home/paper.webp) !important; color:var(--ink); }
     #pledio-scroll-progress { display:none; }
@@ -220,20 +217,6 @@
     .note { margin-top:8px; font-size:14px; line-height:1.7 !important; color:var(--ink2); }
     .grade ul { margin:28px 0 36px; display:grid; gap:12px; align-content:start; font-size:15px; line-height:1.65; word-break:keep-all; } .grade li { display:grid; grid-template-columns:16px 1fr; gap:10px; } .grade li svg { width:16px; height:16px; margin-top:4px; color:var(--gold); } .grade .btn { align-self:end; }
 
-    /* 5. Invitations: the arch again, three doors */
-    #invitations { padding-top:160px; } .hd { display:flex; justify-content:space-between; align-items:flex-end; gap:32px; } .hd .lead { margin-top:12px; }
-    .inv { display:grid; grid-template-columns:repeat(3,1fr); gap:40px; margin-top:64px; } .inv article { text-align:center; } .inv .door { display:block; overflow:hidden; border-radius:999px 999px 0 0 !important; aspect-ratio:3/4; } .inv img { width:100%; height:100%; object-fit:cover; transition:transform 1.2s var(--ease); } .inv .door:hover img { transform:scale(1.035); }
-    .inv h3 { margin-top:28px; font-size:26px; line-height:1.4 !important; } .inv p { margin:8px auto 8px; max-width:20rem; font-size:15px; line-height:1.7 !important; color:var(--ink2); word-break:keep-all; } .inv nav { display:flex; justify-content:center; gap:28px; }
-    .facts { display:grid; grid-template-columns:repeat(3,1fr); gap:40px; margin-top:72px; padding-top:28px; border-top:1px solid var(--line); font-size:15px; line-height:1.75; color:var(--ink2); word-break:keep-all; } .facts b { display:block; color:var(--ink); font-weight:700; }
-
-    /* 6. Album */
-    #archive { padding-top:160px; padding-bottom:160px; } .alb { display:grid; grid-template-columns:7fr 5fr; gap:80px; align-items:center; } .alb .lead { margin:24px 0 0; } .alb .facts { grid-template-columns:1fr 1fr; margin-top:40px; }
-    .ply { border-top:1px solid var(--ink); padding-top:28px; } .now { display:grid; grid-template-columns:72px 1fr 52px; gap:18px; align-items:center; }
-    #archive .arc-item { width:100%; min-height:54px; display:flex; justify-content:space-between; align-items:center; text-align:left; font-size:16px; border:0 !important; border-top:1px solid var(--line) !important; border-radius:0 !important; color:var(--ink2); cursor:pointer; } #archive .arc-item:hover, #archive .arc-item.on { color:var(--ink); } #archive .arc-item.on { font-weight:700; } .arc-badge { font-size:14px; font-weight:400; color:var(--gold); }
-
-    /* 7. Closing: the arch opens onto the hall */
-    #closing { height:210vh; height:210svh; position:relative; } .hall { position:absolute; inset:0; will-change:clip-path; background:#3a2a18 url(./assets/home/closing.webp) 50% 60%/cover; }
-    .last { position:absolute; inset:0; display:flex; flex-direction:column; align-items:center; justify-content:center; text-align:center; color:#F8F2E8; padding:80px 24px 0; opacity:0; visibility:hidden; transition:opacity .6s var(--ease),visibility .6s; } .last.on { opacity:1; visibility:visible; } .last .lead { color:rgba(248,242,232,.9); margin:20px 0 36px; } .last .acts { justify-content:center; } .last .out { border-color:rgba(248,242,232,.6); } .last .out:hover { background:rgba(248,242,232,.14); border-color:#F8F2E8; }
     footer { position:relative; background:var(--paper) url(./assets/home/paper.webp) !important; }
     #mbar { transition:transform .5s var(--ease); } body.cov #mbar { transform:translateY(110%); }
 
@@ -242,9 +225,8 @@
       #collection .wall { min-height:0; padding-top:48px; } .wall-h { display:block; } .tabs { margin-top:8px; }
       #col-grid { --w:84%; flex:none; margin:24px 0 0; min-height:0; height:calc((100vw - 40px) * .84 * .625 + 176px); } .h-theme { top:0; } .h-theme.next { transform:translateX(104%) scale(.86); } .h-theme b { font-size:24px; } .h-theme p { font-size:15px; } .h-theme div { width:calc(100% / .84); }
       .wall-f { display:block; } .names { flex-wrap:nowrap; justify-content:flex-start; overflow-x:auto; scrollbar-width:none; margin:8px -20px 0; padding:0 20px; } .names::-webkit-scrollbar { display:none; }
-      .make, #grades, #invitations { padding-top:112px; } .make { padding-bottom:112px; } #archive { padding-top:112px; padding-bottom:112px; }
+      .make, #grades { padding-top:112px; } .make { padding-bottom:112px; }
       .grades { display:block; margin-top:32px; } .grade { display:block; padding:32px 0 40px; border-left:0; border-top:1px solid var(--line); } .grade:first-child { border-top:0; } .grade .btn { width:100%; }
-      .hd { display:block; } .hd .btn { margin-top:24px; } .inv { gap:24px; } .alb { grid-template-columns:1fr; gap:56px; }
     }
     @media (max-width:640px) {
       :root { --bar:64px; } .wrap { padding-left:20px; padding-right:20px; } .big { font-size:clamp(34px,10.2vw,44px); } .mid { font-size:31px; }
@@ -252,7 +234,6 @@
       #mbar { background:var(--paper) url(./assets/home/paper.webp) !important; border-color:var(--line) !important; } #mbar a { background:var(--ink) !important; border-radius:0 !important; }
       .cov-foot .wrap { display:block; } .cov-foot .acts { margin-top:20px; }
       .make { text-align:left; } .make .acts { justify-content:flex-start; } .make .lead { margin-left:0; text-wrap:pretty; } .view { margin:48px -20px 0; padding:10px; } .form { grid-template-columns:1fr 1fr; } .form div:last-child { grid-column:span 2; border-left:0; padding-top:0; }
-      .inv { grid-template-columns:1fr; gap:64px; margin-top:40px; } .inv .door { width:78%; margin:0 auto; } .facts, .alb .facts { grid-template-columns:1fr; gap:20px; }
     }
     @media (prefers-reduced-motion:reduce) { .lb *, body > header { transition:none !important; animation:none !important; } .pen path { stroke-dashoffset:0; } .run { display:none; } }
       /* Dialogs and menu, as on the other pages */
@@ -425,10 +406,10 @@
       <div class="card" data-ratio="1.18" data-still="./assets/home/pano-nfc.webp"><img src="./assets/home/pano-nfc.webp" alt="체인이 달린 케이스와 미니 CD" /></div>
     <div class="caps" id="caps">
       <div class="cap"><h3 class="ser">식전영상</h3><p>예식이 시작되기 전, 두 사람의 이야기를 먼저 상영합니다.</p><a class="lnk" href="#collection">컬렉션 보기</a></div>
-      <div class="cap"><h3 class="ser">모바일 청첩장</h3><p>봉투를 열면 초대가 시작되고, 답장까지 한곳에서 확인합니다.</p><a class="lnk" href="#invitations">청첩장 보기</a></div>
+      <div class="cap"><h3 class="ser">모바일 청첩장</h3><p>봉투를 열면 초대가 시작되고, 답장까지 한곳에서 확인합니다.</p><a class="lnk" href="./pledio_objet#invitation">청첩장 보기</a></div>
       <div class="cap"><h3 class="ser">실물 식권</h3><p>영상과 같은 디자인의 300g 티켓 100매를 인쇄해 보내 드립니다.</p><a class="lnk" href="./pledio_objet#ticket">식권 보기</a></div>
       <div class="cap"><h3 class="ser">커스텀 웨딩송</h3><p>두 사람의 이야기를 가사에 담아 새로 만드는 노래입니다.</p><a class="lnk" href="./pledio_objet#music">웨딩송 보기</a></div>
-      <div class="cap"><h3 class="ser">NFC 미니 CD</h3><p>휴대폰에 대면 그날의 영상과 노래가 다시 열립니다.</p><a class="lnk" href="#archive">앨범 들어보기</a></div>
+      <div class="cap"><h3 class="ser">NFC 미니 CD</h3><p>휴대폰에 대면 그날의 영상과 노래가 다시 열립니다.</p><a class="lnk" href="./pledio_objet#nfc">앨범 들어보기</a></div>
     </div>
     <div class="dots" id="dots" role="group" aria-label="다섯 가지 구성 넘겨 보기"><button type="button" onclick="panoTo(0)" aria-label="식전영상"><i></i></button><button type="button" onclick="panoTo(1)" aria-label="모바일 청첩장"><i></i></button><button type="button" onclick="panoTo(2)" aria-label="실물 식권"><i></i></button><button type="button" onclick="panoTo(3)" aria-label="커스텀 웨딩송"><i></i></button><button type="button" onclick="panoTo(4)" aria-label="NFC 미니 CD"><i></i></button></div>
     <div class="cover" id="cover"><img src="./assets/home/cover.webp" width="1920" height="1080" fetchpriority="high" alt="빛이 들어오는 문을 향해 손을 잡고 걸어가는 신랑과 신부" />
@@ -499,44 +480,6 @@
     </div>
   </section>
 
-  <!-- 5. Invitations -->
-  <section id="invitations" class="wrap rv"><div class="hd"><div><h2 class="ser mid"><span class="ln"><span>모바일 청첩장</span></span></h2><p class="lead">영상 동시 제작 시 19,000원, 단품 29,000원</p></div><a href="./pledio_invitation_editor" class="btn out">청첩장 직접 꾸미기</a></div>
-    <div class="inv"><article><a class="door" href="./pledio_invitation_demo" target="_blank" rel="noopener" tabindex="-1" aria-hidden="true"><img src="./assets/atelier/envelope-poster.webp" loading="lazy" alt="아틀리에 도레 모바일 청첩장" /></a><h3 class="ser">아틀리에 도레</h3><p>실링 왁스 봉투 개봉 영상, 3D 화보 카드, 답장(RSVP) 폼</p><nav aria-label="아틀리에 도레"><a class="lnk" href="./pledio_invitation_demo" target="_blank" rel="noopener">미리보기</a><a class="lnk" href="./pledio_invitation_editor?template=atelier">직접 꾸미기</a></nav></article>
-        <article><a class="door" href="./pledio_invitation_najeon" target="_blank" rel="noopener" tabindex="-1" aria-hidden="true"><img src="./assets/najeon/najeon-03.webp" loading="lazy" alt="나전 아틀리에 모바일 청첩장" /></a><h3 class="ser">나전 아틀리에</h3><p>전통 자개 노리개 봉투 개봉, 한옥 정원 세밀화, 계좌와 답장</p><nav aria-label="나전 아틀리에"><a class="lnk" href="./pledio_invitation_najeon" target="_blank" rel="noopener">미리보기</a><a class="lnk" href="./pledio_invitation_editor?template=najeon">직접 꾸미기</a></nav></article>
-        <article><a class="door" href="./pledio_invitation_eleganza" target="_blank" rel="noopener" tabindex="-1" aria-hidden="true"><img src="./assets/eleganza/eleganza-cover.webp" loading="lazy" alt="아틀리에 엘레간자 모바일 청첩장" /></a><h3 class="ser">아틀리에 엘레간자</h3><p>입체 자수 실크 리본 게이트폴드, 식순 타임라인, 최대 20장 화보</p><nav aria-label="아틀리에 엘레간자"><a class="lnk" href="./pledio_invitation_eleganza" target="_blank" rel="noopener">미리보기</a><a class="lnk" href="./pledio_invitation_editor?template=eleganza">직접 꾸미기</a></nav></article></div>
-    <div class="facts">
-        <div><b>신랑측 · 신부측 계좌 안내</b>계좌번호를 나누어 안내하고, 하객이 바로 복사할 수 있습니다.</div>
-        <div><b>실시간 답장(RSVP) 관리</b>참석 여부·동반 인원·식사 선택을 한곳에서 확인합니다.</div>
-        <div><b>식전영상 동시 제작 특가</b>영상과 함께 주문하시면 19,000원에 제작해 드립니다.</div>
-      </div>
-  </section>
-
-  <!-- 6. Album -->
-  <section id="archive" class="wrap rv"><div class="alb"><div><h2 class="ser mid"><span class="ln"><span>결혼식을 작게 소장하는</span></span><span class="ln"><span>커플 디지털 앨범</span></span></h2>
-    <p class="lead">커플 NFC 미니 CD 키링을 스마트폰 뒷면에 톡 대면, 커스텀 웨딩송과 식전영상이 열립니다. 함께 보이는 화면은 구성을 보여 드리는 예시입니다.</p>
-    <div class="facts">
-        <div><b>본식 하이라이트 (식후)</b>PREMIUM 고객님께 예식 한 달 뒤 본식 스냅으로 제작해 앨범에 추가해 드립니다.</div>
-        <div><b>앱 설치 없이 바로</b>키링을 스마트폰에 대면 앱을 설치하지 않아도 열립니다.</div>
-      </div></div>
-    <div class="ply">
-      <div class="now">
-        <div id="cd-disc" class="rounded-full overflow-hidden relative spin-cd spin-paused" style="width:72px;height:72px"><img src="./assets/embed/f5d6be7355df.jpg" width="840" height="472" alt="" loading="lazy" class="w-full h-full object-cover" /><div class="absolute inset-0 m-auto w-3.5 h-3.5 rounded-full bg-white"></div></div>
-        <div class="min-w-0"><div id="arc-title" class="truncate" style="font-size:18px;font-weight:700">유난히도 빛나던 계절</div><div style="font-size:14px;color:var(--ink2)">도현 &amp; 서윤, 2027.10.23</div></div>
-        <button type="button" id="cd-btn" onclick="toggleCd()" aria-label="재생" class="cursor-pointer" style="width:52px;height:52px;border-radius:50% !important;background:var(--ink);color:#fff;display:grid;place-items:center"></button>
-      </div>
-      <div style="margin:20px 0 12px"><div class="w-full cursor-pointer" style="padding:8px 0" onclick="seekArc(event)"><div style="height:2px;background:rgba(23,18,12,.16);overflow:hidden"><div id="arc-progress" style="height:100%;width:0;background:var(--gold)"></div></div></div>
-      <div class="flex justify-between tabular-nums" style="font-size:13px;color:var(--ink2)"><span id="arc-cur">0:00</span><span id="arc-dur">0:00</span></div></div>
-      <audio id="arc-audio" preload="none"></audio><span id="arc-eyebrow" hidden></span>
-      <button type="button" onclick="selectTrack(0)" class="arc-item on"><span>커스텀 웨딩송 (OST)</span><span class="arc-badge">듣기</span></button>
-      <button type="button" onclick="selectTrack(1)" class="arc-item"><span>식전영상 본편 (FHD)</span><span class="arc-badge">듣기</span></button>
-      <button type="button" onclick="selectTrack(2)" class="arc-item"><span>본식 하이라이트 (식후)</span><span class="arc-badge">듣기</span></button>
-    </div></div>
-  </section>
-
-  <!-- 7. Closing -->
-  <section id="closing"><div class="pin"><div class="hall" id="hall"></div><div class="last" id="last"><h2 class="ser mid"><span class="ln"><span>결제 부담 없이, 지금 내 사진으로</span></span><span class="ln"><span>시안부터 만들어 보세요</span></span></h2>
-    <p class="lead">완성된 시안을 내 작업실에 저장해 두고, 예식 일정에 맞춰 필요한 구성만 차분하게 선택하실 수 있습니다.</p>
-    <div class="acts"><a href="./pledio_filmmaker?grade=basic" class="btn lite">무료로 시안 만들기</a><a href="./pledio_filmmaker?grade=premium" class="btn out">PREMIUM 샘플 보기</a></div></div></div></section>
   </main>
 
   <!-- FOOTER -->
@@ -571,14 +514,12 @@
       growth: './assets/embed/291f56940aa9.jpg', interview: './assets/embed/b9b7b3421c82.jpg', reality: './assets/embed/ce7a3c682389.jpg'
     };
 
-    // MOTION: the cover, the panorama and the closing hall follow the scroll position; nothing here takes the scroll over.
+    // MOTION: the cover and the panorama follow the scroll position; nothing here takes the scroll over.
     const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
     const $ = id => document.getElementById(id);
     const cut = (v, a, b) => { const t = Math.min(1, Math.max(0, (v - a) / (b - a))); return still ? Math.round(t) : t; };
     const soft = t => t * t * (3 - 2 * t), mix = (a, b, t) => a + (b - a) * t;
     const M = { now: -1, want: 0, busy: false };
-    function archBox(W, H) { const port = W < H || W <= 640, w = port ? Math.min(W * .7, H * .44) : Math.min(W * .3, H * .5); return { w, h: Math.min(w * 1.45, H * (port ? .62 : .72)) }; }
-    function setArch(el, W, H, l, t, r, b, rad) { el.style.clipPath = `inset(${t}px ${W - r}px ${H - b}px ${l}px round ${rad}px ${rad}px 0 0)`; }
     // The panorama: p is the card in the middle (0 film ... 4 NFC); copies on both ends keep the strip full on wide screens.
     const PANO = { at: 1.15, step: .85, hold: .42, end: 5.15 };
     const cards = (() => {
@@ -598,7 +539,7 @@
     function turn(y) {
       const pin = $('pano'), W = pin.clientWidth, H = pin.clientHeight, bar = document.querySelector('body > header').offsetHeight;
       const k = ($('hero').offsetHeight - H) / PANO.end, s = (y - $('hero').offsetTop) / k, small = W < H || W <= 640;   // s counts screens
-      const box = archBox(W, H), home = s < PANO.end + 1.2;
+      const home = s < PANO.end + 1.2;
       // the paper of the header comes up with the scroll; the logo follows once it has paper to stand on
       const hd = document.querySelector('body > header').style; hd.setProperty('--bar-in', cut(s, .04, .32).toFixed(3)); hd.setProperty('--logo-in', soft(cut(s, .34, .86)).toFixed(3));
       document.body.classList.toggle('cov', s < .17);
@@ -627,12 +568,6 @@
         if (n !== M.n) { M.n = n; document.querySelectorAll('.cap').forEach((e, i) => e.classList.toggle('show', i === n)); document.querySelectorAll('.dots button').forEach((e, i) => e.setAttribute('aria-current', String(i === n))); }
       }
       for (const c of cards) if (c.v && !still) { const on = home && s > .8 && c.k === M.n; if (on === c.v.paused) on ? c.v.play().catch(() => {}) : c.v.pause(); }
-      // closing: the arch opens onto the hall
-      const c = $('closing'), cy = c.getBoundingClientRect().top, cs = (window.scrollY - M.now - cy) / (c.offsetHeight - H), o = soft(cut(cs, -.45, .62));
-      $('hall').style.visibility = cs > -.75 ? 'visible' : 'hidden';
-      const hw = mix(box.w, W, o), ht = mix(H * .2, 0, o);
-      setArch($('hall'), W, H, (W - hw) / 2, ht, (W + hw) / 2, H, mix(box.w / 2, 0, cut(o, .35, 1)));
-      $('last').classList.toggle('on', o > .86);
     }
     function frame() {
       M.want = window.scrollY; M.now = M.now < 0 || still || Math.abs(M.want - M.now) > innerHeight * 2 ? M.want : M.now + (M.want - M.now) * .16;
@@ -780,119 +715,6 @@
       new IntersectionObserver(es => es[0].target.classList.toggle('near', es[0].isIntersecting), { rootMargin: '40%' }).observe(document.getElementById('collection'));
       new IntersectionObserver(es => { wall.inView = es[0].isIntersecting; wallClock(); }, { threshold: .45 }).observe(document.getElementById('collection'));
     })();
-
-    const TRACKS = [
-      { eyebrow: 'TRACK 01 · CUSTOM OST', title: '유난히도 빛나던 계절 (Mastered)', src: 'https://media.pledio.studio/archive-01-ost.mp3' },
-      { eyebrow: 'TRACK 02 · PRE-CEREMONY', title: '식전영상 본편 · 시네마틱 스코어', src: 'https://media.pledio.studio/archive-02-preceremony.mp3' },
-      { eyebrow: 'TRACK 03 · AFTER FILM', title: '본식 하이라이트 · 샴페인 & 골든아워', src: 'https://media.pledio.studio/archive-03-afterfilm.mp3' }
-    ];
-    let cdTrack = 0;
-    let cdPlaying = false;
-
-    function fmtAudioTime(sec) {
-      if (!Number.isFinite(sec) || sec < 0) return '0:00';
-      const m = Math.floor(sec / 60);
-      const s = Math.floor(sec % 60);
-      return m + ':' + String(s).padStart(2, '0');
-    }
-
-    function syncCdUi() {
-      const disc = document.getElementById('cd-disc');
-      const btn = document.getElementById('cd-btn');
-      if (disc) disc.classList.toggle('spin-paused', !cdPlaying);
-      if (btn) {
-        btn.innerHTML = cdPlaying
-          ? '<svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M4 2.5h3v11H4zM9 2.5h3v11H9z"/></svg>'
-          : '<svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M4.5 2.2v11.6L13.5 8z"/></svg>';
-        btn.setAttribute('aria-label', cdPlaying ? '일시정지' : '재생');
-      }
-      document.querySelectorAll('.arc-item').forEach((el, i) => {
-        const active = i === cdTrack;
-        el.classList.toggle('on', active);
-        el.querySelector('.arc-badge').textContent = active && cdPlaying ? '재생 중' : '듣기';
-      });
-    }
-
-    function loadTrackAudio(idx, autoPlay) {
-      const audio = document.getElementById('arc-audio');
-      if (!audio) return;
-      cdTrack = idx;
-      document.getElementById('arc-eyebrow').textContent = TRACKS[idx].eyebrow;
-      document.getElementById('arc-title').textContent = TRACKS[idx].title;
-      if (audio.dataset.src !== TRACKS[idx].src) {
-        audio.src = TRACKS[idx].src;
-        audio.dataset.src = TRACKS[idx].src;
-        const bar = document.getElementById('arc-progress');
-        if (bar) bar.style.width = '0%';
-        const cur = document.getElementById('arc-cur');
-        const dur = document.getElementById('arc-dur');
-        if (cur) cur.textContent = '0:00';
-        if (dur) dur.textContent = '0:00';
-      }
-      if (autoPlay) {
-        audio.play().then(() => { cdPlaying = true; syncCdUi(); }).catch(() => { cdPlaying = false; syncCdUi(); });
-      } else {
-        syncCdUi();
-      }
-    }
-
-    function toggleCd() {
-      const audio = document.getElementById('arc-audio');
-      if (!audio) return;
-      if (!audio.dataset.src) {
-        loadTrackAudio(cdTrack, true);
-        return;
-      }
-      if (audio.paused) {
-        audio.play().then(() => { cdPlaying = true; syncCdUi(); }).catch(() => { cdPlaying = false; syncCdUi(); });
-      } else {
-        audio.pause();
-        cdPlaying = false;
-        syncCdUi();
-      }
-    }
-
-    function selectTrack(idx) {
-      const audio = document.getElementById('arc-audio');
-      if (idx === cdTrack && audio && audio.dataset.src) {
-        toggleCd();
-        return;
-      }
-      loadTrackAudio(idx, true);
-    }
-
-    function seekArc(e) {
-      const audio = document.getElementById('arc-audio');
-      if (!audio || !Number.isFinite(audio.duration) || audio.duration <= 0) return;
-      const rect = e.currentTarget.getBoundingClientRect();
-      const ratio = Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width));
-      audio.currentTime = ratio * audio.duration;
-    }
-
-    document.addEventListener('DOMContentLoaded', () => {
-      syncCdUi();
-      const audio = document.getElementById('arc-audio');
-      if (!audio) return;
-      audio.addEventListener('timeupdate', () => {
-        const cur = document.getElementById('arc-cur');
-        const dur = document.getElementById('arc-dur');
-        const bar = document.getElementById('arc-progress');
-        if (cur) cur.textContent = fmtAudioTime(audio.currentTime);
-        if (dur && Number.isFinite(audio.duration)) dur.textContent = fmtAudioTime(audio.duration);
-        if (bar && Number.isFinite(audio.duration) && audio.duration > 0) {
-          bar.style.width = ((audio.currentTime / audio.duration) * 100).toFixed(1) + '%';
-        }
-      });
-      audio.addEventListener('loadedmetadata', () => {
-        const dur = document.getElementById('arc-dur');
-        if (dur && Number.isFinite(audio.duration)) dur.textContent = fmtAudioTime(audio.duration);
-      });
-      audio.addEventListener('ended', () => {
-        loadTrackAudio((cdTrack + 1) % TRACKS.length, true);
-      });
-      audio.addEventListener('pause', () => { cdPlaying = false; syncCdUi(); });
-      audio.addEventListener('play', () => { cdPlaying = true; syncCdUi(); });
-    });
 
     const GRADES = {
       basic: { label: 'BASIC', base: 19000, included: [] },

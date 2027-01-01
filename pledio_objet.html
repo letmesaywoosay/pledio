@@ -73,6 +73,18 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gowun+Batang&display=swap" />
   <link rel="stylesheet" href="./pledio-look.css?v=1" />
+  <style>
+    /* The three invitations and the album player, moved here from the home page */
+    .inv { display:grid; grid-template-columns:repeat(3,1fr); gap:40px; margin-top:96px !important; } .inv article { text-align:center; } .inv a.door:not(#_):not(#_) { aspect-ratio:3/4; border-radius:999px 999px 0 0 !important; } .inv .door img { transition:transform 1.2s var(--ease); } .inv .door:hover img { transform:scale(1.035); }
+    .inv h3 { margin-top:28px; font-size:26px; line-height:1.4 !important; } .inv p { margin:8px auto; max-width:20rem; font-size:15px; line-height:1.7 !important; color:var(--ink2); word-break:keep-all; text-wrap:balance; } .inv nav { display:flex; justify-content:center; gap:28px; }
+    .more { display:grid; grid-template-columns:1fr 1fr; gap:40px; margin-top:64px !important; padding-top:28px; border-top:1px solid var(--line); font-size:15px; line-height:1.75; color:var(--ink2); word-break:keep-all; } .more b { display:block; color:var(--ink); }
+    .alb { display:grid; grid-template-columns:1fr 1fr; gap:80px; align-items:center; margin-top:96px !important; } .alb h3 { font-size:30px; line-height:1.4 !important; } .alb p { margin-top:20px; max-width:32rem; font-size:16px; line-height:1.8 !important; color:var(--ink2); word-break:keep-all; } .alb p b { display:block; color:var(--ink); }
+    .ply { border-top:1px solid var(--ink); padding-top:28px; } .now { display:grid; grid-template-columns:72px 1fr 52px; gap:18px; align-items:center; } .ply #cd-btn:not(#_):not(#_) { border-radius:50% !important; }
+    .ply .arc-item { width:100%; min-height:54px; display:flex; justify-content:space-between; align-items:center; text-align:left; font-size:16px; border:0 !important; border-top:1px solid var(--line) !important; color:var(--ink2); cursor:pointer; } .ply .arc-item:hover, .ply .arc-item.on { color:var(--ink); } .ply .arc-item.on { font-weight:700; } .arc-badge { font-size:14px; font-weight:400; color:var(--gold); }
+    .spin-cd { animation:spinSlow 14s linear infinite; } .spin-paused { animation-play-state:paused; } @keyframes spinSlow { to { transform:rotate(360deg); } } @media (prefers-reduced-motion:reduce) { .spin-cd { animation:none; } }
+    @media (max-width:1023px) { .inv { gap:24px; } .alb { grid-template-columns:1fr; gap:48px; } }
+    @media (max-width:640px) { .inv { grid-template-columns:1fr; gap:64px; } .inv .door { width:78%; margin:0 auto; } .more { grid-template-columns:1fr; gap:20px; } }
+  </style>
 </head>
 <body class="lk antialiased m-0 p-0 pb-20 md:pb-0">  <!-- MOBILE FULL-SCREEN MENU -->
   <div id="mobile-drawer" class="fixed inset-0 z-50 bg-white hidden flex-col justify-between p-6 overflow-y-auto">
@@ -264,14 +276,8 @@
               <button type="button" onclick="addToStudioBag({id:'obj-invitation', type:'objet', grade:'all', title:'모바일 청첩장 · ' + document.getElementById('obj-inv-theme').value, meta:'단품 29,000원 · BASIC/SIGNATURE 동시 선택 시 1만원 크로스 할인 · PREMIUM 기본 포함', price:29000, editUrl:'./pledio_invitation_editor'})" class="px-6 py-3.5 bg-neutral-950 text-white text-xs sm:text-sm font-bold hover:bg-[#8C6A3A] transition cursor-pointer">
                 내 작업실에 담기
               </button>
-              <a href="./pledio_invitation_demo" class="px-5 py-3.5 border border-[#8C6A3A] text-xs sm:text-sm font-bold text-[#8C6A3A] hover:bg-[#8C6A3A] hover:text-white transition">
-                아틀리에 도레 샘플
-              </a>
-              <a href="./pledio_invitation_najeon" class="px-5 py-3.5 border border-neutral-900 text-xs sm:text-sm font-bold text-neutral-900 hover:bg-neutral-950 hover:text-white transition">
-                나전 아틀리에 샘플
-              </a>
-              <a href="./pledio_invitation_eleganza" class="px-5 py-3.5 border border-neutral-900 text-xs sm:text-sm font-bold text-neutral-900 hover:bg-neutral-950 hover:text-white transition">
-                아틀리에 엘레간자 샘플
+              <a href="./pledio_invitation_editor" class="px-5 py-3.5 border border-neutral-900 text-xs sm:text-sm font-bold text-neutral-900 hover:bg-neutral-950 hover:text-white transition">
+                청첩장 직접 꾸미기
               </a>
             </div>
           </div>
@@ -293,6 +299,13 @@
             </div>
           </div>
         </div>
+      </div>
+      <div class="inv"><article><a class="door" href="./pledio_invitation_demo" tabindex="-1" aria-hidden="true"><img src="./assets/atelier/envelope-poster.webp" loading="lazy" alt="아틀리에 도레 모바일 청첩장" /></a><h3 class="ser">아틀리에 도레</h3><p>실링 왁스 봉투 개봉 영상, 3D 화보 카드, 답장(RSVP) 폼</p><nav aria-label="아틀리에 도레"><a class="lnk" href="./pledio_invitation_demo">미리보기</a><a class="lnk" href="./pledio_invitation_editor?template=atelier">직접 꾸미기</a></nav></article>
+        <article><a class="door" href="./pledio_invitation_najeon" tabindex="-1" aria-hidden="true"><img src="./assets/najeon/najeon-03.webp" loading="lazy" alt="나전 아틀리에 모바일 청첩장" /></a><h3 class="ser">나전 아틀리에</h3><p>전통 자개 노리개 봉투 개봉, 한옥 정원 세밀화, 계좌와 답장</p><nav aria-label="나전 아틀리에"><a class="lnk" href="./pledio_invitation_najeon">미리보기</a><a class="lnk" href="./pledio_invitation_editor?template=najeon">직접 꾸미기</a></nav></article>
+        <article><a class="door" href="./pledio_invitation_eleganza" tabindex="-1" aria-hidden="true"><img src="./assets/eleganza/eleganza-cover.webp" loading="lazy" alt="아틀리에 엘레간자 모바일 청첩장" /></a><h3 class="ser">아틀리에 엘레간자</h3><p>입체 자수 실크 리본 게이트폴드, 식순 타임라인, 최대 20장 화보</p><nav aria-label="아틀리에 엘레간자"><a class="lnk" href="./pledio_invitation_eleganza">미리보기</a><a class="lnk" href="./pledio_invitation_editor?template=eleganza">직접 꾸미기</a></nav></article></div>
+      <div class="more">
+        <div><b>신랑측 · 신부측 계좌 안내</b>계좌번호를 나누어 안내하고, 하객이 바로 복사할 수 있습니다.</div>
+        <div><b>실시간 답장(RSVP) 관리</b>참석 여부·동반 인원·식사 선택을 한곳에서 확인합니다.</div>
       </div>
     </section>
 
@@ -412,6 +425,24 @@
           </div>
         </div>
       </div>
+      <div class="alb"><div>
+        <h3 class="ser">커플 디지털 앨범</h3>
+        <p>키링을 대면 이런 화면에서 커스텀 웨딩송과 식전영상이 열립니다. 함께 보이는 화면은 구성을 보여 드리는 예시입니다.</p>
+        <p><b>본식 하이라이트 (식후)</b>PREMIUM 고객님께 예식 한 달 뒤 본식 스냅으로 제작해 앨범에 추가해 드립니다.</p></div>
+    <div class="ply">
+      <div class="now">
+        <div id="cd-disc" class="rounded-full overflow-hidden relative spin-cd spin-paused" style="width:72px;height:72px"><img src="./assets/embed/f5d6be7355df.jpg" width="840" height="472" alt="" loading="lazy" class="w-full h-full object-cover" /><div class="absolute inset-0 m-auto w-3.5 h-3.5 rounded-full bg-white"></div></div>
+        <div class="min-w-0"><div id="arc-title" class="truncate" style="font-size:18px;font-weight:700">유난히도 빛나던 계절</div><div style="font-size:14px;color:var(--ink2)">도현 &amp; 서윤, 2027.10.23</div></div>
+        <button type="button" id="cd-btn" onclick="toggleCd()" aria-label="재생" class="cursor-pointer" style="width:52px;height:52px;border-radius:50% !important;background:var(--ink);color:#fff;display:grid;place-items:center"></button>
+      </div>
+      <div style="margin:20px 0 12px"><div class="w-full cursor-pointer" style="padding:8px 0" onclick="seekArc(event)"><div style="height:2px;background:rgba(23,18,12,.16);overflow:hidden"><div id="arc-progress" style="height:100%;width:0;background:var(--gold)"></div></div></div>
+      <div class="flex justify-between tabular-nums" style="font-size:13px;color:var(--ink2)"><span id="arc-cur">0:00</span><span id="arc-dur">0:00</span></div></div>
+      <audio id="arc-audio" preload="none"></audio><span id="arc-eyebrow" hidden></span>
+      <button type="button" onclick="selectTrack(0)" class="arc-item on"><span>커스텀 웨딩송 (OST)</span><span class="arc-badge">듣기</span></button>
+      <button type="button" onclick="selectTrack(1)" class="arc-item"><span>식전영상 본편 (FHD)</span><span class="arc-badge">듣기</span></button>
+      <button type="button" onclick="selectTrack(2)" class="arc-item"><span>본식 하이라이트 (식후)</span><span class="arc-badge">듣기</span></button>
+    </div>
+      </div>
     </section>
 
     <!-- 05. AI UPSCALE STUDIO (BEFORE / AFTER INTERACTIVE SLIDER) -->
@@ -481,6 +512,7 @@
 
   <script>
     function showObjet(key, jump) {
+      if (key !== 'nfc') document.getElementById('arc-audio').pause();
       document.querySelectorAll('.obj-panel').forEach(p => p.classList.add('hidden'));
       const target = document.getElementById('obj-' + key);
       if (target) target.classList.remove('hidden');
@@ -489,6 +521,119 @@
       if (pic && pic !== old) { document.querySelectorAll('.o-arch img').forEach(i => i.classList.toggle('was', i === old)); old.classList.remove('show'); pic.classList.add('show'); }
       if (jump && target && target.getBoundingClientRect().top > innerHeight - 160) target.scrollIntoView({ block: 'center', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
     }
+    const TRACKS = [
+      { eyebrow: 'TRACK 01 · CUSTOM OST', title: '유난히도 빛나던 계절 (Mastered)', src: 'https://media.pledio.studio/archive-01-ost.mp3' },
+      { eyebrow: 'TRACK 02 · PRE-CEREMONY', title: '식전영상 본편 · 시네마틱 스코어', src: 'https://media.pledio.studio/archive-02-preceremony.mp3' },
+      { eyebrow: 'TRACK 03 · AFTER FILM', title: '본식 하이라이트 · 샴페인 & 골든아워', src: 'https://media.pledio.studio/archive-03-afterfilm.mp3' }
+    ];
+    let cdTrack = 0;
+    let cdPlaying = false;
+
+    function fmtAudioTime(sec) {
+      if (!Number.isFinite(sec) || sec < 0) return '0:00';
+      const m = Math.floor(sec / 60);
+      const s = Math.floor(sec % 60);
+      return m + ':' + String(s).padStart(2, '0');
+    }
+
+    function syncCdUi() {
+      const disc = document.getElementById('cd-disc');
+      const btn = document.getElementById('cd-btn');
+      if (disc) disc.classList.toggle('spin-paused', !cdPlaying);
+      if (btn) {
+        btn.innerHTML = cdPlaying
+          ? '<svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M4 2.5h3v11H4zM9 2.5h3v11H9z"/></svg>'
+          : '<svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M4.5 2.2v11.6L13.5 8z"/></svg>';
+        btn.setAttribute('aria-label', cdPlaying ? '일시정지' : '재생');
+      }
+      document.querySelectorAll('.arc-item').forEach((el, i) => {
+        const active = i === cdTrack;
+        el.classList.toggle('on', active);
+        el.querySelector('.arc-badge').textContent = active && cdPlaying ? '재생 중' : '듣기';
+      });
+    }
+
+    function loadTrackAudio(idx, autoPlay) {
+      const audio = document.getElementById('arc-audio');
+      if (!audio) return;
+      cdTrack = idx;
+      document.getElementById('arc-eyebrow').textContent = TRACKS[idx].eyebrow;
+      document.getElementById('arc-title').textContent = TRACKS[idx].title;
+      if (audio.dataset.src !== TRACKS[idx].src) {
+        audio.src = TRACKS[idx].src;
+        audio.dataset.src = TRACKS[idx].src;
+        const bar = document.getElementById('arc-progress');
+        if (bar) bar.style.width = '0%';
+        const cur = document.getElementById('arc-cur');
+        const dur = document.getElementById('arc-dur');
+        if (cur) cur.textContent = '0:00';
+        if (dur) dur.textContent = '0:00';
+      }
+      if (autoPlay) {
+        audio.play().then(() => { cdPlaying = true; syncCdUi(); }).catch(() => { cdPlaying = false; syncCdUi(); });
+      } else {
+        syncCdUi();
+      }
+    }
+
+    function toggleCd() {
+      const audio = document.getElementById('arc-audio');
+      if (!audio) return;
+      if (!audio.dataset.src) {
+        loadTrackAudio(cdTrack, true);
+        return;
+      }
+      if (audio.paused) {
+        audio.play().then(() => { cdPlaying = true; syncCdUi(); }).catch(() => { cdPlaying = false; syncCdUi(); });
+      } else {
+        audio.pause();
+        cdPlaying = false;
+        syncCdUi();
+      }
+    }
+
+    function selectTrack(idx) {
+      const audio = document.getElementById('arc-audio');
+      if (idx === cdTrack && audio && audio.dataset.src) {
+        toggleCd();
+        return;
+      }
+      loadTrackAudio(idx, true);
+    }
+
+    function seekArc(e) {
+      const audio = document.getElementById('arc-audio');
+      if (!audio || !Number.isFinite(audio.duration) || audio.duration <= 0) return;
+      const rect = e.currentTarget.getBoundingClientRect();
+      const ratio = Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width));
+      audio.currentTime = ratio * audio.duration;
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+      syncCdUi();
+      const audio = document.getElementById('arc-audio');
+      if (!audio) return;
+      audio.addEventListener('timeupdate', () => {
+        const cur = document.getElementById('arc-cur');
+        const dur = document.getElementById('arc-dur');
+        const bar = document.getElementById('arc-progress');
+        if (cur) cur.textContent = fmtAudioTime(audio.currentTime);
+        if (dur && Number.isFinite(audio.duration)) dur.textContent = fmtAudioTime(audio.duration);
+        if (bar && Number.isFinite(audio.duration) && audio.duration > 0) {
+          bar.style.width = ((audio.currentTime / audio.duration) * 100).toFixed(1) + '%';
+        }
+      });
+      audio.addEventListener('loadedmetadata', () => {
+        const dur = document.getElementById('arc-dur');
+        if (dur && Number.isFinite(audio.duration)) dur.textContent = fmtAudioTime(audio.duration);
+      });
+      audio.addEventListener('ended', () => {
+        loadTrackAudio((cdTrack + 1) % TRACKS.length, true);
+      });
+      audio.addEventListener('pause', () => { cdPlaying = false; syncCdUi(); });
+      audio.addEventListener('play', () => { cdPlaying = true; syncCdUi(); });
+    });
+
     function moveBA(val) {
       document.getElementById('ba-before-wrap').style.width = val + '%';
       document.getElementById('ba-line').style.left = val + '%';
