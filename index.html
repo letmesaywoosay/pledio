@@ -170,7 +170,7 @@
     /* 1. Cover and panorama, pinned: the cover shrinks into the first card, the others fan out from behind it, then each comes to the middle */
     #hero { margin-top:calc(var(--bar) * -1); height:610vh; height:610svh; position:relative; }
     .pin { position:sticky; top:0; height:100vh; height:100svh; overflow:hidden; }
-    .cover { position:absolute; inset:0; z-index:5; overflow:hidden; will-change:transform,clip-path; color:#F6F0E6; }
+    .cover { position:absolute; inset:0; z-index:5; overflow:hidden; will-change:transform,clip-path; color:#F6F0E6; transition:opacity .55s var(--ease),visibility .55s; } .cover.gone { opacity:0; visibility:hidden; }
     .cover > img { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; object-position:50% 30%; }
     .cov-foot { position:absolute; z-index:1; left:0; right:0; bottom:clamp(32px,5.5vh,60px); } .cov-foot .wrap { display:flex; justify-content:space-between; align-items:flex-end; gap:32px; }
     .cov-foot h1 { font-size:clamp(28px,2.7vw,40px); line-height:1.4 !important; } .cov-foot p { margin-top:8px; font-size:16px; line-height:1.7 !important; color:rgba(246,240,230,.86); word-break:keep-all; }
@@ -614,7 +614,7 @@
         const a = soft(cut(s, .04, .94)), cw = Math.min(ch * cards[o].r, W * (small ? .78 : .62)), z1 = Math.max(cw / W, ch / H), z = mix(1, z1, a), cv = $('cover');
         cv.style.transform = `translateY(${((cy - H / 2) * a).toFixed(1)}px) scale(${z.toFixed(4)})`;
         cv.style.clipPath = a ? `inset(${((H - ch / z1) / 2 * a).toFixed(1)}px ${((W - cw / z1) / 2 * a).toFixed(1)}px)` : '';
-        const fade = cut(s, .9, 1.12); cv.style.opacity = 1 - fade; cv.style.visibility = fade >= 1 ? 'hidden' : 'visible';
+        cv.classList.toggle('gone', s > .95);   // timed, so a scroll that stops here never leaves two pictures on top of each other
         cv.style.pointerEvents = s > .3 ? 'none' : ''; $('covfoot').style.opacity = 1 - cut(s, .04, .24); $('covfoot').style.visibility = s > .24 ? 'hidden' : '';
         // words under the middle card
         const n = Math.round(p); $('caps').style.top = (cy + ch / 2 + (small ? 18 : 24)).toFixed(0) + 'px'; $('caps').classList.toggle('show', s > .98);
