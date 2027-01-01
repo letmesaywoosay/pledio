@@ -340,10 +340,10 @@
 
   <main class="lb">
   <!-- 1. Cover, then the five things one package holds.
-       To change a card: swap the src of its <img>, or use <video src poster muted loop playsinline preload="none">, and set data-still to the picture. data-ratio is width / height when the card is in the middle. -->
+       To change a card: swap the src of its <img>, or use <video src poster muted loop playsinline preload="none">, and set data-still to the picture. data-ratio is width / height when the card is in the middle, data-small an upright cut (.webp and .mp4) for phones. -->
   <section id="hero" aria-label="pledio 소개"><div class="pin" id="pano">
     <h2 class="sr-only">한 패키지에 담기는 다섯 가지</h2>
-      <div class="card" data-ratio="1.28" data-pos="62" data-still="./assets/home/pano-film.webp"><video src="./assets/home/pano-film.mp4" poster="./assets/home/pano-film.webp" muted loop playsinline preload="none" aria-label="마주 보며 웃는 두 사람이 나오는 식전영상 장면"></video></div>
+      <div class="card" data-ratio="1.25" data-still="./assets/home/screening.webp" data-small="./assets/home/screening-small"><video src="./assets/home/screening.mp4" poster="./assets/home/screening.webp" muted loop playsinline preload="none" aria-label="상영실 스크린에 시네마, 로열, 런웨이, 보태니컬 가든, 각자의 계절, 우리의 인터뷰 테마가 차례로 비치는 장면"></video></div>
       <div class="card" data-ratio="0.66" data-still="./assets/atelier/envelope-poster.webp"><video src="./assets/atelier/envelope-unboxing-inline.mp4" poster="./assets/atelier/envelope-poster.webp" muted loop playsinline preload="none" aria-label="금빛 인장이 달린 모바일 청첩장 봉투"></video></div>
       <div class="card" data-ratio="0.8" data-still="./assets/home/arch-ticket.webp"><img src="./assets/home/arch-ticket.webp" alt="영화표 모양의 실물 식권" /></div>
       <div class="card" data-ratio="0.8" data-still="./assets/home/arch-song.webp"><img src="./assets/home/arch-song.webp" alt="조명이 켜진 정원에서 춤추는 두 사람" /></div>
@@ -448,6 +448,7 @@
     const PANO = { at: 1.15, step: .85, hold: .42, end: 5.15 };
     const cards = (() => {
       const own = [...document.querySelectorAll('#pano .card')], n = own.length, all = [];
+      if (innerWidth <= 640) for (const e of own) if (e.dataset.small) { const v = e.querySelector('video'); v.poster = e.dataset.still = e.dataset.small + '.webp'; v.src = e.dataset.small + '.mp4'; }   // an upright cut for phones
       for (let i = -n; i < n * 2; i++) {
         const k = (i + n) % n; let e = own[k];
         if (i !== k) { e = document.createElement('div'); e.className = 'card'; e.setAttribute('aria-hidden', 'true'); e.innerHTML = `<img src="${own[k].dataset.still}" alt="" loading="lazy" style="object-position:${own[k].dataset.pos || 50}% 50%" />`; $('pano').insertBefore(e, $('caps')); }
