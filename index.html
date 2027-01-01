@@ -62,14 +62,14 @@
             "name": "BASIC 셀프 식전영상",
             "price": 19000,
             "priceCurrency": "KRW",
-            "url": "https://pledio.studio/#collection"
+            "url": "https://pledio.studio/pledio_themes"
           },
           {
             "@type": "Offer",
             "name": "SIGNATURE 테마 세트",
             "price": 149000,
             "priceCurrency": "KRW",
-            "url": "https://pledio.studio/#collection"
+            "url": "https://pledio.studio/pledio_themes"
           },
           {
             "@type": "Offer",
@@ -135,7 +135,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gowun+Batang&display=swap" />
   <style>
-    /* Home page, lookbook draft. Paper, ink and one brown; the motion lives in two places: the cover with the panorama, and the film wall. */
+    /* Home page, lookbook draft. Paper, ink and one brown; the motion lives in the cover with the panorama. */
     :root { --ink:#17120c; --ink2:#5a4c3e; --ink3:#77685a; --line:rgba(23,18,12,.16); --paper:#F0E9DE; --gold:#855F33; --ease:cubic-bezier(.22,1,.36,1); --serif:'Gowun Batang','Batang',serif; --bar:80px; }
     body { background:var(--paper) url(./assets/home/paper.webp) !important; color:var(--ink); }
     #pledio-scroll-progress { display:none; }
@@ -182,29 +182,6 @@
     .cap h3 { font-size:clamp(26px,2.3vw,34px); line-height:1.4 !important; } .cap p { margin-top:4px; font-size:16px; line-height:1.65 !important; color:var(--ink2); word-break:keep-all; text-wrap:balance; }
     .dots { position:absolute; z-index:40; left:50%; bottom:clamp(8px,2.2vh,24px); display:flex; transform:translateX(-50%); } .dots button { width:44px; height:32px; display:grid; place-items:center; cursor:pointer; } .dots i { display:block; width:28px; height:1px; background:var(--ink); opacity:.3; transition:opacity .3s,box-shadow .3s; } .dots button[aria-current=true] i { opacity:1; box-shadow:0 1px 0 var(--ink); }
 
-    /* 2. Film wall: one film at a time, lit by its own colours */
-    #collection { position:relative; overflow:hidden; background:#211911; color:#F6F0E6; scroll-margin-top:var(--bar); }
-    .glow { position:absolute; inset:-12%; width:124%; height:124%; opacity:0; filter:blur(36px) brightness(.74) sepia(.28) saturate(1.2); transition:opacity 1.3s ease; } .glow.show { opacity:1; } #collection:not(.near) .glow { display:none; }
-    #collection::after { content:''; position:absolute; inset:0; background:rgba(28,18,8,.4); pointer-events:none; }
-    .wall { position:relative; z-index:1; display:flex; flex-direction:column; padding-top:48px; padding-bottom:48px; }
-    .wall-h { display:flex; justify-content:space-between; align-items:center; gap:24px; }
-    .wall-h h2 { font-size:clamp(28px,2.7vw,40px); line-height:1.4 !important; }
-    .tabs { display:flex; gap:28px; } .tabs button { min-height:44px; font-size:15px; font-weight:500; color:rgba(246,240,230,.74); border-radius:0 !important; cursor:pointer; white-space:nowrap; } .tabs span { padding-bottom:6px; border-bottom:1px solid transparent; }
-    .tabs button:hover, .tabs button[aria-pressed=true] { color:#fff; } .tabs button[aria-pressed=true] span { border-color:#E3CFA9; }
-    #col-grid { position:relative; display:block; --all:min(100vw - 64px,1216px); --w:min(var(--all) * .66,max(var(--all) * .55,(100svh - 430px) * 1.6)); height:calc(var(--w) * .625 + 160px); }   /* as tall as the picture and its words, so no empty space opens up on tall screens */
-    .h-theme { position:absolute; left:0; top:28px; width:var(--w); text-align:left; cursor:pointer; border-radius:0 !important; transform-origin:0 50%; transition:transform 1.1s var(--ease),opacity .8s var(--ease); opacity:0; pointer-events:none; transform:translateX(178%) scale(.3); }
-    .h-theme img { display:block; width:100%; aspect-ratio:16/10; object-fit:cover; background:#33281c; }
-    .h-theme.main { opacity:1; transform:none; pointer-events:auto; z-index:2; } .h-theme.next { opacity:1; transform:translateX(calc(var(--all) - var(--w) * .42)) scale(.42); pointer-events:auto; z-index:1; } .h-theme.prev { transform:translateX(-26%) scale(.86); }
-    .h-theme div { position:absolute; left:0; width:max(100%,620px); top:100%; padding-top:20px; opacity:0; transition:opacity .25s; } .h-theme.main div { opacity:1; transition:opacity .6s .45s; }
-    .h-theme b { display:block; font-family:var(--serif); font-weight:400; font-size:28px; line-height:1.4; letter-spacing:-.02em; } .h-theme i { font-style:normal; font-family:'SUIT Variable',sans-serif; font-size:14px; letter-spacing:0; color:#E3CFA9; margin-left:12px; }
-    .h-theme p { margin-top:4px; font-size:16px; line-height:1.65; color:rgba(246,240,230,.84); word-break:keep-all; }
-    .h-theme.main:hover img { filter:brightness(1.06); } .h-theme.next:hover img { filter:brightness(1.18); }
-    .wall-f { display:grid; grid-template-columns:auto 1fr; gap:16px 40px; align-items:center; }
-    .ctl { display:flex; align-items:center; gap:4px; } .ctl button { width:44px; height:44px; display:grid; place-items:center; border-radius:50% !important; cursor:pointer; } .ctl button:hover { background:rgba(246,240,230,.14); }
-    .ctl output { min-width:64px; text-align:center; font-size:15px; font-variant-numeric:tabular-nums; }
-    .run { width:120px; height:1px; background:rgba(246,240,230,.3); overflow:hidden; margin-left:12px; } .run i { display:block; height:100%; background:#F6F0E6; transform:scaleX(0); transform-origin:0 50%; } .run.go i { animation:run 6s linear forwards; } .run.hold i { animation-play-state:paused; } @keyframes run { to { transform:scaleX(1); } }
-    .names { text-align:right; text-wrap:balance; } .names button { min-height:40px; margin-left:24px; font-size:14px; color:rgba(246,240,230,.72); border-radius:0 !important; cursor:pointer; white-space:nowrap; } .names button:hover, .names button[aria-current=true] { color:#fff; } .names button[aria-current=true] { text-decoration:underline; text-underline-offset:6px; text-decoration-thickness:1px; }
-
     /* 3. Maker */
     .make { padding-top:160px; padding-bottom:160px; text-align:center; } .make h2 { font-size:clamp(30px,2.9vw,42px); } .make .lead { max-width:30rem; margin:20px auto 32px; text-wrap:balance; } .make .acts { justify-content:center; }
     .view { margin:56px auto 0; max-width:800px; background:#17120c; padding:10px; text-align:left; } .view img { display:block; width:100%; height:auto; }
@@ -223,9 +200,6 @@
 
     @media (max-width:900px) {
       .lead { font-size:16px; }
-      #collection .wall { min-height:0; padding-top:48px; } .wall-h { display:block; } .tabs { margin-top:8px; }
-      #col-grid { --w:84%; flex:none; margin:24px 0 0; min-height:0; height:calc((100vw - 40px) * .84 * .625 + 152px); } .h-theme { top:0; } .h-theme.next { transform:translateX(104%) scale(.86); } .h-theme b { font-size:24px; } .h-theme p { font-size:15px; } .h-theme div { width:calc(100% / .84); }
-      .wall-f { display:block; } .names { display:flex; gap:24px; text-align:left; overflow-x:auto; scrollbar-width:none; margin:8px -20px 0; padding:0 20px; } .names::-webkit-scrollbar { display:none; } .names button { margin-left:0; }
       .make, #grades { padding-top:112px; } .make { padding-bottom:112px; }
       .grades { display:block; margin-top:32px; } .grade { display:block; padding:32px 0 40px; border-left:0; border-top:1px solid var(--line); } .grade:first-child { border-top:0; } .grade .btn { width:100%; }
     }
@@ -236,7 +210,7 @@
       .cov-foot .wrap { display:block; } .cov-foot .acts { margin-top:20px; }
       .make { text-align:left; } .make .acts { justify-content:flex-start; } .make .lead { margin-left:0; text-wrap:pretty; } .view { margin:48px -20px 0; padding:10px; } .form { grid-template-columns:1fr 1fr; } .form div:last-child { grid-column:span 2; border-left:0; padding-top:0; }
     }
-    @media (prefers-reduced-motion:reduce) { .lb *, body > header { transition:none !important; animation:none !important; } .pen path { stroke-dashoffset:0; } .run { display:none; } }
+    @media (prefers-reduced-motion:reduce) { .lb *, body > header { transition:none !important; animation:none !important; } .pen path { stroke-dashoffset:0; } }
       /* Dialogs and menu, as on the other pages */
     #mobile-drawer { background:var(--paper) url(./assets/home/paper.webp) !important; } body.lk #mobile-drawer .text-\[11px\] { font-size:14px; } body.lk #mobile-drawer a.bg-neutral-950 { font-size:16px; letter-spacing:0; }
     [id$="-modal"]:not(#_) > div:not(.bg-neutral-950) { background:#F6F0E6 !important; border-color:rgba(23,18,12,.2) !important; border-radius:0 !important; } [id$="-modal"] :is(h2,h3) { font-family:'Gowun Batang','Batang',serif !important; font-weight:400 !important; letter-spacing:-.02em; } [id$="-modal"]:not(#_) :is(button,a,input,textarea,select):not(.rounded-full) { border-radius:0 !important; }
@@ -253,11 +227,11 @@
     <nav class="flex-1 flex flex-col justify-center items-center text-center gap-8 py-6 overflow-y-auto">
       <!-- 01. COLLECTION (베이직 · 시그니처 · 프리미엄) -->
       <div class="flex flex-col items-center gap-4">
-        <a href="./#basic" onclick="toggleMobileMenu(false)" class="group flex flex-col items-center">
+        <a href="./pledio_themes#basic" onclick="toggleMobileMenu(false)" class="group flex flex-col items-center">
           <span class="font-serif-lux text-2xl font-bold tracking-[0.08em] text-neutral-950 group-hover:text-[#8C6A3A] transition">BASIC</span>
           <span class="text-[11px] text-neutral-500 mt-0.5">셀프 템플릿</span>
         </a>
-        <a href="./#signature" onclick="toggleMobileMenu(false)" class="group flex flex-col items-center">
+        <a href="./pledio_themes#signature" onclick="toggleMobileMenu(false)" class="group flex flex-col items-center">
           <span class="font-serif-lux text-2xl font-bold tracking-[0.08em] text-neutral-950 group-hover:text-[#8C6A3A] transition">SIGNATURE</span>
           <span class="text-[11px] text-[#8C6A3A] font-medium mt-0.5">테마 세계관 · BEST</span>
         </a>
@@ -318,44 +292,13 @@
       <div class="text-xs text-neutral-500 text-center">최초 로그인 시 자동으로 내 작업실이 생성됩니다.</div>
     </div>
   </div>
-  <!-- LOOKBOOK QUICK-VIEW MODAL -->
-  <div id="theme-modal" class="fixed inset-0 z-50 bg-black/60 backdrop-blur-xs hidden items-center justify-center p-4 sm:p-6" onclick="if(event.target===this) closeModal()">
-    <div class="bg-white max-w-2xl w-full overflow-hidden shadow-2xl border border-neutral-200">
-      <div class="aspect-[16/9] bg-neutral-100 overflow-hidden relative">
-        <img id="m-img" src="" alt="" class="w-full h-full object-cover" />
-        <button type="button" onclick="closeModal()" class="absolute top-4 right-4 px-3.5 py-1.5 bg-white text-neutral-900 text-xs font-bold tracking-wider cursor-pointer hover:bg-neutral-100">닫기</button>
-      </div>
-      <div class="p-7 sm:p-8 space-y-5">
-        <div class="flex items-center justify-between text-xs font-bold tracking-wider uppercase">
-          <span id="m-grade" class="text-[#8C6A3A]"></span>
-          <span id="m-mode" class="text-neutral-600"></span>
-        </div>
-        <div class="space-y-2">
-          <h3 id="m-title" class="font-serif-lux text-2xl font-bold text-neutral-950"></h3>
-          <p id="m-desc" class="text-sm text-neutral-700 leading-relaxed"></p>
-        </div>
-        <div class="grid grid-cols-3 gap-3 py-4 border-y border-neutral-200 text-xs">
-          <div><span class="block text-neutral-500">포맷</span><strong class="text-neutral-900 mt-1 block">16:9 FHD</strong></div>
-          <div><span class="block text-neutral-500">오디오</span><strong class="text-neutral-900 mt-1 block">-14 LUFS 최적화</strong></div>
-          <div><span class="block text-neutral-500">전달</span><strong class="text-neutral-900 mt-1 block">전용 링크 · POD 배송</strong></div>
-        </div>
-        <div class="pt-1">
-          <a id="m-cta" href="./pledio_filmmaker" class="block w-full py-3.5 bg-neutral-950 text-white text-center text-xs font-bold tracking-wider uppercase hover:bg-[#8C6A3A] transition cursor-pointer">
-            이 그레이드로 만들어보기 →
-          </a>
-          <p id="m-soon" class="hidden py-3.5 px-4 bg-[#F7F5F2] border border-neutral-200 text-center text-sm text-neutral-800 leading-relaxed"><strong class="block">준비 중인 테마입니다</strong>지금은 시네마 · 로열 무도회 · 런웨이로 만드실 수 있습니다.</p>
-        </div>
-      </div>
-    </div>
-  </div>
-
   <!-- PRADA-STYLE CRISP HIGH-CONTRAST STICKY HEADER -->
   <header class="sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b border-neutral-200">
     <div class="max-w-7xl mx-auto px-5 sm:px-8 h-16 sm:h-20 grid grid-cols-3 items-center">
       <!-- Left Nav -->
       <nav class="hidden md:flex items-center gap-2.5 lg:gap-6 text-xs font-bold tracking-[0.04em] lg:tracking-[0.12em] uppercase">
-        <a href="./#basic" class="hover:text-[#8C6A3A] transition whitespace-nowrap">BASIC</a>
-        <a href="./#signature" class="hover:text-[#8C6A3A] transition whitespace-nowrap">SIGNATURE</a>
+        <a href="./pledio_themes#basic" class="hover:text-[#8C6A3A] transition whitespace-nowrap">BASIC</a>
+        <a href="./pledio_themes#signature" class="hover:text-[#8C6A3A] transition whitespace-nowrap">SIGNATURE</a>
         <a href="./pledio_objet" class="text-neutral-500 hover:text-[#8C6A3A] font-medium tracking-[0.04em] transition whitespace-nowrap">+ 오브제</a>
         <span aria-hidden="true" class="shrink-0 w-px h-3.5 bg-neutral-300"></span>
         <a href="./pledio_premium" class="text-[#8C6A3A] hover:text-neutral-950 transition whitespace-nowrap">PREMIUM</a>
@@ -406,7 +349,7 @@
       <div class="card" data-ratio="0.8" data-still="./assets/home/arch-song.webp"><img src="./assets/home/arch-song.webp" alt="조명이 켜진 정원에서 춤추는 두 사람" /></div>
       <div class="card" data-ratio="1.18" data-still="./assets/home/pano-nfc.webp"><img src="./assets/home/pano-nfc.webp" alt="체인이 달린 케이스와 미니 CD" /></div>
     <div class="caps" id="caps">
-      <div class="cap"><h3 class="ser">식전영상 · 오프닝영상</h3><p>예식이 시작되기 전, 두 사람의 이야기를 먼저 상영합니다.</p><a class="lnk" href="#collection">컬렉션 보기</a></div>
+      <div class="cap"><h3 class="ser">식전영상 · 오프닝영상</h3><p>예식이 시작되기 전, 두 사람의 이야기를 먼저 상영합니다.</p><a class="lnk" href="./pledio_themes">컬렉션 보기</a></div>
       <div class="cap"><h3 class="ser">모바일 청첩장</h3><p>봉투를 열면 초대가 시작되고, 답장까지 한곳에서 확인합니다.</p><a class="lnk" href="./pledio_objet#invitation">청첩장 보기</a></div>
       <div class="cap"><h3 class="ser">실물 식권</h3><p>영상과 같은 디자인의 300g 티켓 100매를 인쇄해 보내 드립니다.</p><a class="lnk" href="./pledio_objet#ticket">식권 보기</a></div>
       <div class="cap"><h3 class="ser">커스텀 웨딩송</h3><p>두 사람의 이야기를 가사에 담아 새로 만드는 노래입니다.</p><a class="lnk" href="./pledio_objet#music">웨딩송 보기</a></div>
@@ -416,7 +359,7 @@
     <div class="cover" id="cover"><img src="./assets/home/cover.webp" width="1920" height="1080" fetchpriority="high" alt="빛이 들어오는 문을 향해 손을 잡고 걸어가는 신랑과 신부" />
       <svg class="pen" viewBox="0 0 1864 319" role="img" aria-label="Our Narrative"><mask id="penm" maskUnits="userSpaceOnUse" x="-30" y="-30" width="1924" height="379"><path pathLength="1" d="M140 78C135 80 123 78 112 90C100 101 83 125 72 145C60 165 52 188 45 210C37 231 26 261 25 275C23 288 27 290 35 291C42 291 57 286 70 280C82 273 99 260 110 250C120 239 126 230 135 215C143 200 153 177 160 160C166 142 171 122 172 110C172 98 170 93 165 88C159 83 147 77 140 80C132 82 126 93 122 105C117 116 113 135 113 150C112 164 117 180 120 190C122 199 128 204 130 207" style="animation:pen 0.41s 0.50s linear forwards"/><path pathLength="1" d="M233 202C228 208 211 227 205 240C198 252 194 269 193 278C191 286 192 289 198 290C203 290 215 285 225 280C234 274 245 265 255 255C265 244 274 228 285 215C295 201 313 178 316 176C318 173 306 190 300 200C293 209 282 224 278 235C273 245 272 254 275 262C277 269 286 274 295 278C303 281 315 287 328 281C340 274 357 253 370 240C382 226 396 212 405 200C413 187 419 167 423 165C426 162 421 178 424 185C426 191 436 194 437 202C438 209 433 218 430 230C426 241 415 259 415 270C414 280 419 290 425 294C430 297 441 294 450 293C458 291 470 287 474 286" style="animation:pen 0.46s 0.96s linear forwards"/><path pathLength="1" d="M626 214C628 220 632 243 640 255C647 266 660 278 670 283C680 287 689 287 700 283C710 278 723 269 735 255C746 240 757 217 770 195C782 172 799 139 810 120C820 100 828 76 832 76C835 76 832 99 832 120C831 140 830 170 829 200C827 229 824 291 825 299C825 306 829 255 834 243C838 230 841 243 850 225C858 207 874 160 885 135C895 109 905 86 915 70C925 53 935 44 945 35C954 25 965 16 970 13" style="animation:pen 0.55s 1.48s linear forwards"/><path pathLength="1" d="M1007 206C1000 207 981 206 970 212C958 217 947 229 940 240C932 250 925 266 925 275C924 283 930 289 935 291C940 292 947 287 955 283C962 278 972 270 980 262C987 254 995 243 1000 235C1004 226 1008 205 1008 210C1007 214 996 247 995 260C993 272 995 280 1000 285C1005 289 1017 287 1025 287C1032 286 1032 290 1045 280C1057 269 1085 240 1100 225C1114 210 1123 199 1130 190C1136 180 1138 166 1140 166C1141 165 1138 178 1141 185C1143 191 1152 197 1154 205C1155 212 1151 220 1148 232C1144 243 1133 264 1132 275C1131 285 1135 290 1142 293C1148 296 1162 294 1170 293C1178 291 1186 287 1190 286" style="animation:pen 0.43s 2.08s linear forwards"/><path pathLength="1" d="M1160 278C1165 274 1179 267 1190 258C1200 248 1214 231 1225 220C1235 208 1248 196 1255 187C1261 178 1263 166 1265 166C1266 165 1263 178 1266 185C1268 192 1278 198 1279 208C1279 217 1273 228 1270 240C1266 251 1257 266 1257 275C1256 284 1260 291 1265 294C1270 297 1283 293 1287 293" style="animation:pen 0.19s 2.56s linear forwards"/><path pathLength="1" d="M1396 205C1391 205 1380 205 1370 210C1359 215 1344 223 1335 235C1325 246 1315 270 1315 280C1314 289 1323 292 1330 292C1336 291 1346 281 1355 275C1363 268 1375 265 1383 255C1390 244 1397 211 1398 212C1398 212 1386 247 1385 260C1384 272 1386 280 1392 285C1397 289 1412 286 1416 287" style="animation:pen 0.21s 2.80s linear forwards"/><path pathLength="1" d="M1549 58C1545 65 1533 86 1525 105C1516 123 1509 151 1500 170C1490 188 1478 198 1470 215C1462 231 1454 257 1452 270C1450 282 1453 288 1458 292C1462 295 1473 292 1480 290C1486 287 1495 280 1498 279" style="animation:pen 0.18s 3.06s linear forwards"/><path pathLength="1" d="M1438 200C1444 198 1464 194 1475 190C1485 185 1490 177 1500 173C1509 168 1519 167 1530 165C1540 162 1556 160 1562 160" style="animation:pen 0.12s 3.29s linear forwards"/><path pathLength="1" d="M1580 204C1574 212 1552 243 1545 255C1537 266 1533 268 1533 275C1532 281 1535 290 1540 293C1544 295 1553 292 1560 292C1566 291 1574 288 1577 288" style="animation:pen 0.12s 3.46s linear forwards"/><path pathLength="1" d="M1622 96C1623 99 1629 111 1631 114" style="animation:pen 0.12s 3.63s linear forwards"/><path pathLength="1" d="M1620 190C1619 198 1617 225 1616 240C1615 254 1613 267 1614 275C1614 282 1615 285 1620 284C1624 282 1630 277 1640 268C1649 258 1662 238 1675 225C1687 211 1707 192 1714 186" style="animation:pen 0.14s 3.80s linear forwards"/><path pathLength="1" d="M1742 260C1746 258 1761 256 1770 250C1778 243 1790 227 1795 220C1799 212 1800 206 1797 204C1793 201 1782 201 1775 207C1767 212 1755 224 1750 235C1744 245 1741 260 1742 270C1742 279 1747 287 1755 291C1763 294 1775 293 1790 291C1805 288 1835 280 1845 278" style="animation:pen 0.18s 4.00s linear forwards"/></mask><image href="./assets/home/our-narrative.webp" width="1864" height="319" mask="url(#penm)"/></svg>
       <div class="cov-foot" id="covfoot"><div class="wrap"><div><h1 class="ser">두 사람이 주연인 영화</h1><p>사진을 넣고 글을 적으면 식전영상이 화면에서 바로 완성되어 보입니다.</p></div>
-        <div class="acts"><a href="./pledio_filmmaker" class="btn lite">직접 만들어보기</a><a href="#collection" class="lnk">컬렉션 22종 보기</a></div></div></div>
+        <div class="acts"><a href="./pledio_filmmaker" class="btn lite">직접 만들어보기</a><a href="./pledio_themes" class="lnk">컬렉션 22종 보기</a></div></div></div>
     </div>
   </div></section>
 
@@ -468,19 +411,6 @@
     <div class="view"><img src="./assets/home/maker-film.webp" width="1280" height="720" loading="lazy" alt="이름과 예식 정보를 넣으면 완성되는 BASIC 식전영상 첫 장면" /><div class="form" aria-hidden="true"><div><small>신랑 이름</small>김도현</div><div><small>신부 이름</small>이서윤</div><div><small>예식 일시</small>2027. 10. 23 SAT 12:30</div></div></div>
   </section>
 
-  <!-- 4. Film wall -->
-  <section id="collection" aria-label="테마 컬렉션"><canvas class="glow show" width="24" height="15" aria-hidden="true"></canvas><canvas class="glow" width="24" height="15" aria-hidden="true"></canvas>
-    <div class="wrap wall">
-      <div class="wall-h"><h2 class="ser">테마 컬렉션</h2><div class="tabs" role="group" aria-label="등급별 테마">
-        <button type="button" data-col="basic" onclick="showCol('basic')" class="col-tab"><span>BASIC 6</span></button><button type="button" data-col="signature" onclick="showCol('signature')" class="col-tab"><span>SIGNATURE 6</span></button><button type="button" data-col="premium" onclick="showCol('premium')" class="col-tab"><span>PREMIUM 10</span></button></div></div>
-      <div id="col-grid"></div>
-      <div class="wall-f"><div class="ctl">
-        <button type="button" onclick="wallGo(-1)" aria-label="이전 테마"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M15 5l-7 7 7 7"/></svg></button><output id="wall-n"></output><button type="button" onclick="wallGo(1)" aria-label="다음 테마"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M9 5l7 7-7 7"/></svg></button>
-        <button type="button" id="wall-p" onclick="wallPause()" aria-label="자동 넘김 멈추기"></button><div class="run" id="run"><i></i></div></div>
-        <div class="names" id="names"></div></div>
-    </div>
-  </section>
-
   </main>
 
   <!-- FOOTER -->
@@ -508,13 +438,6 @@
   </div>
 
   <script>
-    const IMGS = {
-      classic: './assets/embed/9856f99ade55.jpg', cinema: './assets/embed/7d3661ea1f07.jpg',
-      royal: './assets/embed/f5d6be7355df.jpg', runway: './assets/embed/eab1317a8850.jpg', boarding: './assets/embed/76fb3c864dc3.jpg',
-      honor: './assets/embed/930f22a27574.jpg', ballpark: './assets/embed/5a1b4d4c526d.jpg', webtoon: './assets/embed/459557236da1.jpg',
-      growth: './assets/embed/291f56940aa9.jpg', interview: './assets/embed/b9b7b3421c82.jpg', reality: './assets/embed/ce7a3c682389.jpg'
-    };
-
     // MOTION: the cover and the panorama follow the scroll position; nothing here takes the scroll over.
     const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
     const $ = id => document.getElementById(id);
@@ -634,38 +557,6 @@
     const seen = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('on'); seen.unobserve(e.target); } }), { rootMargin: '0px 0px -22% 0px' });
     document.querySelectorAll('.rv').forEach(e => seen.observe(e));
 
-    const COLLECTIONS = {
-      basic: [
-        { name: '미니멀 화이트 · 아이보리', sub: '여백과 산세리프 타이포 중심의 정갈한 식전영상', img: './assets/basic/minimal-white-thumb.jpg', mode: '사진 · 영상', tag: '19,000원', tpl: 'b1' },
-        { name: '미니멀 화이트 · 웜 베이지', sub: '따뜻한 채플홀에 어울리는 소프트 톤 식전영상', img: './assets/basic/beige/beige-cover-thumb.jpg?v=2', mode: '사진 · 영상', tag: '19,000원', tpl: 'b2' },
-        { name: '미니멀 모노 · 느와르', sub: '어두운 호텔홀에서 인물이 또렷한 흑백 식전영상', img: './assets/basic/mono-noir-thumb.jpg', mode: '사진 · 영상', tag: '19,000원', tpl: 'b3' },
-        { name: '에디토리얼 매거진 · 모노', sub: '스튜디오 화보를 매거진 커버·스프레드로 연출하는 하이패션 식전영상', img: './assets/basic/magazine/magazine-cover-thumb.jpg', mode: '사진·영상', tag: '24,000원', tpl: 'b4' },
-        { name: '보태니컬 가든 · 세이지', sub: '유칼립투스 라인아트·3단 깊이감 꽃잎 파티클·10개 가든 씬이 살아 움직이는 세이지 식전영상', img: './assets/basic/sage/sage-cover-thumb.jpg', mode: '사진·영상', tag: '24,000원', tpl: 'b5' },
-        { name: '미드나잇 네이비 · 골드', sub: '3D 원근 투영 6각 조리개 보케·금박 텀블링 별빛이 어두운 호텔홀을 채우는 럭셔리 나이트 식전영상', img: './assets/basic/midnight/midnight-cover-thumb.jpg', mode: '사진·영상', tag: '24,000원', tpl: 'b6' }
-      ],
-      signature: [
-        { name: "시네마 '오늘, 개봉'", sub: '두 사람이 주연인 영화 한 편 · 최대 3분 4초 + 영화표 식권 100매', img: './assets/embed/1bb4324bca47.jpg', mode: '사진 · 영상', tag: 'SIGNATURE' },
-        { name: "로열 '오늘, 초대'", sub: '왕관을 새긴 금빛 인장과 무도회장 · 2분 24초 + 로열 식권 100매', img: './assets/royal/film/card.jpg?v=3', mode: '사진 · 영상', tag: 'SIGNATURE' },
-        { name: '런웨이 (프론트 로우)', sub: '흑백 화보 필터 + 패션쇼 출입 패스', img: IMGS.runway, mode: '사진 · 영상', tag: 'SIGNATURE' },
-        { name: '보딩패스 (트래블)', sub: '퍼스트클래스 탑승권 + 여행 스탬프 영상', img: IMGS.boarding, soon: true, mode: '사진 · 영상', tag: 'SIGNATURE' },
-        { name: '아너 에디션 (제복)', sub: '군인·경찰·소방관 제복 헌정 + 명예 초대권', img: IMGS.honor, soon: true, mode: '사진 · 영상', tag: '제복 전용' },
-        { name: '볼파크 (야구장 티켓)', sub: '유니폼 스냅 · 라인업 소개 + 입장권 식권', img: IMGS.ballpark, soon: true, mode: '사진 · 영상', tag: '야구·직관' }
-      ],
-      // The same ten films, in the same order, as pledio_premium.html.
-      premium: [
-        { name: '우리의 스토리 (뮤직비디오)', sub: '새로 만든 노래 한 곡에 맞춰, 두 사람이 만나 결혼하기까지의 이야기', img: './samples/yunanhido/card.jpg?v=3', mode: 'AI 활용', tag: '식전영상' },
-        { name: '종이 콜라주 (엔딩 크레딧)', sub: '편의점 의자는 장소 협찬, 하객은 특별 출연. 식보다 먼저 올라가는 엔딩 크레딧', img: './samples/credits/card.jpg?v=3', mode: 'AI 활용', tag: '식전영상' },
-        { name: '각자의 계절 (성장 · 교차점)', sub: 'AI 어린 시절 복원·모션 + 분할 성장 · 부모님 감사 서사', img: IMGS.growth, mode: 'AI 활용', tag: '식전영상' },
-        { name: '우리의 인터뷰 (시네마 다큐)', sub: '6개 질문 답변 + AI 화보 모션 시네마 다큐멘터리', img: IMGS.interview, mode: 'AI 활용', tag: '식전영상' },
-        { name: '인스타 아카이브 (피드 시네마)', sub: '보내 주신 인스타 사진에서 AI가 베스트 컷을 고른 릴스 시네마', img: IMGS.classic, mode: 'AI 활용', tag: '식전영상' },
-        { name: '이 사람이랑이라면 (3D 인터뷰)', sub: '3D 애니메이션이 된 두 사람이 소파에 앉아 들려주는 속마음 인터뷰', img: './samples/interview/card.jpg?v=3', mode: 'AI 활용', tag: '오프닝영상' },
-        { name: '종신계약 (첩보영화 예고편)', sub: '서로를 잡으라는 명령을 받은 두 요원의 연애 이야기', img: './samples/contract/card.jpg?v=3', mode: 'AI 활용', tag: '오프닝영상' },
-        { name: '두 번째 삶 (5장르 스킨)', sub: '현대 웹툰 · 3D 동화 애니 · 조선 사극 · 유럽 로판 · 레트로', img: IMGS.webtoon, mode: 'AI 활용', tag: '오프닝영상' },
-        { name: '최종 선택 (연애 예능)', sub: 'AI 상황 연출 컷·속마음 자막 + 스튜디오 방청권 식권', img: IMGS.reality, mode: 'AI 활용', tag: '오프닝영상' },
-        { name: '셀프 축가 뮤직비디오', sub: 'Ableton Live 12 보컬 마스터링 + 가사 자막 시네마 MV', img: IMGS.cinema, mode: 'AI 활용', tag: '오프닝영상' }
-      ]
-    };
-
     function openLoginModal() {
       const m = document.getElementById('login-modal');
       m.classList.remove('hidden'); m.classList.add('flex');
@@ -685,89 +576,6 @@
       el.classList.toggle('hidden', !open);
       el.classList.toggle('flex', open);
     }
-
-    function openModal(gradeKey, idx) {
-      const item = COLLECTIONS[gradeKey][idx];
-      document.getElementById('m-img').src = item.img;
-      document.getElementById('m-img').style.filter = item.filter || 'none';
-      document.getElementById('m-grade').textContent = gradeKey.toUpperCase() + ' COLLECTION';
-      document.getElementById('m-mode').textContent = item.mode;
-      document.getElementById('m-title').textContent = item.name;
-      document.getElementById('m-desc').textContent = item.sub;
-      // In the order of COLLECTIONS.signature. The studio has no design yet for the ones marked soon.
-      const sigPages = ['./pledio_cinema', './pledio_royal', './pledio_filmmaker?grade=signature&theme=runway']; // two films have their own page
-      const targetUrl = gradeKey === 'premium'
-        ? './pledio_premium'
-        : gradeKey === 'signature'
-          ? (sigPages[idx] || sigPages[0])
-          : './pledio_filmmaker?grade=basic&tpl=' + item.tpl;
-      const cta = document.getElementById('m-cta');
-      cta.href = targetUrl;
-      cta.onclick = null;
-      cta.classList.toggle('hidden', Boolean(item.soon));
-      cta.classList.toggle('block', !item.soon);
-      document.getElementById('m-soon').classList.toggle('hidden', !item.soon);
-      const modal = document.getElementById('theme-modal');
-      modal.classList.remove('hidden'); modal.classList.add('flex'); wallClock();
-    }
-    function closeModal() {
-      const modal = document.getElementById('theme-modal');
-      modal.classList.add('hidden'); modal.classList.remove('flex'); wallClock();
-    }
-
-    // FILM WALL: one film large, the next one small beside it, the room lit in that film's colours
-    const wall = { key: 'signature', i: 0, lit: 0, hold: false, inView: false };
-    function showCol(key) {
-      const list = COLLECTIONS[key]; wall.key = key; wall.i = 0;
-      document.querySelectorAll('.col-tab').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.col === key)));
-      document.getElementById('col-grid').innerHTML = list.map((item, idx) => `
-        <button type="button" onclick="wallPick(${idx})" class="h-theme">
-          <img src="${item.img}" alt="" ${idx > 1 ? 'loading="lazy"' : ''} />
-          <div><b>${item.name}${item.soon ? '<i>준비 중</i>' : ''}</b><p>${item.sub}</p></div>
-        </button>`).join('');
-      document.getElementById('names').innerHTML = list.map((item, idx) => `<button type="button" onclick="wallSet(${idx})">${item.name.replace(/ \(.*$/, '')}</button>`).join('');
-      wallDraw();
-    }
-    function wallDraw() {
-      const s = [...document.querySelectorAll('#col-grid .h-theme')], n = s.length, i = wall.i;
-      s.forEach((e, k) => {
-        const d = (k - i + n) % n, main = d === 0;
-        e.classList.toggle('main', main); e.classList.toggle('next', d === 1); e.classList.toggle('prev', d === n - 1);
-        e.tabIndex = d < 2 ? 0 : -1; e.setAttribute('aria-hidden', String(d > 1));
-        e.setAttribute('aria-label', COLLECTIONS[wall.key][k].name + (main ? ' 자세히 보기' : ', 다음 테마로 넘기기'));
-        if (d < 3) e.querySelector('img').loading = 'eager';
-      });
-      document.getElementById('wall-n').textContent = (i + 1) + ' / ' + n;
-      [...document.getElementById('names').children].forEach((e, k) => { e.setAttribute('aria-current', String(k === i)); if (k === i) { const p = e.parentElement; p.scrollTo({ left: e.offsetLeft - p.offsetLeft - 20, behavior: 'smooth' }); } });
-      const pic = s[i].querySelector('img'), key = wall.key, light = () => {
-        if (key !== wall.key || i !== wall.i) return;
-        const c = document.querySelectorAll('.glow'); wall.lit ^= 1;
-        c[wall.lit].getContext('2d').drawImage(pic, 0, 0, 24, 15); c[wall.lit].classList.add('show'); c[wall.lit ^ 1].classList.remove('show');
-      };
-      pic.complete && pic.naturalWidth ? light() : pic.addEventListener('load', light, { once: true });
-      const r = document.getElementById('run'); r.classList.remove('go'); void r.offsetWidth; r.classList.add('go'); wallClock();
-    }
-    function wallSet(i) { wall.i = i; wallDraw(); }
-    function wallGo(d) { const n = COLLECTIONS[wall.key].length; wallSet((wall.i + d + n) % n); }
-    function wallPick(k) { if (k === wall.i) openModal(wall.key, k); else wallSet(k); }
-    function wallPause() { wall.hold = !wall.hold; wallClock(); }
-    function wallClock() {
-      const open = document.getElementById('theme-modal').classList.contains('flex');
-      document.getElementById('run').classList.toggle('hold', wall.hold || wall.over || !wall.inView || open);
-      const b = document.getElementById('wall-p'); b.setAttribute('aria-label', wall.hold ? '자동 넘김 켜기' : '자동 넘김 멈추기');
-      b.innerHTML = wall.hold ? '<svg width="14" height="14" viewBox="0 0 16 16" fill="currentColor"><path d="M4.5 2.2v11.6L13.5 8z"/></svg>' : '<svg width="14" height="14" viewBox="0 0 16 16" fill="currentColor"><path d="M4 2.5h2.4v11H4zM9.6 2.5H12v11H9.6z"/></svg>';
-    }
-    (() => {
-      const g = document.getElementById('col-grid'); let x = null, y = 0, moved = false;
-      document.getElementById('run').addEventListener('animationend', () => wallGo(1));
-      for (const [a, v] of [['pointerenter', true], ['pointerleave', false], ['focusin', true], ['focusout', false]]) g.addEventListener(a, e => { if (e.pointerType === 'touch') return; wall.over = v; wallClock(); });
-      g.addEventListener('touchstart', e => { x = e.touches[0].clientX; y = e.touches[0].clientY; moved = false; }, { passive: true });
-      g.addEventListener('touchend', e => { if (x === null) return; const dx = e.changedTouches[0].clientX - x, dy = e.changedTouches[0].clientY - y; x = null; if (Math.abs(dx) > 44 && Math.abs(dx) > Math.abs(dy) * 1.4) { moved = true; wallGo(dx < 0 ? 1 : -1); setTimeout(() => moved = false, 350); } }, { passive: true });
-      g.addEventListener('click', e => { if (moved) { e.stopPropagation(); e.preventDefault(); } }, true);
-      g.addEventListener('keydown', e => { if (e.key === 'ArrowRight') wallGo(1); else if (e.key === 'ArrowLeft') wallGo(-1); });
-      new IntersectionObserver(es => es[0].target.classList.toggle('near', es[0].isIntersecting), { rootMargin: '40%' }).observe(document.getElementById('collection'));
-      new IntersectionObserver(es => { wall.inView = es[0].isIntersecting; wallClock(); }, { threshold: .45 }).observe(document.getElementById('collection'));
-    })();
 
     const GRADES = {
       basic: { label: 'BASIC', base: 19000, included: [] },
@@ -845,30 +653,11 @@
       }
     }
 
-    // From far away the page jumps, so the cover and the panorama do not rush past.
-    function toWall() {
-      const el = document.getElementById('collection'), gap = Math.abs(el.getBoundingClientRect().top), far = gap > innerHeight * 1.5 || gap < 2;
-      window.scrollTo({ top: window.scrollY, behavior: 'instant' });   // stop a scroll that is still on its way
-      el.scrollIntoView({ block: 'start', behavior: far ? 'instant' : 'smooth' });
-    }
-    document.querySelector('.cov-foot a[href="#collection"]').addEventListener('click', e => { e.preventDefault(); toWall(); });
-    // The BASIC and SIGNATURE menus on every page open this section on their own tab.
-    function openThemes(scroll) {
-      const key = location.hash.slice(1);
-      if (!COLLECTIONS[key]) return false;
-      showCol(key);
-      if (scroll) toWall();
-      return true;
-    }
-    if (!openThemes(false)) showCol('signature');
-    else window.addEventListener('load', () => openThemes(true));
-    window.addEventListener('hashchange', () => openThemes(true));
-    document.addEventListener('click', e => {
-      const a = e.target.closest('a[href="./#basic"], a[href="./#signature"]');
-      if (a && a.hash === location.hash && location.pathname === a.pathname) { e.preventDefault(); openThemes(true); }
-    });
+    // The theme collection has its own page now; old links to it on this page still arrive there.
+    const toThemes = () => { if (/^#(basic|signature|premium|collection)$/.test(location.hash)) location.replace('./pledio_themes' + location.hash); };
+    toThemes(); window.addEventListener('hashchange', toThemes);
     renderBuilder();
   </script>
-  <script src="./pledio-auth.js?v=28" defer></script>
+  <script src="./pledio-auth.js?v=29" defer></script>
 </body>
 </html>

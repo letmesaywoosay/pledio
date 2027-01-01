@@ -1,6 +1,6 @@
 # The exhibition sample was removed; send old links to the PREMIUM line-up.
 /pledio_sample_exhibition /pledio_premium#samples 302
 /pledio_sample_exhibition.html /pledio_premium#samples 302
-# The collection page was removed; its #basic and #signature links open the same tab on the home page.
-/pledio_collection / 302
-/pledio_collection.html / 302
+# The collection page has a new address; #basic and #signature open the same tab there.
+/pledio_collection /pledio_themes 302
+/pledio_collection.html /pledio_themes 302

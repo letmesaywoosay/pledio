@@ -38,11 +38,11 @@
     <nav class="flex-1 flex flex-col justify-center items-center text-center gap-8 py-6 overflow-y-auto">
       <!-- 01. COLLECTION (베이직 · 시그니처 · 프리미엄) -->
       <div class="flex flex-col items-center gap-4">
-        <a href="./#basic" onclick="toggleMobileMenu(false)" class="group flex flex-col items-center">
+        <a href="./pledio_themes#basic" onclick="toggleMobileMenu(false)" class="group flex flex-col items-center">
           <span class="font-serif-lux text-2xl font-bold tracking-[0.08em] text-neutral-950 group-hover:text-[#8C6A3A] transition">BASIC</span>
           <span class="text-[11px] text-neutral-500 mt-0.5">셀프 템플릿</span>
         </a>
-        <a href="./#signature" onclick="toggleMobileMenu(false)" class="group flex flex-col items-center">
+        <a href="./pledio_themes#signature" onclick="toggleMobileMenu(false)" class="group flex flex-col items-center">
           <span class="font-serif-lux text-2xl font-bold tracking-[0.08em] text-neutral-950 group-hover:text-[#8C6A3A] transition">SIGNATURE</span>
           <span class="text-[11px] text-[#8C6A3A] font-medium mt-0.5">테마 세계관 · BEST</span>
         </a>
@@ -148,8 +148,8 @@
     <div class="max-w-7xl mx-auto px-5 sm:px-8 h-16 sm:h-20 grid grid-cols-3 items-center">
       <!-- Left Nav -->
       <nav class="hidden md:flex items-center gap-2.5 lg:gap-6 text-xs font-bold tracking-[0.04em] lg:tracking-[0.12em] uppercase">
-        <a href="./#basic" class="text-neutral-700 hover:text-[#8C6A3A] pb-1 transition whitespace-nowrap">BASIC</a>
-        <a href="./#signature" class="text-neutral-700 hover:text-[#8C6A3A] pb-1 transition whitespace-nowrap">SIGNATURE</a>
+        <a href="./pledio_themes#basic" class="text-neutral-700 hover:text-[#8C6A3A] pb-1 transition whitespace-nowrap">BASIC</a>
+        <a href="./pledio_themes#signature" class="text-neutral-700 hover:text-[#8C6A3A] pb-1 transition whitespace-nowrap">SIGNATURE</a>
         <a href="./pledio_objet" class="text-neutral-500 hover:text-[#8C6A3A] pb-1 font-medium tracking-[0.04em] transition whitespace-nowrap">+ 오브제</a>
         <span aria-hidden="true" class="shrink-0 w-px h-3.5 bg-neutral-300 -mt-1"></span>
         <a href="./pledio_premium" class="text-[#8C6A3A] hover:text-neutral-950 pb-1 transition whitespace-nowrap">PREMIUM</a>
@@ -364,7 +364,7 @@
       </div>
     </section>
 
-    <!-- pledio-auth.js?v=28 shows this to signed-in members only -->
+    <!-- pledio-auth.js?v=29 shows this to signed-in members only -->
     <div id="member-withdraw" class="hidden mt-16 pt-6 border-t border-neutral-200 text-right space-x-5">
       <button type="button" onclick="pledioLogout()" class="py-2 text-xs font-bold text-neutral-700 underline underline-offset-4 hover:text-neutral-950 cursor-pointer">로그아웃</button>
       <button type="button" onclick="pledioAskWithdraw()" class="py-2 text-xs text-neutral-500 underline underline-offset-4 hover:text-neutral-950 cursor-pointer">회원탈퇴</button>
@@ -396,7 +396,7 @@
       const notice = document.getElementById('bag-policy-notice');
 
       if (!items.length) {
-        list.innerHTML = '<div class="p-10 text-center border border-dashed border-neutral-300 text-sm text-neutral-500">내 작업실이 비어 있습니다. <a href="./#collection" class="underline font-bold text-neutral-950">컬렉션</a>이나 <a href="./pledio_objet" class="underline font-bold text-neutral-950">오브제</a>에서 원하는 구성을 담아보세요.</div>';
+        list.innerHTML = '<div class="p-10 text-center border border-dashed border-neutral-300 text-sm text-neutral-500">내 작업실이 비어 있습니다. <a href="./pledio_themes" class="underline font-bold text-neutral-950">컬렉션</a>이나 <a href="./pledio_objet" class="underline font-bold text-neutral-950">오브제</a>에서 원하는 구성을 담아보세요.</div>';
         document.getElementById('sum-subtotal').textContent = '0원';
         document.getElementById('sum-discount').textContent = '-0원';
         document.getElementById('sum-total').textContent = '0원';
@@ -1082,5 +1082,5 @@
     }
 
     document.addEventListener('DOMContentLoaded', updateBagBadge);
-  </script>  <script src="./pledio-auth.js?v=28" defer></script>
+  </script>  <script src="./pledio-auth.js?v=29" defer></script>
 </body></html>

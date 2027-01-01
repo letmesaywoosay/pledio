@@ -1,0 +1,463 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>테마 컬렉션 22종 | 식전영상 · 오프닝영상 — pledio</title>
+  <link rel="icon" type="image/png" href="./favicon.png?v=2" />
+  <link rel="apple-touch-icon" href="./favicon.png?v=2" />
+  <meta name="description" content="BASIC 6종, SIGNATURE 6종, PREMIUM 10종. pledio 식전영상·오프닝영상 테마 22종을 한곳에서 비교해 보십시오." />
+  <meta name="keywords" content="pledio, 식전영상, 웨딩영상, 결혼식 식전영상, 오프닝영상, 식전영상 셀프, 모바일 청첩장, 고급 모바일 청첩장, 나전 청첩장, 커스텀 웨딩송, 결혼식 식권, NFC 미니 CD" />
+  <link rel="canonical" href="https://pledio.studio/pledio_themes" />
+  <meta property="og:type" content="website" />
+  <meta property="og:locale" content="ko_KR" />
+  <meta property="og:site_name" content="pledio" />
+  <meta property="og:title" content="테마 컬렉션 22종 — pledio" />
+  <meta property="og:description" content="BASIC 6종, SIGNATURE 6종, PREMIUM 10종. pledio 식전영상·오프닝영상 테마 22종을 한곳에서 비교해 보십시오." />
+  <meta property="og:url" content="https://pledio.studio/pledio_themes" />
+  <meta property="og:image" content="https://pledio.studio/samples/yunanhido/thumb.jpg?v=3" />
+  <meta property="og:image:width" content="1280" />
+  <meta property="og:image:height" content="720" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <script src="./assets/vendor/tailwindcss-3.4.17.js"></script>
+  <style>
+    html { scroll-behavior: smooth; }
+    body {
+      background-color: #FFFFFF;
+      color: #111111;
+      font-family: -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif;
+    }
+    .font-serif-lux { font-family: Georgia, 'Times New Roman', 'Batang', serif; }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+  </style>
+  <link rel="stylesheet" href="./pledio-theme.css?v=8" />
+  <link rel="preload" href="./assets/fonts/SUIT-Variable.woff2" as="font" type="font/woff2" crossorigin />
+  <link rel="stylesheet" href="./assets/fonts/suit.css?v=1" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gowun+Batang&display=swap" />
+  <style>
+    /* Theme collection: the film wall that used to close the home page. */
+    :root { --ink:#17120c; --ink2:#5a4c3e; --ink3:#77685a; --line:rgba(23,18,12,.16); --paper:#F0E9DE; --gold:#855F33; --ease:cubic-bezier(.22,1,.36,1); --serif:'Gowun Batang','Batang',serif; --bar:80px; }
+    body { background:var(--paper) url(./assets/home/paper.webp) !important; color:var(--ink); }
+    #pledio-scroll-progress { display:none; }
+    .pledio-reveal { opacity:1 !important; transform:none !important; }
+    .lb { color:var(--ink); } .lb ::selection { background:#8C6A3A; color:#fff; }
+    .wrap { max-width:1280px; margin:0 auto; padding:0 32px; }
+    .ser { font-family:var(--serif) !important; font-weight:400; letter-spacing:-.03em; text-wrap:balance; word-break:keep-all; }
+    .big { font-size:clamp(40px,5.2vw,80px); line-height:1.34 !important; }
+    .mid { font-size:clamp(32px,3.6vw,54px); line-height:1.4 !important; }
+    .lead { font-size:17px; line-height:1.8 !important; color:var(--ink2); max-width:35rem; word-break:keep-all; }
+    .btn { display:inline-flex; align-items:center; justify-content:center; min-height:52px; padding:0 28px; border-radius:0 !important; font-size:15px; font-weight:600; white-space:nowrap; cursor:pointer; transition:background-color .2s var(--ease),color .2s var(--ease),border-color .2s var(--ease); }
+    .ink { background:var(--ink); color:#F6F0E6; } .ink:hover { background:var(--gold); }
+    .out { border:1px solid rgba(23,18,12,.34); } .out:hover { border-color:var(--ink); background:rgba(23,18,12,.05); }
+    .lite { background:#F6F0E6; color:var(--ink); } .lite:hover { background:#E3CFA9; }
+    .lnk { display:inline-flex; align-items:center; min-height:44px; font-size:15px; font-weight:600; text-decoration:underline; text-decoration-thickness:1px; text-underline-offset:7px; text-decoration-color:color-mix(in srgb,currentColor 40%,transparent); } .lnk:hover { text-decoration-color:currentColor; }
+    .acts { display:flex; flex-wrap:wrap; align-items:center; gap:12px 28px; }
+    .lb a:focus-visible, .lb button:focus-visible { outline:2px solid #B98A4B; outline-offset:4px; }
+
+    /* Lines of type rise out of the paper */
+    .ln { display:block; overflow:hidden; padding-bottom:.14em; margin-bottom:-.14em; } .ln > span { display:block; transform:translateY(112%); transition:transform 1.1s var(--ease); }
+    .ln:nth-child(2) > span { transition-delay:.11s; } .ln:nth-child(3) > span { transition-delay:.22s; }
+    .on .ln > span { transform:none; } .off .ln > span { transform:translateY(-112%); transition-duration:.7s; }
+
+    /* Header */
+    body > header:not(#_) { border-color:transparent !important; background:none !important; backdrop-filter:none !important; box-shadow:none !important; } body > header, body > header * { transition:color .45s var(--ease) !important; }
+    body > header::before { content:''; position:absolute; inset:0; z-index:-1; background:var(--paper) url(./assets/home/paper.webp); box-shadow:0 1px 0 rgba(23,18,12,calc(.16 * var(--logo-in,1))); opacity:var(--bar-in,1); } body > header a[aria-label="pledio 홈"] { opacity:var(--logo-in,1); } body > header a[aria-label="pledio 홈"]:focus-visible { opacity:1; }
+    /* Film wall: one film at a time, lit by its own colours */
+    #collection { position:relative; overflow:hidden; background:#211911; color:#F6F0E6; scroll-margin-top:var(--bar); }
+    .glow { position:absolute; inset:-12%; width:124%; height:124%; opacity:0; filter:blur(36px) brightness(.74) sepia(.28) saturate(1.2); transition:opacity 1.3s ease; } .glow.show { opacity:1; } #collection:not(.near) .glow { display:none; }
+    #collection::after { content:''; position:absolute; inset:0; background:rgba(28,18,8,.4); pointer-events:none; }
+    .wall { position:relative; z-index:1; display:flex; flex-direction:column; padding-top:48px; padding-bottom:48px; }
+    .wall-h { display:flex; justify-content:space-between; align-items:center; gap:24px; }
+    .wall-h h1 { font-size:clamp(28px,2.7vw,40px); line-height:1.4 !important; }
+    .tabs { display:flex; gap:28px; } .tabs button { min-height:44px; font-size:15px; font-weight:500; color:rgba(246,240,230,.74); border-radius:0 !important; cursor:pointer; white-space:nowrap; } .tabs span { padding-bottom:6px; border-bottom:1px solid transparent; }
+    .tabs button:hover, .tabs button[aria-pressed=true] { color:#fff; } .tabs button[aria-pressed=true] span { border-color:#E3CFA9; }
+    #col-grid { position:relative; display:block; --all:min(100vw - 64px,1216px); --w:min(var(--all) * .66,max(var(--all) * .55,(100svh - 430px) * 1.6)); height:calc(var(--w) * .625 + 160px); }   /* as tall as the picture and its words, so no empty space opens up on tall screens */
+    .h-theme { position:absolute; left:0; top:28px; width:var(--w); text-align:left; cursor:pointer; border-radius:0 !important; transform-origin:0 50%; transition:transform 1.1s var(--ease),opacity .8s var(--ease); opacity:0; pointer-events:none; transform:translateX(178%) scale(.3); }
+    .h-theme img { display:block; width:100%; aspect-ratio:16/10; object-fit:cover; background:#33281c; }
+    .h-theme.main { opacity:1; transform:none; pointer-events:auto; z-index:2; } .h-theme.next { opacity:1; transform:translateX(calc(var(--all) - var(--w) * .42)) scale(.42); pointer-events:auto; z-index:1; } .h-theme.prev { transform:translateX(-26%) scale(.86); }
+    .h-theme div { position:absolute; left:0; width:max(100%,620px); top:100%; padding-top:20px; opacity:0; transition:opacity .25s; } .h-theme.main div { opacity:1; transition:opacity .6s .45s; }
+    .h-theme b { display:block; font-family:var(--serif); font-weight:400; font-size:28px; line-height:1.4; letter-spacing:-.02em; } .h-theme i { font-style:normal; font-family:'SUIT Variable',sans-serif; font-size:14px; letter-spacing:0; color:#E3CFA9; margin-left:12px; }
+    .h-theme p { margin-top:4px; font-size:16px; line-height:1.65; color:rgba(246,240,230,.84); word-break:keep-all; }
+    .h-theme.main:hover img { filter:brightness(1.06); } .h-theme.next:hover img { filter:brightness(1.18); }
+    .wall-f { display:grid; grid-template-columns:auto 1fr; gap:16px 40px; align-items:center; }
+    .ctl { display:flex; align-items:center; gap:4px; } .ctl button { width:44px; height:44px; display:grid; place-items:center; border-radius:50% !important; cursor:pointer; } .ctl button:hover { background:rgba(246,240,230,.14); }
+    .ctl output { min-width:64px; text-align:center; font-size:15px; font-variant-numeric:tabular-nums; }
+    .run { width:120px; height:1px; background:rgba(246,240,230,.3); overflow:hidden; margin-left:12px; } .run i { display:block; height:100%; background:#F6F0E6; transform:scaleX(0); transform-origin:0 50%; } .run.go i { animation:run 6s linear forwards; } .run.hold i { animation-play-state:paused; } @keyframes run { to { transform:scaleX(1); } }
+    .names { text-align:right; text-wrap:balance; } .names button { min-height:40px; margin-left:24px; font-size:14px; color:rgba(246,240,230,.72); border-radius:0 !important; cursor:pointer; white-space:nowrap; } .names button:hover, .names button[aria-current=true] { color:#fff; } .names button[aria-current=true] { text-decoration:underline; text-underline-offset:6px; text-decoration-thickness:1px; }
+
+    footer { position:relative; background:var(--paper) url(./assets/home/paper.webp) !important; }
+    #mbar { transition:transform .5s var(--ease); }
+
+    @media (max-width:900px) {
+      .lead { font-size:16px; }
+      #collection .wall { min-height:0; padding-top:48px; } .wall-h { display:block; } .tabs { margin-top:8px; }
+      #col-grid { --w:84%; flex:none; margin:24px 0 0; min-height:0; height:calc((100vw - 40px) * .84 * .625 + 152px); } .h-theme { top:0; } .h-theme.next { transform:translateX(104%) scale(.86); } .h-theme b { font-size:24px; } .h-theme p { font-size:15px; } .h-theme div { width:calc(100% / .84); }
+      .wall-f { display:block; } .names { display:flex; gap:24px; text-align:left; overflow-x:auto; scrollbar-width:none; margin:8px -20px 0; padding:0 20px; } .names::-webkit-scrollbar { display:none; } .names button { margin-left:0; }
+    }
+    @media (max-width:640px) {
+      :root { --bar:64px; } .wrap { padding-left:20px; padding-right:20px; } .big { font-size:clamp(34px,10.2vw,44px); } .mid { font-size:31px; }
+      #mbar { background:var(--paper) url(./assets/home/paper.webp) !important; border-color:var(--line) !important; } #mbar a { background:var(--ink) !important; border-radius:0 !important; }
+    }
+    @media (prefers-reduced-motion:reduce) { .lb *, body > header { transition:none !important; animation:none !important; } .run { display:none; } }
+      /* Dialogs and menu, as on the other pages */
+    #mobile-drawer { background:var(--paper) url(./assets/home/paper.webp) !important; } body.lk #mobile-drawer .text-\[11px\] { font-size:14px; } body.lk #mobile-drawer a.bg-neutral-950 { font-size:16px; letter-spacing:0; }
+    [id$="-modal"]:not(#_) > div:not(.bg-neutral-950) { background:#F6F0E6 !important; border-color:rgba(23,18,12,.2) !important; border-radius:0 !important; } [id$="-modal"] :is(h2,h3) { font-family:'Gowun Batang','Batang',serif !important; font-weight:400 !important; letter-spacing:-.02em; } [id$="-modal"]:not(#_) :is(button,a,input,textarea,select):not(.rounded-full) { border-radius:0 !important; }
+  </style>
+</head>
+<body class="antialiased m-0 p-0 pb-20 md:pb-0">
+
+  <!-- MOBILE FULL-SCREEN MENU -->
+  <div id="mobile-drawer" class="fixed inset-0 z-50 bg-white hidden flex-col justify-between p-6 overflow-y-auto">
+    <div class="flex items-center justify-between border-b border-neutral-200 pb-5">
+      <img src="./assets/embed/c9e11b9dd46e.png" width="762" height="300" alt="pledio" class="h-8 w-auto" />
+      <button type="button" onclick="toggleMobileMenu(false)" class="text-sm font-bold tracking-widest uppercase text-neutral-900 cursor-pointer">닫기</button>
+    </div>
+    <nav class="flex-1 flex flex-col justify-center items-center text-center gap-8 py-6 overflow-y-auto">
+      <!-- 01. COLLECTION (베이직 · 시그니처 · 프리미엄) -->
+      <div class="flex flex-col items-center gap-4">
+        <a href="./pledio_themes#basic" onclick="toggleMobileMenu(false)" class="group flex flex-col items-center">
+          <span class="font-serif-lux text-2xl font-bold tracking-[0.08em] text-neutral-950 group-hover:text-[#8C6A3A] transition">BASIC</span>
+          <span class="text-[11px] text-neutral-500 mt-0.5">셀프 템플릿</span>
+        </a>
+        <a href="./pledio_themes#signature" onclick="toggleMobileMenu(false)" class="group flex flex-col items-center">
+          <span class="font-serif-lux text-2xl font-bold tracking-[0.08em] text-neutral-950 group-hover:text-[#8C6A3A] transition">SIGNATURE</span>
+          <span class="text-[11px] text-[#8C6A3A] font-medium mt-0.5">테마 세계관 · BEST</span>
+        </a>
+        <a href="./pledio_objet" onclick="toggleMobileMenu(false)" class="group flex flex-col items-center">
+          <span class="text-base font-medium text-neutral-700 group-hover:text-[#8C6A3A] transition">+ 오브제</span>
+          <span class="text-[11px] text-neutral-500 mt-0.5">BASIC·SIGNATURE에 더하는 옵션</span>
+        </a>
+        <span aria-hidden="true" class="w-px h-5 bg-neutral-300"></span>
+        <a href="./pledio_premium" onclick="toggleMobileMenu(false)" class="group flex flex-col items-center">
+          <span class="font-serif-lux text-2xl font-bold tracking-[0.08em] text-[#8C6A3A] transition">PREMIUM</span>
+          <span class="text-[11px] text-neutral-500 mt-0.5">월 10팀 1:1 맞춤 제작</span>
+        </a>
+      </div>
+
+      <div class="w-8 h-px bg-neutral-200"></div>
+
+      <!-- 02. WORKSPACE (스튜디오 · 내 작업실) -->
+      <div class="flex items-center justify-center gap-7 text-base font-medium text-neutral-800">
+        <a href="./pledio_filmmaker" onclick="toggleMobileMenu(false)" class="hover:text-[#8C6A3A] transition">스튜디오</a>
+        <a href="./pledio_mypage" onclick="toggleMobileMenu(false)" class="hover:text-[#8C6A3A] transition">내 작업실</a>
+      </div>
+
+      <div class="w-8 h-px bg-neutral-200"></div>
+
+      <!-- 03. BRAND & SUPPORT (브랜드 스토리 · 고객센터) -->
+      <div class="flex items-center justify-center gap-7 text-sm font-normal text-neutral-500">
+        <a href="./pledio_brand" onclick="toggleMobileMenu(false)" class="hover:text-neutral-900 transition">브랜드 스토리</a>
+        <a href="./pledio_support" onclick="toggleMobileMenu(false)" class="hover:text-neutral-900 transition">고객센터</a>
+      </div>
+    </nav>
+    <a href="./pledio_filmmaker" class="block w-full py-4 bg-neutral-950 text-white text-center text-sm font-bold tracking-widest uppercase">
+      무료 시안 직접 만들기 →
+    </a>
+  </div>
+
+  <!-- LOGIN / MY STUDIO MODAL -->
+  <div id="login-modal" class="fixed inset-0 z-50 bg-black/60 backdrop-blur-xs hidden items-center justify-center p-4" onclick="if(event.target===this) closeLoginModal()">
+    <div class="bg-white max-w-md w-full p-7 sm:p-8 border border-neutral-300 shadow-2xl space-y-6">
+      <div class="flex items-start justify-between gap-4">
+        <div class="space-y-1">
+          <div class="text-xs font-bold tracking-[0.2em] uppercase text-[#8C6A3A]">PLEDIO ACCOUNT</div>
+          <h3 class="font-serif-lux text-2xl font-bold text-neutral-950">로그인 · 내 작업실</h3>
+        </div>
+        <button type="button" onclick="closeLoginModal()" class="text-xs font-bold text-neutral-500 hover:text-neutral-950 cursor-pointer">닫기</button>
+      </div>
+      <p class="text-sm text-neutral-700 leading-relaxed">
+        저장한 식전영상 시안과 모바일 청첩장 RSVP 대시보드, NFC 앨범 예시를 한곳에서 확인하세요.
+      </p>
+      <div class="space-y-2.5">
+        <button type="button" onclick="doMockLogin('카카오')" class="w-full py-3.5 bg-[#FEE500] text-[#191919] text-sm font-bold cursor-pointer hover:brightness-95 transition">
+          카카오 1초 로그인
+        </button>
+        <div class="flex gap-2">
+          <input type="tel" placeholder="휴대폰 번호 (예: 010-1234-5678)" class="flex-1 px-3.5 py-3 bg-[#F7F5F2] border border-neutral-300 text-sm text-neutral-950 focus:outline-none focus:border-neutral-950" />
+          <button type="button" onclick="doMockLogin('휴대폰')" class="px-4 py-3 bg-neutral-950 text-white text-xs font-bold cursor-pointer hover:bg-[#8C6A3A] transition shrink-0">인증</button>
+        </div>
+      </div>
+      <div class="text-xs text-neutral-500 text-center">최초 로그인 시 자동으로 내 작업실이 생성됩니다.</div>
+    </div>
+  </div>
+  <!-- LOOKBOOK QUICK-VIEW MODAL -->
+  <div id="theme-modal" class="fixed inset-0 z-50 bg-black/60 backdrop-blur-xs hidden items-center justify-center p-4 sm:p-6" onclick="if(event.target===this) closeModal()">
+    <div class="bg-white max-w-2xl w-full overflow-hidden shadow-2xl border border-neutral-200">
+      <div class="aspect-[16/9] bg-neutral-100 overflow-hidden relative">
+        <img id="m-img" src="" alt="" class="w-full h-full object-cover" />
+        <button type="button" onclick="closeModal()" class="absolute top-4 right-4 px-3.5 py-1.5 bg-white text-neutral-900 text-xs font-bold tracking-wider cursor-pointer hover:bg-neutral-100">닫기</button>
+      </div>
+      <div class="p-7 sm:p-8 space-y-5">
+        <div class="flex items-center justify-between text-xs font-bold tracking-wider uppercase">
+          <span id="m-grade" class="text-[#8C6A3A]"></span>
+          <span id="m-mode" class="text-neutral-600"></span>
+        </div>
+        <div class="space-y-2">
+          <h3 id="m-title" class="font-serif-lux text-2xl font-bold text-neutral-950"></h3>
+          <p id="m-desc" class="text-sm text-neutral-700 leading-relaxed"></p>
+        </div>
+        <div class="grid grid-cols-3 gap-3 py-4 border-y border-neutral-200 text-xs">
+          <div><span class="block text-neutral-500">포맷</span><strong class="text-neutral-900 mt-1 block">16:9 FHD</strong></div>
+          <div><span class="block text-neutral-500">오디오</span><strong class="text-neutral-900 mt-1 block">-14 LUFS 최적화</strong></div>
+          <div><span class="block text-neutral-500">전달</span><strong class="text-neutral-900 mt-1 block">전용 링크 · POD 배송</strong></div>
+        </div>
+        <div class="pt-1">
+          <a id="m-cta" href="./pledio_filmmaker" class="block w-full py-3.5 bg-neutral-950 text-white text-center text-xs font-bold tracking-wider uppercase hover:bg-[#8C6A3A] transition cursor-pointer">
+            이 그레이드로 만들어보기 →
+          </a>
+          <p id="m-soon" class="hidden py-3.5 px-4 bg-[#F7F5F2] border border-neutral-200 text-center text-sm text-neutral-800 leading-relaxed"><strong class="block">준비 중인 테마입니다</strong>지금은 시네마 · 로열 무도회 · 런웨이로 만드실 수 있습니다.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- PRADA-STYLE CRISP HIGH-CONTRAST STICKY HEADER -->
+  <header class="sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b border-neutral-200">
+    <div class="max-w-7xl mx-auto px-5 sm:px-8 h-16 sm:h-20 grid grid-cols-3 items-center">
+      <!-- Left Nav -->
+      <nav class="hidden md:flex items-center gap-2.5 lg:gap-6 text-xs font-bold tracking-[0.04em] lg:tracking-[0.12em] uppercase">
+        <a href="./pledio_themes#basic" class="hover:text-[#8C6A3A] transition whitespace-nowrap">BASIC</a>
+        <a href="./pledio_themes#signature" class="hover:text-[#8C6A3A] transition whitespace-nowrap">SIGNATURE</a>
+        <a href="./pledio_objet" class="text-neutral-500 hover:text-[#8C6A3A] font-medium tracking-[0.04em] transition whitespace-nowrap">+ 오브제</a>
+        <span aria-hidden="true" class="shrink-0 w-px h-3.5 bg-neutral-300"></span>
+        <a href="./pledio_premium" class="text-[#8C6A3A] hover:text-neutral-950 transition whitespace-nowrap">PREMIUM</a>
+</nav>
+      <button type="button" onclick="toggleMobileMenu(true)" class="md:hidden text-left text-xs font-bold tracking-[0.18em] uppercase text-neutral-950 cursor-pointer">
+        MENU
+      </button>
+
+      <!-- Centered Final Pledio Logo -->
+      <div class="flex justify-center py-2">
+        <a href="./" class="no-underline" aria-label="pledio 홈">
+          <img src="./assets/embed/c9e11b9dd46e.png" width="762" height="300" alt="pledio" class="h-9 sm:h-11 w-auto block" />
+        </a>
+      </div>
+
+      <!-- Right Nav (Brand + Support + My Studio Bag + Login Icon) -->
+      <div class="flex items-center justify-end gap-3.5 sm:gap-5 text-xs font-bold tracking-[0.12em] uppercase">
+        <a href="./pledio_brand" class="hidden lg:inline text-neutral-700 hover:text-[#8C6A3A] transition">브랜드</a>
+        <a href="./pledio_support" class="hidden lg:inline text-neutral-700 hover:text-[#8C6A3A] transition">고객센터</a>
+        <a href="./pledio_mypage" class="inline-flex items-center gap-1.5 text-neutral-800 hover:text-[#8C6A3A] transition" title="내 작업실 (장바구니)">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" class="w-4 h-4">
+            <path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z" />
+            <path d="M3 6h18" />
+            <path d="M16 10a4 4 0 0 1-8 0" />
+          </svg>
+          <span class="hidden sm:inline">내 작업실</span>
+          <span id="studio-bag-count" class="inline-flex items-center justify-center min-w-[18px] h-[18px] px-1 text-[10px] font-bold bg-neutral-950 text-white rounded-full">0</span>
+        </a>
+        <button type="button" onclick="openLoginModal()" aria-label="로그인 / 내 작업실" title="로그인 · 내 작업실"
+          class="inline-flex items-center justify-center w-8 h-8 text-neutral-900 hover:text-[#8C6A3A] transition cursor-pointer">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="8" r="4"/>
+            <path d="M4 20c0-4 3.6-6.5 8-6.5s8 2.5 8 6.5"/>
+          </svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="lb">
+  <section id="collection" aria-label="테마 컬렉션"><canvas class="glow show" width="24" height="15" aria-hidden="true"></canvas><canvas class="glow" width="24" height="15" aria-hidden="true"></canvas>
+    <div class="wrap wall">
+      <div class="wall-h"><h1 class="ser">테마 컬렉션</h1><div class="tabs" role="group" aria-label="등급별 테마">
+        <button type="button" data-col="basic" onclick="showCol('basic')" class="col-tab"><span>BASIC 6</span></button><button type="button" data-col="signature" onclick="showCol('signature')" class="col-tab"><span>SIGNATURE 6</span></button><button type="button" data-col="premium" onclick="showCol('premium')" class="col-tab"><span>PREMIUM 10</span></button></div></div>
+      <div id="col-grid"></div>
+      <div class="wall-f"><div class="ctl">
+        <button type="button" onclick="wallGo(-1)" aria-label="이전 테마"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M15 5l-7 7 7 7"/></svg></button><output id="wall-n"></output><button type="button" onclick="wallGo(1)" aria-label="다음 테마"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M9 5l7 7-7 7"/></svg></button>
+        <button type="button" id="wall-p" onclick="wallPause()" aria-label="자동 넘김 멈추기"></button><div class="run" id="run"><i></i></div></div>
+        <div class="names" id="names"></div></div>
+    </div>
+  </section>
+
+  </main>
+
+  <!-- FOOTER -->
+  <footer class="bg-[#F7F5F2] border-t border-neutral-200 py-14 px-6 text-center space-y-4">
+    <img src="./assets/embed/c9e11b9dd46e.png" width="762" height="300" alt="pledio" class="h-9 w-auto mx-auto" />
+    <p class="text-sm text-neutral-700">Wedding film &amp; music studio, Seoul</p>
+    <div class="flex flex-wrap justify-center gap-x-6 gap-y-2 text-xs font-bold text-neutral-900 pt-2">
+      <a href="./pledio_support" class="hover:text-[#8C6A3A]">고객센터</a>
+      <a href="./pledio_legal#terms" class="hover:text-[#8C6A3A]">이용약관</a>
+      <a href="./pledio_legal#privacy" class="underline underline-offset-4 hover:text-[#8C6A3A]">개인정보처리방침</a>
+      <a href="./pledio_legal#refund" class="hover:text-[#8C6A3A]">취소·환불 및 AI 보정 정책</a>
+    </div>
+    <p class="text-[13px] text-neutral-600 max-w-3xl mx-auto leading-relaxed pt-2">
+      상호명: pledio · 대표자: [대표자명 준비중] · 사업자등록번호: [000-00-00000 준비중] · 통신판매업신고번호: [제 2026-서울-0000호 준비중]<br/>
+      사업장 소재지: [사업장 주소 준비중] · 고객센터: letmesaywoosay@gmail.com · © 2026 pledio. All rights reserved.
+    </p>
+  </footer>
+
+  <!-- MOBILE STICKY BOTTOM BAR -->
+  <div id="mbar" class="md:hidden fixed bottom-0 inset-x-0 z-30 bg-white/95 backdrop-blur-md border-t border-neutral-300 px-5 py-3 flex items-center justify-between gap-4">
+    <div>
+      <div class="text-sm font-bold text-neutral-950">무료로 내 시안 만들기</div>
+    </div>
+    <a href="./pledio_filmmaker" class="px-5 py-2.5 bg-neutral-950 text-white text-sm font-semibold">직접 만들기</a>
+  </div>
+
+  <script>
+    const IMGS = {
+      classic: './assets/embed/9856f99ade55.jpg', cinema: './assets/embed/7d3661ea1f07.jpg',
+      royal: './assets/embed/f5d6be7355df.jpg', runway: './assets/embed/eab1317a8850.jpg', boarding: './assets/embed/76fb3c864dc3.jpg',
+      honor: './assets/embed/930f22a27574.jpg', ballpark: './assets/embed/5a1b4d4c526d.jpg', webtoon: './assets/embed/459557236da1.jpg',
+      growth: './assets/embed/291f56940aa9.jpg', interview: './assets/embed/b9b7b3421c82.jpg', reality: './assets/embed/ce7a3c682389.jpg'
+    };
+
+    const COLLECTIONS = {
+      basic: [
+        { name: '미니멀 화이트 · 아이보리', sub: '여백과 산세리프 타이포 중심의 정갈한 식전영상', img: './assets/basic/minimal-white-thumb.jpg', mode: '사진 · 영상', tag: '19,000원', tpl: 'b1' },
+        { name: '미니멀 화이트 · 웜 베이지', sub: '따뜻한 채플홀에 어울리는 소프트 톤 식전영상', img: './assets/basic/beige/beige-cover-thumb.jpg?v=2', mode: '사진 · 영상', tag: '19,000원', tpl: 'b2' },
+        { name: '미니멀 모노 · 느와르', sub: '어두운 호텔홀에서 인물이 또렷한 흑백 식전영상', img: './assets/basic/mono-noir-thumb.jpg', mode: '사진 · 영상', tag: '19,000원', tpl: 'b3' },
+        { name: '에디토리얼 매거진 · 모노', sub: '스튜디오 화보를 매거진 커버·스프레드로 연출하는 하이패션 식전영상', img: './assets/basic/magazine/magazine-cover-thumb.jpg', mode: '사진·영상', tag: '24,000원', tpl: 'b4' },
+        { name: '보태니컬 가든 · 세이지', sub: '유칼립투스 라인아트·3단 깊이감 꽃잎 파티클·10개 가든 씬이 살아 움직이는 세이지 식전영상', img: './assets/basic/sage/sage-cover-thumb.jpg', mode: '사진·영상', tag: '24,000원', tpl: 'b5' },
+        { name: '미드나잇 네이비 · 골드', sub: '3D 원근 투영 6각 조리개 보케·금박 텀블링 별빛이 어두운 호텔홀을 채우는 럭셔리 나이트 식전영상', img: './assets/basic/midnight/midnight-cover-thumb.jpg', mode: '사진·영상', tag: '24,000원', tpl: 'b6' }
+      ],
+      signature: [
+        { name: "시네마 '오늘, 개봉'", sub: '두 사람이 주연인 영화 한 편 · 최대 3분 4초 + 영화표 식권 100매', img: './assets/embed/1bb4324bca47.jpg', mode: '사진 · 영상', tag: 'SIGNATURE' },
+        { name: "로열 '오늘, 초대'", sub: '왕관을 새긴 금빛 인장과 무도회장 · 2분 24초 + 로열 식권 100매', img: './assets/royal/film/card.jpg?v=3', mode: '사진 · 영상', tag: 'SIGNATURE' },
+        { name: '런웨이 (프론트 로우)', sub: '흑백 화보 필터 + 패션쇼 출입 패스', img: IMGS.runway, mode: '사진 · 영상', tag: 'SIGNATURE' },
+        { name: '보딩패스 (트래블)', sub: '퍼스트클래스 탑승권 + 여행 스탬프 영상', img: IMGS.boarding, soon: true, mode: '사진 · 영상', tag: 'SIGNATURE' },
+        { name: '아너 에디션 (제복)', sub: '군인·경찰·소방관 제복 헌정 + 명예 초대권', img: IMGS.honor, soon: true, mode: '사진 · 영상', tag: '제복 전용' },
+        { name: '볼파크 (야구장 티켓)', sub: '유니폼 스냅 · 라인업 소개 + 입장권 식권', img: IMGS.ballpark, soon: true, mode: '사진 · 영상', tag: '야구·직관' }
+      ],
+      // The same ten films, in the same order, as pledio_premium.html.
+      premium: [
+        { name: '우리의 스토리 (뮤직비디오)', sub: '새로 만든 노래 한 곡에 맞춰, 두 사람이 만나 결혼하기까지의 이야기', img: './samples/yunanhido/card.jpg?v=3', mode: 'AI 활용', tag: '식전영상' },
+        { name: '종이 콜라주 (엔딩 크레딧)', sub: '편의점 의자는 장소 협찬, 하객은 특별 출연. 식보다 먼저 올라가는 엔딩 크레딧', img: './samples/credits/card.jpg?v=3', mode: 'AI 활용', tag: '식전영상' },
+        { name: '각자의 계절 (성장 · 교차점)', sub: 'AI 어린 시절 복원·모션 + 분할 성장 · 부모님 감사 서사', img: IMGS.growth, mode: 'AI 활용', tag: '식전영상' },
+        { name: '우리의 인터뷰 (시네마 다큐)', sub: '6개 질문 답변 + AI 화보 모션 시네마 다큐멘터리', img: IMGS.interview, mode: 'AI 활용', tag: '식전영상' },
+        { name: '인스타 아카이브 (피드 시네마)', sub: '보내 주신 인스타 사진에서 AI가 베스트 컷을 고른 릴스 시네마', img: IMGS.classic, mode: 'AI 활용', tag: '식전영상' },
+        { name: '이 사람이랑이라면 (3D 인터뷰)', sub: '3D 애니메이션이 된 두 사람이 소파에 앉아 들려주는 속마음 인터뷰', img: './samples/interview/card.jpg?v=3', mode: 'AI 활용', tag: '오프닝영상' },
+        { name: '종신계약 (첩보영화 예고편)', sub: '서로를 잡으라는 명령을 받은 두 요원의 연애 이야기', img: './samples/contract/card.jpg?v=3', mode: 'AI 활용', tag: '오프닝영상' },
+        { name: '두 번째 삶 (5장르 스킨)', sub: '현대 웹툰 · 3D 동화 애니 · 조선 사극 · 유럽 로판 · 레트로', img: IMGS.webtoon, mode: 'AI 활용', tag: '오프닝영상' },
+        { name: '최종 선택 (연애 예능)', sub: 'AI 상황 연출 컷·속마음 자막 + 스튜디오 방청권 식권', img: IMGS.reality, mode: 'AI 활용', tag: '오프닝영상' },
+        { name: '셀프 축가 뮤직비디오', sub: 'Ableton Live 12 보컬 마스터링 + 가사 자막 시네마 MV', img: IMGS.cinema, mode: 'AI 활용', tag: '오프닝영상' }
+      ]
+    };
+
+    function openLoginModal() {
+      const m = document.getElementById('login-modal');
+      m.classList.remove('hidden'); m.classList.add('flex');
+    }
+    function closeLoginModal() {
+      const m = document.getElementById('login-modal');
+      m.classList.add('hidden'); m.classList.remove('flex');
+    }
+    function doMockLogin(provider) {
+      closeLoginModal();
+      const lbl = document.getElementById('nav-login-label');
+      if (lbl) lbl.textContent = '내 작업실';
+      alert('로그인 기능을 불러오지 못했습니다. 새로고침한 뒤 다시 시도해 주십시오.');
+    }
+    function toggleMobileMenu(open) {
+      const el = document.getElementById('mobile-drawer');
+      el.classList.toggle('hidden', !open);
+      el.classList.toggle('flex', open);
+    }
+
+    function openModal(gradeKey, idx) {
+      const item = COLLECTIONS[gradeKey][idx];
+      document.getElementById('m-img').src = item.img;
+      document.getElementById('m-img').style.filter = item.filter || 'none';
+      document.getElementById('m-grade').textContent = gradeKey.toUpperCase() + ' COLLECTION';
+      document.getElementById('m-mode').textContent = item.mode;
+      document.getElementById('m-title').textContent = item.name;
+      document.getElementById('m-desc').textContent = item.sub;
+      // In the order of COLLECTIONS.signature. The studio has no design yet for the ones marked soon.
+      const sigPages = ['./pledio_cinema', './pledio_royal', './pledio_filmmaker?grade=signature&theme=runway']; // two films have their own page
+      const targetUrl = gradeKey === 'premium'
+        ? './pledio_premium'
+        : gradeKey === 'signature'
+          ? (sigPages[idx] || sigPages[0])
+          : './pledio_filmmaker?grade=basic&tpl=' + item.tpl;
+      const cta = document.getElementById('m-cta');
+      cta.href = targetUrl;
+      cta.onclick = null;
+      cta.classList.toggle('hidden', Boolean(item.soon));
+      cta.classList.toggle('block', !item.soon);
+      document.getElementById('m-soon').classList.toggle('hidden', !item.soon);
+      const modal = document.getElementById('theme-modal');
+      modal.classList.remove('hidden'); modal.classList.add('flex'); wallClock();
+    }
+    function closeModal() {
+      const modal = document.getElementById('theme-modal');
+      modal.classList.add('hidden'); modal.classList.remove('flex'); wallClock();
+    }
+
+    // FILM WALL: one film large, the next one small beside it, the room lit in that film's colours
+    const wall = { key: 'signature', i: 0, lit: 0, hold: false, inView: false };
+    function showCol(key) {
+      const list = COLLECTIONS[key]; wall.key = key; wall.i = 0;
+      document.querySelectorAll('.col-tab').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.col === key)));
+      document.getElementById('col-grid').innerHTML = list.map((item, idx) => `
+        <button type="button" onclick="wallPick(${idx})" class="h-theme">
+          <img src="${item.img}" alt="" ${idx > 1 ? 'loading="lazy"' : ''} />
+          <div><b>${item.name}${item.soon ? '<i>준비 중</i>' : ''}</b><p>${item.sub}</p></div>
+        </button>`).join('');
+      document.getElementById('names').innerHTML = list.map((item, idx) => `<button type="button" onclick="wallSet(${idx})">${item.name.replace(/ \(.*$/, '')}</button>`).join('');
+      wallDraw();
+    }
+    function wallDraw() {
+      const s = [...document.querySelectorAll('#col-grid .h-theme')], n = s.length, i = wall.i;
+      s.forEach((e, k) => {
+        const d = (k - i + n) % n, main = d === 0;
+        e.classList.toggle('main', main); e.classList.toggle('next', d === 1); e.classList.toggle('prev', d === n - 1);
+        e.tabIndex = d < 2 ? 0 : -1; e.setAttribute('aria-hidden', String(d > 1));
+        e.setAttribute('aria-label', COLLECTIONS[wall.key][k].name + (main ? ' 자세히 보기' : ', 다음 테마로 넘기기'));
+        if (d < 3) e.querySelector('img').loading = 'eager';
+      });
+      document.getElementById('wall-n').textContent = (i + 1) + ' / ' + n;
+      [...document.getElementById('names').children].forEach((e, k) => { e.setAttribute('aria-current', String(k === i)); if (k === i) { const p = e.parentElement; p.scrollTo({ left: e.offsetLeft - p.offsetLeft - 20, behavior: 'smooth' }); } });
+      const pic = s[i].querySelector('img'), key = wall.key, light = () => {
+        if (key !== wall.key || i !== wall.i) return;
+        const c = document.querySelectorAll('.glow'); wall.lit ^= 1;
+        c[wall.lit].getContext('2d').drawImage(pic, 0, 0, 24, 15); c[wall.lit].classList.add('show'); c[wall.lit ^ 1].classList.remove('show');
+      };
+      pic.complete && pic.naturalWidth ? light() : pic.addEventListener('load', light, { once: true });
+      const r = document.getElementById('run'); r.classList.remove('go'); void r.offsetWidth; r.classList.add('go'); wallClock();
+    }
+    function wallSet(i) { wall.i = i; wallDraw(); }
+    function wallGo(d) { const n = COLLECTIONS[wall.key].length; wallSet((wall.i + d + n) % n); }
+    function wallPick(k) { if (k === wall.i) openModal(wall.key, k); else wallSet(k); }
+    function wallPause() { wall.hold = !wall.hold; wallClock(); }
+    function wallClock() {
+      const open = document.getElementById('theme-modal').classList.contains('flex');
+      document.getElementById('run').classList.toggle('hold', wall.hold || wall.over || !wall.inView || open);
+      const b = document.getElementById('wall-p'); b.setAttribute('aria-label', wall.hold ? '자동 넘김 켜기' : '자동 넘김 멈추기');
+      b.innerHTML = wall.hold ? '<svg width="14" height="14" viewBox="0 0 16 16" fill="currentColor"><path d="M4.5 2.2v11.6L13.5 8z"/></svg>' : '<svg width="14" height="14" viewBox="0 0 16 16" fill="currentColor"><path d="M4 2.5h2.4v11H4zM9.6 2.5H12v11H9.6z"/></svg>';
+    }
+    (() => {
+      const g = document.getElementById('col-grid'); let x = null, y = 0, moved = false;
+      document.getElementById('run').addEventListener('animationend', () => wallGo(1));
+      for (const [a, v] of [['pointerenter', true], ['pointerleave', false], ['focusin', true], ['focusout', false]]) g.addEventListener(a, e => { if (e.pointerType === 'touch') return; wall.over = v; wallClock(); });
+      g.addEventListener('touchstart', e => { x = e.touches[0].clientX; y = e.touches[0].clientY; moved = false; }, { passive: true });
+      g.addEventListener('touchend', e => { if (x === null) return; const dx = e.changedTouches[0].clientX - x, dy = e.changedTouches[0].clientY - y; x = null; if (Math.abs(dx) > 44 && Math.abs(dx) > Math.abs(dy) * 1.4) { moved = true; wallGo(dx < 0 ? 1 : -1); setTimeout(() => moved = false, 350); } }, { passive: true });
+      g.addEventListener('click', e => { if (moved) { e.stopPropagation(); e.preventDefault(); } }, true);
+      g.addEventListener('keydown', e => { if (e.key === 'ArrowRight') wallGo(1); else if (e.key === 'ArrowLeft') wallGo(-1); });
+      new IntersectionObserver(es => es[0].target.classList.toggle('near', es[0].isIntersecting), { rootMargin: '40%' }).observe(document.getElementById('collection'));
+      new IntersectionObserver(es => { wall.inView = es[0].isIntersecting; wallClock(); }, { threshold: .45 }).observe(document.getElementById('collection'));
+    })();
+
+    // The BASIC and SIGNATURE menus on every page open their own tab here.
+    function openThemes(top) {
+      const key = location.hash.slice(1);
+      if (!Object.hasOwn(COLLECTIONS, key)) return false;
+      showCol(key);
+      if (top) window.scrollTo({ top: 0, behavior: 'smooth' });
+      return true;
+    }
+    if (!openThemes(false)) showCol('signature');
+    window.addEventListener('hashchange', () => openThemes(true));
+    document.addEventListener('click', e => {
+      const a = e.target.closest('a[href^="./pledio_themes#"]');
+      if (a && a.hash === location.hash && location.pathname === a.pathname) { e.preventDefault(); openThemes(true); }
+    });
+  </script>
+  <script src="./pledio-auth.js?v=29" defer></script>
+</body>
+</html>
