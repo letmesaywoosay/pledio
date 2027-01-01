@@ -69,8 +69,12 @@
   <link rel="stylesheet" href="./pledio-theme.css?v=8" />
   <link rel="preload" href="./assets/fonts/SUIT-Variable.woff2" as="font" type="font/woff2" crossorigin />
   <link rel="stylesheet" href="./assets/fonts/suit.css?v=1" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gowun+Batang&display=swap" />
+  <link rel="stylesheet" href="./pledio-look.css?v=1" />
 </head>
-<body class="antialiased m-0 p-0 pb-20 md:pb-0">  <!-- MOBILE FULL-SCREEN MENU -->
+<body class="lk antialiased m-0 p-0 pb-20 md:pb-0">  <!-- MOBILE FULL-SCREEN MENU -->
   <div id="mobile-drawer" class="fixed inset-0 z-50 bg-white hidden flex-col justify-between p-6 overflow-y-auto">
     <div class="flex items-center justify-between border-b border-neutral-200 pb-5">
       <a href="./"><img src="./assets/embed/c9e11b9dd46e.png" width="762" height="300" alt="pledio" class="h-8 w-auto" /></a>
@@ -212,35 +216,33 @@
         </button>
       </div>
     </div>
-  </header>  <!-- EDITORIAL IVORY HERO (OBJET 5 OPTIONS) -->
-  <section class="bg-[#F7F5F2] border-b border-neutral-200 py-16 sm:py-20 px-5 sm:px-8">
-    <div class="max-w-7xl mx-auto space-y-5">
-      <div class="text-xs font-bold tracking-[0.26em] uppercase text-[#8C6A3A]">PLEDIO OBJET · CURATED OPTIONS</div>
-      <h1 class="font-serif-lux text-3xl sm:text-5xl font-normal text-neutral-950 leading-tight">
-        결혼식의 여운을 완성하는<br/>다섯 가지 오브제
-      </h1>
-      <p class="text-sm sm:text-base text-neutral-700 max-w-2xl leading-relaxed">
-        원하시는 오브제를 <strong class="text-neutral-950">내 작업실에 담아두시면</strong> 식전영상 시안과 함께 크로스 할인이 자동 계산됩니다.
-        PREMIUM(월 10팀 한정)은 아래 모든 오브제가 추가 비용 없이 기본 포함됩니다.
-      </p>
-      <!-- Sticky-feel 5-Objet Switcher -->
-      <div class="pt-4 flex flex-wrap gap-2.5" id="objet-tabs">
-        <button type="button" onclick="showObjet('invitation')" data-o="invitation" class="obj-tab px-4 py-2.5 text-xs font-bold bg-neutral-950 text-white cursor-pointer">01 · 모바일 청첩장</button>
-        <button type="button" onclick="showObjet('ticket')" data-o="ticket" class="obj-tab px-4 py-2.5 text-xs font-bold bg-white border border-neutral-300 text-neutral-800 cursor-pointer hover:border-neutral-950">02 · 300g 실물 식권</button>
-        <button type="button" onclick="showObjet('music')" data-o="music" class="obj-tab px-4 py-2.5 text-xs font-bold bg-white border border-neutral-300 text-neutral-800 cursor-pointer hover:border-neutral-950">03 · 커스텀 웨딩송</button>
-        <button type="button" onclick="showObjet('nfc')" data-o="nfc" class="obj-tab px-4 py-2.5 text-xs font-bold bg-white border border-neutral-300 text-neutral-800 cursor-pointer hover:border-neutral-950">04 · NFC 미니 CD (SIGNATURE+)</button>
-        <button type="button" onclick="showObjet('upscale')" data-o="upscale" class="obj-tab px-4 py-2.5 text-xs font-bold bg-white border border-neutral-300 text-neutral-800 cursor-pointer hover:border-neutral-950">05 · AI 화질 복원 스튜디오</button>
+  </header>  <section class="wrap o-hero">
+    <div>
+      <h1 class="ser big"><span class="ln"><span>결혼식의 여운을</span></span><span class="ln"><span>완성하는 다섯&nbsp;가지&nbsp;오브제</span></span></h1>
+      <p class="lead">원하시는 오브제를 <strong>내 작업실에 담아두시면</strong> 식전영상 시안과 함께 크로스 할인이 자동 계산됩니다. PREMIUM(월 10팀 한정)은 아래 모든 오브제가 추가 비용 없이 기본 포함됩니다.</p>
+      <div id="objet-tabs">
+        <button type="button" onclick="showObjet('invitation',true)" data-o="invitation" aria-pressed="true" class="obj-tab">모바일 청첩장<span>29,000원</span></button>
+        <button type="button" onclick="showObjet('ticket',true)" data-o="ticket" aria-pressed="false" class="obj-tab">300g 실물 식권<span>29,000원부터</span></button>
+        <button type="button" onclick="showObjet('music',true)" data-o="music" aria-pressed="false" class="obj-tab">커스텀 웨딩송<span>69,000원</span></button>
+        <button type="button" onclick="showObjet('nfc',true)" data-o="nfc" aria-pressed="false" class="obj-tab">NFC 미니 CD<span>39,000원, SIGNATURE 이상</span></button>
+        <button type="button" onclick="showObjet('upscale',true)" data-o="upscale" aria-pressed="false" class="obj-tab">AI 화질 복원<span>1장 무료 체험</span></button>
       </div>
+    </div>
+    <div class="door o-arch" aria-hidden="true">
+      <img data-a="invitation" class="show" src="./assets/home/arch-invite.webp" width="720" height="960" alt="" />
+      <img data-a="ticket" src="./assets/home/arch-ticket.webp" width="720" height="960" alt="" />
+      <img data-a="music" src="./assets/home/arch-song.webp" width="720" height="960" alt="" />
+      <img data-a="nfc" src="./assets/atelier/gallery-02-courtyard.webp" width="600" height="800" alt="" />
+      <img data-a="upscale" src="./assets/home/arch-film.webp" width="720" height="960" alt="" />
     </div>
   </section>
 
-  <main class="max-w-7xl mx-auto px-5 sm:px-8 py-14 sm:py-20 space-y-20">
+<main class="wrap space-y-28" style="padding-top:120px;padding-bottom:120px">
 
     <!-- 01. MOBILE INVITATION -->
     <section id="obj-invitation" class="obj-panel space-y-10">
       <div class="grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
         <div class="lg:col-span-6 space-y-5">
-          <div class="text-xs font-bold tracking-[0.2em] uppercase text-[#8C6A3A]">OBJET 01 · MOBILE INVITATION</div>
           <h2 class="font-serif-lux text-2xl sm:text-4xl font-bold">참석 답장까지 한곳에서 받는<br/>모바일 청첩장</h2>
           <p class="text-sm sm:text-base text-neutral-700 leading-relaxed">
             단품으로도 구매 가능하며, 식전영상과 함께 담으면 <strong>크로스 할인 10,000원</strong>이 자동 적용됩니다.
@@ -254,22 +256,22 @@
           </div>
           <div class="space-y-3 pt-1">
             <select id="obj-inv-theme" aria-label="청첩장 디자인 선택" class="w-full px-3.5 py-3 bg-[#F7F5F2] border border-neutral-300 text-xs sm:text-sm font-semibold text-neutral-900">
-              <option value="Atelier Dorée (아틀리에 도레)">01 · Atelier Dorée (아틀리에 도레 · 목련 실링 왁스)</option>
-              <option value="Najeon Atelier (나전 아틀리에)">02 · Najeon Atelier (나전 아틀리에 · 자개 오뜨꾸뛰르)</option>
-              <option value="Atelier Eleganza (아틀리에 엘레간자)">03 · Atelier Eleganza (아틀리에 엘레간자 · 자수 실크 리본)</option>
+              <option value="Atelier Dorée (아틀리에 도레)">Atelier Dorée (아틀리에 도레 · 목련 실링 왁스)</option>
+              <option value="Najeon Atelier (나전 아틀리에)">Najeon Atelier (나전 아틀리에 · 자개 오뜨꾸뛰르)</option>
+              <option value="Atelier Eleganza (아틀리에 엘레간자)">Atelier Eleganza (아틀리에 엘레간자 · 자수 실크 리본)</option>
             </select>
             <div class="flex flex-wrap gap-2.5">
               <button type="button" onclick="addToStudioBag({id:'obj-invitation', type:'objet', grade:'all', title:'모바일 청첩장 · ' + document.getElementById('obj-inv-theme').value, meta:'단품 29,000원 · BASIC/SIGNATURE 동시 선택 시 1만원 크로스 할인 · PREMIUM 기본 포함', price:29000, editUrl:'./pledio_invitation_editor'})" class="px-6 py-3.5 bg-neutral-950 text-white text-xs sm:text-sm font-bold hover:bg-[#8C6A3A] transition cursor-pointer">
-                내 작업실에 담기 →
+                내 작업실에 담기
               </button>
               <a href="./pledio_invitation_demo" class="px-5 py-3.5 border border-[#8C6A3A] text-xs sm:text-sm font-bold text-[#8C6A3A] hover:bg-[#8C6A3A] hover:text-white transition">
-                아틀리에 도레 샘플 →
+                아틀리에 도레 샘플
               </a>
               <a href="./pledio_invitation_najeon" class="px-5 py-3.5 border border-neutral-900 text-xs sm:text-sm font-bold text-neutral-900 hover:bg-neutral-950 hover:text-white transition">
-                나전 아틀리에 샘플 →
+                나전 아틀리에 샘플
               </a>
               <a href="./pledio_invitation_eleganza" class="px-5 py-3.5 border border-neutral-900 text-xs sm:text-sm font-bold text-neutral-900 hover:bg-neutral-950 hover:text-white transition">
-                아틀리에 엘레간자 샘플 →
+                아틀리에 엘레간자 샘플
               </a>
             </div>
           </div>
@@ -286,7 +288,6 @@
               </div>
             </div>
             <div class="p-5 space-y-3 text-center">
-              <div class="text-[11px] font-bold text-[#8C6A3A]">하객 참석 답장 · RSVP</div>
               <p class="text-xs text-neutral-600 leading-relaxed">참석 여부·식사·대절버스 응답이 내 작업실 대시보드에 실시간 자동 집계됩니다.</p>
               <div class="py-2 bg-neutral-950 text-white text-[11px] font-bold">참석 여부 전달하기 (RSVP)</div>
             </div>
@@ -299,7 +300,6 @@
     <section id="obj-ticket" class="obj-panel hidden space-y-10">
       <div class="grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
         <div class="lg:col-span-6 space-y-5">
-          <div class="text-xs font-bold tracking-[0.2em] uppercase text-[#8C6A3A]">OBJET 02 · 300G FINE PAPER TICKET</div>
           <h2 class="font-serif-lux text-2xl sm:text-4xl font-bold">식전영상 세계관을 그대로 담은<br/>300g 고급지 실물 식권</h2>
           <p class="text-sm sm:text-base text-neutral-700 leading-relaxed">
             예식장 기본 식권 대신 두 사람의 테마(로열 무도회·시네마·런웨이)로 제작되는 실물 티켓 식권입니다.
@@ -316,7 +316,7 @@
           </div>
           <div class="pt-2">
             <button type="button" onclick="addTicketToBag()" class="px-7 py-3.5 bg-neutral-950 text-white text-xs sm:text-sm font-bold hover:bg-[#8C6A3A] transition cursor-pointer">
-              내 작업실에 담기 →
+              내 작업실에 담기
             </button>
           </div>
         </div>
@@ -338,7 +338,6 @@
     <section id="obj-music" class="obj-panel hidden space-y-10">
       <div class="grid grid-cols-1 lg:grid-cols-12 gap-12 items-start">
         <div class="lg:col-span-6 space-y-5">
-          <div class="text-xs font-bold tracking-[0.2em] uppercase text-[#8C6A3A]">OBJET 03 · CUSTOM WEDDING SONG</div>
           <h2 class="font-serif-lux text-2xl sm:text-4xl font-bold">가사와 스토리 컨셉으로 완성하는<br/>단 하나뿐인 커스텀 웨딩송</h2>
           <p class="text-sm sm:text-base text-neutral-700 leading-relaxed">
             직접 노래를 녹음할 필요 없이, 두 사람의 만남 이야기나 넣고 싶은 가사·분위기만 적어주세요.
@@ -350,7 +349,6 @@
           </div>
         </div>
         <div class="lg:col-span-6 bg-[#F7F5F2] border border-neutral-200 p-7 sm:p-8 space-y-4">
-          <div class="text-xs font-bold tracking-[0.18em] uppercase text-[#8C6A3A]">SONG BRIEF · 가사/컨셉 미리 적기</div>
           <div class="grid grid-cols-2 gap-3">
             <div>
               <label class="block text-xs font-bold text-neutral-800 mb-1">원하는 장르/무드</label>
@@ -375,7 +373,7 @@
             <textarea id="song-story" aria-label="가사 또는 꼭 넣고 싶은 이야기" rows="3" maxlength="200" placeholder="예: 2022년 가을 제주도에서 처음 만난 이야기, 반려견 이름 '코코', 서로의 이름(도현·서윤)을 가사에 넣어주세요." class="w-full px-3.5 py-2.5 bg-white border border-neutral-300 text-xs sm:text-sm"></textarea>
           </div>
           <button type="button" onclick="addSongToBag()" class="w-full py-3.5 bg-neutral-950 text-white text-xs sm:text-sm font-bold hover:bg-[#8C6A3A] transition cursor-pointer">
-            이 컨셉으로 커스텀 웨딩송 내 작업실에 담기 →
+            이 컨셉으로 커스텀 웨딩송 내 작업실에 담기
           </button>
         </div>
       </div>
@@ -396,7 +394,7 @@
           </div>
           <div class="flex flex-wrap items-center gap-4 pt-2">
             <button type="button" onclick="addToStudioBag({id:'obj-nfc', type:'objet', grade:'signature+', title:'커플 NFC 미니 CD 앨범 (2개 세트)', meta:'SIGNATURE 이상 전용 · 커스텀 프린팅 포함', price:39000, editUrl:'./pledio_objet#nfc'})" class="px-7 py-3.5 bg-neutral-950 text-white text-xs sm:text-sm font-bold hover:bg-[#8C6A3A] transition cursor-pointer">
-              내 작업실에 담기 (39,000원) →
+              내 작업실에 담기 (39,000원)
             </button>
             <a href="./pledio_mypage#archive" class="text-xs sm:text-sm font-bold underline underline-offset-4 text-neutral-800">NFC 앨범 예시 화면 보기</a>
           </div>
@@ -420,7 +418,6 @@
     <section id="obj-upscale" class="obj-panel hidden space-y-10">
       <div class="grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
         <div class="lg:col-span-6 space-y-5">
-          <div class="text-xs font-bold tracking-[0.2em] uppercase text-[#8C6A3A]">OBJET 05 · AI PHOTO RESTORATION</div>
           <h2 class="font-serif-lux text-2xl sm:text-4xl font-bold">대형 스크린에서도 선명하게,<br/>AI 화질 복원 스튜디오</h2>
           <p class="text-sm sm:text-base text-neutral-700 leading-relaxed">
             카톡으로 주고받아 깨진 연애 사진이나 오래된 어린 시절 사진이 예식장 대형 스크린에서 흐릿해지지 않도록 2배~4배 고해상도로 복원합니다.
@@ -467,16 +464,15 @@
     <!-- PLEDIO STUDIO ENTRY BANNER -->
     <section class="bg-[#F7F5F2] border border-[#8C6A3A]/30 px-6 sm:px-9 py-7 sm:py-8 flex flex-col md:flex-row md:items-center justify-between gap-6">
       <div class="space-y-1.5">
-        <div class="text-[11px] font-bold tracking-[0.22em] uppercase text-[#8C6A3A]">PLEDIO STUDIO · DIRECT CREATION</div>
         <h2 class="font-serif-lux text-xl sm:text-2xl font-bold text-neutral-950">오브제와 어울리는 식전영상·모바일 청첩장, 스튜디오에서 직접 만들어 보세요</h2>
         <p class="text-xs sm:text-sm text-neutral-600 leading-relaxed">선택하신 오브제와 톤앤매너가 맞춰진 영상 시안 제작부터 모바일 청첩장 커스터마이징까지 한 번에 진행하실 수 있습니다.</p>
       </div>
       <div class="flex flex-wrap gap-3 shrink-0">
         <a href="./pledio_filmmaker" class="inline-flex items-center justify-center px-6 py-3.5 bg-neutral-950 text-white text-xs sm:text-sm font-bold tracking-wider hover:bg-[#8C6A3A] transition whitespace-nowrap">
-          영상 스튜디오 열기 →
+          영상 스튜디오 열기
         </a>
         <a href="./pledio_invitation_editor" class="inline-flex items-center justify-center px-6 py-3.5 border border-neutral-900 bg-white text-neutral-950 text-xs sm:text-sm font-bold tracking-wider hover:bg-neutral-950 hover:text-white transition whitespace-nowrap">
-          청첩장 편집기 →
+          청첩장 편집기
         </a>
       </div>
     </section>
@@ -484,16 +480,14 @@
   </main>
 
   <script>
-    function showObjet(key) {
+    function showObjet(key, jump) {
       document.querySelectorAll('.obj-panel').forEach(p => p.classList.add('hidden'));
       const target = document.getElementById('obj-' + key);
       if (target) target.classList.remove('hidden');
-      document.querySelectorAll('.obj-tab').forEach(b => {
-        const active = b.dataset.o === key;
-        b.className = active
-          ? 'obj-tab px-4 py-2.5 text-xs font-bold bg-neutral-950 text-white cursor-pointer'
-          : 'obj-tab px-4 py-2.5 text-xs font-bold bg-white border border-neutral-300 text-neutral-800 cursor-pointer hover:border-neutral-950';
-      });
+      document.querySelectorAll('.obj-tab').forEach(b => b.setAttribute('aria-pressed', b.dataset.o === key));
+      const old = document.querySelector('.o-arch .show'), pic = document.querySelector('.o-arch [data-a="' + key + '"]');
+      if (pic && pic !== old) { document.querySelectorAll('.o-arch img').forEach(i => i.classList.toggle('was', i === old)); old.classList.remove('show'); pic.classList.add('show'); }
+      if (jump && target && target.getBoundingClientRect().top > innerHeight - 160) target.scrollIntoView({ block: 'center', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
     }
     function moveBA(val) {
       document.getElementById('ba-before-wrap').style.width = val + '%';
@@ -525,7 +519,7 @@
       if (['invitation','ticket','music','nfc','upscale'].includes(hash)) showObjet(hash);
     });
   </script>  <!-- UNIFIED KOREAN E-COMMERCE LUXURY FOOTER -->
-  <footer class="bg-[#F7F5F2] border-t border-neutral-200 mt-20">
+  <footer class="bg-[#F7F5F2] border-t border-neutral-200 ">
     <div class="max-w-7xl mx-auto px-5 sm:px-8 py-14 space-y-10">
       <div class="grid grid-cols-1 md:grid-cols-12 gap-10 pb-10 border-b border-neutral-300">
         <div class="md:col-span-6 space-y-4">
@@ -678,5 +672,6 @@
     }
 
     document.addEventListener('DOMContentLoaded', updateBagBadge);
-  </script>  <script src="./pledio-auth.js?v=28" defer></script>
+  </script>  <script src="./pledio-look.js?v=1" defer></script>
+  <script src="./pledio-auth.js?v=28" defer></script>
 </body></html>

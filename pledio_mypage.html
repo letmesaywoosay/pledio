@@ -24,8 +24,12 @@
   <link rel="stylesheet" href="./pledio-theme.css?v=8" />
   <link rel="preload" href="./assets/fonts/SUIT-Variable.woff2" as="font" type="font/woff2" crossorigin />
   <link rel="stylesheet" href="./assets/fonts/suit.css?v=1" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gowun+Batang&display=swap" />
+  <link rel="stylesheet" href="./pledio-look.css?v=1" />
 </head>
-<body class="antialiased m-0 p-0 pb-20 md:pb-0">  <!-- MOBILE FULL-SCREEN MENU -->
+<body class="lk antialiased m-0 p-0 pb-20 md:pb-0">  <!-- MOBILE FULL-SCREEN MENU -->
   <div id="mobile-drawer" class="fixed inset-0 z-50 bg-white hidden flex-col justify-between p-6 overflow-y-auto">
     <div class="flex items-center justify-between border-b border-neutral-200 pb-5">
       <a href="./"><img src="./assets/embed/c9e11b9dd46e.png" width="762" height="300" alt="pledio" class="h-8 w-auto" /></a>
@@ -183,19 +187,18 @@
       </div>
     </div>
   </header>  <!-- MY STUDIO HEADER -->
-  <section class="bg-[#F7F5F2] border-b border-neutral-200 py-14 sm:py-18 px-5 sm:px-8">
+  <section class="lk-top">
     <div class="max-w-7xl mx-auto space-y-5">
-      <div class="text-xs font-bold tracking-[0.24em] uppercase text-[#8C6A3A]">MY STUDIO · ATELIER TRAY</div>
       <h1 class="font-serif-lux text-3xl sm:text-4xl font-bold text-neutral-950">내 작업실</h1>
       <p class="text-sm text-neutral-700 max-w-2xl">
         직접 만든 식전영상 시안과 오브제 페이지에서 담아둔 옵션을 한곳에서 확인하고, 원하는 항목만 체크해 최종 결제하세요.
       </p>
-      <div class="flex flex-wrap gap-2.5 pt-2">
-        <button type="button" onclick="showMyTab('bag')" data-t="bag" class="my-tab px-5 py-2.5 text-xs font-bold bg-neutral-950 text-white cursor-pointer">01 · 내 작업물 &amp; 통합 장바구니</button>
-        <button type="button" onclick="showMyTab('rsvp')" data-t="rsvp" class="my-tab px-5 py-2.5 text-xs font-bold bg-white border border-neutral-300 text-neutral-800 cursor-pointer hover:border-neutral-950">02 · 모바일 청첩장 RSVP 대시보드</button>
-        <button type="button" onclick="showMyTab('archive')" data-t="archive" class="my-tab px-5 py-2.5 text-xs font-bold bg-white border border-neutral-300 text-neutral-800 cursor-pointer hover:border-neutral-950">03 · NFC 커플 앨범 예시</button>
-        <button type="button" onclick="showMyTab('orders')" data-t="orders" class="my-tab px-5 py-2.5 text-xs font-bold bg-white border border-neutral-300 text-neutral-800 cursor-pointer hover:border-neutral-950">04 · 주문 내역</button>
-        <a href="./pledio_invitation_editor" class="px-5 py-2.5 text-xs font-bold bg-[#FAF7F2] border border-[#8C6A3A]/50 text-[#8C6A3A] hover:bg-neutral-950 hover:text-white transition">✦ 내 청첩장 편집기 →</a>
+      <div class="lk-tabs">
+        <button type="button" onclick="showMyTab('bag')" data-t="bag" class="my-tab px-5 py-2.5 text-xs font-bold bg-neutral-950 text-white cursor-pointer">내 작업물 &amp; 통합 장바구니</button>
+        <button type="button" onclick="showMyTab('rsvp')" data-t="rsvp" class="my-tab px-5 py-2.5 text-xs font-bold bg-white border border-neutral-300 text-neutral-800 cursor-pointer hover:border-neutral-950">모바일 청첩장 RSVP 대시보드</button>
+        <button type="button" onclick="showMyTab('archive')" data-t="archive" class="my-tab px-5 py-2.5 text-xs font-bold bg-white border border-neutral-300 text-neutral-800 cursor-pointer hover:border-neutral-950">NFC 커플 앨범 예시</button>
+        <button type="button" onclick="showMyTab('orders')" data-t="orders" class="my-tab px-5 py-2.5 text-xs font-bold bg-white border border-neutral-300 text-neutral-800 cursor-pointer hover:border-neutral-950">주문 내역</button>
+        <a href="./pledio_invitation_editor" class="px-5 py-2.5 text-xs font-bold bg-[#FAF7F2] border border-[#8C6A3A]/50 text-[#8C6A3A] hover:bg-neutral-950 hover:text-white transition">내 청첩장 편집기</a>
         <button type="button" onclick="if(window.openPledioOnboarding) window.openPledioOnboarding(true)" class="px-5 py-2.5 text-xs font-bold bg-white border border-neutral-300 text-neutral-800 hover:border-neutral-950 transition cursor-pointer">이용 가이드 다시 보기</button>
       </div>
     </div>
@@ -218,7 +221,6 @@
 
       <!-- Sticky Checkout Summary -->
       <aside class="lg:col-span-4 bg-[#F7F5F2] border border-neutral-300 p-7 space-y-5 lg:sticky lg:top-28">
-        <div class="text-xs font-bold tracking-[0.2em] uppercase text-[#8C6A3A]">FINAL SELECTION</div>
         <h3 class="font-serif-lux text-xl font-bold">최종 결제 요약</h3>
         <div class="space-y-2.5 text-sm border-y border-neutral-300 py-4">
           <div class="flex justify-between"><span class="text-neutral-600">선택 상품 합계</span><strong id="sum-subtotal">0원</strong></div>
@@ -230,7 +232,7 @@
           <span id="sum-total" class="font-serif-lux text-2xl font-bold text-neutral-950">0원</span>
         </div>
         <button type="button" onclick="goCheckout()" class="w-full py-4 bg-neutral-950 text-white text-xs sm:text-sm font-bold tracking-wider uppercase hover:bg-[#8C6A3A] transition cursor-pointer">
-          선택 항목 주문하기 →
+          선택 항목 주문하기
         </button>
       </aside>
     </section>
@@ -245,7 +247,6 @@
     <section id="tab-rsvp" class="my-panel hidden space-y-6">
       <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 border-b border-neutral-200 pb-5">
         <div>
-          <div class="text-xs font-bold tracking-[0.2em] uppercase text-[#8C6A3A]">RSVP · 하객 답장</div>
           <h2 class="font-serif-lux text-2xl sm:text-3xl font-bold mt-1">모바일 청첩장 참석 집계 대시보드</h2>
         </div>
         <div class="flex flex-wrap gap-2">
@@ -318,7 +319,6 @@
     <section id="tab-archive" class="my-panel hidden">
       <div class="bg-[#F7F5F2] border border-neutral-200 p-8 sm:p-14 grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
         <div class="lg:col-span-6 space-y-4">
-          <div class="text-xs font-bold tracking-[0.22em] uppercase text-[#8C6A3A]">NFC MINI CD · 예시 화면</div>
           <h2 class="font-serif-lux text-2xl sm:text-4xl font-bold">도현 &amp; 서윤 디지털 앨범</h2>
           <p class="text-sm text-neutral-700 leading-relaxed">
             NFC 미니 CD 키링(SIGNATURE 이상 옵션 / PREMIUM 기본 포함)을 스마트폰에 대면 열리는 커플 앨범의 예시 화면입니다.
@@ -355,9 +355,9 @@
               <audio id="mp-arc-audio" preload="none"></audio>
             </div>
             <div class="space-y-2 text-xs font-semibold">
-              <button type="button" onclick="mpSelectTrack(0)" class="mp-arc-item w-full p-3 border-2 border-neutral-950 flex justify-between text-left cursor-pointer bg-white"><span>01 · 커스텀 웨딩송 (OST)</span><span class="mp-arc-badge text-[#8C6A3A]">▶ 듣기</span></button>
-              <button type="button" onclick="mpSelectTrack(1)" class="mp-arc-item w-full p-3 border border-neutral-200 flex justify-between text-left cursor-pointer bg-white hover:border-neutral-950"><span>02 · 식전영상 본편 (FHD)</span><span class="mp-arc-badge text-neutral-500">듣기</span></button>
-              <button type="button" onclick="mpSelectTrack(2)" class="mp-arc-item w-full p-3 border border-dashed border-[#8C6A3A] flex justify-between text-left cursor-pointer bg-white text-[#8C6A3A] hover:bg-[#FAF7F2]"><span>03 · 본식 하이라이트 (PREMIUM 특전)</span><span class="mp-arc-badge">듣기</span></button>
+              <button type="button" onclick="mpSelectTrack(0)" class="mp-arc-item w-full p-3 border-2 border-neutral-950 flex justify-between text-left cursor-pointer bg-white"><span>커스텀 웨딩송 (OST)</span><span class="mp-arc-badge text-[#8C6A3A]">▶ 듣기</span></button>
+              <button type="button" onclick="mpSelectTrack(1)" class="mp-arc-item w-full p-3 border border-neutral-200 flex justify-between text-left cursor-pointer bg-white hover:border-neutral-950"><span>식전영상 본편 (FHD)</span><span class="mp-arc-badge text-neutral-500">듣기</span></button>
+              <button type="button" onclick="mpSelectTrack(2)" class="mp-arc-item w-full p-3 border border-dashed border-[#8C6A3A] flex justify-between text-left cursor-pointer bg-white text-[#8C6A3A] hover:bg-[#FAF7F2]"><span>본식 하이라이트 (PREMIUM 특전)</span><span class="mp-arc-badge">듣기</span></button>
             </div>
           </div>
         </div>
@@ -414,7 +414,7 @@
                 <span class="font-bold text-sm sm:text-base text-neutral-950">${escapeHtml(it.title)}</span>
               </div>
               <div class="text-xs text-neutral-600">${escapeHtml(it.meta)}</div>
-              ${it.editUrl ? `<a href="${it.editUrl}" class="inline-block text-[11px] font-bold text-[#8C6A3A] underline underline-offset-4 pt-1">상세 / 수정하기 →</a>` : ''}
+              ${it.editUrl ? `<a href="${it.editUrl}" class="inline-block text-[11px] font-bold text-[#8C6A3A] underline underline-offset-4 pt-1">상세 / 수정하기</a>` : ''}
             </div>
           </label>
           <div class="text-right space-y-2 shrink-0">
@@ -653,7 +653,7 @@
       }
       if (!list.length) {
         const guestHref = (rsvpState.invitation && rsvpState.invitation.guestUrl) || './pledio_invitation_demo';
-        tbody.innerHTML = `<tr><td colspan="${cols}" class="p-10 text-center text-neutral-500">아직 접수된 응답이 없습니다. <a href="${escapeHtml(guestHref)}" target="_blank" class="underline font-bold text-neutral-950">모바일 청첩장 열어서 테스트해 보기 →</a></td></tr>`;
+        tbody.innerHTML = `<tr><td colspan="${cols}" class="p-10 text-center text-neutral-500">아직 접수된 응답이 없습니다. <a href="${escapeHtml(guestHref)}" target="_blank" class="underline font-bold text-neutral-950">모바일 청첩장 열어서 테스트해 보기</a></td></tr>`;
         return;
       }
 
@@ -720,7 +720,7 @@
         if (data.mode === 'owner') {
           banner.innerHTML = `
             <div><strong class="text-[#8C6A3A]">내 청첩장 답장</strong> · 상단의 <strong>청첩장 링크 복사</strong>로 하객에게 전달하면 응답이 이 화면에 실시간 집계됩니다.</div>
-            <a href="${escapeHtml(data.invitation.guestUrl)}" target="_blank" class="font-bold underline underline-offset-4 text-neutral-950 whitespace-nowrap">내 청첩장 열기 →</a>`;
+            <a href="${escapeHtml(data.invitation.guestUrl)}" target="_blank" class="font-bold underline underline-offset-4 text-neutral-950 whitespace-nowrap">내 청첩장 열기</a>`;
           banner.classList.remove('hidden');
         } else if (data.mode === 'family') {
           banner.innerHTML = '<div><strong class="text-[#8C6A3A]">가족 공유용 실시간 보기 모드</strong> · 로그인 없이 최신 하객 참석 현황과 식사 인원을 확인하실 수 있습니다.</div>';

@@ -262,6 +262,9 @@
       .inv { grid-template-columns:1fr; gap:64px; margin-top:40px; } .inv .door { width:78%; margin:0 auto; } .facts, .alb .facts { grid-template-columns:1fr; gap:20px; }
     }
     @media (prefers-reduced-motion:reduce) { .lb *, .mark, body > header { transition:none !important; animation:none !important; } .run { display:none; } }
+      /* Dialogs and menu, as on the other pages */
+    #mobile-drawer { background:var(--paper) url(./assets/home/paper.webp) !important; } body.lk #mobile-drawer .text-\[11px\] { font-size:14px; } body.lk #mobile-drawer a.bg-neutral-950 { font-size:16px; letter-spacing:0; }
+    [id$="-modal"]:not(#_) > div:not(.bg-neutral-950) { background:#F6F0E6 !important; border-color:rgba(23,18,12,.2) !important; border-radius:0 !important; } [id$="-modal"] :is(h2,h3) { font-family:'Gowun Batang','Batang',serif !important; font-weight:400 !important; letter-spacing:-.02em; } [id$="-modal"]:not(#_) :is(button,a,input,textarea,select):not(.rounded-full) { border-radius:0 !important; }
   </style>
 </head>
 <body class="cov antialiased m-0 p-0 pb-20 md:pb-0">

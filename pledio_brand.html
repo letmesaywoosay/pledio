@@ -36,8 +36,12 @@
   <link rel="stylesheet" href="./pledio-theme.css?v=8" />
   <link rel="preload" href="./assets/fonts/SUIT-Variable.woff2" as="font" type="font/woff2" crossorigin />
   <link rel="stylesheet" href="./assets/fonts/suit.css?v=1" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gowun+Batang&display=swap" />
+  <link rel="stylesheet" href="./pledio-look.css?v=1" />
 </head>
-<body class="antialiased m-0 p-0 pb-20 md:pb-0">  <!-- MOBILE FULL-SCREEN MENU -->
+<body class="lk antialiased m-0 p-0 pb-20 md:pb-0">  <!-- MOBILE FULL-SCREEN MENU -->
   <div id="mobile-drawer" class="fixed inset-0 z-50 bg-white hidden flex-col justify-between p-6 overflow-y-auto">
     <div class="flex items-center justify-between border-b border-neutral-200 pb-5">
       <a href="./"><img src="./assets/embed/c9e11b9dd46e.png" width="762" height="300" alt="pledio" class="h-8 w-auto" /></a>
@@ -179,122 +183,76 @@
         </button>
       </div>
     </div>
-  </header>  <!-- BRAND STORY HERO -->
-  <section class="bg-[#F7F5F2] border-b border-neutral-200 py-18 sm:py-24 px-5 sm:px-8">
-    <div class="max-w-5xl mx-auto text-center space-y-5">
-      <div class="text-xs font-bold tracking-[0.26em] uppercase text-[#8C6A3A]">ABOUT PLEDIO · CRAFT &amp; SOUND</div>
-      <h1 class="font-serif-lux text-3xl sm:text-5xl font-normal text-neutral-950 leading-tight">
-        공장형 템플릿이 아닌,<br/>소리와 서사로 기억되는 웨딩 스튜디오
-      </h1>
-      <p class="text-sm sm:text-base text-neutral-700 max-w-2xl mx-auto leading-relaxed">
-        pledio는 예식장 대형 스크린에서 3분간 재생되고 사라지는 영상이 아니라,
-        가사·사운드·실물 티켓·NFC 앨범까지 하나의 세계관으로 소장하는 하이엔드 웨딩 스튜디오입니다.
-      </p>
+  </header>  <section class="b-hero">
+    <div class="b-pin">
+      <h1 class="ser big b-say"><span class="ln"><span>공장형 템플릿이 아닌,</span></span><span class="ln"><span>소리와 서사로 기억되는 웨딩 스튜디오</span></span></h1>
+      <div class="b-pic"><img src="./assets/cinema/film/p07.webp" width="1920" height="1080" alt="빛을 쏘는 영사기 렌즈" /></div>
+      <div class="b-in"><p>pledio는 예식장 대형 스크린에서 3분간 재생되고 사라지는 영상이 아니라, 가사·사운드·실물 티켓·NFC 앨범까지 하나의 세계관으로 소장하는 하이엔드 웨딩 스튜디오입니다.</p></div>
     </div>
   </section>
 
-  <main class="max-w-7xl mx-auto px-5 sm:px-8 py-16 sm:py-24 space-y-20">
-    <!-- 식전영상과 오프닝영상의 정의 -->
-    <section id="films" class="scroll-mt-28 space-y-12" style="word-break:keep-all">
-      <div class="max-w-3xl space-y-4">
-        <h2 class="font-serif-lux text-2xl sm:text-4xl font-bold text-neutral-950 leading-snug">식전영상과 오프닝영상은<br/>트는 때도, 맡은 역할도 다릅니다</h2>
-        <p class="text-sm sm:text-base text-neutral-700 leading-relaxed">식전영상은 하객이 자리에 앉아 예식을 기다리는 동안, 오프닝영상은 신랑 신부가 입장하기 직전에 상영합니다.</p>
-      </div>
-      <div class="grid grid-cols-1 lg:grid-cols-2 gap-14 lg:gap-12">
+  <main class="wrap" style="padding-top:160px">
+    <section id="films" class="scroll-mt-28">
+      <h2 class="ser mid">식전영상과 오프닝영상은<br/>트는 때도, 맡은 역할도 다릅니다</h2>
+      <p class="lead" style="margin-top:20px">식전영상은 하객이 자리에 앉아 예식을 기다리는 동안, 오프닝영상은 신랑 신부가 입장하기 직전에 상영합니다.</p>
+      <div class="duo">
         <article id="film-pre" class="scroll-mt-28">
-          <img src="./samples/seasons/card.jpg" alt="" width="800" height="450" loading="lazy" class="w-full aspect-video object-cover" />
-          <h3 class="font-serif-lux text-2xl font-bold text-neutral-950 mt-7">식전영상</h3>
-          <p class="font-serif-lux text-lg text-[#8C6A3A] mt-2">“우리가 어떻게 만나 여기까지 왔는지”</p>
-          <p class="text-sm sm:text-base text-neutral-700 leading-relaxed mt-4">하객이 자리에 앉아 대화를 나누거나 식장을 둘러보면서 편하게 보는 영상입니다. 그래서 천천히 감상할 수 있는 사진과 이야기를 중심으로 구성합니다.</p>
-          <dl class="mt-6 text-sm border-y border-neutral-300 divide-y divide-neutral-200">
-            <div class="py-4 sm:grid sm:grid-cols-[9.5rem_1fr] sm:gap-5">
-              <dt class="font-bold text-neutral-950">성장 과정</dt>
-              <dd class="mt-1 sm:mt-0 text-neutral-700 leading-relaxed">신랑·신부의 어린 시절부터 현재까지의 모습</dd>
-            </div>
-            <div class="py-4 sm:grid sm:grid-cols-[9.5rem_1fr] sm:gap-5">
-              <dt class="font-bold text-neutral-950">연애 서사</dt>
-              <dd class="mt-1 sm:mt-0 text-neutral-700 leading-relaxed">첫 만남, 데이트 사진, 여행 기록 등 두 사람의 추억을 시간순으로 담은 장면</dd>
-            </div>
-            <div class="py-4 sm:grid sm:grid-cols-[9.5rem_1fr] sm:gap-5">
-              <dt class="font-bold text-neutral-950">웨딩 화보</dt>
-              <dd class="mt-1 sm:mt-0 text-neutral-700 leading-relaxed">스튜디오 촬영 사진이나 스냅 사진 모음</dd>
-            </div>
-            <div class="py-4 sm:grid sm:grid-cols-[9.5rem_1fr] sm:gap-5">
-              <dt class="font-bold text-neutral-950">감사 인사</dt>
-              <dd class="mt-1 sm:mt-0 text-neutral-700 leading-relaxed">바쁜 가운데 참석해 주신 하객과 부모님께 전하는 짧은 메시지</dd>
-            </div>
+          <div class="door"><img src="./samples/yunanhido/3.jpg" alt="" width="1120" height="630" loading="lazy" /></div>
+          <h3 class="ser">식전영상</h3>
+          <p class="ser q">“우리가 어떻게 만나 여기까지 왔는지”</p>
+          <p>하객이 자리에 앉아 대화를 나누거나 식장을 둘러보면서 편하게 보는 영상입니다. 그래서 천천히 감상할 수 있는 사진과 이야기를 중심으로 구성합니다.</p>
+          <dl class="rows">
+            <div><dt>성장 과정</dt><dd>신랑·신부의 어린 시절부터 현재까지의 모습</dd></div>
+            <div><dt>연애 서사</dt><dd>첫 만남, 데이트 사진, 여행 기록 등 두 사람의 추억을 시간순으로 담은 장면</dd></div>
+            <div><dt>웨딩 화보</dt><dd>스튜디오 촬영 사진이나 스냅 사진 모음</dd></div>
+            <div><dt>감사 인사</dt><dd>바쁜 가운데 참석해 주신 하객과 부모님께 전하는 짧은 메시지</dd></div>
           </dl>
         </article>
         <article id="film-opening" class="scroll-mt-28">
-          <img src="./samples/contract/card.jpg" alt="" width="800" height="450" loading="lazy" class="w-full aspect-video object-cover" />
-          <h3 class="font-serif-lux text-2xl font-bold text-neutral-950 mt-7">오프닝영상</h3>
-          <p class="font-serif-lux text-lg text-[#8C6A3A] mt-2">“이제 곧 예식이 시작됩니다”</p>
-          <p class="text-sm sm:text-base text-neutral-700 leading-relaxed mt-4">사회자의 멘트 직전이나 직후, 불이 꺼지면서 상영하는 영상입니다. 짧은 시간 안에 모든 하객의 시선을 스크린으로 모으는 구성이 핵심입니다.</p>
-          <dl class="mt-6 text-sm border-y border-neutral-300 divide-y divide-neutral-200">
-            <div class="py-4 sm:grid sm:grid-cols-[9.5rem_1fr] sm:gap-5">
-              <dt class="font-bold text-neutral-950">예식 안내</dt>
-              <dd class="mt-1 sm:mt-0 text-neutral-700 leading-relaxed">휴대폰 진동 모드 전환, 큰 박수 요청 등 재치 있는 안내 문구</dd>
-            </div>
-            <div class="py-4 sm:grid sm:grid-cols-[9.5rem_1fr] sm:gap-5">
-              <dt class="font-bold text-neutral-950">카운트다운과 예고</dt>
-              <dd class="mt-1 sm:mt-0 text-neutral-700 leading-relaxed">“잠시 후 신랑·신부가 입장합니다” 같은 예고 문구와 카운트다운</dd>
-            </div>
-            <div class="py-4 sm:grid sm:grid-cols-[9.5rem_1fr] sm:gap-5">
-              <dt class="font-bold text-neutral-950">컨셉형 인트로</dt>
-              <dd class="mt-1 sm:mt-0 text-neutral-700 leading-relaxed">영화 예고편, 예능 오프닝, 뮤직비디오, 애니메이션 등 강한 개성이나 유머를 담은 연출</dd>
-            </div>
-            <div class="py-4 sm:grid sm:grid-cols-[9.5rem_1fr] sm:gap-5">
-              <dt class="font-bold text-neutral-950">핵심 하이라이트</dt>
-              <dd class="mt-1 sm:mt-0 text-neutral-700 leading-relaxed">긴 설명 대신 두 사람의 매력이 가장 잘 드러나는 짧은 컷을 빠르게 교차한 편집</dd>
-            </div>
+          <div class="door"><img src="./samples/contract/3.jpg" alt="" width="1120" height="630" loading="lazy" /></div>
+          <h3 class="ser">오프닝영상</h3>
+          <p class="ser q">“이제 곧 예식이 시작됩니다”</p>
+          <p>사회자의 멘트 직전이나 직후, 불이 꺼지면서 상영하는 영상입니다. 짧은 시간 안에 모든 하객의 시선을 스크린으로 모으는 구성이 핵심입니다.</p>
+          <dl class="rows">
+            <div><dt>예식 안내</dt><dd>휴대폰 진동 모드 전환, 큰 박수 요청 등 재치 있는 안내 문구</dd></div>
+            <div><dt>카운트다운과 예고</dt><dd>“잠시 후 신랑·신부가 입장합니다” 같은 예고 문구와 카운트다운</dd></div>
+            <div><dt>컨셉형 인트로</dt><dd>영화 예고편, 예능 오프닝, 뮤직비디오, 애니메이션 등 강한 개성이나 유머를 담은 연출</dd></div>
+            <div><dt>핵심 하이라이트</dt><dd>긴 설명 대신 두 사람의 매력이 가장 잘 드러나는 짧은 컷을 빠르게 교차한 편집</dd></div>
           </dl>
         </article>
       </div>
-      <div class="bg-[#F7F5F2] p-7 sm:p-10 grid grid-cols-1 lg:grid-cols-12 gap-4 lg:gap-10">
-        <h3 class="lg:col-span-4 font-serif-lux text-xl font-bold text-neutral-950 leading-snug">두 영상을 모두 상영하신다면</h3>
-        <div class="lg:col-span-8 text-sm sm:text-base text-neutral-700 leading-relaxed space-y-3">
+      <div class="both" style="margin-top:160px">
+        <h3 class="ser mid">두 영상을 모두<br/>상영하신다면</h3>
+        <div class="lead" style="max-width:none">
           <p>내용이 겹치지 않게 역할을 나누는 것이 좋습니다.</p>
           <p>식전영상에 연애 사진과 감사 인사를 충분히 담으셨다면, 오프닝영상에서는 사진 나열을 빼고 경쾌한 음악과 예식 안내, 입장 카운트다운에 집중해 주세요. 하객이 지루해하지 않고 자연스럽게 본식에 몰입할 수 있습니다.</p>
         </div>
       </div>
-      <div>
-        <h3 class="font-serif-lux text-xl font-bold text-neutral-950">pledio에서 만드실 수 있는 영상</h3>
-        <ul class="mt-5 border-y border-neutral-300 divide-y divide-neutral-200 text-sm sm:text-base">
-          <li><a href="./#basic" class="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1 py-4 hover:text-[#8C6A3A] transition"><strong>BASIC</strong><span>식전영상</span></a></li>
-          <li><a href="./#signature" class="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1 py-4 hover:text-[#8C6A3A] transition"><strong>SIGNATURE</strong><span>식전영상</span></a></li>
-          <li><a href="./pledio_premium#samples" class="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1 py-4 hover:text-[#8C6A3A] transition"><strong>PREMIUM</strong><span>식전영상, 오프닝영상</span></a></li>
+      <div class="both" style="margin-top:120px">
+        <h3 class="ser mid">pledio에서<br/>만드실 수 있는 영상</h3>
+        <ul class="rows" style="margin-top:0">
+          <li><a href="./#basic"><b>BASIC</b><span>식전영상</span></a></li>
+          <li><a href="./#signature"><b>SIGNATURE</b><span>식전영상</span></a></li>
+          <li><a href="./pledio_premium#samples"><b>PREMIUM</b><span>식전영상, 오프닝영상</span></a></li>
         </ul>
       </div>
     </section>
 
-    <section class="grid grid-cols-1 md:grid-cols-3 gap-8">
-      <div class="border-t-2 border-neutral-950 pt-6 space-y-3">
-        <div class="text-xs font-bold text-[#8C6A3A]">01 · SOUND ENGINEERING</div>
-        <h2 class="font-serif-lux text-xl font-bold">Ableton Live 12 · -14 LUFS 마스터링</h2>
-        <p class="text-sm text-neutral-600 leading-relaxed">예식장 대형 PA 스피커에서 저음이 뭉개지거나 음량이 들쑥날쑥하지 않도록 모든 음원을 국제 방송 기준 -14 LUFS로 정밀 마스터링합니다.</p>
-      </div>
-      <div class="border-t-2 border-neutral-950 pt-6 space-y-3">
-        <div class="text-xs font-bold text-[#8C6A3A]">02 · STORYBOARD CONFIRM</div>
-        <h2 class="font-serif-lux text-xl font-bold">9컷 스토리보드 사전 컨펌</h2>
-        <p class="text-sm text-neutral-600 leading-relaxed">PREMIUM 맞춤 제작 시 렌더링 전 9컷 핵심 장면을 스토리보드로 먼저 확인받아, 결과물의 불안감 없이 완벽한 서사를 완성합니다.</p>
-      </div>
-      <div class="border-t-2 border-neutral-950 pt-6 space-y-3">
-        <div class="text-xs font-bold text-[#8C6A3A]">03 · NFC MINI CD</div>
-        <h2 class="font-serif-lux text-xl font-bold">작게 소장하는 NFC 미니 CD</h2>
-        <p class="text-sm text-neutral-600 leading-relaxed">NFC 미니 CD 키링을 스마트폰에 대면 커스텀 웨딩송과 식전영상이 열립니다. 두 사람이 하나씩 나누어 간직합니다.</p>
-      </div>
+    <section class="facts" style="margin-top:160px">
+      <div><h3 class="ser">Ableton Live 12 · -14 LUFS 마스터링</h3><p>예식장 대형 PA 스피커에서 저음이 뭉개지거나 음량이 들쑥날쑥하지 않도록 모든 음원을 국제 방송 기준 -14 LUFS로 정밀 마스터링합니다.</p></div>
+      <div><h3 class="ser">9컷 스토리보드 사전 컨펌</h3><p>PREMIUM 맞춤 제작 시 렌더링 전 9컷 핵심 장면을 스토리보드로 먼저 확인받아, 결과물의 불안감 없이 완벽한 서사를 완성합니다.</p></div>
+      <div><h3 class="ser">작게 소장하는 NFC 미니 CD</h3><p>NFC 미니 CD 키링을 스마트폰에 대면 커스텀 웨딩송과 식전영상이 열립니다. 두 사람이 하나씩 나누어 간직합니다.</p></div>
     </section>
 
-    <section class="bg-neutral-950 text-white p-10 sm:p-16 text-center space-y-5">
-      <div class="text-xs font-bold tracking-[0.24em] uppercase text-[#E6C78E]">NEXT STEP</div>
-      <h2 class="font-serif-lux text-2xl sm:text-4xl font-normal">직접 만들어보거나, 월 10팀 올인원으로 맡겨보세요</h2>
-      <div class="pt-3 flex flex-wrap justify-center gap-4">
-        <a href="./pledio_filmmaker" class="px-8 py-4 bg-white text-neutral-950 text-xs sm:text-sm font-bold hover:bg-[#E6C78E] transition">스튜디오에서 무료 미리보기 →</a>
-        <a href="./pledio_premium" class="px-8 py-4 border border-white/60 text-white text-xs sm:text-sm font-bold hover:bg-white hover:text-neutral-950 transition">PREMIUM 월 10팀 안내 보기</a>
+    <section class="end">
+      <h2 class="ser mid">직접 만들어보거나,<br/>월 10팀 올인원으로 맡겨보세요</h2>
+      <div class="acts">
+        <a href="./pledio_filmmaker" class="btn ink">스튜디오에서 무료 미리보기</a>
+        <a href="./pledio_premium" class="btn out">PREMIUM 월 10팀 안내 보기</a>
       </div>
     </section>
-  </main>  <!-- UNIFIED KOREAN E-COMMERCE LUXURY FOOTER -->
-  <footer class="bg-[#F7F5F2] border-t border-neutral-200 mt-20">
+  </main>
+<footer class="bg-[#F7F5F2] border-t border-neutral-200 ">
     <div class="max-w-7xl mx-auto px-5 sm:px-8 py-14 space-y-10">
       <div class="grid grid-cols-1 md:grid-cols-12 gap-10 pb-10 border-b border-neutral-300">
         <div class="md:col-span-6 space-y-4">
@@ -447,5 +405,6 @@
     }
 
     document.addEventListener('DOMContentLoaded', updateBagBadge);
-  </script>  <script src="./pledio-auth.js?v=28" defer></script>
+  </script>  <script src="./pledio-look.js?v=1" defer></script>
+  <script src="./pledio-auth.js?v=28" defer></script>
 </body></html>

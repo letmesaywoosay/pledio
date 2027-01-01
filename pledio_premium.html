@@ -56,8 +56,12 @@
   <link rel="stylesheet" href="./pledio-theme.css?v=8" />
   <link rel="preload" href="./assets/fonts/SUIT-Variable.woff2" as="font" type="font/woff2" crossorigin />
   <link rel="stylesheet" href="./assets/fonts/suit.css?v=1" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gowun+Batang&display=swap" />
+  <link rel="stylesheet" href="./pledio-look.css?v=1" />
 </head>
-<body class="antialiased m-0 p-0 pb-20 md:pb-0">  <!-- MOBILE FULL-SCREEN MENU -->
+<body class="cov lk antialiased m-0 p-0 pb-20 md:pb-0">  <!-- MOBILE FULL-SCREEN MENU -->
   <div id="mobile-drawer" class="fixed inset-0 z-50 bg-white hidden flex-col justify-between p-6 overflow-y-auto">
     <div class="flex items-center justify-between border-b border-neutral-200 pb-5">
       <a href="./"><img src="./assets/embed/c9e11b9dd46e.png" width="762" height="300" alt="pledio" class="h-8 w-auto" /></a>
@@ -199,226 +203,75 @@
         </button>
       </div>
     </div>
-  </header>  <!-- LUXURY DARK NOIR PREMIUM HERO (MONTHLY 10 TEAMS) -->
-  <section class="bg-neutral-950 text-white py-20 sm:py-28 px-5 sm:px-8">
-    <div class="max-w-7xl mx-auto grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
-      <div class="lg:col-span-7 space-y-6">
-        <div class="inline-flex items-center gap-2.5 px-3.5 py-1.5 border border-[#E6C78E]/50 text-[#E6C78E] text-xs font-bold tracking-[0.2em] uppercase">
-          MONTHLY LIMITED · 월 10팀 한정 1:1 제작
-        </div>
-        <h1 class="font-serif-lux text-3xl sm:text-5xl font-normal leading-tight">
-          추가 옵션 고민 없는<br/>완벽한 ALL-IN-ONE 웨딩 아카이브
-        </h1>
-        <p class="text-sm sm:text-base text-neutral-300 leading-relaxed max-w-xl">
-          한 팀 한 팀의 이야기를 5문항 설문부터 9컷 스토리보드 검수, 커스텀 웨딩송 마스터링까지 직접 디렉팅합니다.
-          퀄리티 유지를 위해 <strong class="text-white">매월 딱 10팀만 한정 예약</strong>으로 진행합니다.
-        </p>
-        <div class="flex flex-wrap gap-3 pt-2">
-          <a href="#premium-reserve" class="px-8 py-4 bg-white text-neutral-950 text-xs sm:text-sm font-bold tracking-wider uppercase hover:bg-[#E6C78E] transition">
-            월 10팀 예약 신청하기 →
-          </a>
-          <button type="button" onclick="addToStudioBag({id:'prem-allinone', type:'film', grade:'premium', title:'PREMIUM ALL-IN-ONE (월 10팀 한정)', meta:'AI 스토리 필름+커스텀 웨딩송+모청+식권 100매+NFC 2개+AI 복원 전량+AFTER FILM 특전', price:350000, editUrl:'./pledio_premium'})" class="px-7 py-4 border border-white/50 text-white text-xs sm:text-sm font-bold hover:bg-white hover:text-neutral-950 transition cursor-pointer">
-            내 작업실에 올인원 담기
-          </button>
-        </div>
+  </header>  <section class="p-hero">
+    <div class="wrap"><div class="tx">
+      <h1 class="ser big"><span class="ln"><span>추가 옵션 고민 없는</span></span><span class="ln"><span>완벽한 올인원 웨딩 아카이브</span></span></h1>
+      <p class="lead">한 팀 한 팀의 이야기를 5문항 설문부터 9컷 스토리보드 검수, 커스텀 웨딩송 마스터링까지 직접 디렉팅합니다. 퀄리티 유지를 위해 <strong>매월 딱 10팀만 한정 예약</strong>으로 진행합니다.</p>
+      <div class="acts">
+        <a href="#premium-reserve" class="btn lite">월 10팀 예약 신청하기</a>
+        <button type="button" onclick="addToStudioBag({id:'prem-allinone', type:'film', grade:'premium', title:'PREMIUM ALL-IN-ONE (월 10팀 한정)', meta:'AI 스토리 필름+커스텀 웨딩송+모청+식권 100매+NFC 2개+AI 복원 전량+AFTER FILM 특전', price:350000, editUrl:'./pledio_premium'})" class="lnk">내 작업실에 올인원 담기</button>
       </div>
-      <!-- Reservation facts -->
-      <div class="lg:col-span-5 bg-white/5 border border-white/15 p-7 sm:p-8 space-y-5">
-        <h2 class="text-base font-bold text-[#E6C78E]">예약 안내</h2>
-        <dl class="text-sm">
-          <div class="flex items-center justify-between gap-4 py-3 border-b border-white/10">
-            <dt class="text-neutral-300">제작 인원</dt>
-            <dd class="text-white font-bold text-right">월 10팀 한정</dd>
-          </div>
-          <div class="flex items-center justify-between gap-4 py-3 border-b border-white/10">
-            <dt class="text-neutral-300">권장 예약 시기</dt>
-            <dd class="text-white font-bold text-right">예식일 최소 4주 전</dd>
-          </div>
-          <div class="flex items-center justify-between gap-4 py-3">
-            <dt class="text-neutral-300">평균 제작 기간</dt>
-            <dd class="text-white font-bold text-right">10~14일</dd>
-          </div>
-        </dl>
-        <p class="text-xs text-neutral-300 leading-relaxed">
-          제작 기간에는 스토리보드 컨펌과 커스텀 웨딩송 마스터링이 포함됩니다. 원하시는 예식일의 예약 가능 여부는 <a href="#premium-reserve" class="text-white underline underline-offset-4 hover:text-[#E6C78E]">예약 신청</a>을 남겨 주시면 확인해 안내드립니다.
-        </p>
-      </div>
-    </div>
+      <dl>
+        <div><dt>제작 인원</dt><dd>월 10팀 한정</dd></div>
+        <div><dt>권장 예약 시기</dt><dd>예식일 최소 4주 전</dd></div>
+        <div><dt>평균 제작 기간</dt><dd>10~14일</dd></div>
+      </dl>
+    </div></div>
   </section>
 
-  <main class="max-w-7xl mx-auto px-5 sm:px-8 py-16 sm:py-24 space-y-24">
-    <!-- ALL-IN-ONE INCLUSIONS + EXCLUSIVE AFTER FILM -->
-    <section class="space-y-10">
-      <div class="text-center max-w-2xl mx-auto space-y-2.5">
-        <div class="text-xs font-bold tracking-[0.24em] uppercase text-[#8C6A3A]">ALL-INCLUSIVE · NO EXTRA OPTIONS</div>
-        <h2 class="font-serif-lux text-2xl sm:text-4xl font-bold">옵션을 따로 고를 필요 없는 완벽한 올인원</h2>
-        <p class="text-sm sm:text-base text-neutral-600">pledio의 모든 핵심 오브제와 마스터링 공정이 350,000원~ 단일 패키지에 전부 포함됩니다.</p>
+  <main class="wrap" style="padding-top:160px;padding-bottom:160px">
+    <section>
+      <h2 class="ser mid">옵션을 따로 고를 필요 없는<br/>완벽한 올인원</h2>
+      <p class="lead" style="margin-top:20px">pledio의 모든 핵심 오브제와 마스터링 공정이 350,000원~ 단일 패키지에 전부 포함됩니다.</p>
+      <div class="inc">
+        <div><h3 class="ser">AI 활용 스토리 필름</h3><p>식전영상·오프닝영상 라인업 중 택1 · 9컷 스토리보드 사전 컨펌</p></div>
+        <div><h3 class="ser">커스텀 웨딩송 OST</h3><p>가사/컨셉 맞춤 작곡 · Ableton Live 12 마스터링(-14 LUFS)</p></div>
+        <div><h3 class="ser">모바일 청첩장(3종&nbsp;택&nbsp;1) + 300g 식권 100매</h3><p>아틀리에 도레 / 나전 아틀리에 / 아틀리에 엘레간자 택 1 · 실시간 RSVP 대시보드 + 실물 식권 POD 직배송</p></div>
+        <div><h3 class="ser">NFC 미니 CD 2개 + AI 복원</h3><p>커플 키링 2개 + 라벨 USB + 저화질 사진 전량 복원</p></div>
       </div>
-      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-5 text-sm">
-        <div class="border border-neutral-200 p-6 space-y-2"><div class="text-xs font-bold text-[#8C6A3A]">01 · FILM</div><div class="font-bold text-neutral-950">AI 활용 스토리 필름</div><p class="text-xs text-neutral-600">식전영상·오프닝영상 라인업 중 택1 · 9컷 스토리보드 사전 컨펌</p></div>
-        <div class="border border-neutral-200 p-6 space-y-2"><div class="text-xs font-bold text-[#8C6A3A]">02 · MUSIC</div><div class="font-bold text-neutral-950">커스텀 웨딩송 OST</div><p class="text-xs text-neutral-600">가사/컨셉 맞춤 작곡 · Ableton Live 12 마스터링(-14 LUFS)</p></div>
-        <div class="border border-neutral-200 p-6 space-y-2"><div class="text-xs font-bold text-[#8C6A3A]">03 · INVITATION &amp; TICKET</div><div class="font-bold text-neutral-950">모바일 청첩장(3종 택 1) + 300g 식권 100매</div><p class="text-xs text-neutral-600">아틀리에 도레 / 나전 아틀리에 / 아틀리에 엘레간자 택 1 · 실시간 RSVP 대시보드 + 실물 식권 POD 직배송</p></div>
-        <div class="border border-neutral-200 p-6 space-y-2"><div class="text-xs font-bold text-[#8C6A3A]">04 · ARCHIVE &amp; UPSCALE</div><div class="font-bold text-neutral-950">NFC 미니 CD 2개 + AI 복원</div><p class="text-xs text-neutral-600">커플 키링 2개 + 라벨 USB + 저화질 사진 전량 복원</p></div>
-      </div>
+      <p class="lead" style="margin-top:28px;max-width:46rem;font-size:15px">제작 기간에는 스토리보드 컨펌과 커스텀 웨딩송 마스터링이 포함됩니다. 원하시는 예식일의 예약 가능 여부는 <a href="#premium-reserve" class="underline underline-offset-4">예약 신청</a>을 남겨 주시면 확인해 안내드립니다.</p>
 
-      <!-- PREMIUM EXCLUSIVE PRIVILEGE: AFTER FILM -->
-      <div class="bg-[#F7F5F2] border-2 border-[#8C6A3A] p-8 sm:p-12 grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
-        <div class="lg:col-span-8 space-y-3">
-          <div class="text-xs font-bold tracking-[0.22em] uppercase text-[#8C6A3A]">PREMIUM EXCLUSIVE PRIVILEGE · 독점 특전</div>
-          <h3 class="font-serif-lux text-2xl sm:text-3xl font-bold text-neutral-950">예식 후에도 이어지는 감동, 본식 하이라이트 (AFTER FILM)</h3>
-          <p class="text-sm sm:text-base text-neutral-700 leading-relaxed">
-            일반 옵션으로는 판매하지 않는 <strong>PREMIUM 고객님 전용 독점 특전</strong>입니다.
-            결혼식 한 달 뒤 본식 스냅 사진이 도착하면, 두 분의 커스텀 웨딩송에 맞춰 본식 하이라이트 영상을 제작해
-            <strong>커플 NFC 미니 CD 앨범</strong>에 그대로 추가해 드립니다.
-          </p>
-        </div>
-        <div class="lg:col-span-4 text-left lg:text-right space-y-1">
-          <div class="text-xs font-bold text-neutral-600">PREMIUM 고객 전용</div>
-          <div class="font-serif-lux text-2xl font-bold text-[#8C6A3A]">독점 특전 제공</div>
-          <div class="text-xs text-neutral-600">NFC 앨범에 추가</div>
-        </div>
-      </div>
-    </section>
-
-    <!-- PREMIUM STORYLINE LINEUP & VIDEO SAMPLES -->
-    <section id="samples" class="space-y-10 scroll-mt-24" style="word-break:keep-all">
-      <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-2 border-b border-neutral-200 pb-4">
+      <div class="after">
+        <div class="door"><img src="./assets/atelier/gallery-02-courtyard.webp" width="600" height="800" alt="" loading="lazy" /></div>
         <div>
-          <div class="text-xs font-bold tracking-[0.22em] uppercase text-[#8C6A3A]">BESPOKE STORYLINES</div>
-          <h2 class="font-serif-lux text-2xl sm:text-3xl font-bold text-neutral-950 mt-1">PREMIUM 맞춤 제작 라인업</h2>
-        </div>
-        <a href="./pledio_brand#films" class="text-sm font-bold underline underline-offset-4 hover:text-[#8C6A3A]">두 영상의 차이 알아보기</a>
-      </div>
-
-      <div class="space-y-4">
-        <div class="sm:flex sm:items-baseline sm:gap-4">
-          <h3 class="font-serif-lux text-xl font-bold text-neutral-950">식전영상</h3>
-          <p class="text-sm text-neutral-600">하객이 자리에 앉아 편하게 보는 영상입니다. 두 사람이 만나 여기까지 온 이야기를 사진과 함께 천천히 들려줍니다.</p>
-        </div>
-        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-7">
-          <a href="./pledio_sample_yunanhido" class="group bg-white border border-neutral-200 flex flex-col hover:border-neutral-950 transition">
-            <div class="aspect-video bg-neutral-100 relative overflow-hidden">
-              <img src="./samples/yunanhido/card.jpg?v=2" alt="우리의 스토리" width="800" height="450" loading="lazy" class="w-full h-full object-cover" />
-              <span class="absolute bottom-2 right-2 text-xs font-bold px-2 py-1 bg-black/80 text-white">1:13</span>
-            </div>
-            <div class="p-5 space-y-1.5">
-              <div class="text-xs font-bold text-[#8C6A3A]">뮤직비디오형</div>
-              <h4 class="font-serif-lux text-lg font-bold text-neutral-950 group-hover:underline underline-offset-4">우리의 스토리</h4>
-              <p class="text-xs text-neutral-600 leading-relaxed">새로 만든 노래 한 곡에 맞춰, 스쳐 지나던 두 사람이 만나 결혼하기까지</p>
-            </div>
-          </a>
-          <a href="./pledio_sample_credits" class="group bg-white border border-neutral-200 flex flex-col hover:border-neutral-950 transition">
-            <div class="aspect-video bg-neutral-100 relative overflow-hidden">
-              <img src="./samples/credits/card.jpg?v=2" alt="종이 콜라주" width="800" height="450" loading="lazy" class="w-full h-full object-cover" />
-              <span class="absolute bottom-2 right-2 text-xs font-bold px-2 py-1 bg-black/80 text-white">2:00</span>
-            </div>
-            <div class="p-5 space-y-1.5">
-              <div class="text-xs font-bold text-[#8C6A3A]">영화 엔딩 크레딧형</div>
-              <h4 class="font-serif-lux text-lg font-bold text-neutral-950 group-hover:underline underline-offset-4">종이 콜라주</h4>
-              <p class="text-xs text-neutral-600 leading-relaxed">편의점 의자는 장소 협찬, 하객은 특별 출연. 식보다 먼저 올라가는 엔딩 크레딧</p>
-            </div>
-          </a>
-          <a href="./pledio_sample_seasons" class="group bg-white border border-neutral-200 flex flex-col hover:border-neutral-950 transition">
-            <div class="aspect-video bg-neutral-100 relative overflow-hidden">
-              <img src="./samples/seasons/card.jpg" alt="각자의 계절" width="800" height="450" loading="lazy" class="w-full h-full object-cover" />
-            </div>
-            <div class="p-5 space-y-1.5">
-              <div class="text-xs font-bold text-[#8C6A3A]">성장 스토리형</div>
-              <h4 class="font-serif-lux text-lg font-bold text-neutral-950 group-hover:underline underline-offset-4">각자의 계절</h4>
-              <p class="text-xs text-neutral-600 leading-relaxed">어린 시절부터 각자 걸어온 시간이 만나 하나가 되고, 부모님께 드리는 감사로 끝나는 이야기</p>
-            </div>
-          </a>
-          <a href="./pledio_sample_ourinterview" class="group bg-white border border-neutral-200 flex flex-col hover:border-neutral-950 transition">
-            <div class="aspect-video bg-neutral-100 relative overflow-hidden">
-              <img src="./samples/ourinterview/card.jpg" alt="우리의 인터뷰" width="800" height="450" loading="lazy" class="w-full h-full object-cover" />
-            </div>
-            <div class="p-5 space-y-1.5">
-              <div class="text-xs font-bold text-[#8C6A3A]">시네마 다큐형</div>
-              <h4 class="font-serif-lux text-lg font-bold text-neutral-950 group-hover:underline underline-offset-4">우리의 인터뷰</h4>
-              <p class="text-xs text-neutral-600 leading-relaxed">여섯 개의 질문에 두 분이 답하고, 그 답이 한 편의 다큐멘터리가 됩니다</p>
-            </div>
-          </a>
-          <a href="./pledio_sample_instaarchive" class="group bg-white border border-neutral-200 flex flex-col hover:border-neutral-950 transition">
-            <div class="aspect-video bg-neutral-100 relative overflow-hidden">
-              <img src="./samples/instaarchive/card.jpg" alt="인스타 아카이브" width="800" height="450" loading="lazy" class="w-full h-full object-cover" />
-            </div>
-            <div class="p-5 space-y-1.5">
-              <div class="text-xs font-bold text-[#8C6A3A]">피드 시네마형</div>
-              <h4 class="font-serif-lux text-lg font-bold text-neutral-950 group-hover:underline underline-offset-4">인스타 아카이브</h4>
-              <p class="text-xs text-neutral-600 leading-relaxed">피드에 올린 사진과 기념일을 시간 순서대로 엮은 연애 기록</p>
-            </div>
-          </a>
-        </div>
-      </div>
-
-      <div class="space-y-4">
-        <div class="sm:flex sm:items-baseline sm:gap-4">
-          <h3 class="font-serif-lux text-xl font-bold text-neutral-950">오프닝영상</h3>
-          <p class="text-sm text-neutral-600">불이 꺼지고 신랑 신부가 입장하기 직전에 트는 영상입니다. 짧은 시간에 모두의 시선을 스크린으로 모읍니다.</p>
-        </div>
-        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-7">
-          <a href="./pledio_sample_interview" class="group bg-white border border-neutral-200 flex flex-col hover:border-neutral-950 transition">
-            <div class="aspect-video bg-neutral-100 relative overflow-hidden">
-              <img src="./samples/interview/card.jpg" alt="이 사람이랑이라면" width="800" height="450" loading="lazy" class="w-full h-full object-cover" />
-              <span class="absolute bottom-2 right-2 text-xs font-bold px-2 py-1 bg-black/80 text-white">2:32</span>
-            </div>
-            <div class="p-5 space-y-1.5">
-              <div class="text-xs font-bold text-[#8C6A3A]">시네마 다큐형</div>
-              <h4 class="font-serif-lux text-lg font-bold text-neutral-950 group-hover:underline underline-offset-4">이 사람이랑이라면</h4>
-              <p class="text-xs text-neutral-600 leading-relaxed">3D 애니메이션이 된 두 사람이 소파에 앉아 들려주는 속마음 인터뷰</p>
-            </div>
-          </a>
-          <a href="./pledio_sample_contract" class="group bg-white border border-neutral-200 flex flex-col hover:border-neutral-950 transition">
-            <div class="aspect-video bg-neutral-100 relative overflow-hidden">
-              <img src="./samples/contract/card.jpg" alt="종신계약" width="800" height="450" loading="lazy" class="w-full h-full object-cover" />
-              <span class="absolute bottom-2 right-2 text-xs font-bold px-2 py-1 bg-black/80 text-white">1:35</span>
-            </div>
-            <div class="p-5 space-y-1.5">
-              <div class="text-xs font-bold text-[#8C6A3A]">영화 예고편형</div>
-              <h4 class="font-serif-lux text-lg font-bold text-neutral-950 group-hover:underline underline-offset-4">종신계약</h4>
-              <p class="text-xs text-neutral-600 leading-relaxed">서로를 잡으라는 명령을 받은 두 요원, 첩보영화 예고편으로 보는 연애</p>
-            </div>
-          </a>
-          <a href="./pledio_sample_secondlife" class="group bg-white border border-neutral-200 flex flex-col hover:border-neutral-950 transition">
-            <div class="aspect-video bg-neutral-100 relative overflow-hidden">
-              <img src="./samples/secondlife/card.jpg" alt="두 번째 삶" width="800" height="450" loading="lazy" class="w-full h-full object-cover" />
-            </div>
-            <div class="p-5 space-y-1.5">
-              <div class="text-xs font-bold text-[#8C6A3A]">5장르 스토리형</div>
-              <h4 class="font-serif-lux text-lg font-bold text-neutral-950 group-hover:underline underline-offset-4">두 번째 삶</h4>
-              <p class="text-xs text-neutral-600 leading-relaxed">웹툰, 3D 동화, 사극, 로맨스 판타지, 레트로 가운데 한 세계의 주인공이 된 두 사람</p>
-            </div>
-          </a>
-          <a href="./pledio_sample_finalchoice" class="group bg-white border border-neutral-200 flex flex-col hover:border-neutral-950 transition">
-            <div class="aspect-video bg-neutral-100 relative overflow-hidden">
-              <img src="./samples/finalchoice/card.jpg" alt="최종 선택" width="800" height="450" loading="lazy" class="w-full h-full object-cover" />
-            </div>
-            <div class="p-5 space-y-1.5">
-              <div class="text-xs font-bold text-[#8C6A3A]">연애 예능형</div>
-              <h4 class="font-serif-lux text-lg font-bold text-neutral-950 group-hover:underline underline-offset-4">최종 선택</h4>
-              <p class="text-xs text-neutral-600 leading-relaxed">속마음 자막이 뜨는 연애 예능 한 회, 마지막 장면은 신랑 신부의 입장</p>
-            </div>
-          </a>
-          <a href="./pledio_sample_selfsong" class="group bg-white border border-neutral-200 flex flex-col hover:border-neutral-950 transition">
-            <div class="aspect-video bg-neutral-100 relative overflow-hidden">
-              <img src="./samples/selfsong/card.jpg" alt="셀프 축가 뮤직비디오" width="800" height="450" loading="lazy" class="w-full h-full object-cover" />
-            </div>
-            <div class="p-5 space-y-1.5">
-              <div class="text-xs font-bold text-[#8C6A3A]">뮤직비디오형</div>
-              <h4 class="font-serif-lux text-lg font-bold text-neutral-950 group-hover:underline underline-offset-4">셀프 축가 뮤직비디오</h4>
-              <p class="text-xs text-neutral-600 leading-relaxed">두 분이 직접 부른 노래로 예식의 문을 여는 뮤직비디오</p>
-            </div>
-          </a>
+          <h3 class="ser mid">예식 후에도 이어지는 감동, 본식 하이라이트</h3>
+          <p class="lead">일반 옵션으로는 판매하지 않는 <strong>PREMIUM 고객님 전용 독점 특전</strong>입니다. 결혼식 한 달 뒤 본식 스냅 사진이 도착하면, 두 분의 커스텀 웨딩송에 맞춰 본식 하이라이트 영상(AFTER FILM)을 제작해 <strong>커플 NFC 미니 CD 앨범</strong>에 그대로 추가해 드립니다.</p>
         </div>
       </div>
     </section>
 
-    <!-- MONTHLY 10-TEAM RESERVATION FORM -->
-    <section id="premium-reserve" class="bg-[#F7F5F2] border border-neutral-200 p-8 sm:p-12 space-y-6">
-      <div class="space-y-1.5">
-        <div class="text-xs font-bold tracking-[0.22em] uppercase text-[#8C6A3A]">RESERVE YOUR SLOT · 월 10팀 한정</div>
-        <h2 class="font-serif-lux text-2xl sm:text-3xl font-bold">PREMIUM 올인원 제작 예약 신청</h2>
-        <p class="text-xs sm:text-sm text-neutral-600">신청서를 남겨주시면 예식일 일정을 확인하고 평일 기준 24시간 이내에 디렉터가 연락드립니다.</p>
+    <section id="samples" class="scroll-mt-24" style="margin-top:160px">
+      <div class="flex flex-wrap items-end justify-between gap-4">
+        <h2 class="ser mid">PREMIUM 맞춤 제작 라인업</h2>
+        <a href="./pledio_brand#films" class="lnk">두 영상의 차이 알아보기</a>
+      </div>
+
+      <div class="lu space-y-4">
+        <div class="lu-h"><h3 class="ser">식전영상</h3><p>하객이 자리에 앉아 편하게 보는 영상입니다. 두 사람이 만나 여기까지 온 이야기를 사진과 함께 천천히 들려줍니다.</p></div>
+        <div class="lu-g">
+          <a href="./pledio_sample_yunanhido"><i><img src="./samples/yunanhido/thumb.jpg?v=2" alt="" width="1280" height="720" loading="lazy" /></i><b>우리의 스토리</b><span>뮤직비디오형, 1:13</span><p>새로 만든 노래 한 곡에 맞춰, 스쳐 지나던 두 사람이 만나 결혼하기까지</p></a>
+          <a href="./pledio_sample_credits"><i><img src="./samples/credits/thumb.jpg?v=2" alt="" width="1280" height="720" loading="lazy" /></i><b>종이 콜라주</b><span>영화 엔딩 크레딧형, 2:00</span><p>편의점 의자는 장소 협찬, 하객은 특별 출연. 식보다 먼저 올라가는 엔딩 크레딧</p></a>
+          <a href="./pledio_sample_seasons"><i><img src="./samples/seasons/thumb.jpg" alt="" width="1280" height="720" loading="lazy" /></i><b>각자의 계절</b><span>성장 스토리형</span><p>어린 시절부터 각자 걸어온 시간이 만나 하나가 되고, 부모님께 드리는 감사로 끝나는 이야기</p></a>
+          <a href="./pledio_sample_ourinterview"><i><img src="./samples/ourinterview/thumb.jpg" alt="" width="1280" height="720" loading="lazy" /></i><b>우리의 인터뷰</b><span>시네마 다큐형</span><p>여섯 개의 질문에 두 분이 답하고, 그 답이 한 편의 다큐멘터리가 됩니다</p></a>
+          <a href="./pledio_sample_instaarchive"><i><img src="./samples/instaarchive/thumb.jpg" alt="" width="1280" height="720" loading="lazy" /></i><b>인스타 아카이브</b><span>피드 시네마형</span><p>피드에 올린 사진과 기념일을 시간 순서대로 엮은 연애 기록</p></a>
+        </div>
+      </div>
+      <div class="lu space-y-4 flip">
+        <div class="lu-h"><h3 class="ser">오프닝영상</h3><p>불이 꺼지고 신랑 신부가 입장하기 직전에 트는 영상입니다. 짧은 시간에 모두의 시선을 스크린으로 모읍니다.</p></div>
+        <div class="lu-g">
+          <a href="./pledio_sample_interview"><i><img src="./samples/interview/thumb.jpg" alt="" width="1280" height="720" loading="lazy" /></i><b>이 사람이랑이라면</b><span>시네마 다큐형, 2:32</span><p>3D 애니메이션이 된 두 사람이 소파에 앉아 들려주는 속마음 인터뷰</p></a>
+          <a href="./pledio_sample_contract"><i><img src="./samples/contract/thumb.jpg" alt="" width="1280" height="720" loading="lazy" /></i><b>종신계약</b><span>영화 예고편형, 1:35</span><p>서로를 잡으라는 명령을 받은 두 요원, 첩보영화 예고편으로 보는 연애</p></a>
+          <a href="./pledio_sample_secondlife"><i><img src="./samples/secondlife/thumb.jpg" alt="" width="1280" height="720" loading="lazy" /></i><b>두 번째 삶</b><span>5장르 스토리형</span><p>웹툰, 3D 동화, 사극, 로맨스 판타지, 레트로 가운데 한 세계의 주인공이 된 두 사람</p></a>
+          <a href="./pledio_sample_finalchoice"><i><img src="./samples/finalchoice/thumb.jpg" alt="" width="1280" height="720" loading="lazy" /></i><b>최종 선택</b><span>연애 예능형</span><p>속마음 자막이 뜨는 연애 예능 한 회, 마지막 장면은 신랑 신부의 입장</p></a>
+          <a href="./pledio_sample_selfsong"><i><img src="./samples/selfsong/thumb.jpg" alt="" width="1280" height="720" loading="lazy" /></i><b>셀프 축가 뮤직비디오</b><span>뮤직비디오형</span><p>두 분이 직접 부른 노래로 예식의 문을 여는 뮤직비디오</p></a>
+        </div>
+      </div>
+    </section>
+
+    <section id="premium-reserve" class="book scroll-mt-28" style="margin-top:180px">
+      <div>
+        <h2 class="ser mid">PREMIUM 올인원<br/>제작 예약 신청</h2>
+        <p class="lead" style="margin-top:20px">신청서를 남겨주시면 예식일 일정을 확인하고 평일 기준 24시간 이내에 디렉터가 연락드립니다.</p>
       </div>
       <form id="premium-form" onsubmit="submitBooking(event)" class="grid grid-cols-1 md:grid-cols-2 gap-4">
         <input required name="name" type="text" maxlength="50" aria-label="신랑 · 신부 성함" placeholder="신랑 · 신부 성함 (예: 김도현 · 이서윤)" class="px-4 py-3 bg-white border border-neutral-300 text-sm" />
@@ -447,13 +300,13 @@
         <div class="md:col-span-2 flex flex-wrap items-center justify-between gap-4 pt-2">
           <span class="text-xs text-neutral-600">※ 예약 신청만으로 결제가 진행되지 않습니다. 일정을 확정한 뒤 결제 방법을 안내해 드립니다.</span>
           <button type="submit" class="px-8 py-4 bg-neutral-950 text-white text-xs sm:text-sm font-bold hover:bg-[#8C6A3A] transition cursor-pointer">
-            예약 신청하기 →
+            예약 신청하기
           </button>
         </div>
       </form>
     </section>
-  </main>  <!-- UNIFIED KOREAN E-COMMERCE LUXURY FOOTER -->
-  <footer class="bg-[#F7F5F2] border-t border-neutral-200 mt-20">
+  </main>
+<footer class="bg-[#F7F5F2] border-t border-neutral-200 ">
     <div class="max-w-7xl mx-auto px-5 sm:px-8 py-14 space-y-10">
       <div class="grid grid-cols-1 md:grid-cols-12 gap-10 pb-10 border-b border-neutral-300">
         <div class="md:col-span-6 space-y-4">
@@ -650,5 +503,6 @@
     }
 
     document.addEventListener('DOMContentLoaded', updateBagBadge);
-  </script>  <script src="./pledio-auth.js?v=28" defer></script>
+  </script>  <script src="./pledio-look.js?v=1" defer></script>
+  <script src="./pledio-auth.js?v=28" defer></script>
 </body></html>
