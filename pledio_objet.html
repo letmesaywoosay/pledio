@@ -69,6 +69,20 @@
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gowun+Batang&display=swap" />
   <link rel="stylesheet" href="./pledio-look.css?v=1" />
   <style>
+    /* The picker: four small arches in one bar that stays under the header */
+    #o-box .obj-panel { margin-top:0; }
+    .o-top { padding-top:44px; padding-bottom:32px; } .o-top h1 { font-size:clamp(30px,3.1vw,44px); line-height:1.4; } .o-top .lead { margin-top:12px; max-width:46rem; font-size:16px; }
+    .o-pick { position:sticky; top:var(--head,80px); z-index:30; background:var(--paper) url(./assets/home/paper.webp); border-top:1px solid var(--ink); border-bottom:1px solid var(--line); }
+    .o-pick .wrap { display:grid; grid-template-columns:repeat(4,1fr); }
+    body.lk .o-pick button { position:relative; display:flex; align-items:center; gap:14px; min-height:88px; padding:12px 8px 12px 0; text-align:left; color:var(--ink2); cursor:pointer; transition:color .2s; }
+    .o-pick .door { flex:none; width:45px; height:60px; opacity:.62; transition:opacity .2s; } .o-pick .nm { min-width:0; } .o-pick b { display:block; font-family:var(--serif); font-weight:400; font-size:20px; line-height:1.35; letter-spacing:-.03em; } .o-pick .sm { display:none; } .o-pick i { display:block; margin-top:2px; font-style:normal; font-size:13px; line-height:1.4; color:var(--ink3); }
+    .o-pick button::after { content:''; position:absolute; left:0; right:16px; bottom:-1px; height:3px; background:var(--ink); transform:scaleX(0); transform-origin:0 50%; transition:transform .45s var(--ease); }
+    .o-pick button:hover, .o-pick [aria-selected=true] { color:var(--ink) !important; } .o-pick button:hover .door, .o-pick [aria-selected=true] .door { opacity:1; } .o-pick [aria-selected=true]::after { transform:none; }
+    body.lk .o-pick button:focus-visible { outline-offset:-3px !important; }
+    @media (max-width:1100px) { .o-pick b { font-size:18px; } .o-pick .door { width:36px; height:48px; } body.lk .o-pick button { gap:10px; } }
+    @media (max-width:899px) { .o-pick .wrap { padding:0 8px; } body.lk .o-pick button { flex-direction:column; justify-content:center; gap:6px; min-height:0; padding:8px 2px 9px; text-align:center; } .o-pick .door { width:30px; height:40px; } .o-pick b, .o-pick i { display:none; } .o-pick .sm { display:block; font-family:inherit; font-size:14px; letter-spacing:-.02em; } .o-pick [aria-selected=true] .sm { font-weight:700; } .o-pick button::after { left:10px; right:10px; } }
+    @media (max-width:767px) { .o-pick { top:var(--head,64px); } .o-top { padding-top:24px; padding-bottom:20px; } .o-top h1 { font-size:28px; } .o-top h1 span { display:block; } .o-top .lead { font-size:15px; line-height:1.7 !important; } #o-box > main { padding-top:44px !important; } }
+    @media (prefers-reduced-motion:reduce) { .o-pick button::after { transition:none; } }
     /* The three invitations and the album player, moved here from the home page */
     .inv { display:grid; grid-template-columns:repeat(3,1fr); gap:40px; margin-top:96px !important; } .inv article { text-align:center; } .inv a.door:not(#_):not(#_) { aspect-ratio:3/4; border-radius:999px 999px 0 0 !important; } .inv .door img { transition:transform 1.2s var(--ease); } .inv .door:hover img { transform:scale(1.035); }
     .inv h3 { margin-top:28px; font-size:26px; line-height:1.4 !important; } .inv p { margin:8px auto; max-width:20rem; font-size:15px; line-height:1.7 !important; color:var(--ink2); word-break:keep-all; text-wrap:balance; } .inv nav { display:flex; justify-content:center; gap:28px; }
@@ -223,29 +237,24 @@
         </button>
       </div>
     </div>
-  </header>  <section class="wrap o-hero">
-    <div>
-      <h1 class="ser big"><span class="ln"><span>결혼식의 여운을</span></span><span class="ln"><span>완성하는 네&nbsp;가지&nbsp;오브제</span></span></h1>
-      <p class="lead">원하시는 오브제를 <strong>내 작업실에 담아두시면</strong> 식전영상 시안과 함께 크로스 할인이 자동 계산됩니다. PREMIUM(월 10팀 한정)은 아래 모든 오브제가 추가 비용 없이 기본 포함됩니다.</p>
-      <div id="objet-tabs">
-        <button type="button" onclick="showObjet('invitation',true)" data-o="invitation" aria-pressed="true" class="obj-tab">모바일 청첩장<span>29,000원</span></button>
-        <button type="button" onclick="showObjet('ticket',true)" data-o="ticket" aria-pressed="false" class="obj-tab">300g 실물 식권<span>29,000원부터</span></button>
-        <button type="button" onclick="showObjet('music',true)" data-o="music" aria-pressed="false" class="obj-tab">커스텀 웨딩송<span>69,000원</span></button>
-        <button type="button" onclick="showObjet('nfc',true)" data-o="nfc" aria-pressed="false" class="obj-tab">NFC 미니 CD<span>39,000원, SIGNATURE 이상</span></button>
-      </div>
-    </div>
-    <div class="door o-arch" aria-hidden="true">
-      <img data-a="invitation" class="show" src="./assets/home/arch-invite.webp" width="720" height="960" alt="" />
-      <img data-a="ticket" src="./assets/home/arch-ticket.webp" width="720" height="960" alt="" />
-      <img data-a="music" src="./assets/home/arch-song.webp" width="720" height="960" alt="" />
-      <img data-a="nfc" src="./assets/atelier/gallery-02-courtyard.webp" width="600" height="800" alt="" />
-    </div>
+  </header>  <section class="wrap o-top">
+    <h1 class="ser">결혼식의 여운을 <span>완성하는 네&nbsp;가지&nbsp;오브제</span></h1>
+    <p class="lead">원하시는 오브제를 <strong>내 작업실에 담아두시면</strong> 식전영상 시안과 함께 크로스 할인이 자동 계산됩니다. PREMIUM(월 10팀 한정)은 아래 모든 오브제가 추가 비용 없이 기본 포함됩니다.</p>
   </section>
 
-<main class="wrap space-y-28" style="padding-top:120px;padding-bottom:120px">
+<div id="o-box">
+  <div class="o-pick">
+    <div class="wrap" role="tablist" aria-label="오브제 선택">
+      <button type="button" role="tab" id="tab-invitation" aria-controls="obj-invitation" aria-selected="true" aria-label="모바일 청첩장, 29,000원" data-o="invitation"><span class="door"><img src="./assets/home/arch-invite.webp" width="720" height="960" alt="" /></span><span class="nm"><b>모바일 청첩장</b><b class="sm">청첩장</b><i>29,000원</i></span></button>
+      <button type="button" role="tab" id="tab-ticket" aria-controls="obj-ticket" aria-selected="false" tabindex="-1" aria-label="300g 실물 식권, 29,000원부터" data-o="ticket"><span class="door"><img src="./assets/home/arch-ticket.webp" width="720" height="960" alt="" /></span><span class="nm"><b>300g 실물 식권</b><b class="sm">식권</b><i>29,000원부터</i></span></button>
+      <button type="button" role="tab" id="tab-music" aria-controls="obj-music" aria-selected="false" tabindex="-1" aria-label="커스텀 웨딩송, 69,000원" data-o="music"><span class="door"><img src="./assets/home/arch-song.webp" width="720" height="960" alt="" /></span><span class="nm"><b>커스텀 웨딩송</b><b class="sm">웨딩송</b><i>69,000원</i></span></button>
+      <button type="button" role="tab" id="tab-nfc" aria-controls="obj-nfc" aria-selected="false" tabindex="-1" aria-label="NFC 미니 CD, 39,000원, SIGNATURE 이상" data-o="nfc"><span class="door"><img src="./assets/atelier/gallery-02-courtyard.webp" width="720" height="960" alt="" /></span><span class="nm"><b>NFC 미니 CD</b><b class="sm">미니 CD</b><i>39,000원, SIGNATURE 이상</i></span></button>
+    </div>
+  </div>
+<main class="wrap space-y-28" style="padding-top:72px;padding-bottom:120px">
 
     <!-- 01. MOBILE INVITATION -->
-    <section id="obj-invitation" class="obj-panel space-y-10">
+    <section id="obj-invitation" role="tabpanel" aria-labelledby="tab-invitation" class="obj-panel space-y-10">
       <div class="grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
         <div class="lg:col-span-6 space-y-5">
           <h2 class="font-serif-lux text-2xl sm:text-4xl font-bold">참석 답장까지 한곳에서 받는<br/>모바일 청첩장</h2>
@@ -303,7 +312,7 @@
     </section>
 
     <!-- 02. 300g PHYSICAL MEAL TICKETS -->
-    <section id="obj-ticket" class="obj-panel hidden space-y-10">
+    <section id="obj-ticket" role="tabpanel" aria-labelledby="tab-ticket" class="obj-panel hidden space-y-10">
       <div class="grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
         <div class="lg:col-span-6 space-y-5">
           <h2 class="font-serif-lux text-2xl sm:text-4xl font-bold">식전영상 세계관을 그대로 담은<br/>300g 고급지 실물 식권</h2>
@@ -341,7 +350,7 @@
     </section>
 
     <!-- 03. CUSTOM WEDDING SONG (LYRICS / CONCEPT ONLY - NO SELF VOCAL) -->
-    <section id="obj-music" class="obj-panel hidden space-y-10">
+    <section id="obj-music" role="tabpanel" aria-labelledby="tab-music" class="obj-panel hidden space-y-10">
       <div class="grid grid-cols-1 lg:grid-cols-12 gap-12 items-start">
         <div class="lg:col-span-6 space-y-5">
           <h2 class="font-serif-lux text-2xl sm:text-4xl font-bold">가사와 스토리 컨셉으로 완성하는<br/>단 하나뿐인 커스텀 웨딩송</h2>
@@ -386,7 +395,7 @@
     </section>
 
     <!-- 04. NFC MINI CD ARCHIVE (SIGNATURE+ ONLY) -->
-    <section id="obj-nfc" class="obj-panel hidden space-y-10">
+    <section id="obj-nfc" role="tabpanel" aria-labelledby="tab-nfc" class="obj-panel hidden space-y-10">
       <div class="grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
         <div class="lg:col-span-6 space-y-5">
           <div class="inline-block px-3 py-1 bg-neutral-950 text-[#E6C78E] text-[11px] font-bold tracking-[0.16em] uppercase">SIGNATURE 이상 전용 옵션</div>
@@ -455,18 +464,35 @@
     </section>
 
   </main>
+</div>
 
   <script>
-    function showObjet(key, jump) {
+    // One objet at a time: the bar stays under the header and the picked one opens right below it.
+    const KEYS = ['invitation', 'ticket', 'music', 'nfc'];
+    function showObjet(key, byHand) {
       if (key !== 'nfc') document.getElementById('arc-audio').pause();
-      document.querySelectorAll('.obj-panel').forEach(p => p.classList.add('hidden'));
-      const target = document.getElementById('obj-' + key);
-      if (target) target.classList.remove('hidden');
-      document.querySelectorAll('.obj-tab').forEach(b => b.setAttribute('aria-pressed', b.dataset.o === key));
-      const old = document.querySelector('.o-arch .show'), pic = document.querySelector('.o-arch [data-a="' + key + '"]');
-      if (pic && pic !== old) { document.querySelectorAll('.o-arch img').forEach(i => i.classList.toggle('was', i === old)); old.classList.remove('show'); pic.classList.add('show'); }
-      if (jump && target && target.getBoundingClientRect().top > innerHeight - 160) target.scrollIntoView({ block: 'center', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+      KEYS.forEach(k => {
+        document.getElementById('obj-' + k).classList.toggle('hidden', k !== key);
+        const tab = document.getElementById('tab-' + k);
+        tab.setAttribute('aria-selected', k === key);
+        tab.tabIndex = k === key ? 0 : -1;
+      });
+      if (byHand) history.replaceState(null, '', '#' + key);
+      // Further down the page, go back to where the new content begins
+      const box = document.getElementById('o-box'), top = document.querySelector('body > header').offsetHeight;
+      if (box.getBoundingClientRect().top < top) scrollTo({ top: box.getBoundingClientRect().top + scrollY - top, behavior: 'instant' });
     }
+    document.querySelectorAll('.o-pick [role=tab]').forEach((tab, i) => {
+      tab.addEventListener('click', () => showObjet(tab.dataset.o, true));
+      tab.addEventListener('keydown', e => {
+        const to = { ArrowRight: i + 1, ArrowLeft: i - 1, Home: 0, End: KEYS.length - 1 }[e.key];
+        if (to === undefined) return;
+        e.preventDefault();
+        const key = KEYS[(to + KEYS.length) % KEYS.length];
+        showObjet(key, true);
+        document.getElementById('tab-' + key).focus({ preventScroll: true });
+      });
+    });
     const TRACKS = [
       { eyebrow: 'TRACK 01 · CUSTOM OST', title: '유난히도 빛나던 계절 (Mastered)', src: 'https://media.pledio.studio/archive-01-ost.mp3' },
       { eyebrow: 'TRACK 02 · PRE-CEREMONY', title: '식전영상 본편 · 시네마틱 스코어', src: 'https://media.pledio.studio/archive-02-preceremony.mp3' },
@@ -590,11 +616,9 @@
       const story = document.getElementById('song-story').value.trim().replace(/\s+/g, ' ');
       addToStudioBag({ id:'obj-music', type:'objet', grade:'all', title:'커스텀 웨딩송 제작 (' + mood.split(' (')[0] + ')', meta:vocal + (story ? ' · 담을 이야기: ' + story : ' · 가사/컨셉 맞춤 작곡 + Ableton -14 LUFS 마스터링'), price:69000, editUrl:'./pledio_objet#music' });
     }
-    document.addEventListener('DOMContentLoaded', () => {
-      const hash = (location.hash || '').replace('#','');
-      if (['invitation','ticket','music','nfc'].includes(hash)) showObjet(hash);
-      if (hash === 'upscale') location.replace('./pledio_filmmaker#restore');   // photo restoration lives in the film studio; older bags still point here
-    });
+    const openHash = () => { const key = location.hash.slice(1); if (KEYS.includes(key)) showObjet(key); else if (key === 'upscale') location.replace('./pledio_filmmaker#restore'); };   // photo restoration lives in the film studio; older bags still point here
+    document.addEventListener('DOMContentLoaded', openHash);
+    addEventListener('hashchange', openHash);
   </script>  <!-- UNIFIED KOREAN E-COMMERCE LUXURY FOOTER -->
   <footer class="bg-[#F7F5F2] border-t border-neutral-200 ">
     <div class="max-w-7xl mx-auto px-5 sm:px-8 py-14 space-y-10">
