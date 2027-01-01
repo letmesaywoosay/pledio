@@ -134,126 +134,138 @@
   <link rel="stylesheet" href="./pledio-theme.css?v=8" />
   <link rel="preload" href="./assets/fonts/SUIT-Variable.woff2" as="font" type="font/woff2" crossorigin />
   <link rel="stylesheet" href="./assets/fonts/suit.css?v=1" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gowun+Batang&display=swap" />
   <style>
-    /* Home page, design draft. One accent (#8C6A3A), warm neutrals, no card boxes around content. */
-    :root { --ink:#1f1b16; --ink2:#5b5348; --ink3:#766d60; --line:rgba(31,27,22,.12); --paper:#F7F5F2; --gold:#8C6A3A; --ease:cubic-bezier(.22,1,.36,1); }
+    /* Home page, lookbook draft. Paper, ink and one brown; the motion lives in three places: the cover, the arch and the film wall. */
+    :root { --ink:#17120c; --ink2:#5a4c3e; --ink3:#77685a; --line:rgba(23,18,12,.16); --paper:#F0E9DE; --gold:#855F33; --ease:cubic-bezier(.22,1,.36,1); --serif:'Gowun Batang','Batang',serif; --bar:80px; }
+    body { background:var(--paper) url(./assets/home/paper.webp) !important; color:var(--ink); }
     #pledio-scroll-progress { display:none; }
     .pledio-reveal { opacity:1 !important; transform:none !important; }
-    .h-wrap { width:100%; max-width:1280px; margin:0 auto; padding:0 32px; }
-    .h-main { padding:0 32px; max-width:1280px; margin:0 auto; color:var(--ink); }
-    .h-main > section { padding-top:112px; scroll-margin-top:0; }
-    .h-h2 { font-size:38px; line-height:1.36; font-weight:700; letter-spacing:-.015em; text-wrap:balance; }
-    .h-lead { font-size:17px; line-height:1.75; color:var(--ink2); max-width:36rem; }
-    .h-btn { display:inline-flex; align-items:center; justify-content:center; min-height:48px; padding:0 22px; border-radius:10px !important; font-size:15px; font-weight:600; white-space:nowrap; transition:background-color .16s var(--ease),color .16s var(--ease),border-color .16s var(--ease),transform .16s var(--ease); }
-    .h-btn:active { transform:scale(.98); }
-    .h-solid { background:var(--ink); color:#fff; } .h-solid:hover { background:var(--gold); }
-    .h-line { border:1px solid rgba(31,27,22,.24); color:var(--ink); } .h-line:hover { border-color:var(--ink); }
-    .h-text { font-size:15px; font-weight:600; color:var(--ink); text-decoration:underline; text-decoration-color:rgba(31,27,22,.28); text-underline-offset:6px; text-decoration-thickness:1px; }
-    .h-text:hover { text-decoration-color:var(--gold); color:var(--gold); }
-    #hero a:focus-visible, #hero button:focus-visible { outline:2px solid #E6C78E; outline-offset:3px; }
-    .h-main a:focus-visible, .h-main button:focus-visible { outline:2px solid var(--gold); outline-offset:3px; }
+    .lb { color:var(--ink); } .lb ::selection { background:#8C6A3A; color:#fff; }
+    .wrap { max-width:1280px; margin:0 auto; padding:0 32px; }
+    .ser { font-family:var(--serif) !important; font-weight:400; letter-spacing:-.03em; text-wrap:balance; word-break:keep-all; }
+    .big { font-size:clamp(40px,5.2vw,80px); line-height:1.34 !important; }
+    .mid { font-size:clamp(32px,3.6vw,54px); line-height:1.4 !important; }
+    .lead { font-size:17px; line-height:1.8 !important; color:var(--ink2); max-width:35rem; word-break:keep-all; }
+    .btn { display:inline-flex; align-items:center; justify-content:center; min-height:52px; padding:0 28px; border-radius:0 !important; font-size:15px; font-weight:600; white-space:nowrap; cursor:pointer; transition:background-color .2s var(--ease),color .2s var(--ease),border-color .2s var(--ease); }
+    .ink { background:var(--ink); color:#F6F0E6; } .ink:hover { background:var(--gold); }
+    .out { border:1px solid rgba(23,18,12,.34); } .out:hover { border-color:var(--ink); background:rgba(23,18,12,.05); }
+    .lite { background:#F6F0E6; color:var(--ink); } .lite:hover { background:#E3CFA9; }
+    .lnk { display:inline-flex; align-items:center; min-height:44px; font-size:15px; font-weight:600; text-decoration:underline; text-decoration-thickness:1px; text-underline-offset:7px; text-decoration-color:color-mix(in srgb,currentColor 40%,transparent); } .lnk:hover { text-decoration-color:currentColor; }
+    .acts { display:flex; flex-wrap:wrap; align-items:center; gap:12px 28px; }
+    .lb a:focus-visible, .lb button:focus-visible { outline:2px solid #B98A4B; outline-offset:4px; }
 
-    /* Hero: the lights go down and the couple's film comes up on the screen */
-    #hero { position:relative; background:#0b0806; color:#fff; overflow:hidden; height:min(calc(100svh - 80px),50vw); min-height:600px; }
-    .h-shot { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; object-position:72% 50%; opacity:0; transition:opacity .5s var(--ease); }
-    .h-shot.on { opacity:1; }
-    .h-copy { position:relative; height:100%; display:flex; flex-direction:column; justify-content:flex-start; padding-top:clamp(96px,11vw,168px); padding-bottom:88px; pointer-events:none; }
-    .h-copy > * { pointer-events:auto; max-width:30rem; }
-    #hero-title { font-size:clamp(40px,3.9vw,56px); line-height:1.3 !important; font-weight:600; letter-spacing:-.02em; }
-    #hero-sub { margin-top:20px; font-size:17px; line-height:1.75 !important; color:rgba(255,255,255,.8); }
-    .h-acts { margin-top:32px; display:flex; flex-wrap:wrap; align-items:center; gap:12px 24px; }
-    #hero .h-solid { background:#F6F1E8; color:#1f1b16; } #hero .h-solid:hover { background:#E6C78E; }
-    #hero .h-text { color:#fff; text-decoration-color:rgba(255,255,255,.4); }
-    .h-pick { position:absolute; left:0; right:0; bottom:28px; }
-    .h-pick div { display:flex; gap:28px; }
-    .h-pick button { min-height:44px; font-size:15px; font-weight:500; color:rgba(255,255,255,.66); border-radius:0 !important; transition:color .16s var(--ease); cursor:pointer; }
-    .h-pick button span { padding-bottom:6px; border-bottom:1px solid transparent; }
-    .h-pick button:hover { color:#fff; } .h-pick button[aria-pressed=true] { color:#fff; } .h-pick button[aria-pressed=true] span { border-color:#E6C78E; }
+    /* Lines of type rise out of the paper */
+    .ln { display:block; overflow:hidden; padding-bottom:.14em; margin-bottom:-.14em; } .ln > span { display:block; transform:translateY(112%); transition:transform 1.1s var(--ease); }
+    .ln:nth-child(2) > span { transition-delay:.11s; } .ln:nth-child(3) > span { transition-delay:.22s; }
+    .on .ln > span { transform:none; } .off .ln > span { transform:translateY(-112%); transition-duration:.7s; }
 
-    /* Studio preview */
-    .h-studio { display:grid; grid-template-columns:5fr 7fr; gap:64px; align-items:center; }
-    .h-studio .h-lead { margin:20px 0 32px; }
-    .h-view { background:#14110d; border-radius:18px; padding:12px; box-shadow:0 18px 48px rgba(31,27,22,.14); }
-    .h-view img { display:block; width:100%; height:auto; border-radius:6px; }
-    .h-form { display:grid; grid-template-columns:1fr 1fr 1.6fr; gap:8px; padding-top:12px; }
-    .h-form div { background:#231e18; border-radius:6px; padding:10px 14px; color:#F3ECDF; font-size:15px; font-weight:500; line-height:1.5; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
-    .h-form small { display:block; font-size:12px; font-weight:400; color:#B0A594; }
+    /* Header: clear over the cover, paper after it */
+    body > header { border-color:transparent !important; background:var(--paper) url(./assets/home/paper.webp) !important; backdrop-filter:none !important; } body > header, body > header * { transition:color .3s var(--ease) !important; }
+    body.cov > header { background:none !important; } body.cov > header, body.cov > header * { color:#F6F0E6 !important; } body.cov > header .bg-neutral-950 { background:rgba(246,240,230,.2) !important; }
+    body.cov > header img, body.dock > header img { opacity:0; }
 
-    /* Three grades: one table, rows line up */
-    .h-head { display:flex; align-items:flex-end; justify-content:space-between; gap:24px; margin-bottom:40px; }
-    .h-head .h-lead { margin-top:12px; }
-    .h-grades { display:grid; grid-template-columns:repeat(3,1fr); grid-template-rows:repeat(5,auto); border-top:1px solid var(--ink); }
-    .h-grade { display:grid; grid-row:span 5; grid-template-rows:subgrid; padding:32px 32px 8px; border-left:1px solid var(--line); }
-    .h-grade:first-child { border-left:0; padding-left:0; } .h-grade:last-child { padding-right:0; }
-    .h-grade h3 { font-size:24px; line-height:1.4; font-weight:700; }
-    .h-grade .who { font-size:15px; line-height:1.7; color:var(--ink2); margin-top:4px; }
-    .h-price { margin-top:24px; font-size:34px; line-height:1.2; font-weight:700; letter-spacing:-.02em; font-variant-numeric:tabular-nums; }
-    .h-price small { margin-left:4px; font-size:16px; font-weight:500; color:var(--ink2); letter-spacing:0; }
-    .h-note { margin-top:8px; font-size:14px; line-height:1.65; color:var(--ink2); }
-    .h-grade ul { margin:24px 0 32px; display:grid; gap:12px; align-content:start; font-size:15px; line-height:1.65; }
-    .h-grade li { display:grid; grid-template-columns:16px 1fr; gap:10px; } .h-grade li svg { width:16px; height:16px; margin-top:4px; color:var(--gold); }
-    .h-grade .h-btn { width:100%; align-self:end; }
+    /* 1. Cover and arch, pinned while the page turns */
+    #hero { margin-top:calc(var(--bar) * -1); height:620vh; height:620svh; position:relative; }
+    .pin { position:sticky; top:0; height:100vh; height:100svh; overflow:hidden; }
+    .cover { position:absolute; inset:0; z-index:3; overflow:hidden; will-change:transform; transform-origin:50% 0; color:#F6F0E6; box-shadow:0 30px 80px rgba(40,28,14,.22); }
+    .cover > img { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; object-position:50% 30%; }
+    .cover::after { content:''; position:absolute; inset:0; background:linear-gradient(180deg,rgba(20,13,6,.34),rgba(20,13,6,0) 24%,rgba(20,13,6,0) 52%,rgba(20,13,6,.72)); }
+    .cov-foot { position:absolute; z-index:1; left:0; right:0; bottom:clamp(32px,5.5vh,60px); transition:opacity .35s var(--ease); } .cov-foot .wrap { display:flex; justify-content:space-between; align-items:flex-end; gap:32px; }
+    .cov-foot h1 { font-size:clamp(28px,2.7vw,40px); line-height:1.4 !important; } .cov-foot p { margin-top:8px; font-size:16px; line-height:1.7 !important; color:rgba(246,240,230,.86); word-break:keep-all; }
+    .mark { position:fixed; z-index:41; left:50%; top:0; width:min(46vw,620px); aspect-ratio:762/300; transform-origin:50% 50%; will-change:transform; pointer-events:none; }
+    .mark img { position:absolute; inset:0; width:100%; height:100%; } .mark .w { filter:brightness(0) invert(.96); }
+    body:not(.cov):not(.dock) .mark { visibility:hidden; }
+    .say { position:absolute; left:0; right:0; text-align:center; padding:0 24px; } .say1 { top:27%; z-index:1; } .say2 { top:66%; }
+    .arch { position:absolute; inset:0; z-index:2; will-change:clip-path; }
+    .arch .pane { position:absolute; left:50%; will-change:transform; }
+    .arch .pane img { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; transition:clip-path 1s var(--ease),transform 1.3s var(--ease); clip-path:inset(100% 0 0 0); transform:scale(1.08); } .arch .pane img.show { clip-path:inset(0); transform:none; }
+    .arch .pane::after { content:''; position:absolute; inset:0; background:linear-gradient(180deg,rgba(20,13,6,0) 34%,rgba(20,13,6,.62) 72%); opacity:0; transition:opacity .8s; } .arch.dim .pane::after { opacity:1; }
+    .arch .say2 { color:#F8F2E8; }
+    .tags { position:absolute; z-index:2; top:45%; left:50%; transition:opacity .5s var(--ease); opacity:0; } .tags.show { opacity:1; }
+    .tag { position:absolute; right:0; top:0; text-align:right; white-space:nowrap; opacity:0; transform:translateY(10px); transition:opacity .45s var(--ease),transform .6s var(--ease); } .tag.show { opacity:1; transform:none; }
+    .tag b { display:block; font-family:var(--serif); font-weight:400; font-size:24px; line-height:1.4; } .tag span { font-size:15px; line-height:1.6; color:var(--ink2); }
+    .idx { position:absolute; display:grid; gap:8px; } .idx i { display:block; width:20px; height:1px; background:var(--ink); opacity:.3; transform-origin:0 50%; transition:transform .6s var(--ease),opacity .4s; } .idx i.show { transform:scaleX(2); opacity:1; }
 
-    /* Themes: two films lead, the rest follow */
-    .h-tabs { display:flex; gap:28px; } .h-tabs button { min-height:44px; font-size:15px; font-weight:500; color:var(--ink3); border-radius:0 !important; white-space:nowrap; cursor:pointer; }
-    .h-tabs button span { padding-bottom:6px; border-bottom:2px solid transparent; } .h-tabs button:hover { color:var(--ink); }
-    .h-tabs button[aria-pressed=true] { color:var(--ink); font-weight:700; } .h-tabs button[aria-pressed=true] span { border-color:var(--ink); }
-    #col-grid { display:grid; grid-template-columns:repeat(4,1fr); gap:40px 24px; }
-    .h-theme { text-align:left; cursor:pointer; border-radius:14px !important; display:block; align-self:start; }
-    .h-theme:nth-child(-n+2) { grid-column:span 2; }
-    .h-theme img { display:block; width:100%; aspect-ratio:16/10; object-fit:cover; border-radius:14px; transition:filter .18s var(--ease); background:var(--paper); }
-    .h-theme:hover img { filter:brightness(1.07); } .h-theme:hover b { color:var(--gold); }
-    .h-theme b { display:block; margin-top:16px; font-size:17px; line-height:1.5; font-weight:700; transition:color .16s var(--ease); }
-    .h-theme:nth-child(-n+2) b { font-size:22px; }
-    .h-theme p { margin-top:4px; font-size:15px; line-height:1.65; color:var(--ink2); }
-    .h-theme i { font-style:normal; font-size:14px; font-weight:400; color:var(--ink3); margin-left:8px; white-space:nowrap; }
+    .port .say1 { top:21%; } .port .tags { top:17%; left:0; right:0; } .port .tag { left:0; text-align:center; } .port .tag b { font-size:30px; } .port .tag span { font-size:16px; }
+    .port .idx { left:50%; top:96px; display:flex; gap:14px; transform:translateX(-50%); } .port .idx i.show { transform:none; }
 
-    /* Invitations */
-    .h-inv { display:grid; grid-template-columns:repeat(3,1fr); gap:24px; }
-    .h-inv img { display:block; width:100%; aspect-ratio:4/5; object-fit:cover; border-radius:14px; }
-    .h-inv h3 { margin-top:20px; font-size:20px; font-weight:700; line-height:1.5; } .h-inv p { margin:4px 0 16px; font-size:15px; line-height:1.65; color:var(--ink2); }
-    .h-inv nav { display:flex; gap:24px; }
-    .h-facts { display:grid; grid-template-columns:repeat(3,1fr); gap:24px; margin-top:56px; padding-top:24px; border-top:1px solid var(--line); font-size:15px; line-height:1.7; color:var(--ink2); }
-    .h-facts b { display:block; color:var(--ink); font-weight:700; }
+    /* 2. Film wall: one film at a time, lit by its own colours */
+    #collection { position:relative; overflow:hidden; background:#211911; color:#F6F0E6; scroll-margin-top:0; }
+    .glow { position:absolute; inset:-12%; width:124%; height:124%; opacity:0; filter:blur(36px) brightness(.74) sepia(.28) saturate(1.2); transition:opacity 1.3s ease; } .glow.show { opacity:1; }
+    #collection::after { content:''; position:absolute; inset:0; background:rgba(28,18,8,.4); pointer-events:none; }
+    .wall { position:relative; z-index:1; min-height:max(calc(100svh - var(--bar)),720px); display:flex; flex-direction:column; padding-top:56px; padding-bottom:48px; }
+    .wall-h { display:flex; justify-content:space-between; align-items:center; gap:24px; }
+    .wall-h h2 { font-size:clamp(28px,2.7vw,40px); line-height:1.4 !important; }
+    .tabs { display:flex; gap:28px; } .tabs button { min-height:44px; font-size:15px; font-weight:500; color:rgba(246,240,230,.74); border-radius:0 !important; cursor:pointer; white-space:nowrap; } .tabs span { padding-bottom:6px; border-bottom:1px solid transparent; }
+    .tabs button:hover, .tabs button[aria-pressed=true] { color:#fff; } .tabs button[aria-pressed=true] span { border-color:#E3CFA9; }
+    #col-grid { position:relative; flex:1; margin:auto 0; --w:min(54%,calc((100svh - 400px) * 1.6)); min-height:440px; display:block; }
+    .h-theme { position:absolute; left:0; top:28px; width:var(--w); text-align:left; cursor:pointer; border-radius:0 !important; transform-origin:0 50%; transition:transform 1.1s var(--ease),opacity .8s var(--ease); opacity:0; pointer-events:none; transform:translateX(178%) scale(.3); }
+    .h-theme img { display:block; width:100%; aspect-ratio:16/10; object-fit:cover; background:#33281c; }
+    .h-theme.main { opacity:1; transform:none; pointer-events:auto; z-index:2; } .h-theme.next { opacity:1; transform:translateX(126%) scale(.38); pointer-events:auto; z-index:1; } .h-theme.prev { transform:translateX(-26%) scale(.86); }
+    .h-theme div { position:absolute; left:0; right:0; top:100%; padding-top:20px; opacity:0; transition:opacity .25s; } .h-theme.main div { opacity:1; transition:opacity .6s .45s; }
+    .h-theme b { display:block; font-family:var(--serif); font-weight:400; font-size:28px; line-height:1.4; letter-spacing:-.02em; } .h-theme i { font-style:normal; font-family:'SUIT Variable',sans-serif; font-size:14px; letter-spacing:0; color:#E3CFA9; margin-left:12px; }
+    .h-theme p { margin-top:4px; font-size:16px; line-height:1.65; color:rgba(246,240,230,.84); word-break:keep-all; }
+    .h-theme.main:hover img { filter:brightness(1.06); } .h-theme.next:hover img { filter:brightness(1.18); }
+    .wall-f { display:grid; grid-template-columns:auto 1fr; gap:16px 40px; align-items:center; }
+    .ctl { display:flex; align-items:center; gap:4px; } .ctl button { width:44px; height:44px; display:grid; place-items:center; border-radius:50% !important; cursor:pointer; } .ctl button:hover { background:rgba(246,240,230,.14); }
+    .ctl output { min-width:64px; text-align:center; font-size:15px; font-variant-numeric:tabular-nums; }
+    .run { width:120px; height:1px; background:rgba(246,240,230,.3); overflow:hidden; margin-left:12px; } .run i { display:block; height:100%; background:#F6F0E6; transform:scaleX(0); transform-origin:0 50%; } .run.go i { animation:run 6s linear forwards; } .run.hold i { animation-play-state:paused; } @keyframes run { to { transform:scaleX(1); } }
+    .names { display:flex; flex-wrap:wrap; justify-content:flex-end; gap:0 24px; } .names button { min-height:40px; font-size:14px; color:rgba(246,240,230,.72); border-radius:0 !important; cursor:pointer; white-space:nowrap; } .names button:hover, .names button[aria-current=true] { color:#fff; } .names button[aria-current=true] { text-decoration:underline; text-underline-offset:6px; text-decoration-thickness:1px; }
 
-    /* NFC album */
-    .h-band { background:var(--paper); margin-top:112px; }
-    .h-nfc { display:grid; grid-template-columns:7fr 5fr; gap:64px; align-items:center; padding-top:88px; padding-bottom:88px; color:var(--ink); }
-    .h-nfc .h-lead { margin:20px 0 32px; }
-    .h-nfc .h-facts { grid-template-columns:1fr 1fr; margin-top:0; max-width:38rem; }
-    .h-player { background:#fff; border-radius:18px; padding:20px; box-shadow:0 12px 36px rgba(31,27,22,.08); max-width:400px; width:100%; justify-self:end; }
-    .h-now { display:grid; grid-template-columns:64px 1fr 44px; gap:16px; align-items:center; }
-    #archive .arc-item { width:100%; min-height:48px; display:flex; justify-content:space-between; align-items:center; text-align:left; font-size:15px; border:0 !important; border-top:1px solid var(--line) !important; border-radius:0 !important; color:var(--ink2); cursor:pointer; }
-    .h-player .arc-item.on { color:var(--ink); font-weight:700; } .h-player .arc-badge { font-size:14px; font-weight:400; color:var(--gold); }
+    /* 3. Maker */
+    .make { padding-top:160px; text-align:center; } .make .lead { margin:24px auto 32px; } .make .acts { justify-content:center; }
+    .view { margin:72px auto 0; max-width:1080px; background:#17120c; padding:14px; text-align:left; } .view img { display:block; width:100%; height:auto; }
+    .form { display:grid; grid-template-columns:1fr 1fr 1.6fr; gap:1px; margin-top:14px; } .form div { padding:10px 16px; color:#F3ECDF; font-size:16px; line-height:1.5; } .form div + div { border-left:1px solid rgba(246,240,230,.2); } .form small { display:block; font-size:13px; color:#B7A995; }
 
-    /* Closing */
-    .h-end { display:flex; justify-content:space-between; align-items:center; gap:40px; padding-bottom:112px; }
-    .h-end .h-lead { margin-top:16px; }
+    /* 4. Grades */
+    #grades { padding-top:160px; } .grades { display:grid; grid-template-columns:repeat(3,1fr); grid-template-rows:repeat(5,auto); margin-top:56px; border-top:1px solid var(--ink); border-bottom:1px solid var(--line); }
+    .grade { display:grid; grid-row:span 5; grid-template-rows:subgrid; padding:36px 36px 40px; border-left:1px solid var(--line); } .grade:first-child { border-left:0; padding-left:0; } .grade:last-child { padding-right:0; }
+    .grade h3 { font-size:30px; line-height:1.3 !important; letter-spacing:0; } .grade .who { margin-top:8px; font-size:15px; line-height:1.7 !important; color:var(--ink2); }
+    .price { margin-top:32px; font-family:var(--serif); font-size:42px; line-height:1.2; letter-spacing:-.03em; } .price small { margin-left:6px; font-size:17px; color:var(--ink2); letter-spacing:0; }
+    .note { margin-top:8px; font-size:14px; line-height:1.7 !important; color:var(--ink2); }
+    .grade ul { margin:28px 0 36px; display:grid; gap:12px; align-content:start; font-size:15px; line-height:1.65; word-break:keep-all; } .grade li { display:grid; grid-template-columns:16px 1fr; gap:10px; } .grade li svg { width:16px; height:16px; margin-top:4px; color:var(--gold); } .grade .btn { align-self:end; }
+
+    /* 5. Invitations: the arch again, three doors */
+    #invitations { padding-top:160px; } .hd { display:flex; justify-content:space-between; align-items:flex-end; gap:32px; } .hd .lead { margin-top:12px; }
+    .inv { display:grid; grid-template-columns:repeat(3,1fr); gap:40px; margin-top:64px; } .inv article { text-align:center; } .inv .door { display:block; overflow:hidden; border-radius:999px 999px 0 0 !important; aspect-ratio:3/4; } .inv img { width:100%; height:100%; object-fit:cover; transition:transform 1.2s var(--ease); } .inv .door:hover img { transform:scale(1.035); }
+    .inv h3 { margin-top:28px; font-size:26px; line-height:1.4 !important; } .inv p { margin:8px auto 8px; max-width:20rem; font-size:15px; line-height:1.7 !important; color:var(--ink2); word-break:keep-all; } .inv nav { display:flex; justify-content:center; gap:28px; }
+    .facts { display:grid; grid-template-columns:repeat(3,1fr); gap:40px; margin-top:72px; padding-top:28px; border-top:1px solid var(--line); font-size:15px; line-height:1.75; color:var(--ink2); word-break:keep-all; } .facts b { display:block; color:var(--ink); font-weight:700; }
+
+    /* 6. Album */
+    #archive { padding-top:160px; padding-bottom:160px; } .alb { display:grid; grid-template-columns:7fr 5fr; gap:80px; align-items:center; } .alb .lead { margin:24px 0 0; } .alb .facts { grid-template-columns:1fr 1fr; margin-top:40px; }
+    .ply { border-top:1px solid var(--ink); padding-top:28px; } .now { display:grid; grid-template-columns:72px 1fr 52px; gap:18px; align-items:center; }
+    #archive .arc-item { width:100%; min-height:54px; display:flex; justify-content:space-between; align-items:center; text-align:left; font-size:16px; border:0 !important; border-top:1px solid var(--line) !important; border-radius:0 !important; color:var(--ink2); cursor:pointer; } #archive .arc-item:hover, #archive .arc-item.on { color:var(--ink); } #archive .arc-item.on { font-weight:700; } .arc-badge { font-size:14px; font-weight:400; color:var(--gold); }
+
+    /* 7. Closing: the arch opens onto the hall */
+    #closing { height:210vh; height:210svh; position:relative; } .hall { position:absolute; inset:0; will-change:clip-path; background:#3a2a18 url(./assets/home/closing.webp) 50% 60%/cover; } .hall::after { content:''; position:absolute; inset:0; background:rgba(26,17,8,.36); }
+    .last { position:absolute; inset:0; display:flex; flex-direction:column; align-items:center; justify-content:center; text-align:center; color:#F8F2E8; padding:80px 24px 0; opacity:0; visibility:hidden; transition:opacity .6s var(--ease),visibility .6s; } .last.on { opacity:1; visibility:visible; } .last .lead { color:rgba(248,242,232,.9); margin:20px 0 36px; } .last .acts { justify-content:center; } .last .out { border-color:rgba(248,242,232,.6); } .last .out:hover { background:rgba(248,242,232,.14); border-color:#F8F2E8; }
+    footer { position:relative; background:var(--paper) url(./assets/home/paper.webp) !important; }
+    #mbar { transition:transform .5s var(--ease); } body.cov #mbar { transform:translateY(110%); }
 
     @media (max-width:900px) {
-      .h-main > section { padding-top:80px; }
-      .h-h2 { font-size:28px; } .h-lead { font-size:16px; }
-      #hero { height:auto; min-height:0; display:flex; flex-direction:column; }
-      .h-shots { position:relative; height:74vw; max-height:460px; } .h-shot { object-position:67% 50%; }
-      .h-copy { padding-top:4px; padding-bottom:20px; } #hero-title { font-size:34px; } #hero-sub { font-size:16px; margin-top:12px; min-height:3.5em; }
-      .h-acts { margin-top:24px; }
-      .h-pick { position:static; order:1; } .h-pick div { gap:0; justify-content:space-between; padding-bottom:12px; } .h-copy { order:2; padding-bottom:40px; }
-      .h-studio, .h-nfc { grid-template-columns:1fr; gap:40px; } .h-nfc { padding-top:72px; padding-bottom:72px; } .h-player { justify-self:stretch; max-width:none; } .h-band { margin-top:80px; }
-      .h-form { grid-template-columns:1fr 1fr; } .h-form div:last-child { grid-column:span 2; }
-      .h-head { display:block; margin-bottom:24px; } .h-head .h-btn { margin-top:20px; } .h-theme:nth-child(n+3) b { font-size:16px; } .h-tabs { margin-top:16px; gap:20px; } .h-tabs button { font-size:15px; }
-      .h-grades { display:block; } .h-grade { display:block; padding:28px 0 36px; border-left:0; border-top:1px solid var(--line); } .h-grade:first-child { border-top:0; }
-      .h-end { display:block; padding-bottom:80px; } .h-end .h-acts .h-btn { width:100%; }
+      .lead { font-size:16px; }
+      #collection .wall { min-height:0; padding-top:48px; } .wall-h { display:block; } .tabs { margin-top:8px; }
+      #col-grid { --w:84%; flex:none; margin:24px 0 0; min-height:0; height:calc((100vw - 40px) * .84 * .625 + 176px); } .h-theme { top:0; } .h-theme.next { transform:translateX(104%) scale(.86); } .h-theme b { font-size:24px; } .h-theme p { font-size:15px; } .h-theme div { width:calc(100% / .84); }
+      .wall-f { display:block; } .names { flex-wrap:nowrap; justify-content:flex-start; overflow-x:auto; scrollbar-width:none; margin:8px -20px 0; padding:0 20px; } .names::-webkit-scrollbar { display:none; }
+      .make, #grades, #invitations { padding-top:112px; } #archive { padding-top:112px; padding-bottom:112px; }
+      .grades { display:block; margin-top:32px; } .grade { display:block; padding:32px 0 40px; border-left:0; border-top:1px solid var(--line); } .grade:first-child { border-top:0; } .grade .btn { width:100%; }
+      .hd { display:block; } .hd .btn { margin-top:24px; } .inv { gap:24px; } .alb { grid-template-columns:1fr; gap:56px; }
     }
     @media (max-width:640px) {
-      .h-wrap, .h-main { padding-left:20px; padding-right:20px; }
-      #col-grid { grid-template-columns:1fr 1fr; gap:32px 16px; } .h-theme b { font-size:16px; } .h-theme:nth-child(-n+2) b { font-size:20px; } .h-theme:nth-child(n+3) p { font-size:14px; }
-      .h-inv { grid-template-columns:1fr; gap:48px; } .h-facts { grid-template-columns:1fr; gap:16px; } .h-nfc .h-facts { grid-template-columns:1fr; }
-      .h-head .h-btn { margin-top:20px; }
+      :root { --bar:64px; } .wrap { padding:0 20px; } .big { font-size:clamp(34px,10.2vw,44px); } .mid { font-size:31px; }
+      #hero { height:540vh; height:540svh; } .mark { width:72vw; }
+      .cov-foot .wrap { display:block; } .cov-foot .acts { margin-top:20px; }
+      .say2 { top:66%; font-size:min(8vw,34px) !important; }
+      .make { text-align:left; } .make .acts { justify-content:flex-start; } .make .lead { margin-left:0; } .view { margin:48px -20px 0; padding:10px; } .form { grid-template-columns:1fr 1fr; } .form div:last-child { grid-column:span 2; border-left:0; padding-top:0; }
+      .inv { grid-template-columns:1fr; gap:64px; margin-top:40px; } .inv .door { width:78%; margin:0 auto; } .facts, .alb .facts { grid-template-columns:1fr; gap:20px; }
     }
-    @media (prefers-reduced-motion:reduce) { .h-shot,.h-btn,.h-theme img { transition:none; } }
+    @media (prefers-reduced-motion:reduce) { .lb *, .mark, body > header { transition:none !important; animation:none !important; } .run { display:none; } }
   </style>
 </head>
-<body class="antialiased m-0 p-0 pb-20 md:pb-0">
+<body class="cov antialiased m-0 p-0 pb-20 md:pb-0">
 
   <!-- MOBILE FULL-SCREEN MENU -->
   <div id="mobile-drawer" class="fixed inset-0 z-50 bg-white hidden flex-col justify-between p-6 overflow-y-auto">
@@ -406,65 +418,63 @@
     </div>
   </header>
 
-  <!-- HERO: a dark screening room; the chosen theme plays on the screen -->
-  <section id="hero" aria-label="pledio 소개">
-    <div class="h-shots">
-      <img class="h-shot on" src="./assets/home/screen-cinema.webp" width="1920" height="960" fetchpriority="high" alt="어두운 상영관 스크린에 해변을 걷는 두 사람의 식전영상이 상영되는 장면" />
-      <img class="h-shot" src="./assets/home/screen-royal.webp" width="1920" height="960" alt="스크린에 로열 무도회 테마의 신랑 소개 장면이 상영되는 모습" />
-      <img class="h-shot" src="./assets/home/screen-runway.webp" width="1920" height="960" alt="스크린에 런웨이 테마의 흑백 장면이 상영되는 모습" />
-      <img class="h-shot" src="./assets/home/screen-second.webp" width="1920" height="960" alt="스크린에 두 번째 삶 테마의 그림 장면이 상영되는 모습" />
+  <main class="lb">
+  <div class="mark" id="mark" aria-hidden="true"><img class="d" src="./assets/embed/c9e11b9dd46e.png" alt="" /><img class="w" src="./assets/embed/c9e11b9dd46e.png" alt="" /></div>
+  <!-- 1. The cover lifts away, the arch rises and shows what one package holds -->
+  <section id="hero" aria-label="pledio 소개"><div class="pin">
+    <div class="say say1" id="say1"><p class="ser big"><span class="ln"><span>세상에 단 하나뿐인,</span></span><span class="ln"><span>우리 둘의 서사</span></span></p></div>
+    <p class="ser big say say2" id="say2"><span class="ln"><span>영상부터 식권까지,</span></span><span class="ln"><span>하나의 세계관으로</span></span></p>
+    <div class="arch" id="arch">
+      <div class="pane" id="pane"><img class="show" src="./assets/home/arch-film.webp" width="720" height="960" alt="식전영상 샘플 속 마주 보며 웃는 두 사람" /><img src="./assets/home/arch-invite.webp" width="720" height="960" alt="금빛 인장이 달린 모바일 청첩장" /><img src="./assets/home/arch-ticket.webp" width="720" height="960" alt="영화표 모양의 실물 식권" /><img src="./assets/home/arch-song.webp" width="720" height="960" alt="조명이 켜진 정원에서 춤추는 두 사람" /></div>
+      <p class="ser big say say2" aria-hidden="true" id="say2w"><span class="ln"><span>영상부터 식권까지,</span></span><span class="ln"><span>하나의 세계관으로</span></span></p>
     </div>
-    <div class="h-wrap h-copy">
-      <h1 id="hero-title">오늘, 개봉.<br/>두 사람이 주연인 영화</h1>
-      <p id="hero-sub">사진과 영상을 넣고 글을 적으면 최대 3분 4초 식전영상이 화면에서 바로 완성되어 보입니다.</p>
-      <div class="h-acts">
-        <a href="./pledio_filmmaker" class="h-btn h-solid">직접 만들어보기</a>
-        <a href="#collection" class="h-text">컬렉션 22종 보기</a>
-      </div>
+    <div class="tags" id="tags">
+      <div class="tag show"><b>식전영상</b><span>예식 전에 상영</span></div><div class="tag"><b>모바일 청첩장</b><span>답장까지 한곳에서</span></div><div class="tag"><b>실물 식권</b><span>300g 티켓 100매</span></div><div class="tag"><b>웨딩송</b><span>두 사람의 가사로</span></div>
+      <div class="idx" aria-hidden="true"><i class="show"></i><i></i><i></i><i></i></div>
     </div>
-    <div class="h-pick"><div class="h-wrap" role="group" aria-label="스크린에 볼 테마">
-      <button type="button" onclick="goHero(0)" aria-pressed="true"><span>오늘, 개봉</span></button>
-      <button type="button" onclick="goHero(1)" aria-pressed="false"><span>로열 무도회</span></button>
-      <button type="button" onclick="goHero(2)" aria-pressed="false"><span>런웨이</span></button>
-      <button type="button" onclick="goHero(3)" aria-pressed="false"><span>두 번째 삶</span></button>
-    </div></div>
+    <div class="cover" id="cover"><img src="./assets/home/cover.webp" width="1920" height="1080" fetchpriority="high" alt="빛이 들어오는 문을 향해 손을 잡고 걸어가는 신랑과 신부" />
+      <div class="cov-foot" id="covfoot"><div class="wrap"><div><h1 class="ser">두 사람이 주연인 영화</h1><p>사진을 넣고 글을 적으면 식전영상이 화면에서 바로 완성되어 보입니다.</p></div>
+        <div class="acts"><a href="./pledio_filmmaker" class="btn lite">직접 만들어보기</a><a href="#collection" class="lnk">컬렉션 22종 보기</a></div></div></div>
+    </div>
+  </div></section>
+
+  <!-- 2. Film wall -->
+  <section id="collection" aria-label="테마 컬렉션"><canvas class="glow show" width="24" height="15" aria-hidden="true"></canvas><canvas class="glow" width="24" height="15" aria-hidden="true"></canvas>
+    <div class="wrap wall">
+      <div class="wall-h"><h2 class="ser">테마 컬렉션</h2><div class="tabs" role="group" aria-label="등급별 테마">
+        <button type="button" data-col="basic" onclick="showCol('basic')" class="col-tab"><span>BASIC 6</span></button><button type="button" data-col="signature" onclick="showCol('signature')" class="col-tab"><span>SIGNATURE 6</span></button><button type="button" data-col="premium" onclick="showCol('premium')" class="col-tab"><span>PREMIUM 10</span></button></div></div>
+      <div id="col-grid"></div>
+      <div class="wall-f"><div class="ctl">
+        <button type="button" onclick="wallGo(-1)" aria-label="이전 테마"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M15 5l-7 7 7 7"/></svg></button><output id="wall-n"></output><button type="button" onclick="wallGo(1)" aria-label="다음 테마"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M9 5l7 7-7 7"/></svg></button>
+        <button type="button" id="wall-p" onclick="wallPause()" aria-label="자동 넘김 멈추기"></button><div class="run" id="run"><i></i></div></div>
+        <div class="names" id="names"></div></div>
+    </div>
   </section>
 
-  <main class="h-main">
+  <!-- 3. Maker -->
+  <section class="wrap make rv"><h2 class="ser mid"><span class="ln"><span>내 사진으로 지금 바로,</span></span><span class="ln"><span>우리 둘의 식전영상 미리보기</span></span></h2>
+    <p class="lead">회원가입 없이 전용 제작 페이지에서 사진과 예식 정보를 넣어보세요. 자동 화보 색감 통일·어두운 호텔홀/밝은 채플홀 가상 스크린 검증까지 실시간으로 체험할 수 있습니다.</p>
+    <div class="acts"><a href="./pledio_filmmaker" class="btn ink">식전영상 직접 만들기</a></div>
+    <div class="view"><img src="./assets/home/maker-film.webp" width="1280" height="720" loading="lazy" alt="이름과 예식 정보를 넣으면 완성되는 BASIC 식전영상 첫 장면" /><div class="form" aria-hidden="true"><div><small>신랑 이름</small>김도현</div><div><small>신부 이름</small>이서윤</div><div><small>예식 일시</small>2027. 10. 23 SAT 12:30</div></div></div>
+  </section>
 
-    <section class="h-studio">
-      <div>
-        <h2 class="h-h2">내 사진으로 지금 바로,<br/>우리 둘의 식전영상 미리보기</h2>
-        <p class="h-lead">회원가입 없이 전용 제작 페이지에서 사진과 예식 정보를 넣어보세요. 자동 화보 색감 통일·어두운 호텔홀/밝은 채플홀 가상 스크린 검증까지 실시간으로 체험할 수 있습니다.</p>
-        <a href="./pledio_filmmaker" class="h-btn h-solid">식전영상 직접 만들기</a>
-      </div>
-      <div class="h-view">
-        <img src="./assets/home/maker-film.webp" width="1280" height="720" loading="lazy" alt="이름과 예식 정보를 넣으면 완성되는 BASIC 식전영상 첫 장면" />
-        <div class="h-form" aria-hidden="true"><div><small>신랑 이름</small>김도현</div><div><small>신부 이름</small>이서윤</div><div><small>예식 일시</small>2027. 10. 23 SAT 12:30</div></div>
-      </div>
-    </section>
-
-    <section id="grades">
-      <div class="h-head"><div>
-        <h2 class="h-h2">세 가지 그레이드</h2>
-        <p class="h-lead">최저가 자동생성 템플릿에 필요한 옵션만 끼워 담거나, 올인원 세계관 · AI 활용 커스텀 스토리로 완성하세요.</p>
-      </div></div>
-      <div class="h-grades">
-        <article class="h-grade">
-          <div><h3>BASIC</h3><p class="who">셀프 자동생성 템플릿<br/>필요한 옵션만 자유롭게 추가</p></div>
-          <div class="h-price">19,000원<small>부터</small></div>
-          <p class="h-note">모바일 청첩장 +1.9만, 실물 식권 100매 +2.9만</p>
+  <!-- 4. Grades -->
+  <section id="grades" class="wrap rv"><h2 class="ser mid"><span class="ln"><span>세 가지 그레이드</span></span></h2><p class="lead" style="margin-top:12px">최저가 자동생성 템플릿에 필요한 옵션만 끼워 담거나, 올인원 세계관 · AI 활용 커스텀 스토리로 완성하세요.</p>
+    <div class="grades"><article class="grade">
+          <div><h3 class="ser">BASIC</h3><p class="who">셀프 자동생성 템플릿<br/>필요한 옵션만 자유롭게 추가</p></div>
+          <div class="price">19,000원<small>부터</small></div>
+          <p class="note">모바일 청첩장 +1.9만, 실물 식권 100매 +2.9만</p>
           <ul>
             <li><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="15.2" r="6" stroke="currentColor" stroke-width="1.8"/><path d="M9.4 2.5h5.2l2.1 2.6L12 10 7.3 5.1z" fill="currentColor"/></svg><span>실시간 미리보기와 자동 색감 통일</span></li>
             <li><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="15.2" r="6" stroke="currentColor" stroke-width="1.8"/><path d="M9.4 2.5h5.2l2.1 2.6L12 10 7.3 5.1z" fill="currentColor"/></svg><span>러닝타임 3~5분 선택, 사진 자동 배치</span></li>
             <li><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="15.2" r="6" stroke="currentColor" stroke-width="1.8"/><path d="M9.4 2.5h5.2l2.1 2.6L12 10 7.3 5.1z" fill="currentColor"/></svg><span>모바일 청첩장, 300g 식권, 맞춤 OST 자유 추가</span></li>
           </ul>
-          <a href="./pledio_filmmaker?grade=basic" class="h-btn h-line">BASIC 직접 만들어보기</a>
+          <a href="./pledio_filmmaker?grade=basic" class="btn out">BASIC 직접 만들어보기</a>
         </article>
-        <article class="h-grade">
-          <div><h3>SIGNATURE</h3><p class="who">테마 세계관<br/>시네마, 로열 무도회, 런웨이</p></div>
-          <div class="h-price">149,000원</div>
-          <p class="h-note">테마 식전영상과 300g 식권 100매 포함, 모바일 청첩장 +1.9만</p>
+        <article class="grade">
+          <div><h3 class="ser">SIGNATURE</h3><p class="who">테마 세계관<br/>시네마, 로열 무도회, 런웨이</p></div>
+          <div class="price">149,000원</div>
+          <p class="note">테마 식전영상과 300g 식권 100매 포함, 모바일 청첩장 +1.9만</p>
           <ul>
             <li><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="15.2" r="6" stroke="currentColor" stroke-width="1.8"/><path d="M9.4 2.5h5.2l2.1 2.6L12 10 7.3 5.1z" fill="currentColor"/></svg><span>선택한 테마 디자인이 식전영상과 실물 식권까지 일관 적용</span></li>
             <li><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="15.2" r="6" stroke="currentColor" stroke-width="1.8"/><path d="M9.4 2.5h5.2l2.1 2.6L12 10 7.3 5.1z" fill="currentColor"/></svg><span>모바일 청첩장 옵션 추가 가능</span></li>
@@ -472,12 +482,12 @@
             <li><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="15.2" r="6" stroke="currentColor" stroke-width="1.8"/><path d="M9.4 2.5h5.2l2.1 2.6L12 10 7.3 5.1z" fill="currentColor"/></svg><span>RSVP 대시보드(엑셀·가족 공유), 가상 예식장 검증</span></li>
             <li><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="15.2" r="6" stroke="currentColor" stroke-width="1.8"/><path d="M9.4 2.5h5.2l2.1 2.6L12 10 7.3 5.1z" fill="currentColor"/></svg><span>보딩패스, 아너(제복), 볼파크(야구)는 준비 중</span></li>
           </ul>
-          <a href="./pledio_filmmaker?grade=signature" class="h-btn h-solid">SIGNATURE 직접 만들어보기</a>
+          <a href="./pledio_filmmaker?grade=signature" class="btn ink">SIGNATURE 직접 만들어보기</a>
         </article>
-        <article class="h-grade">
-          <div><h3>PREMIUM</h3><p class="who">1:1 맞춤 올인원 패키지<br/>월 10팀 한정</p></div>
-          <div class="h-price">350,000원<small>부터</small></div>
-          <p class="h-note">모든 오브제 기본 포함, 본식 하이라이트 제공</p>
+        <article class="grade">
+          <div><h3 class="ser">PREMIUM</h3><p class="who">1:1 맞춤 올인원 패키지<br/>월 10팀 한정</p></div>
+          <div class="price">350,000원<small>부터</small></div>
+          <p class="note">모든 오브제 기본 포함, 본식 하이라이트 제공</p>
           <ul>
             <li><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="15.2" r="6" stroke="currentColor" stroke-width="1.8"/><path d="M9.4 2.5h5.2l2.1 2.6L12 10 7.3 5.1z" fill="currentColor"/></svg><span>식전영상 또는 오프닝영상, 9컷 스토리보드 컨펌</span></li>
             <li><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="15.2" r="6" stroke="currentColor" stroke-width="1.8"/><path d="M9.4 2.5h5.2l2.1 2.6L12 10 7.3 5.1z" fill="currentColor"/></svg><span>두 번째 삶(5장르), 각자의 계절, 다큐, 연애예능, OST MV</span></li>
@@ -485,75 +495,49 @@
             <li><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="15.2" r="6" stroke="currentColor" stroke-width="1.8"/><path d="M9.4 2.5h5.2l2.1 2.6L12 10 7.3 5.1z" fill="currentColor"/></svg><span>모바일 청첩장(3종 택 1), 300g 식권 100매, NFC 2개, AI 복원 포함</span></li>
             <li><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="15.2" r="6" stroke="currentColor" stroke-width="1.8"/><path d="M9.4 2.5h5.2l2.1 2.6L12 10 7.3 5.1z" fill="currentColor"/></svg><span>예식 후 본식 하이라이트(AFTER FILM)</span></li>
           </ul>
-          <a href="./pledio_premium" class="h-btn h-line">PREMIUM 예약 안내 보기</a>
-        </article>
-      </div>
-    </section>
+          <a href="./pledio_premium" class="btn out">PREMIUM 예약 안내 보기</a>
+        </article></div>
+  </section>
 
-    <section id="collection">
-      <div class="h-head">
-        <h2 class="h-h2">테마 컬렉션</h2>
-        <div class="h-tabs" role="group" aria-label="등급별 테마">
-          <button type="button" data-col="basic" onclick="showCol('basic')" class="col-tab"><span>BASIC 6</span></button>
-          <button type="button" data-col="signature" onclick="showCol('signature')" class="col-tab"><span>SIGNATURE 6</span></button>
-          <button type="button" data-col="premium" onclick="showCol('premium')" class="col-tab"><span>PREMIUM 10</span></button>
-        </div>
-      </div>
-      <div id="col-grid"></div>
-    </section>
-
-    <section id="invitations">
-      <div class="h-head">
-        <div><h2 class="h-h2">모바일 청첩장</h2><p class="h-lead">영상 동시 제작 시 19,000원, 단품 29,000원</p></div>
-        <a href="./pledio_invitation_editor" class="h-btn h-line">청첩장 직접 꾸미기</a>
-      </div>
-      <div class="h-inv">
-        <article><img src="./assets/atelier/envelope-poster.webp" loading="lazy" alt="아틀리에 도레 모바일 청첩장" /><h3>아틀리에 도레</h3><p>실링 왁스 봉투 개봉 영상, 3D 화보 카드, 답장(RSVP) 폼</p><nav aria-label="아틀리에 도레"><a class="h-text" href="./pledio_invitation_demo" target="_blank" rel="noopener">미리보기</a><a class="h-text" href="./pledio_invitation_editor?template=atelier">직접 꾸미기</a></nav></article>
-        <article><img src="./assets/najeon/najeon-03.webp" loading="lazy" alt="나전 아틀리에 모바일 청첩장" /><h3>나전 아틀리에</h3><p>전통 자개 노리개 봉투 개봉, 한옥 정원 세밀화, 계좌와 답장</p><nav aria-label="나전 아틀리에"><a class="h-text" href="./pledio_invitation_najeon" target="_blank" rel="noopener">미리보기</a><a class="h-text" href="./pledio_invitation_editor?template=najeon">직접 꾸미기</a></nav></article>
-        <article><img src="./assets/eleganza/eleganza-cover.webp" loading="lazy" alt="아틀리에 엘레간자 모바일 청첩장" /><h3>아틀리에 엘레간자</h3><p>입체 자수 실크 리본 게이트폴드, 식순 타임라인, 최대 20장 화보</p><nav aria-label="아틀리에 엘레간자"><a class="h-text" href="./pledio_invitation_eleganza" target="_blank" rel="noopener">미리보기</a><a class="h-text" href="./pledio_invitation_editor?template=eleganza">직접 꾸미기</a></nav></article>
-      </div>
-      <div class="h-facts">
+  <!-- 5. Invitations -->
+  <section id="invitations" class="wrap rv"><div class="hd"><div><h2 class="ser mid"><span class="ln"><span>모바일 청첩장</span></span></h2><p class="lead">영상 동시 제작 시 19,000원, 단품 29,000원</p></div><a href="./pledio_invitation_editor" class="btn out">청첩장 직접 꾸미기</a></div>
+    <div class="inv"><article><a class="door" href="./pledio_invitation_demo" target="_blank" rel="noopener" tabindex="-1" aria-hidden="true"><img src="./assets/atelier/envelope-poster.webp" loading="lazy" alt="아틀리에 도레 모바일 청첩장" /></a><h3 class="ser">아틀리에 도레</h3><p>실링 왁스 봉투 개봉 영상, 3D 화보 카드, 답장(RSVP) 폼</p><nav aria-label="아틀리에 도레"><a class="lnk" href="./pledio_invitation_demo" target="_blank" rel="noopener">미리보기</a><a class="lnk" href="./pledio_invitation_editor?template=atelier">직접 꾸미기</a></nav></article>
+        <article><a class="door" href="./pledio_invitation_najeon" target="_blank" rel="noopener" tabindex="-1" aria-hidden="true"><img src="./assets/najeon/najeon-03.webp" loading="lazy" alt="나전 아틀리에 모바일 청첩장" /></a><h3 class="ser">나전 아틀리에</h3><p>전통 자개 노리개 봉투 개봉, 한옥 정원 세밀화, 계좌와 답장</p><nav aria-label="나전 아틀리에"><a class="lnk" href="./pledio_invitation_najeon" target="_blank" rel="noopener">미리보기</a><a class="lnk" href="./pledio_invitation_editor?template=najeon">직접 꾸미기</a></nav></article>
+        <article><a class="door" href="./pledio_invitation_eleganza" target="_blank" rel="noopener" tabindex="-1" aria-hidden="true"><img src="./assets/eleganza/eleganza-cover.webp" loading="lazy" alt="아틀리에 엘레간자 모바일 청첩장" /></a><h3 class="ser">아틀리에 엘레간자</h3><p>입체 자수 실크 리본 게이트폴드, 식순 타임라인, 최대 20장 화보</p><nav aria-label="아틀리에 엘레간자"><a class="lnk" href="./pledio_invitation_eleganza" target="_blank" rel="noopener">미리보기</a><a class="lnk" href="./pledio_invitation_editor?template=eleganza">직접 꾸미기</a></nav></article></div>
+    <div class="facts">
         <div><b>신랑측 · 신부측 계좌 안내</b>계좌번호를 나누어 안내하고, 하객이 바로 복사할 수 있습니다.</div>
         <div><b>실시간 답장(RSVP) 관리</b>참석 여부·동반 인원·식사 선택을 한곳에서 확인합니다.</div>
         <div><b>식전영상 동시 제작 특가</b>영상과 함께 주문하시면 19,000원에 제작해 드립니다.</div>
       </div>
-    </section>
-  </main>
+  </section>
 
-  <div id="archive" class="h-band"><div class="h-main h-nfc">
-    <div>
-      <h2 class="h-h2">결혼식을 작게 소장하는<br/>커플 디지털 앨범</h2>
-      <p class="h-lead">커플 NFC 미니 CD 키링을 스마트폰 뒷면에 톡 대면, 커스텀 웨딩송과 식전영상이 열립니다. 함께 보이는 화면은 구성을 보여 드리는 예시입니다.</p>
-      <div class="h-facts">
+  <!-- 6. Album -->
+  <section id="archive" class="wrap rv"><div class="alb"><div><h2 class="ser mid"><span class="ln"><span>결혼식을 작게 소장하는</span></span><span class="ln"><span>커플 디지털 앨범</span></span></h2>
+    <p class="lead">커플 NFC 미니 CD 키링을 스마트폰 뒷면에 톡 대면, 커스텀 웨딩송과 식전영상이 열립니다. 함께 보이는 화면은 구성을 보여 드리는 예시입니다.</p>
+    <div class="facts">
         <div><b>본식 하이라이트 (식후)</b>PREMIUM 고객님께 예식 한 달 뒤 본식 스냅으로 제작해 앨범에 추가해 드립니다.</div>
         <div><b>앱 설치 없이 바로</b>키링을 스마트폰에 대면 앱을 설치하지 않아도 열립니다.</div>
+      </div></div>
+    <div class="ply">
+      <div class="now">
+        <div id="cd-disc" class="rounded-full overflow-hidden relative spin-cd spin-paused" style="width:72px;height:72px"><img src="./assets/embed/f5d6be7355df.jpg" width="840" height="472" alt="" loading="lazy" class="w-full h-full object-cover" /><div class="absolute inset-0 m-auto w-3.5 h-3.5 rounded-full bg-white"></div></div>
+        <div class="min-w-0"><div id="arc-title" class="truncate" style="font-size:18px;font-weight:700">유난히도 빛나던 계절</div><div style="font-size:14px;color:var(--ink2)">도현 &amp; 서윤, 2027.10.23</div></div>
+        <button type="button" id="cd-btn" onclick="toggleCd()" aria-label="재생" class="cursor-pointer" style="width:52px;height:52px;border-radius:50% !important;background:var(--ink);color:#fff;display:grid;place-items:center"></button>
       </div>
-    </div>
-    <div class="h-player">
-      <div class="h-now">
-        <div id="cd-disc" class="rounded-full overflow-hidden relative spin-cd spin-paused" style="width:64px;height:64px"><img src="./assets/embed/f5d6be7355df.jpg" width="840" height="472" alt="" loading="lazy" class="w-full h-full object-cover" /><div class="absolute inset-0 m-auto w-3.5 h-3.5 rounded-full bg-white"></div></div>
-        <div class="min-w-0"><div id="arc-title" class="truncate" style="font-size:16px;font-weight:700">유난히도 빛나던 계절</div><div style="font-size:14px;color:var(--ink2)">도현 &amp; 서윤, 2027.10.23</div></div>
-        <button type="button" id="cd-btn" onclick="toggleCd()" aria-label="재생" class="cursor-pointer" style="width:44px;height:44px;border-radius:50% !important;background:var(--ink);color:#fff;display:grid;place-items:center"></button>
-      </div>
-      <div style="margin:20px 0 12px"><div class="w-full cursor-pointer" style="padding:8px 0" onclick="seekArc(event)"><div style="height:4px;border-radius:4px;background:#E9E4DB;overflow:hidden"><div id="arc-progress" style="height:100%;width:0;background:var(--gold)"></div></div></div>
+      <div style="margin:20px 0 12px"><div class="w-full cursor-pointer" style="padding:8px 0" onclick="seekArc(event)"><div style="height:2px;background:rgba(23,18,12,.16);overflow:hidden"><div id="arc-progress" style="height:100%;width:0;background:var(--gold)"></div></div></div>
       <div class="flex justify-between tabular-nums" style="font-size:13px;color:var(--ink2)"><span id="arc-cur">0:00</span><span id="arc-dur">0:00</span></div></div>
       <audio id="arc-audio" preload="none"></audio><span id="arc-eyebrow" hidden></span>
       <button type="button" onclick="selectTrack(0)" class="arc-item on"><span>커스텀 웨딩송 (OST)</span><span class="arc-badge">듣기</span></button>
       <button type="button" onclick="selectTrack(1)" class="arc-item"><span>식전영상 본편 (FHD)</span><span class="arc-badge">듣기</span></button>
       <button type="button" onclick="selectTrack(2)" class="arc-item"><span>본식 하이라이트 (식후)</span><span class="arc-badge">듣기</span></button>
-    </div>
-  </div></div>
+    </div></div>
+  </section>
 
-  <div class="h-main"><section class="h-end" style="padding-top:112px">
-    <div>
-      <h2 class="h-h2">결제 부담 없이,<br/>지금 내 사진으로 시안부터 만들어 보세요</h2>
-      <p class="h-lead">완성된 시안을 내 작업실에 저장해 두고, 예식 일정에 맞춰 필요한 구성만 차분하게 선택하실 수 있습니다.</p>
-    </div>
-    <div class="h-acts" style="flex-shrink:0">
-      <a href="./pledio_filmmaker?grade=basic" class="h-btn h-solid">무료로 시안 만들기</a>
-      <a href="./pledio_filmmaker?grade=premium" class="h-btn h-line">PREMIUM 샘플 보기</a>
-    </div>
-  </section></div>
+  <!-- 7. Closing -->
+  <section id="closing"><div class="pin"><div class="hall" id="hall"></div><div class="last" id="last"><h2 class="ser mid"><span class="ln"><span>결제 부담 없이, 지금 내 사진으로</span></span><span class="ln"><span>시안부터 만들어 보세요</span></span></h2>
+    <p class="lead">완성된 시안을 내 작업실에 저장해 두고, 예식 일정에 맞춰 필요한 구성만 차분하게 선택하실 수 있습니다.</p>
+    <div class="acts"><a href="./pledio_filmmaker?grade=basic" class="btn lite">무료로 시안 만들기</a><a href="./pledio_filmmaker?grade=premium" class="btn out">PREMIUM 샘플 보기</a></div></div></div></section>
+  </main>
 
   <!-- FOOTER -->
   <footer class="bg-[#F7F5F2] border-t border-neutral-200 py-14 px-6 text-center space-y-4">
@@ -572,7 +556,7 @@
   </footer>
 
   <!-- MOBILE STICKY BOTTOM BAR -->
-  <div class="md:hidden fixed bottom-0 inset-x-0 z-30 bg-white/95 backdrop-blur-md border-t border-neutral-300 px-5 py-3 flex items-center justify-between gap-4">
+  <div id="mbar" class="md:hidden fixed bottom-0 inset-x-0 z-30 bg-white/95 backdrop-blur-md border-t border-neutral-300 px-5 py-3 flex items-center justify-between gap-4">
     <div>
       <div class="text-sm font-bold text-neutral-950">무료로 내 시안 만들기</div>
     </div>
@@ -587,31 +571,62 @@
       growth: './assets/embed/291f56940aa9.jpg', interview: './assets/embed/b9b7b3421c82.jpg', reality: './assets/embed/ce7a3c682389.jpg'
     };
 
-    // HERO: the screen changes only when a theme is chosen
-    const HERO_META = [
-      {
-            "title": "오늘, 개봉.<br/>두 사람이 주연인 영화",
-            "sub": "사진과 영상을 넣고 글을 적으면 최대 3분 4초 식전영상이 화면에서 바로 완성되어 보입니다."
-      },
-      {
-            "title": "세상에 단 하나뿐인,<br/>우리 둘의 서사 <span class=\"whitespace-nowrap\">웨딩송 &amp; 필름</span>",
-            "sub": "사진만 바꾸는 공장형 템플릿이 아닌, 커스텀 웨딩송·실물 티켓 식권·NFC 앨범까지 하나의 세계관으로 완성합니다."
-      },
-      {
-            "title": "화보가 영화가 되는 순간,<br/>프론트 로우 초대장",
-            "sub": "흑백 에디토리얼 색감 보정과 패션쇼 출입 패스 실물 식권으로 가장 세련된 웨딩 무드를 연출합니다."
-      },
-      {
-            "title": "두 번째 삶에서도,<br/>내 선택은 당신이었다",
-            "sub": "어린 시절부터 웨딩까지 5가지 장르(현대 웹툰·3D 동화·조선 사극·유럽 로판·레트로)로 완성하는 AI 스토리 숏드라마입니다."
-      }
-];
-    function goHero(idx) {
-      document.querySelectorAll('.h-shot').forEach((el, i) => el.classList.toggle('on', i === idx));
-      document.querySelectorAll('.h-pick button').forEach((el, i) => el.setAttribute('aria-pressed', String(i === idx)));
-      document.getElementById('hero-title').innerHTML = HERO_META[idx].title;
-      document.getElementById('hero-sub').innerHTML = HERO_META[idx].sub;
+    // MOTION: the cover, the arch and the closing hall follow the scroll position; nothing here takes the scroll over.
+    const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const $ = id => document.getElementById(id);
+    const cut = (v, a, b) => { const t = Math.min(1, Math.max(0, (v - a) / (b - a))); return still ? Math.round(t) : t; };
+    const soft = t => t * t * (3 - 2 * t), mix = (a, b, t) => a + (b - a) * t;
+    const M = { now: -1, want: 0, busy: false };
+    function archBox(W, H) { const port = W < H || W <= 640, w = port ? Math.min(W * .7, H * .44) : Math.min(W * .3, H * .5); return { w, h: Math.min(w * 1.45, H * (port ? .62 : .72)) }; }
+    function setArch(el, W, H, l, t, r, b, rad) { el.style.clipPath = `inset(${t}px ${W - r}px ${H - b}px ${l}px round ${rad}px ${rad}px 0 0)`; }
+    function turn(y) {
+      const pin = $('hero').firstElementChild, W = pin.clientWidth, H = pin.clientHeight, bar = document.querySelector('body > header').offsetHeight;
+      const end = $('hero').offsetHeight - H, k = end / 5.2, s = y / k, small = W < H || W <= 640;   // s counts pages: 0 cover, 5.2 the arch has left
+      // cover
+      const a = soft(cut(s, .05, .6)), b = cut(s, .45, 1.05), lift = b * b * (3 - 2 * b);
+      const z = mix(1, small ? .84 : .68, a);
+      const cy0 = (bar + H * .05) * a * (1 - lift) - H * 1.05 * lift, foot = cy0 + H * z;   // where the cover ends on the screen
+      $('cover').style.transform = `translateY(${cy0.toFixed(1)}px) scale(${z.toFixed(4)})`;
+      $('cover').style.visibility = b >= 1 ? 'hidden' : 'visible';
+      $('covfoot').style.opacity = 1 - cut(s, .05, .3); $('covfoot').style.pointerEvents = s > .3 ? 'none' : '';
+      // the logo travels from the middle of the cover to its place in the header
+      const lg = document.querySelector('body > header img'), mk = $('mark'), mw = mk.offsetWidth, mh = mk.offsetHeight, d = soft(cut(s, .3, 1.0));
+      mk.style.transform = `translate(-50%,0) translateY(${mix(H * .47 - mh / 2, bar / 2 - mh / 2, d).toFixed(1)}px) scale(${mix(1, lg.offsetWidth / mw, d).toFixed(4)})`;
+      const ms = mix(1, lg.offsetWidth / mw, d), edge = Math.max(0, Math.min(mh, (foot - (mix(H * .47, bar / 2, d) - mh * ms / 2)) / ms));   // white on the cover, ink on the paper
+      mk.children[0].style.clipPath = `inset(${edge}px 0 0 0)`; mk.children[1].style.clipPath = `inset(0 0 ${mh - edge}px 0)`;
+      const home = y < $('hero').offsetHeight - bar;
+      document.body.classList.toggle('cov', home && s < .16); document.body.classList.toggle('dock', home && s >= .16 && s < 1.0);
+      document.body.classList.toggle('port', small);
+      // first line, then the arch over it, then the second line across the arch
+      $('say1').className = 'say say1' + (s > .72 ? (s > 2.25 ? ' off' : ' on') : '');
+      const two = s > 2.3 && s < 9; for (const e of [$('say2'), $('say2w')]) e.classList.toggle('on', two);
+      const box = archBox(W, H), up = soft(cut(s, 1.35, 2.15)), out = cut(s, 4.5, 5.2), gone = out * out * (H + 20);
+      const l = (W - box.w) / 2, top = mix(H + 4, H - box.h, up) - gone, pane = $('pane');
+      setArch($('arch'), W, H, l, top, l + box.w, Math.max(top, H - gone), box.w / 2);
+      pane.style.cssText = `width:${box.w}px;height:${box.h}px;top:0;transform:translate(-50%,${top.toFixed(1)}px)`;
+      for (const e of [$('say2'), $('say2w')]) e.style.transform = `translateY(${-gone.toFixed(1)}px)`;
+      $('arch').classList.toggle('dim', s > 2.25);
+      const n = Math.min(3, Math.max(0, Math.floor((s - 2.0) / .62)));
+      if (n !== M.n) { M.n = n; [...pane.children].forEach((e, i) => e.classList.toggle('show', i <= n)); document.querySelectorAll('.tag').forEach((e, i) => e.classList.toggle('show', i === n)); document.querySelectorAll('.idx i').forEach((e, i) => e.classList.toggle('show', i === n)); }
+      const tg = $('tags'); tg.classList.toggle('show', s > (small ? 2.45 : 1.9) && s < 4.55);
+      tg.style.transform = small ? '' : `translateX(${-box.w / 2 - 32}px)`; document.querySelector('.idx').style.left = small ? '' : box.w + 64 + 'px';
+      // closing: the arch opens onto the hall
+      const c = $('closing'), cy = c.getBoundingClientRect().top, cs = (window.scrollY - M.now - cy) / (c.offsetHeight - H), o = soft(cut(cs, -.45, .62));
+      const hw = mix(box.w, W, o), ht = mix(H * .2, 0, o);
+      setArch($('hall'), W, H, (W - hw) / 2, ht, (W + hw) / 2, H, mix(box.w / 2, 0, cut(o, .35, 1)));
+      $('last').classList.toggle('on', o > .86);
     }
+    function frame() {
+      M.want = window.scrollY; M.now = M.now < 0 || still || Math.abs(M.want - M.now) > innerHeight * 2 ? M.want : M.now + (M.want - M.now) * .16;
+      if (Math.abs(M.want - M.now) < .4) M.now = M.want;
+      turn(M.now);
+      if (M.now !== M.want) requestAnimationFrame(frame); else M.busy = false;
+    }
+    const wake = () => { if (!M.busy) { M.busy = true; requestAnimationFrame(frame); } };
+    addEventListener('scroll', wake, { passive: true }); addEventListener('resize', () => { M.now = -1; wake(); });
+    addEventListener('load', wake); frame();
+    const seen = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('on'); seen.unobserve(e.target); } }), { rootMargin: '0px 0px -22% 0px' });
+    document.querySelectorAll('.rv').forEach(e => seen.observe(e));
 
     const COLLECTIONS = {
       basic: [
@@ -687,22 +702,65 @@
       cta.classList.toggle('block', !item.soon);
       document.getElementById('m-soon').classList.toggle('hidden', !item.soon);
       const modal = document.getElementById('theme-modal');
-      modal.classList.remove('hidden'); modal.classList.add('flex');
+      modal.classList.remove('hidden'); modal.classList.add('flex'); wallClock();
     }
     function closeModal() {
       const modal = document.getElementById('theme-modal');
-      modal.classList.add('hidden'); modal.classList.remove('flex');
+      modal.classList.add('hidden'); modal.classList.remove('flex'); wallClock();
     }
 
+    // FILM WALL: one film large, the next one small beside it, the room lit in that film's colours
+    const wall = { key: 'signature', i: 0, lit: 0, hold: false, inView: false };
     function showCol(key) {
+      const list = COLLECTIONS[key]; wall.key = key; wall.i = 0;
       document.querySelectorAll('.col-tab').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.col === key)));
-      document.getElementById('col-grid').innerHTML = COLLECTIONS[key].map((item, idx) => `
-        <button type="button" onclick="openModal('${key}', ${idx})" class="h-theme">
-          <img src="${item.img}" alt="" loading="lazy" style="${item.filter ? 'filter:' + item.filter : ''}" />
-          <b>${item.name}${item.soon ? '<i>준비 중</i>' : ''}</b>
-          <p>${item.sub}</p>
+      document.getElementById('col-grid').innerHTML = list.map((item, idx) => `
+        <button type="button" onclick="wallPick(${idx})" class="h-theme">
+          <img src="${item.img}" alt="" ${idx > 1 ? 'loading="lazy"' : ''} />
+          <div><b>${item.name}${item.soon ? '<i>준비 중</i>' : ''}</b><p>${item.sub}</p></div>
         </button>`).join('');
+      document.getElementById('names').innerHTML = list.map((item, idx) => `<button type="button" onclick="wallSet(${idx})">${item.name.replace(/ \(.*$/, '')}</button>`).join('');
+      wallDraw();
     }
+    function wallDraw() {
+      const s = [...document.querySelectorAll('#col-grid .h-theme')], n = s.length, i = wall.i;
+      s.forEach((e, k) => {
+        const d = (k - i + n) % n, main = d === 0;
+        e.classList.toggle('main', main); e.classList.toggle('next', d === 1); e.classList.toggle('prev', d === n - 1);
+        e.tabIndex = d < 2 ? 0 : -1; e.setAttribute('aria-hidden', String(d > 1));
+        e.setAttribute('aria-label', COLLECTIONS[wall.key][k].name + (main ? ' 자세히 보기' : ', 다음 테마로 넘기기'));
+        if (d < 3) e.querySelector('img').loading = 'eager';
+      });
+      document.getElementById('wall-n').textContent = (i + 1) + ' / ' + n;
+      [...document.getElementById('names').children].forEach((e, k) => { e.setAttribute('aria-current', String(k === i)); if (k === i) { const p = e.parentElement; p.scrollTo({ left: e.offsetLeft - p.offsetLeft - 20, behavior: 'smooth' }); } });
+      const pic = s[i].querySelector('img'), key = wall.key, light = () => {
+        if (key !== wall.key || i !== wall.i) return;
+        const c = document.querySelectorAll('.glow'); wall.lit ^= 1;
+        c[wall.lit].getContext('2d').drawImage(pic, 0, 0, 24, 15); c[wall.lit].classList.add('show'); c[wall.lit ^ 1].classList.remove('show');
+      };
+      pic.complete && pic.naturalWidth ? light() : pic.addEventListener('load', light, { once: true });
+      const r = document.getElementById('run'); r.classList.remove('go'); void r.offsetWidth; r.classList.add('go'); wallClock();
+    }
+    function wallSet(i) { wall.i = i; wallDraw(); }
+    function wallGo(d) { const n = COLLECTIONS[wall.key].length; wallSet((wall.i + d + n) % n); }
+    function wallPick(k) { if (k === wall.i) openModal(wall.key, k); else wallSet(k); }
+    function wallPause() { wall.hold = !wall.hold; wallClock(); }
+    function wallClock() {
+      const open = document.getElementById('theme-modal').classList.contains('flex');
+      document.getElementById('run').classList.toggle('hold', wall.hold || wall.over || !wall.inView || open);
+      const b = document.getElementById('wall-p'); b.setAttribute('aria-label', wall.hold ? '자동 넘김 켜기' : '자동 넘김 멈추기');
+      b.innerHTML = wall.hold ? '<svg width="14" height="14" viewBox="0 0 16 16" fill="currentColor"><path d="M4.5 2.2v11.6L13.5 8z"/></svg>' : '<svg width="14" height="14" viewBox="0 0 16 16" fill="currentColor"><path d="M4 2.5h2.4v11H4zM9.6 2.5H12v11H9.6z"/></svg>';
+    }
+    (() => {
+      const g = document.getElementById('col-grid'); let x = null, y = 0, moved = false;
+      document.getElementById('run').addEventListener('animationend', () => wallGo(1));
+      for (const [a, v] of [['pointerenter', true], ['pointerleave', false], ['focusin', true], ['focusout', false]]) g.addEventListener(a, e => { if (e.pointerType === 'touch') return; wall.over = v; wallClock(); });
+      g.addEventListener('touchstart', e => { x = e.touches[0].clientX; y = e.touches[0].clientY; moved = false; }, { passive: true });
+      g.addEventListener('touchend', e => { if (x === null) return; const dx = e.changedTouches[0].clientX - x, dy = e.changedTouches[0].clientY - y; x = null; if (Math.abs(dx) > 44 && Math.abs(dx) > Math.abs(dy) * 1.4) { moved = true; wallGo(dx < 0 ? 1 : -1); setTimeout(() => moved = false, 350); } }, { passive: true });
+      g.addEventListener('click', e => { if (moved) { e.stopPropagation(); e.preventDefault(); } }, true);
+      g.addEventListener('keydown', e => { if (e.key === 'ArrowRight') wallGo(1); else if (e.key === 'ArrowLeft') wallGo(-1); });
+      new IntersectionObserver(es => { wall.inView = es[0].isIntersecting; wallClock(); }, { threshold: .45 }).observe(document.getElementById('collection'));
+    })();
 
     const TRACKS = [
       { eyebrow: 'TRACK 01 · CUSTOM OST', title: '유난히도 빛나던 계절 (Mastered)', src: 'https://media.pledio.studio/archive-01-ost.mp3' },
