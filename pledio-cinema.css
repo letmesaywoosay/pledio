@@ -1,4 +1,4 @@
-/* The making screen of the cinema film, pledio_cinema.html. Raise ?v= there after a change.
+/* The making screen of the cinema and royal films, pledio_cinema.html and pledio_royal.html. Raise ?v= in both after a change.
    Class names start with c- so they never meet Tailwind's, which the login window uses. */
 :root { --ink: #0a0a0a; --stage: #0d0c0b; --line: #e4e0d8; --soft: #f7f5f0; --mute: #6b655c; --gold: #e6c78a; --brass: #7d5f2e; --warn: #9a4b12; }
 body { margin: 0; font-size: 15px; line-height: 1.55; color: var(--ink); background: #fff; word-break: keep-all; overflow-wrap: anywhere; }
@@ -119,6 +119,12 @@ body { margin: 0; font-size: 15px; line-height: 1.55; color: var(--ink); backgro
 .c-dialog .c-btn { width: 100%; }
 #login-modal > div, #save-modal > div, #login-modal button.w-full, #save-modal button.w-full { border-radius: 14px; }
 
+/* The royal film fills a 16:9 picture. */
+.royal .c-frame { aspect-ratio: 16 / 9; }
+.royal .c-frame.edit { cursor: pointer; }
+.royal .c-credit { grid-template-columns: 138px 1fr auto; }
+.royal .c-frame.moving { cursor: grab; }
+@media (min-width: 901px) { .royal .c-frame, .royal .c-under { width: min(100%, calc((100dvh - 330px) * 1.778)); } }
 @media (max-width: 900px) {
   .c-app { height: auto; min-height: 100dvh; display: block; padding-bottom: 84px; }
   .c-head { display: flex; justify-content: space-between; height: 52px; padding: 0 12px 0 16px; gap: 8px; }

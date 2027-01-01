@@ -211,11 +211,11 @@ function originalRow(r) {
     el('span', { className:'state' + (done ? '' : ' todo'), textContent:done ? '확인함' : '확인 전' }),
     el('span', { className:'sub', textContent:'예식 ' + r.wedding_date + ' · 보냄 ' + when(r.sent_at) })
   ], [
-    facts([['연락처', contact(r.contact)], ['영상', "시네마 '" + r.title + "'"], ['예식', [r.wedding_date, r.time, r.venue].filter(Boolean).join(' ')],
+    facts([['연락처', contact(r.contact)], ['영상', r.theme + " '" + r.title + "'"], ['예식', [r.wedding_date, r.time, r.venue].filter(Boolean).join(' ')],
       ['원본', r.count + '개, ' + size(r.bytes)], ['삭제 예정', r.delete_on + (done ? ' (예식 90일 뒤)' : '')]]),
     done ? null : el('p', { className:'sub', style:'margin:0', textContent:'주문을 확인하지 않으면 위 날짜에 자동으로 지워집니다. 확인하면 예식 90일 뒤까지 보관합니다.' }),
     el('div', { className:'row' }, el('a', { className:'main', style:'text-decoration:none;display:inline-flex;align-items:center', href:'/api/originals/' + r.id + '/zip', textContent:'원본 내려받기 (ZIP)' }), mark, remove),
-    el('p', { className:'sub', style:'margin:0', textContent:'압축을 풀면 나오는 폴더를 시네마 영상 제작 도구에 그대로 넣으면 됩니다.' })
+    el('p', { className:'sub', style:'margin:0', textContent:'압축을 풀면 나오는 폴더를 ' + r.theme + ' 영상 제작 도구에 그대로 넣으면 됩니다.' })
   ]);
 }
 

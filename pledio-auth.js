@@ -93,7 +93,7 @@
 
   // Returns false when the member chose not to replace an earlier draft.
   function saveFilmmakerDraft() {
-    // pledio_cinema.html makes its own studio item and asks before replacing another one.
+    // pledio_cinema.html and pledio_royal.html make their own studio item and asks before replacing another one.
     if (window.pledioDraft) {
       const draft = window.pledioDraft.item();
       if (draft) storeDraft(draft);
@@ -180,7 +180,7 @@
             <ul class="mt-1.5 list-disc pl-5 space-y-1">
               <li>로그인할 때 받은 회원 정보</li>
               <li>모바일 청첩장과 올리신 사진, 하객이 보낸 참석 답장 (공유하신 링크도 사용할 수 없게 됩니다)</li>
-              <li>시네마 영상을 주문하시며 보내신 사진과 영상 원본 (영상을 받기 전이라면 제작할 수 없게 됩니다)</li>
+              <li>시네마·로열 영상을 주문하시며 보내신 사진과 영상 원본 (영상을 받기 전이라면 제작할 수 없게 됩니다)</li>
             </ul>
           </div>
           <div>
@@ -241,8 +241,8 @@
       localStorage.removeItem(stashKey(uid));
       localStorage.removeItem(BAG_KEY);
       localStorage.removeItem(OWNER_KEY);
-      // The pictures and clips of the cinema film, which pledio_cinema.html keeps in this browser.
-      try { indexedDB.deleteDatabase("pledio_cinema"); } catch (e) {}
+      // The pictures and clips that pledio_cinema.html and pledio_royal.html keep in this browser.
+      try { indexedDB.deleteDatabase("pledio_cinema"); indexedDB.deleteDatabase("pledio_royal"); } catch (e) {}
       localStorage.setItem("pledio_logged_in", "false");
     } catch (e) {}
     if (typeof window.renderBag === "function") window.renderBag();

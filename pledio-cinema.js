@@ -1,54 +1,72 @@
-// The making screen of the cinema film, pledio_cinema.html. Raise ?v= there after a change.
+// The making screen of the cinema film (pledio_cinema.html) and, with the theme in pledio-royal.js, of the royal film
+// (pledio_royal.html). Raise ?v= in both pages after a change.
 // Pictures and clips are kept in this browser (IndexedDB). They leave it only when the customer orders and agrees to
 // send the originals (functions/api/_originals.js). Saving sends only text and settings to the
 // member's studio, as the item "draft-studio-signature" (see pledio-auth.js). describeDraft() in
 // functions/api/_orders.js turns the same design into lines for the admin page.
 (function () {
-  const Film = window.PledioCinemaFilm, { ART, SLOTS } = Film;
   const $ = id => document.getElementById(id), app = $('app'), frame = $('frame'), body = $('body');
   const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const clock = s => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
   const say = msg => window.showToast ? window.showToast(msg) : alert(msg);
 
-  // key: [name, most characters, example]
-  const FIELDS = {
-    groom: ['신랑 이름', 12, '김두리'], bride: ['신부 이름', 12, '이하나'], groom_en: ['신랑 영문 이름', 24, 'Kim Duri'], bride_en: ['신부 영문 이름', 24, 'Lee Hana'],
-    time: ['예식 시간', 12, '오후 1시'], venue: ['예식장', 20, '가나호텔'], hall: ['홀', 20, '그랜드홀'],
-    title: ['제목', 10, '오늘, 개봉'], gl: ['소개 글', 22, '커피보다 하나가 먼저인 사람'], bl: ['소개 글', 18, '두리의 농담에 늘 웃는 사람'],
-    cf: ['자막', 24, '4월 12일, 비가 왔다'], s1: ['자막', 14, '봄, 첫 여행'], s2: ['자막', 14, '여름, 부산'], s3: ['자막', 14, '가을, 야근 끝에'], s4: ['자막', 14, '겨울, 우리 집'],
-    cq: ['자막', 24, '그날도 옆자리는 너였다'], cl: ['마지막 자막', 24, '그래서, 평생 옆자리'], closing: ['마무리 글', 16, '이제, 본편이 시작됩니다']
-  };
-  const REQUIRED = ['groom', 'bride', 'time', 'venue', 'title', 'gl', 'bl', 'closing'];
-  const CAPTION_SLOTS = {
-    cf: ['first1', 'first2'], cq: ['quiet'], cl: ['climax1', 'climax2', 'climax3', 'climax4'],
-    ...Object.fromEntries([1, 2, 3, 4].map(j => ['s' + j, [`season${j}_1`, `season${j}_2`]]))
-  };
+  // Everything that belongs to one film. pledio-royal.js has the same list for the royal film.
+  // fields: key: [name, most characters, example]
+  const CINEMA = () => ({
+    id: 'cinema', Film: window.PledioCinemaFilm, page: 'pledio_cinema', db: 'pledio_cinema', lead: 40, music: 'sound.m4a', // lead: seconds of the guide, in guide.mp4 and at the start of sound.m4a
+    film: '시네마 식전영상', item: 'SIGNATURE 시네마 식전영상', short: '시네마', met: true, guide: true,
+    fields: {
+      groom: ['신랑 이름', 12, '김두리'], bride: ['신부 이름', 12, '이하나'], groom_en: ['신랑 영문 이름', 24, 'Kim Duri'], bride_en: ['신부 영문 이름', 24, 'Lee Hana'],
+      time: ['예식 시간', 12, '오후 1시'], venue: ['예식장', 20, '가나호텔'], hall: ['홀', 20, '그랜드홀'],
+      title: ['제목', 10, '오늘, 개봉'], gl: ['소개 글', 22, '커피보다 하나가 먼저인 사람'], bl: ['소개 글', 18, '두리의 농담에 늘 웃는 사람'],
+      cf: ['자막', 24, '4월 12일, 비가 왔다'], s1: ['자막', 14, '봄, 첫 여행'], s2: ['자막', 14, '여름, 부산'], s3: ['자막', 14, '가을, 야근 끝에'], s4: ['자막', 14, '겨울, 우리 집'],
+      cq: ['자막', 24, '그날도 옆자리는 너였다'], cl: ['마지막 자막', 24, '그래서, 평생 옆자리'], closing: ['마무리 글', 16, '이제, 본편이 시작됩니다']
+    },
+    preset: ['title', 'closing'],
+    names: ['groom', 'bride'], place: ['time', 'venue'], required: ['title', 'gl', 'bl', 'closing'],
+    captions: {
+      cf: ['first1', 'first2'], cq: ['quiet'], cl: ['climax1', 'climax2', 'climax3', 'climax4'],
+      ...Object.fromEntries([1, 2, 3, 4].map(j => ['s' + j, [`season${j}_1`, `season${j}_2`]]))
+    },
+    credits: [['제작', ''], ['', ''], ['우정 출연', ''], ['특별 출연', '오늘 와 주신 모든 분']],
+    scenes: [
+      { id: 'ticket', name: '티켓', a: 8, b: 20, still: 15, art: 'p02' },
+      { id: 'groom', name: '신랑 소개', a: 20, b: 28, still: 26, slots: ['groom'], fields: ['gl'], lead: '신랑 혼자 나온 사진이 잘 어울립니다.' },
+      { id: 'bride', name: '신부 소개', a: 28, b: 36, still: 34, slots: ['bride'], fields: ['bl'], lead: '신부 혼자 나온 사진이 잘 어울립니다.' },
+      { id: 'title', name: '영화 제목', a: 36, b: 48, still: 42.4, slots: ['couple'], fields: ['title'], lead: '두 분의 영화 제목입니다. 원하는 제목으로 바꿀 수 있습니다.' },
+      { id: 'first', name: '첫 만남', a: 48, b: 56, slots: ['first1', 'first2'], min: 1, fields: ['cf'], lead: '처음 만난 곳이나 그날을 떠올리게 하는 장면을 넣어 주십시오.' },
+      { id: 'seasons', name: '연애', a: 56, b: 72, slots: window.PledioCinemaFilm.SLOTS.slice(5, 13), groups: [1, 2, 3, 4], lead: '네 가지 추억을 고르고, 추억마다 짧은 자막을 하나씩 적어 주십시오.' },
+      { id: 'quiet', name: '조용한 장면', a: 72, b: 80, slots: ['quiet'], fields: ['cq'], lead: '음악이 잠시 잦아드는 순간입니다. 잔잔한 사진 한 장이면 충분합니다.' },
+      { id: 'climax', name: '하이라이트', a: 80, b: 96, slots: ['climax1', 'climax2', 'climax3', 'climax4'], min: 2, fields: ['cl'], lead: '프러포즈와 웨딩 촬영처럼 가장 보여 주고 싶은 장면을 넣어 주십시오.' },
+      { id: 'poster', name: '포스터', a: 96, b: 108, still: 104, slots: ['poster'], lead: '예식 날짜와 함께 걸리는 포스터입니다. 세로 사진이 잘 어울립니다.' },
+      { id: 'guide', name: '예식 안내', a: 108, b: 116, still: 113, art: 'p11', lead: '기본 정보에 적은 시간과 장소가 그대로 나옵니다.' },
+      { id: 'credits', name: '엔딩 크레딧', a: 116, b: 144, still: 123.4, art: 'p12', lead: '고마운 분들의 이름이 영화처럼 올라갑니다.' },
+      // Last in this list so the other numbers stay as they are, but first in the film: the 40 seconds before second 0.
+      { id: 'intro', name: '관람 안내', a: -40, b: 0, still: -40, art: 'guide' }
+    ],
+    // The scenes that must be filled come first; the rest follow. Then the files go in film order.
+    order: ['groom', 'bride', 'couple', 'first1', 'season1_1', 'season2_1', 'season3_1', 'season4_1', 'quiet', 'climax1', 'climax2', 'poster', 'first2', 'season1_2', 'season2_2', 'season3_2', 'season4_2', 'climax3', 'climax4'],
+    // The caption is on the first picture of 첫 만남 and on the last one of 하이라이트.
+    stillAt: { cf: 49.5, cl: 94 },
+    basics: { time: 9, hall: 9, groom_en: 1, bride_en: 2 },
+    intro: '한 번만 적으면 티켓, 포스터, 예식 안내, 엔딩에 모두 들어갑니다. 사진은 다음 단계에서 등록합니다.',
+    oneEnglish: '포스터에 한 분의 이름만 나옵니다.'
+  });
+  const T = window.PledioFilmTheme || CINEMA(), { Film, fields: FIELDS, captions: CAPTION_SLOTS, scenes: SCENES, lead: LEAD } = T, { ART, SLOTS } = Film;
+  const REQUIRED = [...T.names, ...T.place, ...T.required];
   // The same characters that the film tool can draw (OKCH in prep.py).
   const ODD = /[^\uac00-\ud7a3\u3131-\u318e\u0020-\u007e\u00a0-\u024f\u2013\u2014\u2018\u2019\u201c\u201d\u2026\u00b7\u25cb]/u;
   const MAX_CREDITS = 10;
 
-  const SCENES = [
-    { id: 'ticket', name: '티켓', a: 8, b: 20, still: 15, art: 'p02' },
-    { id: 'groom', name: '신랑 소개', a: 20, b: 28, still: 26, slots: ['groom'], fields: ['gl'], lead: '신랑 혼자 나온 사진이 잘 어울립니다.' },
-    { id: 'bride', name: '신부 소개', a: 28, b: 36, still: 34, slots: ['bride'], fields: ['bl'], lead: '신부 혼자 나온 사진이 잘 어울립니다.' },
-    { id: 'title', name: '영화 제목', a: 36, b: 48, still: 42.4, slots: ['couple'], fields: ['title'], lead: '두 분의 영화 제목입니다. 원하는 제목으로 바꿀 수 있습니다.' },
-    { id: 'first', name: '첫 만남', a: 48, b: 56, slots: ['first1', 'first2'], min: 1, fields: ['cf'], lead: '처음 만난 곳이나 그날을 떠올리게 하는 장면을 넣어 주십시오.' },
-    { id: 'seasons', name: '연애', a: 56, b: 72, slots: SLOTS.slice(5, 13), groups: [1, 2, 3, 4], lead: '네 가지 추억을 고르고, 추억마다 짧은 자막을 하나씩 적어 주십시오.' },
-    { id: 'quiet', name: '조용한 장면', a: 72, b: 80, slots: ['quiet'], fields: ['cq'], lead: '음악이 잠시 잦아드는 순간입니다. 잔잔한 사진 한 장이면 충분합니다.' },
-    { id: 'climax', name: '하이라이트', a: 80, b: 96, slots: ['climax1', 'climax2', 'climax3', 'climax4'], min: 2, fields: ['cl'], lead: '프러포즈와 웨딩 촬영처럼 가장 보여 주고 싶은 장면을 넣어 주십시오.' },
-    { id: 'poster', name: '포스터', a: 96, b: 108, still: 104, slots: ['poster'], lead: '예식 날짜와 함께 걸리는 포스터입니다. 세로 사진이 잘 어울립니다.' },
-    { id: 'guide', name: '예식 안내', a: 108, b: 116, still: 113, art: 'p11', lead: '기본 정보에 적은 시간과 장소가 그대로 나옵니다.' },
-    { id: 'credits', name: '엔딩 크레딧', a: 116, b: 144, still: 123.4, art: 'p12', lead: '고마운 분들의 이름이 영화처럼 올라갑니다.' },
-    // Last in this list so the other numbers stay as they are, but first in the film: the 40 seconds before second 0.
-    { id: 'intro', name: '관람 안내', a: -40, b: 0, still: -40, art: 'guide' }
-  ];
-  const INTRO = SCENES.length - 1, LEAD = 40; // LEAD: seconds of the guide, in guide.mp4 and at the start of sound.m4a
-  const FLOW = [INTRO, ...SCENES.keys()].slice(0, SCENES.length).filter(i => i !== 0); // the order of 다음 and 이전
+  const at = id => SCENES.findIndex(s => s.id === id), INTRO = at('intro'); // INTRO is -1 without a guide
+  const LINE = INTRO < 0 ? [...SCENES.keys()] : [INTRO, ...SCENES.keys()].slice(0, SCENES.length); // in film order
+  const FLOW = LINE.filter(i => i !== 0), LAST = at('quiet') + 2; // the order of 다음 and 이전; LAST: the scene beside 확인·주문
+  const END = at('end') < 0 ? at('credits') : at('end'); // where the closing line is written
   const sceneAt = t => t < 0 ? INTRO : SCENES.findIndex(s => t < s.b && s.a >= 0);
   const sceneOf = slot => SCENES.findIndex(s => s.slots?.includes(slot));
   const slotName = slot => { const s = SCENES[sceneOf(slot)], i = s.slots.indexOf(slot); return s.groups ? `추억 ${(i >> 1) + 1}의 ${i % 2 ? '둘째' : '첫째'}` : s.slots.length > 1 ? `${s.name} ${i + 1}` : s.name; };
 
-  const blank = () => ({ title: FIELDS.title[2], closing: FIELDS.closing[2], date: '', met: [0, 0], credits: [['제작', ''], ['', ''], ['우정 출연', ''], ['특별 출연', '오늘 와 주신 모든 분']], pos: {}, names: {}, guide: true, at: '' });
+  const blank = () => ({ ...Object.fromEntries(T.preset.map(k => [k, FIELDS[k][2]])), date: '', met: [0, 0], credits: T.credits.map(x => [...x]), pos: {}, names: {}, guide: Boolean(T.guide), at: '' });
   let D = blank();
   const media = {};          // slot: { name, video, w, h, dur, url, view, file, shot }
   let who = 'guest', ready = false, step = 0, cur = 0, slot = '', focusKey = '', moving = '', playing = false, watching = false, muted = false, pending = null, target = null;
@@ -63,6 +81,8 @@
   const started = () => Boolean(D.at);
   const val = k => String(D[k] || '').replace(/\s+/g, ' ').trim();
   function shown(k) {
+    const own = T.shown?.(k, val);
+    if (own) return own;
     if (k === 'date') return D.date ? { text: D.date.split('-').join('. ') } : { text: '2027. 09. 04', example: true };
     if (k === 'met') {
       if (D.met[0] && D.met[1]) return { text: D.met };
@@ -75,16 +95,17 @@
     return blankNow ? { text: '' } : { text: FIELDS[k][2], example: true };
   }
   function creditRows() {
-    const rows = [['주연', `${shown('groom').text}  ${shown('bride').text}`, 'groom', shown('groom').example]];
+    const rows = T.rows ? [] : [['주연', `${shown('groom').text}  ${shown('bride').text}`, 'groom', shown('groom').example]];
     const mine = D.credits.map(([a, b], i) => [a.trim(), b.trim(), i]), any = mine.some(([, b], i) => b && i < 3);
     const sample = ['김○○  박○○', '이○○  최○○', '정○○  한○○'];
     mine.forEach(([a, b, i]) => {
       const text = b || (!any && i < 3 && D.credits.length === 4 ? sample[i] : '');
       if (!text) return;
+      if (T.rows) { rows.push([a, text, i, !b]); return; }
       if (a) rows.push(['', '']);
       rows.push([a, text, 'credit' + i, !b]);
     });
-    return rows;
+    return T.rows ? T.rows(rows) : rows;
   }
   function redraw() {
     frame.classList.toggle('started', started());
@@ -92,7 +113,7 @@
     film.setText(shown, creditRows());
     mark();
   }
-  const mark = () => frame.querySelectorAll('text[data-k]').forEach(t => t.classList.toggle('on', Boolean(focusKey) && t.dataset.k === focusKey));
+  const mark = () => film.setLook ? film.setLook({ edit: !watching, started: started(), focus: focusKey }) : frame.querySelectorAll('text[data-k]').forEach(t => t.classList.toggle('on', Boolean(focusKey) && t.dataset.k === focusKey));
 
   function syncMedia() {
     const next = {};
@@ -103,7 +124,7 @@
   // ---------- Saving in this browser ----------
   let dbOpen;
   const db = () => dbOpen ||= new Promise((ok, no) => {
-    const r = indexedDB.open('pledio_cinema', 1);
+    const r = indexedDB.open(T.db, 1);
     r.onupgradeneeded = () => r.result.createObjectStore('kv');
     r.onsuccess = () => { r.result.onversionchange = () => { r.result.close(); dbOpen = null; }; ok(r.result); };
     r.onerror = () => no(r.error);
@@ -155,7 +176,7 @@
   }
 
   const bagItem = () => { try { return JSON.parse(localStorage.getItem('pledio_studio_bag_v1') || '[]').find(x => x && x.id === 'draft-studio-signature') || null; } catch { return null; } };
-  const ours = item => item?.design?.v === 2 && item.design.theme === 'cinema';
+  const ours = item => item?.design?.v === 2 && item.design.theme === T.id;
   const line = (v, max) => String(v ?? '').slice(0, max);
 
   // Saved designs may be damaged or from another device, so every value is checked.
@@ -171,7 +192,7 @@
       if (p && typeof p === 'object') out.pos[id] = { ...(Array.isArray(p.focus) && p.focus.length === 2 && p.focus.every(unit) && { focus: p.focus }), ...(Number.isFinite(p.start) && p.start >= 0 && { start: p.start }) };
       if (typeof n === 'string') out.names[id] = line(n, 120);
     }
-    out.guide = d.guide === true; // drafts from before the guide stay without it
+    out.guide = Boolean(T.guide) && d.guide === true; // drafts from before the guide stay without it
     out.at = typeof d.at === 'string' ? line(d.at, 30) : '';
     return out;
   }
@@ -201,7 +222,7 @@
     let from = mine.design || null, elsewhere = false;
     if (ours(item) && (item.design.at || '') > (from?.at || '')) { from = item.design; elsewhere = true; }
     if (from) D = readDesign(from);
-    else if (item?.design) for (const k of ['groom', 'bride']) D[k] = line(item.design[k], 12); // a draft of another theme
+    else if (item?.design) for (const k of ['groom', 'bride', 'venue']) D[k] = line(item.design[k], FIELDS[k][1]); // a draft of another theme
     for (const id of SLOTS) {
       const r = mine['m/' + id];
       if (r?.file && r.shot && (!elsewhere || D.names[id] === r.name)) useMedia(id, r);
@@ -219,7 +240,7 @@
 
   // ---------- Saving to the member's studio (called by pledio-auth.js) ----------
   window.pledioDraft = {
-    next: '/pledio_cinema?draft=1',
+    next: `/${T.page}?draft=1`,
     note: '사진과 영상은 이 기기의 브라우저에만 보관하며, 주문하실 때만 pledio로 보냅니다. 다른 기기에서 이어서 만드실 때는 다시 올려 주셔야 합니다.',
     done: '문구와 설정을 내 작업실에 저장했습니다. 사진과 영상은 이 기기에만 보관됩니다.',
     // null when the member keeps the draft of another theme.
@@ -231,10 +252,10 @@
       const text = Object.fromEntries(Object.keys(FIELDS).map(k => [k, val(k)]));
       return {
         id: 'draft-studio-signature', type: 'film', grade: 'signature', price: 149000, checked: true,
-        title: `${val('groom') || '신랑'} & ${val('bride') || '신부'} · SIGNATURE 시네마 식전영상`,
+        title: `${val('groom') || '신랑'} & ${val('bride') || '신부'} · ${T.item}`,
         meta: [D.date ? shown('date').text : '예식일 미정', val('venue') || '예식장 미정'].join(' · '),
-        editUrl: './pledio_cinema?draft=1', savedAt: new Date().toISOString(),
-        design: { v: 2, theme: 'cinema', ...text, date: D.date, met: D.met, credits: D.credits.map(([a, b]) => [a.trim(), b.trim()]), names: D.names, pos: D.pos, guide: D.guide, at: D.at }
+        editUrl: `./${T.page}?draft=1`, savedAt: new Date().toISOString(),
+        design: { v: 2, theme: T.id, ...text, date: D.date, met: D.met, credits: D.credits.map(([a, b]) => [a.trim(), b.trim()]), names: D.names, pos: D.pos, guide: D.guide, at: D.at }
       };
     }
   };
@@ -291,10 +312,8 @@
     pick.accept = 'image/jpeg,image/png,image/webp' + (id === 'poster' ? '' : ',video/mp4,video/quicktime,video/webm');
     pick.click();
   }
-  // The scenes that must be filled come first; the rest follow. Then the files go in film order.
-  const ORDER = ['groom', 'bride', 'couple', 'first1', 'season1_1', 'season2_1', 'season3_1', 'season4_1', 'quiet', 'climax1', 'climax2', 'poster', 'first2', 'season1_2', 'season2_2', 'season3_2', 'season4_2', 'climax3', 'climax4'];
   function share(list) {
-    const free = ORDER.filter(id => !media[id]).slice(0, list.length).sort((a, b) => SLOTS.indexOf(a) - SLOTS.indexOf(b)), left = [...list], out = [];
+    const free = T.order.filter(id => !media[id]).slice(0, list.length).sort((a, b) => SLOTS.indexOf(a) - SLOTS.indexOf(b)), left = [...list], out = [];
     if (free.includes('poster')) {
       const upright = left.findLast?.(r => !r.video && r.h > r.w) || left.filter(r => !r.video).pop();
       if (upright) { out.push(['poster', upright]); left.splice(left.indexOf(upright), 1); }
@@ -358,10 +377,12 @@
   function gaps() {
     const need = [], more = [];
     const miss = (at, ids, min) => { const have = ids.filter(id => media[id]).length; return Math.max(0, min - have); };
-    if (REQUIRED.slice(0, 4).some(k => !val(k)) || !D.date) {
-      const names = [...REQUIRED.slice(0, 2).filter(k => !val(k)).map(k => FIELDS[k][0]), ...(!D.date ? ['예식 날짜'] : []), ...REQUIRED.slice(2, 4).filter(k => !val(k)).map(k => FIELDS[k][0])];
-      need.push({ b: '기본 정보가 비어 있습니다', s: names.join(', '), step: 0, key: REQUIRED.slice(0, 4).find(k => !val(k)) || 'date', act: '적기' });
+    const basics = [...T.names, ...T.place];
+    if (basics.some(k => !val(k)) || !D.date) {
+      const empty = list => list.filter(k => !val(k)).map(k => FIELDS[k][0]);
+      need.push({ b: '기본 정보가 비어 있습니다', s: [...empty(T.names), ...(!D.date ? ['예식 날짜'] : []), ...empty(T.place)].join(', '), step: 0, key: basics.find(k => !val(k)) || 'date', act: '적기' });
     }
+    need.push(...(T.gaps?.(val) || []));
     SCENES.forEach((s, i) => {
       if (!s.slots) return;
       const first = s.slots.find(id => !media[id]);
@@ -371,18 +392,18 @@
       const text = (s.fields || []).find(k => REQUIRED.includes(k) && !val(k));
       if (text) need.push({ b: `${s.name}의 ${FIELDS[text][0]}이 비어 있습니다`, s: `${FIELDS[text][1]}자까지 적을 수 있습니다.`, scene: i, key: text, act: '적기' });
     });
-    if (!val('closing')) need.push({ b: '마무리 글이 비어 있습니다', s: '영상 맨 끝에 나오는 글입니다.', scene: 10, key: 'closing', act: '적기' });
+    if (!val('closing')) need.push({ b: '마무리 글이 비어 있습니다', s: '영상 맨 끝에 나오는 글입니다.', scene: END, key: 'closing', act: '적기' });
     const odd = Object.keys(FIELDS).filter(k => ODD.test(val(k)));
     if (odd.length || D.credits.some(r => ODD.test(r.join('')))) {
-      const k = odd[0], at = k ? SCENES.findIndex(s => s.fields?.includes(k) || (s.groups && /^s\d$/.test(k))) : 10;
-      need.push({ b: '영상에 쓸 수 없는 글자가 있습니다', s: '이모지와 특수문자를 빼 주십시오.', ...(k === 'closing' ? { scene: 10 } : at < 0 ? { step: 0 } : { scene: at }), key: k, act: '고치기' });
+      const k = odd[0], where = k ? SCENES.findIndex(s => s.fields?.includes(k) || (s.groups && /^s\d$/.test(k))) : at('credits');
+      need.push({ b: '영상에 쓸 수 없는 글자가 있습니다', s: '이모지와 특수문자를 빼 주십시오.', ...(k === 'closing' ? { scene: END } : where < 0 ? { step: 0 } : { scene: where }), key: k, act: '고치기' });
     }
     for (const id of SLOTS) {
       const shot = film.shots.find(x => x.id === id);
       if (media[id] && shot && Film.lowQuality(shot, media[id])) more.push({ low: true, b: `${slotName(id)} ${media[id].video ? '영상' : '사진'}의 화질이 낮습니다`, s: '큰 화면에서 흐리게 보일 수 있습니다.', scene: sceneOf(id), slot: id, act: '바꾸기' });
     }
     if (!need.length) {
-      if (!val('groom_en') !== !val('bride_en')) more.push({ b: '영문 이름이 한 분만 있습니다', s: '포스터에 한 분의 이름만 나옵니다.', step: 0, key: val('groom_en') ? 'bride_en' : 'groom_en', act: '적기' });
+      if (!val('groom_en') !== !val('bride_en')) more.push({ b: '영문 이름이 한 분만 있습니다', s: T.oneEnglish, step: 0, key: val('groom_en') ? 'bride_en' : 'groom_en', act: '적기' });
       const free = SLOTS.filter(id => !media[id]);
       if (free.length) more.push({ b: `사진이나 영상을 ${free.length}개 더 넣을 수 있습니다`, s: '비워 두면 앞뒤 사진이 더 오래 나옵니다.', scene: sceneOf(free[0]), slot: free[0], act: '넣기' });
     }
@@ -436,11 +457,10 @@
 
   function panel() {
     const s = SCENES[cur];
-    if (step === 0) return `<h2>두 분과 예식 정보를 알려 주십시오</h2><p class="c-lead">한 번만 적으면 티켓, 포스터, 예식 안내, 엔딩에 모두 들어갑니다. 사진은 다음 단계에서 등록합니다.</p>
+    if (step === 0) return `<h2>두 분과 예식 정보를 알려 주십시오</h2><p class="c-lead">${T.intro}</p>
       <div class="c-two">${field('groom') + field('bride')}</div><div class="c-two">${field('groom_en') + field('bride_en')}</div>
       <div class="c-two"><div class="c-field"><label class="c-label" for="f-date">예식 날짜</label><input type="date" id="f-date" data-f="date" min="2026-01-01" max="2039-12-31" value="${D.date}" /></div>${field('time')}</div>
-      <div class="c-two">${field('venue') + field('hall')}</div>
-      <div class="c-field"><span class="c-label" id="met-label">처음 만난 날</span><div class="c-two" role="group" aria-labelledby="met-label"><select id="f-met" data-m="0" aria-label="월">${options(12, '월', D.met[0])}</select><select data-m="1" aria-label="일">${options(31, '일', D.met[1])}</select></div><p class="c-hint" id="seat">${seat()}</p></div>`;
+      <div class="c-two">${field('venue') + field('hall')}</div>` + (T.basicFields?.(field) || '') + (!T.met ? '' : `<div class="c-field"><span class="c-label" id="met-label">처음 만난 날</span><div class="c-two" role="group" aria-labelledby="met-label"><select id="f-met" data-m="0" aria-label="월">${options(12, '월', D.met[0])}</select><select data-m="1" aria-label="일">${options(31, '일', D.met[1])}</select></div><p class="c-hint" id="seat">${seat()}</p></div>`);
     if (step === 2) return summary();
     if (cur === INTRO) return introPanel();
     let h = cur === 1 && SLOTS.some(id => !media[id]) ? `<button type="button" class="c-bulk" data-do="bulk">사진과 영상 한꺼번에 올리기<small>고르신 순서대로 빈 장면에 나눠 넣습니다. 자리는 나중에 바꿀 수 있습니다.</small></button>` : '';
@@ -457,12 +477,13 @@
       if (s.fields) h += `<div style="height:10px"></div>` + s.fields.map(k => field(k, REQUIRED.includes(k) ? '' : '비워 두면 글 없이 나옵니다.')).join('');
       else h += `<p class="c-hint">제목은 '영화 제목' 장면에서, 날짜는 기본 정보에서 바꿀 수 있습니다.</p>`;
     }
-    if (s.id === 'guide') h += `<div class="c-sum"><div><span>시간</span><b>${esc(shown('time').text)}</b></div><div><span>예식장</span><b>${esc(shown('venue').text)}</b></div><div><span>홀</span><b>${esc(shown('hall').text)}</b></div></div><button type="button" class="c-btn" style="width:100%" data-do="basics">기본 정보에서 고치기</button>`;
+    else if (s.id === 'end') h += s.fields.map(k => field(k, REQUIRED.includes(k) ? '' : '비워 두면 글 없이 나옵니다.')).join('');
+    if (s.id === 'guide') h += `<div class="c-sum">${T.met ? '' : `<div><span>날짜</span><b>${esc(shown('date').text)}</b></div>`}<div><span>시간</span><b>${esc(shown('time').text)}</b></div><div><span>예식장</span><b>${esc(shown('venue').text)}</b></div><div><span>홀</span><b>${esc(shown('hall').text)}</b></div></div><button type="button" class="c-btn" style="width:100%" data-do="basics">기본 정보에서 고치기</button>`;
     if (s.id === 'credits') {
       const label = ['신랑 부모님', '신부 부모님'], sample = ['예: 김○○  박○○', '예: 이○○  최○○', '예: 정○○  한○○'];
-      h += `<p class="c-hint" style="margin:0 0 12px">첫 줄은 '주연 ${esc(shown('groom').text)} ${esc(shown('bride').text)}'입니다. 역할을 비우면 윗줄에 이어서 나옵니다.</p>`
-        + D.credits.map(([a, b], i) => `<div class="c-credit"><input type="text" data-c="${i}" data-p="0" maxlength="12" aria-label="${i + 1}번째 줄 역할" placeholder="역할" value="${esc(a)}" /><input type="text" id="f-credit${i}" data-c="${i}" data-p="1" maxlength="24" aria-label="${i + 1}번째 줄 이름" placeholder="${esc(label[i] && D.credits.length >= 4 ? label[i] : sample[i] || '이름')}" value="${esc(b)}" /><button type="button" data-do="uncredit" data-id="${i}" aria-label="${i + 1}번째 줄 빼기">빼기</button></div>`).join('')
-        + (D.credits.length < MAX_CREDITS ? `<button type="button" class="c-empty" data-do="credit">한 줄 더 넣기</button>` : '') + `<div style="height:10px"></div>` + field('closing', '크레딧이 끝나고 문이 열릴 때 나오는 글입니다.');
+      h += `<p class="c-hint" style="margin:0 0 12px">${T.creditHint || `첫 줄은 '주연 ${esc(shown('groom').text)} ${esc(shown('bride').text)}'입니다. 역할을 비우면 윗줄에 이어서 나옵니다.`}</p>`
+        + D.credits.map(([a, b], i) => `<div class="c-credit"><input type="text" data-c="${i}" data-p="0" maxlength="12" aria-label="${i + 1}번째 줄 역할" placeholder="역할" value="${esc(a)}" /><input type="text" id="f-credit${i}" data-c="${i}" data-p="1" maxlength="24" aria-label="${i + 1}번째 줄 이름" placeholder="${esc(!T.rows && label[i] && D.credits.length >= 4 ? label[i] : sample[i] || '이름')}" value="${esc(b)}" /><button type="button" data-do="uncredit" data-id="${i}" aria-label="${i + 1}번째 줄 빼기">빼기</button></div>`).join('')
+        + (D.credits.length < MAX_CREDITS ? `<button type="button" class="c-empty" data-do="credit">한 줄 더 넣기</button>` : '') + (at('end') < 0 ? `<div style="height:10px"></div>` + field('closing', '크레딧이 끝나고 문이 열릴 때 나오는 글입니다.') : '');
     }
     return h;
   }
@@ -474,7 +495,7 @@
     return sentBox() + `<h2>${need.length ? `아직 채울 곳이 ${need.length}개 있습니다` : '거의 다 됐습니다'}</h2><p class="c-lead">${need.length ? '아래에서 하나씩 채워 주십시오.' : '영상을 처음부터 재생해 보시고, 아래 내용을 확인해 주십시오.'}</p>
       <ul class="c-check">${rows.map((x, i) => `<li class="${x.need || x.low ? 'need' : ''}"><div><b>${esc(x.b)}</b><span>${esc(x.s)}</span></div><button type="button" data-do="go" data-id="${i}" aria-label="${esc(x.b)}: ${x.act}">${x.act}</button></li>`).join('')}
       <li><div><b>이름, 날짜, 예식장</b><span>${esc([val('groom'), val('bride')].filter(Boolean).join(' · ') || '이름 없음')}, ${esc(D.date ? shown('date').text : '날짜 없음')} ${esc(val('time'))}, ${esc(val('venue') || '예식장 없음')} ${esc(val('hall'))}</span></div><button type="button" data-do="basics">고치기</button></li></ul>
-      <div class="c-sum"><div><span>시네마 식전영상 '${esc(shown('title').text)}'</span><span>${filmLength()}</span></div><div><span>관람 안내</span><span>${D.guide ? '40초, 영상 앞에 넣음' : '넣지 않음'}</span></div><div><span>넣은 사진과 영상</span><span>${count.length}개</span></div><div><span>받는 파일</span><span>FHD MP4</span></div><div><span>실물 식권</span><span>100매 포함</span></div><div class="total"><span>SIGNATURE</span><span>149,000원</span></div></div>
+      <div class="c-sum"><div><span>${T.film} '${esc(shown('title').text)}'</span><span>${filmLength()}</span></div>${T.guide ? `<div><span>관람 안내</span><span>${D.guide ? '40초, 영상 앞에 넣음' : '넣지 않음'}</span></div>` : ''}<div><span>넣은 사진과 영상</span><span>${count.length}개</span></div><div><span>받는 파일</span><span>FHD MP4</span></div><div><span>실물 식권</span><span>100매 포함</span></div><div class="total"><span>SIGNATURE</span><span>149,000원</span></div></div>
       <p class="c-hint">사진과 영상은 지금 이 기기에만 있습니다. 주문하실 때 원본을 pledio로 보내시면 그 원본으로 고화질 영상을 만들어 드립니다. 받은 원본은 예식일부터 90일 뒤 삭제합니다.</p>`;
   }
 
@@ -485,7 +506,7 @@
   }
   function strip() {
     const { need } = gaps(), any = SLOTS.some(id => media[id]), box = $('strip');
-    box.innerHTML = [INTRO, ...SCENES.keys()].slice(0, SCENES.length).map(i => [SCENES[i], i]).map(([s, i]) => `<button type="button" data-i="${i}" ${i === cur ? 'aria-current="true"' : ''}><i style="background-image:url(${art(s)})"></i>${s.name}${any && need.some(x => x.scene === i) ? '<small>채워 주십시오</small>' : i === INTRO && !D.guide ? '<small class="off">넣지 않음</small>' : ''}</button>`).join('');
+    box.innerHTML = LINE.map(i => [SCENES[i], i]).map(([s, i]) => `<button type="button" data-i="${i}" ${i === cur ? 'aria-current="true"' : ''}><i style="background-image:url(${art(s)})"></i>${s.name}${any && need.some(x => x.scene === i) ? '<small>채워 주십시오</small>' : i === INTRO && !D.guide ? '<small class="off">넣지 않음</small>' : ''}</button>`).join('');
     centre();
   }
   function centre() { const on = $('strip').querySelector(`[data-i="${cur}"]`); if (on) $('strip').scrollLeft = on.offsetLeft - $('strip').clientWidth / 2 + on.clientWidth / 2; }
@@ -503,18 +524,16 @@
   // ---------- The preview ----------
   function stillTime() {
     const s = SCENES[cur];
-    if (s.still) return s.id === 'credits' && focusKey === 'closing' ? 139 : s.still;
+    if (s.still) return s.id === 'credits' && focusKey === 'closing' ? 139 : step < 2 && T.stillAt[focusKey] || s.still;
     const shot = film.shots.find(x => x.id === slot && s.slots.includes(x.id)) || film.shots.find(x => s.slots.includes(x.id));
-    // The caption is on the first picture of 첫 만남 and on the last one of 하이라이트.
-    if (focusKey === 'cf') return 49.5;
-    if (focusKey === 'cl') return 94;
-    if (/^s\d$/.test(focusKey)) return 56 + 4 * (focusKey[1] - 1) + 1;
+    if (T.stillAt[focusKey]) return T.stillAt[focusKey];
+    if (/^s\d$/.test(focusKey)) return s.b - 16 + 4 * (focusKey[1] - 1) + 1;
     return shot.a + (shot.b - shot.a) * .62;
   }
   function label(t) {
     const s = SCENES[cur], many = film.shots.filter(x => s.slots?.includes(x.id)), i = many.findIndex(x => t >= x.a && t < x.b);
     $('now').innerHTML = t >= 0 && t < 8 && watching ? '<b>시작</b>' : `<b>${s.name}</b>${many.length > 1 && i >= 0 ? ` ${i + 1}/${many.length}` : ''}`;
-    const plus = D.guide || t < 0 ? LEAD : 0;
+    const plus = D.guide || t < 0 ? LEAD : 0; // the film starts after the guide
     $('time').textContent = watching ? `${clock(t + plus)} / ${clock(film.length + plus)}` : `${clock(s.a + plus)} ~ ${clock(s.b + plus)}`;
   }
   function still() {
@@ -528,6 +547,7 @@
   let now = 0, going = false; // going: the picture is really moving, not waiting for a file
   function show(t) {
     now = t;
+    if (film.setLook) mark();
     film.render(Math.max(0, t));
     intro.hidden = t >= 0;
     intro.classList.toggle('on', watching);
@@ -542,7 +562,7 @@
   const music = $('music');
   // Fetched whole, because a browser can only jump to any second of a file that it has or can ask for in parts.
   let song;
-  const loadMusic = () => song ||= fetch(ART + 'sound.m4a').then(r => { if (!r.ok) throw r; return r.blob(); }).then(b => { music.src = URL.createObjectURL(b); }).catch(() => { song = null; });
+  const loadMusic = () => song ||= fetch(ART + T.music).then(r => { if (!r.ok) throw r; return r.blob(); }).then(b => { music.src = URL.createObjectURL(b); }).catch(() => { song = null; });
   let introWait;
   const loadIntro = () => introWait ||= fetch(ART + 'guide.mp4?v=2').then(r => { if (!r.ok) throw r; return r.blob(); }).then(b => { introFilm.src = URL.createObjectURL(b); introFilm.preload = 'auto'; introFilm.load(); return wait(introFilm, 'loadeddata', 5000); }).catch(() => { introWait = null; });
   addEventListener('pointerdown', loadMusic, { once: true });
@@ -614,7 +634,7 @@
     if (matchMedia('(max-width:900px)').matches) scrollTo(0, 0);
     if (key) { const i = $('f-' + key); i?.focus({ preventScroll: true }); i?.scrollIntoView({ block: 'center' }); }
   }
-  $('steps').onclick = e => { const b = e.target.closest('[data-step]'); if (b) { const i = Number(b.dataset.step); go(i, i === 1 ? cur || INTRO : i === 2 ? 8 : 0); } };
+  $('steps').onclick = e => { const b = e.target.closest('[data-step]'); if (b) { const i = Number(b.dataset.step); go(i, i === 1 ? cur || FLOW[0] : i === 2 ? LAST : 0); } };
   $('strip').onclick = e => {
     const b = e.target.closest('[data-i]');
     if (!b) return;
@@ -629,7 +649,7 @@
       if (step === 2) return save();
       return cur !== FLOW[0] ? go(1, FLOW[FLOW.indexOf(cur) - 1]) : go(0, 0);
     }
-    if (step === 0) go(1, FLOW[0]); else if (step === 2) order(); else if (cur !== FLOW.at(-1)) go(1, FLOW[FLOW.indexOf(cur) + 1]); else go(2, 8);
+    if (step === 0) go(1, FLOW[0]); else if (step === 2) order(); else if (cur !== FLOW.at(-1)) go(1, FLOW[FLOW.indexOf(cur) + 1]); else go(2, LAST);
   };
   const save = () => window.openSaveModal ? window.openSaveModal('저장하고 원할 때 이어서 만드세요') : say('잠시 후 다시 눌러 주십시오.');
   async function order() {
@@ -645,6 +665,7 @@
   }
 
   // ---------- Sending the originals ----------
+  const THEMES = { cinema: '시네마', royal: '로열' };
   let sent = null, sending = null; // sent: what pledio already has; sending: the AbortController of a send under way
   const mb = n => n >= 1e9 ? (n / 1e9).toFixed(1) + 'GB' : Math.max(1, Math.round(n / 1e6)) + 'MB';
   const koreanDay = s => { const [y, m, d] = s.split('-').map(Number); return `${y}년 ${m}월 ${d}일`; };
@@ -657,7 +678,7 @@
   function sentBox() {
     if (!sent) return '';
     const day = koreanDay(new Date(Date.parse(sent.at) + 9 * 3600000).toISOString().slice(0, 10));
-    return `<div class="c-sent"><b>${day}에 원본 ${sent.count}개(${mb(sent.bytes)})를 보내셨습니다</b><p>${sent.designAt === D.at ? '' : '그 뒤에 바꾸신 내용은 아직 보내지 않았습니다. '}${sent.confirmed ? '주문을 확인했습니다. ' : ''}${koreanDay(sent.deleteOn)}에 자동으로 삭제합니다.</p><button type="button" data-do="unsend">보낸 원본 지금 삭제</button></div>`;
+    return `<div class="c-sent"><b>${day}에 원본 ${sent.count}개(${mb(sent.bytes)})를 보내셨습니다</b><p>${(sent.theme || 'cinema') !== T.id ? `다른 테마(${THEMES[sent.theme || 'cinema']})의 영상으로 보내신 원본입니다. ` : sent.designAt === D.at ? '' : '그 뒤에 바꾸신 내용은 아직 보내지 않았습니다. '}${sent.confirmed ? '주문을 확인했습니다. ' : ''}${koreanDay(sent.deleteOn)}에 자동으로 삭제합니다.</p><button type="button" data-do="unsend">보낸 원본 지금 삭제</button></div>`;
   }
   async function unsend() {
     if (!confirm('pledio로 보내신 사진과 영상 원본을 지금 삭제하시겠습니까?\n\n삭제하면 이 원본으로 영상을 만들 수 없습니다. 이 기기에 있는 사진과 영상은 지워지지 않습니다.')) return;
@@ -689,7 +710,7 @@
     if (size > 3e9) return say(`원본은 모두 합쳐 3GB까지 보낼 수 있습니다. 지금은 ${mb(size)}입니다. 긴 영상을 짧게 잘라 다시 넣어 주십시오.`);
     const live = await payOpen();
     box.innerHTML = `<h2 id="send-title">원본을 보내고 주문합니다</h2>
-      <p>사진과 영상 ${ids.length}개, 모두 ${mb(size)}입니다. ${size > 1e8 ? '용량이 크므로 Wi-Fi에서 보내시기를 권합니다. ' : ''}${live ? '모두 보내면 결제 화면으로 넘어갑니다.' : '모두 보내면 주문 요청이 접수되고, 적어 주신 연락처로 결제와 제작 일정을 안내해 드립니다.'}</p>
+      <p>사진과 영상 ${ids.length}개, 모두 ${mb(size)}입니다. ${size > 1e8 ? '용량이 크므로 Wi-Fi에서 보내시기를 권합니다. ' : ''}${live ? '모두 보내면 결제 화면으로 넘어갑니다.' : '모두 보내면 주문 요청이 접수되고, 적어 주신 연락처로 결제와 제작 일정을 안내해 드립니다.'}</p>${sent && (sent.theme || 'cinema') !== T.id ? `<p class="c-hint warn">전에 ${THEMES[sent.theme || 'cinema']} 영상으로 보내신 원본은 지금 보내시는 원본으로 바뀝니다.</p>` : ''}
       <label class="c-label" for="send-contact">연락처</label><input type="text" id="send-contact" maxlength="100" autocomplete="tel" placeholder="휴대폰 번호 또는 이메일" value="${esc(sent?.contact || '')}" />
       <div class="c-agree"><input type="checkbox" id="send-agree" /><label for="send-agree">사진과 영상 원본, 적어 주신 글과 연락처를 pledio로 보내는 데 동의합니다. (필수)</label></div>
       <p class="c-hint">영상 제작과 주문 안내에만 사용합니다. 예식일부터 90일 뒤 삭제하며, 주문이 확인되지 않으면 30일 뒤 삭제합니다. 그 전에도 이 화면에서 직접 삭제하실 수 있습니다. 동의하지 않으시면 원본을 보내지 않으며, 이 화면은 그대로 이용하실 수 있습니다. <a href="./pledio_legal#privacy" target="_blank" rel="noopener">개인정보처리방침</a></p>
@@ -818,7 +839,7 @@
       // While Korean is being typed the box may hold one letter too many; it is cut when the field is left.
       D[k] = k === 'date' ? (i.validity.valid ? i.value : '') : i.value.slice(0, FIELDS[k][1]);
       changed(); edited(k); redraw(); still();
-      if (k === 'date') $('seat').textContent = seat();
+      if (k === 'date' && T.met) $('seat').textContent = seat();
     } else if (i.dataset.c) { D.credits[i.dataset.c][i.dataset.p] = i.value.slice(0, i.maxLength); changed(); redraw(); still(); }
     else if (i.dataset.m) { D.met[i.dataset.m] = Number(i.value); $('seat').textContent = seat(); changed(); redraw(); still(); }
     else if (i.id === 'cut') {
@@ -834,14 +855,13 @@
       changed(); syncMedia(); still();
     }
   };
-  const BASIC_SCENE = { time: 9, hall: 9 };
   body.addEventListener('focusin', e => {
     const i = e.target, k = i.dataset.f || (i.dataset.m ? 'met' : i.dataset.c ? 'credit' + i.dataset.c : '');
     if (i.matches('input[type=text],input[type=date],select')) document.body.classList.add('typing');
     if (!k) return;
     stop();
     focusKey = k; moving = '';
-    if (step === 0) cur = BASIC_SCENE[k] || (k.endsWith('_en') ? (k[0] === 'g' ? 1 : 2) : 0);
+    if (step === 0) cur = T.basics[k] || 0;
     else if (CAPTION_SLOTS[k]) slot = CAPTION_SLOTS[k].find(id => media[id]) || slot;
     point();
     still();
@@ -854,12 +874,12 @@
   });
 
   frame.addEventListener('click', e => {
-    const t = e.target.closest?.('text[data-k]');
-    if (!t || watching || moving) return;
-    const k = t.dataset.k;
+    if (watching || moving) return;
+    const r = frame.getBoundingClientRect(), k = film.fieldAt ? film.fieldAt((e.clientX - r.left) / r.width * 1920, (e.clientY - r.top) / r.height * 1080) : e.target.closest?.('text[data-k]')?.dataset.k;
+    if (!k) return;
     if ($('f-' + k)) $('f-' + k).focus();
-    else if (['groom', 'bride', 'groom_en', 'bride_en', 'date', 'time', 'venue', 'hall', 'met'].includes(k)) go(0, 0, '', k);
-    else if (k === 'title') go(1, 3, '', k);
+    else if (['groom', 'bride', 'groom_en', 'bride_en', 'gi', 'bi', 'date', 'time', 'venue', 'hall', 'met'].includes(k)) go(0, 0, '', k);
+    else if (k === 'title') go(1, at('title'), '', k);
   });
   // Moving a picture inside its frame by dragging it
   let drag = null;

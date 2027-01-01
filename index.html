@@ -743,7 +743,7 @@
       ],
       signature: [
         { name: "시네마 '오늘, 개봉'", sub: '두 사람이 주연인 영화 한 편 · 최대 3분 4초 + 영화표 식권 100매', img: './assets/embed/d259b7e1fb79.jpg', mode: '사진 · 영상', tag: 'SIGNATURE' },
-        { name: '로열 무도회', sub: '왁스 실링 + 사교계 호외 + 현악 BGM', img: IMGS.royal, mode: '사진 · 영상', tag: 'SIGNATURE' },
+        { name: "로열 '오늘, 초대'", sub: '두 분의 머리글자를 새긴 금빛 인장과 무도회장 · 2분 24초 + 로열 식권 100매', img: './assets/royal/film/card.jpg', mode: '사진 · 영상', tag: 'SIGNATURE' },
         { name: '런웨이 (프론트 로우)', sub: '흑백 화보 필터 + 패션쇼 출입 패스', img: IMGS.runway, mode: '사진 · 영상', tag: 'SIGNATURE' },
         { name: '보딩패스 (트래블)', sub: '퍼스트클래스 탑승권 + 여행 스탬프 영상', img: IMGS.boarding, soon: true, mode: '사진 · 영상', tag: 'SIGNATURE' },
         { name: '아너 에디션 (제복)', sub: '군인·경찰·소방관 제복 헌정 + 명예 초대권', img: IMGS.honor, soon: true, mode: '사진 · 영상', tag: '제복 전용' },
@@ -793,11 +793,11 @@
       document.getElementById('m-title').textContent = item.name;
       document.getElementById('m-desc').textContent = item.sub;
       // In the order of COLLECTIONS.signature. The studio has no design yet for the ones marked soon.
-      const sigThemes = ['', 'royal', 'runway']; // the cinema film has its own page
+      const sigPages = ['./pledio_cinema', './pledio_royal', './pledio_filmmaker?grade=signature&theme=runway']; // two films have their own page
       const targetUrl = gradeKey === 'premium'
         ? './pledio_premium'
         : gradeKey === 'signature'
-          ? (sigThemes[idx] ? `./pledio_filmmaker?grade=signature&theme=${sigThemes[idx]}` : './pledio_cinema')
+          ? (sigPages[idx] || sigPages[0])
           : './pledio_filmmaker?grade=basic&tpl=' + item.tpl;
       const cta = document.getElementById('m-cta');
       cta.href = targetUrl;
@@ -1045,6 +1045,6 @@
     });
     renderBuilder();
   </script>
-  <script src="./pledio-auth.js?v=27" defer></script>
+  <script src="./pledio-auth.js?v=28" defer></script>
 </body>
 </html>

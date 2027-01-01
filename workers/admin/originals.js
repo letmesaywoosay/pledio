@@ -1,4 +1,4 @@
-// Originals of cinema films (see functions/api/_originals.js): the list, and one ZIP per couple.
+// Originals of cinema and royal films (see functions/api/_originals.js): the list, and one ZIP per couple.
 // The ZIP is the customer folder of the film tool: job.json and media/.
 
 const CREATE_ORIGINALS = `CREATE TABLE IF NOT EXISTS originals (
@@ -27,7 +27,7 @@ export async function listOriginals(db, limit) {
     FROM originals WHERE sent_at IS NOT NULL ORDER BY sent_at DESC LIMIT ${limit}`).all();
   return results.map(({ files_json, design_json, ...r }) => {
     const d = JSON.parse(design_json);
-    return { ...r, name: names(d), title: text(d.title, 10), wedding_date: d.date, time: text(d.time, 12), venue: text(d.venue, 20), count: JSON.parse(files_json).length };
+    return { ...r, name: names(d), title: text(d.title, 10), theme: d.theme === "royal" ? "로열" : "시네마", wedding_date: d.date, time: text(d.time, 12), venue: text(d.venue, 20), count: JSON.parse(files_json).length };
   });
 }
 
@@ -54,7 +54,7 @@ export async function deleteOriginal(env, id) {
 
 // job.json of the film tool (읽어보세요.txt there explains the keys).
 export function filmJob(d, files) {
-  const media = {}, at = id => {
+  const at = id => {
     const f = files.find(x => x.slot === id), p = d.pos?.[id];
     if (!f) return null;
     const out = { file: `${id}.${f.ext}` };
@@ -62,6 +62,8 @@ export function filmJob(d, files) {
     if (Number.isFinite(p?.start)) out.start = p.start;
     return out;
   };
+  if (d.theme === "royal") return royalJob(d, at);
+  const media = {};
   for (const k of ["groom", "bride", "couple", "quiet", "poster"]) media[k] = at(k);
   media.first = ["first1", "first2"].map(at).filter(Boolean);
   media.seasons = [1, 2, 3, 4].map(j => [at(`season${j}_1`), at(`season${j}_2`)].filter(Boolean));
@@ -80,6 +82,23 @@ export function filmJob(d, files) {
     groom_line: text(d.gl, 22), bride_line: text(d.bl, 18), date: d.date, time: text(d.time, 12), venue: text(d.venue, 20), hall: text(d.hall, 20),
     first_met: met, cap_first: text(d.cf, 24), cap_seasons: [1, 2, 3, 4].map(j => text(d["s" + j], 14)), cap_quiet: text(d.cq, 24),
     cap_last: text(d.cl, 24), closing: text(d.closing, 16), guide: d.guide === true, credits, media
+  };
+}
+
+// For the royal film tool, whose slots and words differ. Empty words mean that the line stays empty.
+function royalJob(d, at) {
+  const media = Object.fromEntries(["groom", "bride", "couple"].map(k => [k, at(k)]));
+  media.first = ["first1", "first2"].map(at).filter(Boolean);
+  media.seasons = [1, 2, 3, 4].map(j => [at(`season${j}_1`), at(`season${j}_2`)].filter(Boolean));
+  media.quiet = ["quiet1", "quiet2"].map(at).filter(Boolean);
+  media.wed = ["wed1", "wed2", "wed3"].map(at).filter(Boolean);
+  const letter = (own, name) => text(own, 2) || (text(name, 24).split(" ").pop() || "").slice(0, 1).toUpperCase();
+  const [y, m, n] = String(d.date).split("-").map(Number), week = "일월화수목금토"[new Date(Date.UTC(y, m - 1, n)).getUTCDay()];
+  return {
+    theme: "royal", title: text(d.title, 10), groom: text(d.groom, 12), groom_en: text(d.groom_en, 24), groom_line: text(d.gl, 22), bride: text(d.bride, 12), bride_en: text(d.bride_en, 24), bride_line: text(d.bl, 22),
+    initials: [letter(d.gi, d.groom_en), letter(d.bi, d.bride_en)].filter(Boolean), date: `${y}년 ${m}월 ${n}일 ${week}요일 ${text(d.time, 12)}`.trim(), place: [text(d.venue, 20), text(d.hall, 20)].filter(Boolean).join(" "),
+    first: [text(d.f1, 14), text(d.f2, 14)], seasons: [1, 2, 3, 4].map(j => text(d["s" + j], 18)), quiet: text(d.cq, 24), last: text(d.cl, 24), closing: text(d.closing, 18), closing2: text(d.closing2, 20),
+    thanks: (Array.isArray(d.credits) ? d.credits.slice(0, 10) : []).filter(Array.isArray).map(([a, b]) => [String(a ?? "").trim().slice(0, 12), String(b ?? "").trim().slice(0, 24)]).filter(([, b]) => b), media
   };
 }
 
