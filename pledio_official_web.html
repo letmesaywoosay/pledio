@@ -138,7 +138,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gowun+Batang&display=swap" />
   <style>
-    /* Home page, lookbook draft. Paper, ink and one brown; the motion lives in three places: the cover, the arch and the film wall. */
+    /* Home page, lookbook draft. Paper, ink and one brown; the motion lives in three places: the cover with the panorama, the film wall and the closing hall. */
     :root { --ink:#17120c; --ink2:#5a4c3e; --ink3:#77685a; --line:rgba(23,18,12,.16); --paper:#F0E9DE; --gold:#855F33; --ease:cubic-bezier(.22,1,.36,1); --serif:'Gowun Batang','Batang',serif; --bar:80px; }
     body { background:var(--paper) url(./assets/home/paper.webp) !important; color:var(--ink); }
     #pledio-scroll-progress { display:none; }
@@ -165,31 +165,23 @@
     /* Header: clear over the cover, paper after it */
     body > header { border-color:transparent !important; background:var(--paper) url(./assets/home/paper.webp) !important; backdrop-filter:none !important; } body > header, body > header * { transition:color .3s var(--ease) !important; }
     body.cov > header { background:none !important; } body.cov > header, body.cov > header * { color:#F6F0E6 !important; } body.cov > header .bg-neutral-950 { background:rgba(246,240,230,.2) !important; }
-    body.cov > header img, body.dock > header img { opacity:0; }
+    body.cov > header img { filter:brightness(0) invert(.96); }
 
-    /* 1. Cover and arch, pinned while the page turns */
-    #hero { margin-top:calc(var(--bar) * -1); height:620vh; height:620svh; position:relative; }
+    /* 1. Cover and panorama, pinned: the cover shrinks into the first card, the others fan out from behind it, then each comes to the middle */
+    #hero { margin-top:calc(var(--bar) * -1); height:610vh; height:610svh; position:relative; }
     .pin { position:sticky; top:0; height:100vh; height:100svh; overflow:hidden; }
-    .cover { position:absolute; inset:0; z-index:3; overflow:hidden; will-change:transform; transform-origin:50% 0; color:#F6F0E6; box-shadow:0 30px 80px rgba(40,28,14,.22); }
-    .cover > img { z-index:0; position:absolute; inset:0; width:100%; height:100%; object-fit:cover; object-position:50% 30%; }
-    .cov-foot { position:absolute; z-index:1; left:0; right:0; bottom:clamp(32px,5.5vh,60px); transition:opacity .35s var(--ease); } .cov-foot .wrap { display:flex; justify-content:space-between; align-items:flex-end; gap:32px; }
+    .cover { position:absolute; inset:0; z-index:5; overflow:hidden; will-change:transform,clip-path; color:#F6F0E6; }
+    .cover > img { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; object-position:50% 30%; }
+    .cov-foot { position:absolute; z-index:1; left:0; right:0; bottom:clamp(32px,5.5vh,60px); } .cov-foot .wrap { display:flex; justify-content:space-between; align-items:flex-end; gap:32px; }
     .cov-foot h1 { font-size:clamp(28px,2.7vw,40px); line-height:1.4 !important; } .cov-foot p { margin-top:8px; font-size:16px; line-height:1.7 !important; color:rgba(246,240,230,.86); word-break:keep-all; }
-    .mark { position:fixed; z-index:41; left:50%; top:0; width:min(46vw,620px); aspect-ratio:762/300; transform-origin:50% 50%; will-change:transform; pointer-events:none; }
-    .mark img { position:absolute; inset:0; width:100%; height:100%; } .mark .w { filter:brightness(0) invert(.96); }
-    body:not(.cov):not(.dock) .mark { visibility:hidden; }
-    .say { position:absolute; left:0; right:0; text-align:center; padding:0 24px; } .say1 { top:27%; z-index:1; } .say2 { top:66%; }
-    .arch { position:absolute; inset:0; z-index:2; will-change:clip-path; }
-    .arch .pane { position:absolute; left:50%; will-change:transform; }
-    .arch .pane img { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; transition:clip-path 1s var(--ease),transform 1.3s var(--ease); clip-path:inset(100% 0 0 0); transform:scale(1.08); } .arch .pane img.show { clip-path:inset(0); transform:none; }
-    .arch .pane::after { content:''; position:absolute; inset:0; background:linear-gradient(180deg,rgba(20,13,6,0) 34%,rgba(20,13,6,.62) 72%); opacity:0; transition:opacity .8s; } .arch.dim .pane::after { opacity:1; }
-    .arch .say2 { color:#F8F2E8; }
-    .tags { position:absolute; z-index:2; top:45%; left:50%; transition:opacity .5s var(--ease); opacity:0; } .tags.show { opacity:1; }
-    .tag { position:absolute; right:0; top:0; text-align:right; white-space:nowrap; opacity:0; transform:translateY(10px); transition:opacity .45s var(--ease),transform .6s var(--ease); } .tag.show { opacity:1; transform:none; }
-    .tag b { display:block; font-family:var(--serif); font-weight:400; font-size:24px; line-height:1.4; } .tag span { font-size:15px; line-height:1.6; color:var(--ink2); }
-    .idx { position:absolute; display:grid; gap:8px; } .idx i { display:block; width:20px; height:1px; background:var(--ink); opacity:.3; transform-origin:0 50%; transition:transform .6s var(--ease),opacity .4s; } .idx i.show { transform:scaleX(2); opacity:1; }
-
-    .port .say1 { top:21%; } .port .tags { top:17%; left:0; right:0; } .port .tag { left:0; text-align:center; } .port .tag b { font-size:30px; } .port .tag span { font-size:16px; }
-    .port .idx { left:50%; top:96px; display:flex; gap:14px; transform:translateX(-50%); } .port .idx i.show { transform:none; }
+    .pen { position:absolute; z-index:1; left:50%; top:46%; width:min(60vw,1120px); height:auto; transform:translate(-50%,-50%); overflow:visible; filter:drop-shadow(0 2px 18px rgba(40,24,8,.45)); }
+    .pen path { fill:none; stroke:#fff; stroke-width:46; stroke-linecap:round; stroke-linejoin:round; stroke-dasharray:1 2; stroke-dashoffset:1.04; } @keyframes pen { to { stroke-dashoffset:0; } }
+    .card { position:absolute; left:0; top:0; display:block; overflow:hidden; background:#d9cfbf; cursor:pointer; will-change:transform,width,height; box-shadow:0 10px 26px rgba(60,42,20,.16); }
+    .card img, .card video { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; }
+    .caps { position:absolute; left:0; right:0; z-index:4; opacity:0; visibility:hidden; transition:opacity .5s var(--ease),visibility .5s; } .caps.show { opacity:1; visibility:visible; }
+    .cap { position:absolute; left:0; right:0; top:0; padding:0 24px; text-align:center; opacity:0; visibility:hidden; transform:translateY(10px); transition:opacity .25s var(--ease),transform .5s var(--ease),visibility .25s; } .caps.show .cap.show { opacity:1; visibility:visible; transform:none; transition-delay:.12s; }
+    .cap h3 { font-size:clamp(26px,2.3vw,34px); line-height:1.4 !important; } .cap p { margin-top:4px; font-size:16px; line-height:1.65 !important; color:var(--ink2); word-break:keep-all; text-wrap:balance; }
+    .dots { position:absolute; z-index:4; left:50%; bottom:clamp(8px,2.2vh,24px); display:flex; transform:translateX(-50%); } .dots button { width:44px; height:32px; display:grid; place-items:center; cursor:pointer; } .dots i { display:block; width:28px; height:1px; background:var(--ink); opacity:.3; transition:opacity .3s,box-shadow .3s; } .dots button[aria-current=true] i { opacity:1; box-shadow:0 1px 0 var(--ink); }
 
     /* 2. Film wall: one film at a time, lit by its own colours */
     #collection { position:relative; overflow:hidden; background:#211911; color:#F6F0E6; scroll-margin-top:0; }
@@ -215,7 +207,7 @@
     .names { display:flex; flex-wrap:wrap; justify-content:flex-end; gap:0 24px; } .names button { min-height:40px; font-size:14px; color:rgba(246,240,230,.72); border-radius:0 !important; cursor:pointer; white-space:nowrap; } .names button:hover, .names button[aria-current=true] { color:#fff; } .names button[aria-current=true] { text-decoration:underline; text-underline-offset:6px; text-decoration-thickness:1px; }
 
     /* 3. Maker */
-    .make { padding-top:160px; text-align:center; } .make .lead { margin:24px auto 32px; } .make .acts { justify-content:center; }
+    .make { padding-top:160px; padding-bottom:160px; text-align:center; } .make .lead { margin:24px auto 32px; } .make .acts { justify-content:center; }
     .view { margin:72px auto 0; max-width:1080px; background:#17120c; padding:14px; text-align:left; } .view img { display:block; width:100%; height:auto; }
     .form { display:grid; grid-template-columns:1fr 1fr 1.6fr; gap:1px; margin-top:14px; } .form div { padding:10px 16px; color:#F3ECDF; font-size:16px; line-height:1.5; } .form div + div { border-left:1px solid rgba(246,240,230,.2); } .form small { display:block; font-size:13px; color:#B7A995; }
 
@@ -249,19 +241,19 @@
       #collection .wall { min-height:0; padding-top:48px; } .wall-h { display:block; } .tabs { margin-top:8px; }
       #col-grid { --w:84%; flex:none; margin:24px 0 0; min-height:0; height:calc((100vw - 40px) * .84 * .625 + 176px); } .h-theme { top:0; } .h-theme.next { transform:translateX(104%) scale(.86); } .h-theme b { font-size:24px; } .h-theme p { font-size:15px; } .h-theme div { width:calc(100% / .84); }
       .wall-f { display:block; } .names { flex-wrap:nowrap; justify-content:flex-start; overflow-x:auto; scrollbar-width:none; margin:8px -20px 0; padding:0 20px; } .names::-webkit-scrollbar { display:none; }
-      .make, #grades, #invitations { padding-top:112px; } #archive { padding-top:112px; padding-bottom:112px; }
+      .make, #grades, #invitations { padding-top:112px; } .make { padding-bottom:112px; } #archive { padding-top:112px; padding-bottom:112px; }
       .grades { display:block; margin-top:32px; } .grade { display:block; padding:32px 0 40px; border-left:0; border-top:1px solid var(--line); } .grade:first-child { border-top:0; } .grade .btn { width:100%; }
       .hd { display:block; } .hd .btn { margin-top:24px; } .inv { gap:24px; } .alb { grid-template-columns:1fr; gap:56px; }
     }
     @media (max-width:640px) {
       :root { --bar:64px; } .wrap { padding:0 20px; } .big { font-size:clamp(34px,10.2vw,44px); } .mid { font-size:31px; }
-      #hero { height:540vh; height:540svh; } .mark { width:72vw; }
+      .pen { width:84vw; top:42%; } .dots { bottom:76px; }
+      #mbar { background:var(--paper) url(./assets/home/paper.webp) !important; border-color:var(--line) !important; } #mbar a { background:var(--ink) !important; border-radius:0 !important; }
       .cov-foot .wrap { display:block; } .cov-foot .acts { margin-top:20px; }
-      .say2 { top:66%; font-size:min(8vw,34px) !important; }
       .make { text-align:left; } .make .acts { justify-content:flex-start; } .make .lead { margin-left:0; } .view { margin:48px -20px 0; padding:10px; } .form { grid-template-columns:1fr 1fr; } .form div:last-child { grid-column:span 2; border-left:0; padding-top:0; }
       .inv { grid-template-columns:1fr; gap:64px; margin-top:40px; } .inv .door { width:78%; margin:0 auto; } .facts, .alb .facts { grid-template-columns:1fr; gap:20px; }
     }
-    @media (prefers-reduced-motion:reduce) { .lb *, .mark, body > header { transition:none !important; animation:none !important; } .run { display:none; } }
+    @media (prefers-reduced-motion:reduce) { .lb *, body > header { transition:none !important; animation:none !important; } .pen path { stroke-dashoffset:0; } .run { display:none; } }
       /* Dialogs and menu, as on the other pages */
     #mobile-drawer { background:var(--paper) url(./assets/home/paper.webp) !important; } body.lk #mobile-drawer .text-\[11px\] { font-size:14px; } body.lk #mobile-drawer a.bg-neutral-950 { font-size:16px; letter-spacing:0; }
     [id$="-modal"]:not(#_) > div:not(.bg-neutral-950) { background:#F6F0E6 !important; border-color:rgba(23,18,12,.2) !important; border-radius:0 !important; } [id$="-modal"] :is(h2,h3) { font-family:'Gowun Batang','Batang',serif !important; font-weight:400 !important; letter-spacing:-.02em; } [id$="-modal"]:not(#_) :is(button,a,input,textarea,select):not(.rounded-full) { border-radius:0 !important; }
@@ -421,46 +413,31 @@
   </header>
 
   <main class="lb">
-  <div class="mark" id="mark" aria-hidden="true"><img class="d" src="./assets/embed/c9e11b9dd46e.png" alt="" /><img class="w" src="./assets/embed/c9e11b9dd46e.png" alt="" /></div>
-  <!-- 1. The cover lifts away, the arch rises and shows what one package holds -->
-  <section id="hero" aria-label="pledio 소개"><div class="pin">
-    <div class="say say1" id="say1"><p class="ser big"><span class="ln"><span>세상에 단 하나뿐인,</span></span><span class="ln"><span>우리 둘의 서사</span></span></p></div>
-    <p class="ser big say say2" id="say2"><span class="ln"><span>영상부터 식권까지,</span></span><span class="ln"><span>하나의 세계관으로</span></span></p>
-    <div class="arch" id="arch">
-      <div class="pane" id="pane"><img class="show" src="./assets/home/arch-film.webp" width="720" height="960" alt="식전영상 샘플 속 마주 보며 웃는 두 사람" /><img src="./assets/home/arch-invite.webp" width="720" height="960" alt="금빛 인장이 달린 모바일 청첩장" /><img src="./assets/home/arch-ticket.webp" width="720" height="960" alt="영화표 모양의 실물 식권" /><img src="./assets/home/arch-song.webp" width="720" height="960" alt="조명이 켜진 정원에서 춤추는 두 사람" /></div>
-      <p class="ser big say say2" aria-hidden="true" id="say2w"><span class="ln"><span>영상부터 식권까지,</span></span><span class="ln"><span>하나의 세계관으로</span></span></p>
+  <!-- 1. Cover, then the five things one package holds.
+       To change a card: swap the src of its <img>, or use <video src poster muted loop playsinline preload="none">, and set data-still to the picture. data-ratio is width / height when the card is in the middle. -->
+  <section id="hero" aria-label="pledio 소개"><div class="pin" id="pano">
+    <h2 class="sr-only">한 패키지에 담기는 다섯 가지</h2>
+      <div class="card" data-ratio="1.5" data-pos="80" data-still="./assets/home/pano-film.webp"><video src="./assets/home/pano-film.mp4" poster="./assets/home/pano-film.webp" muted loop playsinline preload="none" aria-label="마주 보며 웃는 두 사람이 나오는 식전영상 장면"></video></div>
+      <div class="card" data-ratio="0.66" data-still="./assets/atelier/envelope-poster.webp"><video src="./assets/atelier/envelope-unboxing-inline.mp4" poster="./assets/atelier/envelope-poster.webp" muted loop playsinline preload="none" aria-label="금빛 인장이 달린 모바일 청첩장 봉투"></video></div>
+      <div class="card" data-ratio="0.8" data-still="./assets/home/arch-ticket.webp"><img src="./assets/home/arch-ticket.webp" alt="영화표 모양의 실물 식권" /></div>
+      <div class="card" data-ratio="0.8" data-still="./assets/home/arch-song.webp"><img src="./assets/home/arch-song.webp" alt="조명이 켜진 정원에서 춤추는 두 사람" /></div>
+      <div class="card" data-ratio="1.3" data-still="./assets/home/pano-nfc.webp"><img src="./assets/home/pano-nfc.webp" alt="체인이 달린 케이스와 미니 CD" /></div>
+    <div class="caps" id="caps">
+      <div class="cap"><h3 class="ser">식전영상</h3><p>예식이 시작되기 전, 두 사람의 이야기를 먼저 상영합니다.</p><a class="lnk" href="#collection">컬렉션 보기</a></div>
+      <div class="cap"><h3 class="ser">모바일 청첩장</h3><p>봉투를 열면 초대가 시작되고, 답장까지 한곳에서 확인합니다.</p><a class="lnk" href="#invitations">청첩장 보기</a></div>
+      <div class="cap"><h3 class="ser">실물 식권</h3><p>영상과 같은 디자인의 300g 티켓 100매를 인쇄해 보내 드립니다.</p><a class="lnk" href="./pledio_objet#ticket">식권 보기</a></div>
+      <div class="cap"><h3 class="ser">커스텀 웨딩송</h3><p>두 사람의 이야기를 가사에 담아 새로 만드는 노래입니다.</p><a class="lnk" href="./pledio_objet#music">웨딩송 보기</a></div>
+      <div class="cap"><h3 class="ser">NFC 미니 CD</h3><p>휴대폰에 대면 그날의 영상과 노래가 다시 열립니다.</p><a class="lnk" href="#archive">앨범 들어보기</a></div>
     </div>
-    <div class="tags" id="tags">
-      <div class="tag show"><b>식전영상</b><span>예식 전에 상영</span></div><div class="tag"><b>모바일 청첩장</b><span>답장까지 한곳에서</span></div><div class="tag"><b>실물 식권</b><span>300g 티켓 100매</span></div><div class="tag"><b>웨딩송</b><span>두 사람의 가사로</span></div>
-      <div class="idx" aria-hidden="true"><i class="show"></i><i></i><i></i><i></i></div>
-    </div>
+    <div class="dots" id="dots" role="group" aria-label="다섯 가지 구성 넘겨 보기"><button type="button" onclick="panoTo(0)" aria-label="식전영상"><i></i></button><button type="button" onclick="panoTo(1)" aria-label="모바일 청첩장"><i></i></button><button type="button" onclick="panoTo(2)" aria-label="실물 식권"><i></i></button><button type="button" onclick="panoTo(3)" aria-label="커스텀 웨딩송"><i></i></button><button type="button" onclick="panoTo(4)" aria-label="NFC 미니 CD"><i></i></button></div>
     <div class="cover" id="cover"><img src="./assets/home/cover.webp" width="1920" height="1080" fetchpriority="high" alt="빛이 들어오는 문을 향해 손을 잡고 걸어가는 신랑과 신부" />
+      <svg class="pen" viewBox="0 0 1864 319" role="img" aria-label="Our Narrative"><mask id="penm" maskUnits="userSpaceOnUse" x="-30" y="-30" width="1924" height="379"><path pathLength="1" d="M140 78C135 80 123 78 112 90C100 101 83 125 72 145C60 165 52 188 45 210C37 231 26 261 25 275C23 288 27 290 35 291C42 291 57 286 70 280C82 273 99 260 110 250C120 239 126 230 135 215C143 200 153 177 160 160C166 142 171 122 172 110C172 98 170 93 165 88C159 83 147 77 140 80C132 82 126 93 122 105C117 116 113 135 113 150C112 164 117 180 120 190C122 199 128 204 130 207" style="animation:pen 0.41s 0.50s linear forwards"/><path pathLength="1" d="M233 202C228 208 211 227 205 240C198 252 194 269 193 278C191 286 192 289 198 290C203 290 215 285 225 280C234 274 245 265 255 255C265 244 274 228 285 215C295 201 313 178 316 176C318 173 306 190 300 200C293 209 282 224 278 235C273 245 272 254 275 262C277 269 286 274 295 278C303 281 315 287 328 281C340 274 357 253 370 240C382 226 396 212 405 200C413 187 419 167 423 165C426 162 421 178 424 185C426 191 436 194 437 202C438 209 433 218 430 230C426 241 415 259 415 270C414 280 419 290 425 294C430 297 441 294 450 293C458 291 470 287 474 286" style="animation:pen 0.46s 0.96s linear forwards"/><path pathLength="1" d="M626 214C628 220 632 243 640 255C647 266 660 278 670 283C680 287 689 287 700 283C710 278 723 269 735 255C746 240 757 217 770 195C782 172 799 139 810 120C820 100 828 76 832 76C835 76 832 99 832 120C831 140 830 170 829 200C827 229 824 291 825 299C825 306 829 255 834 243C838 230 841 243 850 225C858 207 874 160 885 135C895 109 905 86 915 70C925 53 935 44 945 35C954 25 965 16 970 13" style="animation:pen 0.55s 1.48s linear forwards"/><path pathLength="1" d="M1007 206C1000 207 981 206 970 212C958 217 947 229 940 240C932 250 925 266 925 275C924 283 930 289 935 291C940 292 947 287 955 283C962 278 972 270 980 262C987 254 995 243 1000 235C1004 226 1008 205 1008 210C1007 214 996 247 995 260C993 272 995 280 1000 285C1005 289 1017 287 1025 287C1032 286 1032 290 1045 280C1057 269 1085 240 1100 225C1114 210 1123 199 1130 190C1136 180 1138 166 1140 166C1141 165 1138 178 1141 185C1143 191 1152 197 1154 205C1155 212 1151 220 1148 232C1144 243 1133 264 1132 275C1131 285 1135 290 1142 293C1148 296 1162 294 1170 293C1178 291 1186 287 1190 286" style="animation:pen 0.43s 2.08s linear forwards"/><path pathLength="1" d="M1160 278C1165 274 1179 267 1190 258C1200 248 1214 231 1225 220C1235 208 1248 196 1255 187C1261 178 1263 166 1265 166C1266 165 1263 178 1266 185C1268 192 1278 198 1279 208C1279 217 1273 228 1270 240C1266 251 1257 266 1257 275C1256 284 1258 291 1265 294C1271 296 1286 293 1295 292C1303 290 1314 285 1318 284" style="animation:pen 0.21s 2.56s linear forwards"/><path pathLength="1" d="M1396 205C1391 205 1380 205 1370 210C1359 215 1344 223 1335 235C1325 246 1315 270 1315 280C1314 289 1323 292 1330 292C1336 291 1346 281 1355 275C1363 268 1375 265 1383 255C1390 244 1397 211 1398 212C1398 212 1386 247 1385 260C1384 272 1387 280 1392 285C1396 289 1402 289 1410 288C1418 286 1435 279 1440 278" style="animation:pen 0.23s 2.82s linear forwards"/><path pathLength="1" d="M1549 58C1545 65 1533 86 1525 105C1516 123 1509 151 1500 170C1490 188 1478 198 1470 215C1462 231 1454 257 1452 270C1450 282 1453 288 1458 292C1462 295 1472 292 1480 290C1487 287 1497 278 1505 275C1512 271 1520 269 1524 268" style="animation:pen 0.20s 3.10s linear forwards"/><path pathLength="1" d="M1580 204C1574 212 1552 243 1545 255C1537 266 1533 268 1533 275C1532 281 1534 290 1540 293C1545 295 1555 294 1565 292C1574 289 1592 282 1598 280" style="animation:pen 0.12s 3.35s linear forwards"/><path pathLength="1" d="M1620 190C1619 198 1617 225 1616 240C1615 254 1613 267 1614 275C1614 282 1615 285 1620 284C1624 282 1630 277 1640 268C1649 258 1662 238 1675 225C1687 211 1707 192 1714 186" style="animation:pen 0.14s 3.52s linear forwards"/><path pathLength="1" d="M1742 260C1746 258 1761 256 1770 250C1778 243 1790 227 1795 220C1799 212 1800 206 1797 204C1793 201 1782 201 1775 207C1767 212 1755 224 1750 235C1744 245 1741 260 1742 270C1742 279 1747 287 1755 291C1763 294 1775 293 1790 291C1805 288 1835 280 1845 278" style="animation:pen 0.18s 3.71s linear forwards"/><path pathLength="1" d="M1438 200C1444 198 1464 194 1475 190C1485 185 1490 177 1500 173C1509 168 1519 167 1530 165C1540 162 1556 160 1562 160" style="animation:pen 0.12s 3.94s linear forwards"/><path pathLength="1" d="M1622 96C1623 99 1629 111 1631 114" style="animation:pen 0.12s 4.11s linear forwards"/></mask><image href="./assets/home/our-narrative.webp" width="1864" height="319" mask="url(#penm)"/></svg>
       <div class="cov-foot" id="covfoot"><div class="wrap"><div><h1 class="ser">두 사람이 주연인 영화</h1><p>사진을 넣고 글을 적으면 식전영상이 화면에서 바로 완성되어 보입니다.</p></div>
         <div class="acts"><a href="./pledio_filmmaker" class="btn lite">직접 만들어보기</a><a href="#collection" class="lnk">컬렉션 22종 보기</a></div></div></div>
     </div>
   </div></section>
 
-  <!-- 2. Film wall -->
-  <section id="collection" aria-label="테마 컬렉션"><canvas class="glow show" width="24" height="15" aria-hidden="true"></canvas><canvas class="glow" width="24" height="15" aria-hidden="true"></canvas>
-    <div class="wrap wall">
-      <div class="wall-h"><h2 class="ser">테마 컬렉션</h2><div class="tabs" role="group" aria-label="등급별 테마">
-        <button type="button" data-col="basic" onclick="showCol('basic')" class="col-tab"><span>BASIC 6</span></button><button type="button" data-col="signature" onclick="showCol('signature')" class="col-tab"><span>SIGNATURE 6</span></button><button type="button" data-col="premium" onclick="showCol('premium')" class="col-tab"><span>PREMIUM 10</span></button></div></div>
-      <div id="col-grid"></div>
-      <div class="wall-f"><div class="ctl">
-        <button type="button" onclick="wallGo(-1)" aria-label="이전 테마"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M15 5l-7 7 7 7"/></svg></button><output id="wall-n"></output><button type="button" onclick="wallGo(1)" aria-label="다음 테마"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M9 5l7 7-7 7"/></svg></button>
-        <button type="button" id="wall-p" onclick="wallPause()" aria-label="자동 넘김 멈추기"></button><div class="run" id="run"><i></i></div></div>
-        <div class="names" id="names"></div></div>
-    </div>
-  </section>
-
-  <!-- 3. Maker -->
-  <section class="wrap make rv"><h2 class="ser mid"><span class="ln"><span>내 사진으로 지금 바로,</span></span><span class="ln"><span>우리 둘의 식전영상 미리보기</span></span></h2>
-    <p class="lead">회원가입 없이 전용 제작 페이지에서 사진과 예식 정보를 넣어보세요. 자동 화보 색감 통일·어두운 호텔홀/밝은 채플홀 가상 스크린 검증까지 실시간으로 체험할 수 있습니다.</p>
-    <div class="acts"><a href="./pledio_filmmaker" class="btn ink">식전영상 직접 만들기</a></div>
-    <div class="view"><img src="./assets/home/maker-film.webp" width="1280" height="720" loading="lazy" alt="이름과 예식 정보를 넣으면 완성되는 BASIC 식전영상 첫 장면" /><div class="form" aria-hidden="true"><div><small>신랑 이름</small>김도현</div><div><small>신부 이름</small>이서윤</div><div><small>예식 일시</small>2027. 10. 23 SAT 12:30</div></div></div>
-  </section>
-
-  <!-- 4. Grades -->
+  <!-- 2. Grades -->
   <section id="grades" class="wrap rv"><h2 class="ser mid"><span class="ln"><span>세 가지 그레이드</span></span></h2><p class="lead" style="margin-top:12px">최저가 자동생성 템플릿에 필요한 옵션만 끼워 담거나, 올인원 세계관 · AI 활용 커스텀 스토리로 완성하세요.</p>
     <div class="grades"><article class="grade">
           <div><h3 class="ser">BASIC</h3><p class="who">셀프 자동생성 템플릿<br/>필요한 옵션만 자유롭게 추가</p></div>
@@ -499,6 +476,26 @@
           </ul>
           <a href="./pledio_premium" class="btn out">PREMIUM 예약 안내 보기</a>
         </article></div>
+  </section>
+
+  <!-- 3. Maker -->
+  <section class="wrap make rv"><h2 class="ser mid"><span class="ln"><span>내 사진으로 지금 바로,</span></span><span class="ln"><span>우리 둘의 식전영상 미리보기</span></span></h2>
+    <p class="lead">회원가입 없이 전용 제작 페이지에서 사진과 예식 정보를 넣어보세요. 자동 화보 색감 통일·어두운 호텔홀/밝은 채플홀 가상 스크린 검증까지 실시간으로 체험할 수 있습니다.</p>
+    <div class="acts"><a href="./pledio_filmmaker" class="btn ink">식전영상 직접 만들기</a></div>
+    <div class="view"><img src="./assets/home/maker-film.webp" width="1280" height="720" loading="lazy" alt="이름과 예식 정보를 넣으면 완성되는 BASIC 식전영상 첫 장면" /><div class="form" aria-hidden="true"><div><small>신랑 이름</small>김도현</div><div><small>신부 이름</small>이서윤</div><div><small>예식 일시</small>2027. 10. 23 SAT 12:30</div></div></div>
+  </section>
+
+  <!-- 4. Film wall -->
+  <section id="collection" aria-label="테마 컬렉션"><canvas class="glow show" width="24" height="15" aria-hidden="true"></canvas><canvas class="glow" width="24" height="15" aria-hidden="true"></canvas>
+    <div class="wrap wall">
+      <div class="wall-h"><h2 class="ser">테마 컬렉션</h2><div class="tabs" role="group" aria-label="등급별 테마">
+        <button type="button" data-col="basic" onclick="showCol('basic')" class="col-tab"><span>BASIC 6</span></button><button type="button" data-col="signature" onclick="showCol('signature')" class="col-tab"><span>SIGNATURE 6</span></button><button type="button" data-col="premium" onclick="showCol('premium')" class="col-tab"><span>PREMIUM 10</span></button></div></div>
+      <div id="col-grid"></div>
+      <div class="wall-f"><div class="ctl">
+        <button type="button" onclick="wallGo(-1)" aria-label="이전 테마"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M15 5l-7 7 7 7"/></svg></button><output id="wall-n"></output><button type="button" onclick="wallGo(1)" aria-label="다음 테마"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M9 5l7 7-7 7"/></svg></button>
+        <button type="button" id="wall-p" onclick="wallPause()" aria-label="자동 넘김 멈추기"></button><div class="run" id="run"><i></i></div></div>
+        <div class="names" id="names"></div></div>
+    </div>
   </section>
 
   <!-- 5. Invitations -->
@@ -573,7 +570,7 @@
       growth: './assets/embed/291f56940aa9.jpg', interview: './assets/embed/b9b7b3421c82.jpg', reality: './assets/embed/ce7a3c682389.jpg'
     };
 
-    // MOTION: the cover, the arch and the closing hall follow the scroll position; nothing here takes the scroll over.
+    // MOTION: the cover, the panorama and the closing hall follow the scroll position; nothing here takes the scroll over.
     const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
     const $ = id => document.getElementById(id);
     const cut = (v, a, b) => { const t = Math.min(1, Math.max(0, (v - a) / (b - a))); return still ? Math.round(t) : t; };
@@ -581,38 +578,50 @@
     const M = { now: -1, want: 0, busy: false };
     function archBox(W, H) { const port = W < H || W <= 640, w = port ? Math.min(W * .7, H * .44) : Math.min(W * .3, H * .5); return { w, h: Math.min(w * 1.45, H * (port ? .62 : .72)) }; }
     function setArch(el, W, H, l, t, r, b, rad) { el.style.clipPath = `inset(${t}px ${W - r}px ${H - b}px ${l}px round ${rad}px ${rad}px 0 0)`; }
+    // The panorama: p is the card in the middle (0 film ... 4 NFC); copies on both ends keep the strip full on wide screens.
+    const PANO = { at: 1.15, step: .85, hold: .42, end: 5.15 };
+    const cards = (() => {
+      const own = [...document.querySelectorAll('#pano .card')], n = own.length, all = [];
+      for (let i = -n; i < n * 2; i++) {
+        const k = (i + n) % n; let e = own[k];
+        if (i !== k) { e = document.createElement('div'); e.className = 'card'; e.setAttribute('aria-hidden', 'true'); e.innerHTML = `<img src="${own[k].dataset.still}" alt="" loading="lazy" style="object-position:${own[k].dataset.pos || 50}% 50%" />`; $('pano').insertBefore(e, $('caps')); }
+        e.addEventListener('click', () => { if (i === k && k === M.n) document.querySelectorAll('.cap a')[k].click(); else panoTo(k); });
+        all.push({ e, i, k, r: +own[k].dataset.ratio, v: i === k ? e.querySelector('video') : null, pos: i === k && +own[k].dataset.pos });
+      }
+      return all;
+    })();
+    function panoTo(k) {
+      const H = $('pano').clientHeight, u = ($('hero').offsetHeight - H) / PANO.end;
+      window.scrollTo({ top: $('hero').offsetTop + u * (PANO.at + PANO.step * (k + PANO.hold / 2)), behavior: still ? 'instant' : 'smooth' });
+    }
     function turn(y) {
-      const pin = $('hero').firstElementChild, W = pin.clientWidth, H = pin.clientHeight, bar = document.querySelector('body > header').offsetHeight;
-      const end = $('hero').offsetHeight - H, k = end / 5.2, s = y / k, small = W < H || W <= 640;   // s counts pages: 0 cover, 5.2 the arch has left
-      // cover
-      const a = soft(cut(s, .05, .6)), b = cut(s, .45, 1.05), lift = b * b * (3 - 2 * b);
-      const z = mix(1, small ? .84 : .68, a);
-      const cy0 = (bar + H * .05) * a * (1 - lift) - H * 1.05 * lift, foot = cy0 + H * z;   // where the cover ends on the screen
-      $('cover').style.transform = `translateY(${cy0.toFixed(1)}px) scale(${z.toFixed(4)})`;
-      $('cover').style.visibility = b >= 1 ? 'hidden' : 'visible';
-      $('covfoot').style.opacity = 1 - cut(s, .05, .3); $('covfoot').style.pointerEvents = s > .3 ? 'none' : '';
-      // the logo travels from the middle of the cover to its place in the header
-      const lg = document.querySelector('body > header img'), mk = $('mark'), mw = mk.offsetWidth, mh = mk.offsetHeight, d = soft(cut(s, .3, 1.0));
-      mk.style.transform = `translate(-50%,0) translateY(${mix(H * .47 - mh / 2, bar / 2 - mh / 2, d).toFixed(1)}px) scale(${mix(1, lg.offsetWidth / mw, d).toFixed(4)})`;
-      const ms = mix(1, lg.offsetWidth / mw, d), edge = Math.max(0, Math.min(mh, (foot - (mix(H * .47, bar / 2, d) - mh * ms / 2)) / ms));   // white on the cover, ink on the paper
-      mk.children[0].style.clipPath = `inset(${edge}px 0 0 0)`; mk.children[1].style.clipPath = `inset(0 0 ${mh - edge}px 0)`;
-      const home = y < $('hero').offsetHeight - bar;
-      document.body.classList.toggle('cov', home && s < .16); document.body.classList.toggle('dock', home && s >= .16 && s < 1.0);
-      document.body.classList.toggle('port', small);
-      // first line, then the arch over it, then the second line across the arch
-      $('say1').className = 'say say1' + (s > .72 ? (s > 2.25 ? ' off' : ' on') : '');
-      const two = s > 2.3 && s < 9; for (const e of [$('say2'), $('say2w')]) e.classList.toggle('on', two);
-      const box = archBox(W, H), up = soft(cut(s, 1.35, 2.15)), out = cut(s, 4.5, 5.2), gone = out * out * (H + 20);
-      const l = (W - box.w) / 2, top = mix(H + 4, H - box.h, up) - gone, pane = $('pane');
-      setArch($('arch'), W, H, l, top, l + box.w, Math.max(top, H - gone), box.w / 2);
-      pane.style.cssText = `width:${box.w}px;height:${box.h}px;top:0;transform:translate(-50%,${top.toFixed(1)}px)`;
-      for (const e of [$('say2'), $('say2w')]) e.style.transform = `translateY(${-gone.toFixed(1)}px)`;
-      $('arch').classList.toggle('dim', s > 2.25);
-      $('arch').style.visibility = s > 1.3 && s < 5.25 ? 'visible' : 'hidden';
-      const n = Math.min(3, Math.max(0, Math.floor((s - 2.0) / .62)));
-      if (n !== M.n) { M.n = n; [...pane.children].forEach((e, i) => e.classList.toggle('show', i <= n)); document.querySelectorAll('.tag').forEach((e, i) => e.classList.toggle('show', i === n)); document.querySelectorAll('.idx i').forEach((e, i) => e.classList.toggle('show', i === n)); }
-      const tg = $('tags'); tg.classList.toggle('show', s > (small ? 2.45 : 1.9) && s < 4.55);
-      tg.style.transform = small ? '' : `translateX(${-box.w / 2 - 32}px)`; document.querySelector('.idx').style.left = small ? '' : box.w + 64 + 'px';
+      const pin = $('pano'), W = pin.clientWidth, H = pin.clientHeight, bar = document.querySelector('body > header').offsetHeight;
+      const k = ($('hero').offsetHeight - H) / PANO.end, s = (y - $('hero').offsetTop) / k, small = W < H || W <= 640;   // s counts screens
+      const box = archBox(W, H), home = s < PANO.end + 1.2;
+      document.body.classList.toggle('cov', s < .14);
+      if (home) {
+        // sizes: the middle card is taller and as wide as its own picture wants, the others are equal slices
+        const room = H - bar, words = small ? 268 : 204, ch = Math.min(room * (small ? .58 : .62), room - words - 24), cy = bar + Math.max(20, (room - ch - words) * .45) + ch / 2, sh = ch * .86, sw = sh * (small ? .42 : .44), gap = small ? 10 : 16;
+        const q = Math.max(0, (s - PANO.at) / PANO.step), b = Math.min(4, Math.floor(q)), p = b >= 4 ? 4 : b + soft(cut(q - b, PANO.hold, 1)), fan = soft(cut(s, .3, 1.02));
+        let x = 0; const at = cards.map(c => { const g = Math.max(0, 1 - Math.abs(c.i - p)), cw = Math.min(ch * c.r, W * (small ? .78 : .62)); c.g = g; c.w = mix(sw, cw, g); c.h = mix(sh, ch, g); const m = x + c.w / 2; x += c.w + gap; return m; });
+        const o = cards.findIndex(c => c.i === 0), lo = Math.floor(p), mid = mix(at[o + lo], at[o + Math.min(4, lo + 1)], p - lo);
+        cards.forEach((c, j) => {
+          const cx = W / 2 + (at[j] - mid) * fan, off = cx + c.w / 2 < -40 || cx - c.w / 2 > W + 40;
+          if (c.pos) c.e.firstElementChild.style.objectPosition = mix(c.pos, 50, c.g).toFixed(1) + '% 50%';   // as a slice it shows a face, not the gap between two people
+          c.e.style.cssText = `width:${c.w.toFixed(1)}px;height:${c.h.toFixed(1)}px;transform:translate(${(cx - c.w / 2).toFixed(1)}px,${(cy - c.h / 2).toFixed(1)}px);z-index:${c.g > .5 ? 3 : 2};visibility:${off || s < .28 ? 'hidden' : 'visible'}`;
+        });
+        // the cover shrinks until it lies exactly on the first card, then gives way to it
+        const a = soft(cut(s, .04, .94)), cw = Math.min(ch * cards[o].r, W * (small ? .78 : .62)), z1 = Math.max(cw / W, ch / H), z = mix(1, z1, a), cv = $('cover');
+        cv.style.transform = `translateY(${((cy - H / 2) * a).toFixed(1)}px) scale(${z.toFixed(4)})`;
+        cv.style.clipPath = a ? `inset(${((H - ch / z1) / 2 * a).toFixed(1)}px ${((W - cw / z1) / 2 * a).toFixed(1)}px)` : '';
+        const fade = cut(s, .9, 1.12); cv.style.opacity = 1 - fade; cv.style.visibility = fade >= 1 ? 'hidden' : 'visible';
+        cv.style.pointerEvents = s > .3 ? 'none' : ''; $('covfoot').style.opacity = 1 - cut(s, .04, .24); $('covfoot').style.visibility = s > .24 ? 'hidden' : '';
+        // words under the middle card
+        const n = Math.round(p); $('caps').style.top = (cy + ch / 2 + (small ? 18 : 24)).toFixed(0) + 'px'; $('caps').classList.toggle('show', s > .98);
+        $('dots').style.opacity = cut(s, .98, 1.1); $('dots').style.visibility = s > .98 ? '' : 'hidden';
+        if (n !== M.n) { M.n = n; document.querySelectorAll('.cap').forEach((e, i) => e.classList.toggle('show', i === n)); document.querySelectorAll('.dots button').forEach((e, i) => e.setAttribute('aria-current', String(i === n))); }
+      }
+      for (const c of cards) if (c.v && !still) { const on = home && s > .8 && c.k === M.n; if (on === c.v.paused) on ? c.v.play().catch(() => {}) : c.v.pause(); }
       // closing: the arch opens onto the hall
       const c = $('closing'), cy = c.getBoundingClientRect().top, cs = (window.scrollY - M.now - cy) / (c.offsetHeight - H), o = soft(cut(cs, -.45, .62));
       $('hall').style.visibility = cs > -.75 ? 'visible' : 'hidden';
@@ -956,7 +965,7 @@
       }
     }
 
-    // From far away the page jumps, so the cover and the arch do not rush past.
+    // From far away the page jumps, so the cover and the panorama do not rush past.
     function toWall() {
       const el = document.getElementById('collection'), gap = Math.abs(el.getBoundingClientRect().top), far = gap > innerHeight * 1.5 || gap < 2;
       window.scrollTo({ top: window.scrollY, behavior: 'instant' });   // stop a scroll that is still on its way
