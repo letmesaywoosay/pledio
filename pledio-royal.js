@@ -10,7 +10,7 @@
     film: '로열 식전영상', item: 'SIGNATURE 로열 식전영상', short: '로열',
     fields: {
       groom: ['신랑 이름', 12, '김두리'], bride: ['신부 이름', 12, '이하나'], groom_en: ['신랑 영문 이름', 24, 'Kim Duri'], bride_en: ['신부 영문 이름', 24, 'Lee Hana'],
-      gi: ['신랑 인장 글자', 2, 'D'], bi: ['신부 인장 글자', 2, 'H'],
+      gi: ['신랑 이니셜', 2, 'D'], bi: ['신부 이니셜', 2, 'H'],
       time: ['예식 시간', 12, '오후 1시'], venue: ['예식장', 20, '가나호텔'], hall: ['홀', 20, '그랜드홀'],
       title: ['제목', 10, '오늘, 초대'], gl: ['소개 글', 22, '말보다 먼저 손을 내미는 사람'], bl: ['소개 글', 22, '작은 일에도 크게 웃는 사람'],
       f1: ['편지 첫째 줄', 14, '그날의 우리는'], f2: ['편지 둘째 줄', 14, '아직 몰랐습니다'],
@@ -46,8 +46,7 @@
         return { text: `${y}년 ${m}월 ${d}일 ${'일월화수목금토'[new Date(y, m - 1, d).getDay()]}요일`, example: !val('date') };
       }
       if (k === 'gi' || k === 'bi') {
-        const mine = letter(val(k), val(k === 'gi' ? 'groom_en' : 'bride_en'));
-        return mine ? { text: mine } : val('groom') || val('bride') ? { text: '' } : { text: k === 'gi' ? 'D' : 'H', example: true };
+        return { text: letter(val(k), val(k === 'gi' ? 'groom_en' : 'bride_en')) }; // no example: the seal asks for the letters until they are there
       }
       return null;
     },
@@ -56,10 +55,10 @@
     stillAt: { groom_en: 30, bride_en: 38, gi: 19, bi: 19, f1: 54, f2: 54, cl: 106.4 },
     basics: { date: 8, time: 8, venue: 8, hall: 8, groom_en: 1, bride_en: 2 },
     intro: '한 번만 적으면 초대장, 두 분 소개, 예식 안내에 모두 들어갑니다. 사진은 다음 단계에서 등록합니다.',
-    basicFields: field => `<div class="c-two">${field('gi') + field('bi')}</div><p class="c-hint" style="margin:-8px 0 16px">금빛 밀랍 인장에 새기는 글자입니다. 비워 두시면 영문 이름에서 이름의 첫 글자를 씁니다. Kim Duri이면 D입니다.</p>`,
+    basicFields: field => `<div class="c-two">${field('gi') + field('bi')}</div><p class="c-hint" style="margin:-8px 0 16px">금빛 인장에 적으신 글자가 그대로 새겨집니다. 비워 두시면 영문 이름에서 이름의 첫 글자를 씁니다.</p>`,
     gaps(val) {
       const missing = ['gi', 'bi'].filter(k => !letter(val(k), val(k === 'gi' ? 'groom_en' : 'bride_en')));
-      return missing.length ? [{ b: '인장에 새길 글자가 필요합니다', s: '영문 이름이나 인장 글자를 적어 주십시오.', step: 0, key: missing[0], act: '적기' }] : [];
+      return missing.length ? [{ b: '인장에 새길 이니셜이 필요합니다', s: '이니셜이나 영문 이름을 적어 주십시오.', step: 0, key: missing[0], act: '적기' }] : [];
     },
     oneEnglish: '두 분 소개에서 한 분만 영문 이름이 나옵니다.',
     creditHint: '역할을 비우면 윗줄에 이어서 나옵니다. 마지막 줄은 지우거나 바꾸실 수 있습니다.',

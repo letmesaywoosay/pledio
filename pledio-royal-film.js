@@ -302,7 +302,7 @@
       c.fillStyle = c.strokeStyle = '#000'; c.textAlign = 'center'; c.textBaseline = 'alphabetic';
       let s = r * .66; c.font = `${s}px Georgia,'Noto Serif KR',serif`;
       const w = c.measureText(word).width; if (w > r * 1.32) { s *= r * 1.32 / w; c.font = `${s}px Georgia,'Noto Serif KR',serif`; }
-      const q = c.measureText(word); c.fillText(word, N / 2, N / 2 + (q.actualBoundingBoxAscent - q.actualBoundingBoxDescent) / 2);
+      if (word) { const q = c.measureText(word); c.fillText(word, N / 2, N / 2 + (q.actualBoundingBoxAscent - q.actualBoundingBoxDescent) / 2); }
       c.lineWidth = r * .026; c.beginPath(); c.arc(N / 2, N / 2, r * .80 - c.lineWidth / 2, 0, TAU); c.stroke();
       const d = c.getImageData(0, 0, N, N), m = Float32Array.from({ length: N * N }, (_, i) => d.data[i * 4 + 3] / 255);
       const blur = (a, n) => { // three box blurs are close to a gaussian
@@ -323,18 +323,24 @@
         d.data[i * 4 + 3] = A * 255;
       }
       c.putImageData(d, 0, 0);
-      const L = { pic: c.canvas };
+      const L = { pic: c.canvas, small: c.canvas }; // small: for the seal on the invitation
+      if (!word) { // like the empty picture places
+        const o = canvas(N, N), h = o.getContext('2d');
+        h.drawImage(c.canvas, 0, 0); h.fillStyle = '#3B2808'; h.textAlign = 'center'; h.font = `700 ${r * .2}px 'Noto Serif KR',serif`;
+        h.fillText('이니셜을', N / 2, N / 2 - r * .07); h.fillText('입력해 주세요', N / 2, N / 2 + r * .22);
+        L.pic = o;
+      }
       layers.set('seal', L);
       return L;
     }
     // Liquid wax runs out from a to b and hardens; then the letters appear. The box is 880 units wide.
-    function seal(c, t, a, b) {
+    function seal(c, t, a, b, pic = 'pic') {
       const u = (t - a) / (b - a), hard = ease(b - .1, b + 1.2, t), word = ease(b - .1, b + 1.8, t);
       if (u < 0 || !art.wax) return;
       if (hard < 1) { const i = clamp(floor(u * 68), 0, 67); const q = art.wax.width / 9; c.drawImage(art.wax, i % 9 * q, floor(i / 9) * q, q, q, -440, -440, 880, 880); }
       const k = c.globalAlpha;
       if (hard > 0 && art.seal) { c.globalAlpha = k * hard; c.drawImage(art.seal, -440, -440, 880, 880); }
-      if (word > 0) { c.globalAlpha = k * word; c.drawImage(letters().pic, -440, -440, 880, 880); }
+      if (word > 0) { c.globalAlpha = k * word; c.drawImage(letters()[pic], -440, -440, 880, 880); }
       c.globalAlpha = k;
     }
 
@@ -447,7 +453,7 @@
         const m = cam(1 + .055 * (t - 108) / 12, 956, 530);
         back(c, 'r10', m); sun(c, t, .07);
         inked(c, 'card1', 1, m, ease(109, 110.6, t)); inked(c, 'card2', 1, m, ease(110.6, 112.4, t));
-        if (t > 113.1) { c.save(); mx(c, m); c.translate(956, 772); c.scale(.30, .30); seal(c, t, 113.1, 115.5); c.restore(); }
+        if (t > 113.1) { c.save(); mx(c, m); c.translate(956, 772); c.scale(.30, .30); seal(c, t, 113.1, 115.5, 'small'); c.restore(); }
       },
       (c, t) => {
         const m = cam(1.02 + .03 * (t - 120) / 12);
