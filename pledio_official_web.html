@@ -502,15 +502,19 @@
     const wake = () => { if (!M.busy) { M.busy = true; requestAnimationFrame(frame); } };
     addEventListener('scroll', wake, { passive: true }); addEventListener('resize', () => { M.now = -1; wake(); });
     addEventListener('load', wake); frame();
-    // ONE SCROLL from the cover to the first card, and one back. Past the first card the page scrolls as usual.
+    // ONE SCROLL, ONE STEP: from the cover to the first card, then card by card, and the same way back. After the last card the page scrolls as usual.
     (() => {
       let run = 0, hush = 0, last = 0, size = 0;   // run: the glide in progress, hush: until when the rest of the same push is swallowed
-      const rest = () => { const H = $('pano').clientHeight; return Math.round($('hero').offsetTop + ($('hero').offsetHeight - H) / PANO.end * (PANO.at + PANO.step * PANO.hold / 2)); };
+      const unit = () => ($('hero').offsetHeight - $('pano').clientHeight) / PANO.end, end = () => $('hero').offsetTop + unit() * PANO.end;
+      const stops = () => [0, 1, 2, 3, 4, 5].map(i => i ? Math.round($('hero').offsetTop + unit() * (PANO.at + PANO.step * (i - 1 + PANO.hold / 2))) : 0);
+      // the next stop in this direction, or null where the page should scroll by itself
+      const next = down => { const y = window.scrollY, s = stops(); return (down ? s.find(v => v > y + 2) : y <= end() ? s.reverse().find(v => v < y - 2) : null) ?? null; };
       function glide(to) {
-        const from = window.scrollY, t0 = performance.now(), ms = still ? 1 : 500 + 900 * Math.min(1, Math.abs(to - from) / rest()), id = ++glide.id; run = id;
+        const from = window.scrollY, t0 = performance.now(), first = stops()[1], cover = Math.min(from, to) < first - 2, id = ++glide.id; run = id;
+        const ms = still ? 1 : cover ? 500 + 900 * Math.min(1, Math.abs(to - from) / first) : 850;
         const go = now => {
           if (run !== id) return;
-          const t = Math.min(1, Math.max(0, (now - t0) / ms)), e = t < .5 ? 2 * t * t : 1 - 2 * (1 - t) * (1 - t);
+          const t = Math.min(1, Math.max(0, (now - t0) / ms)), e = !cover ? 1 - (1 - t) ** 1.4 : t < .5 ? 2 * t * t : 1 - 2 * (1 - t) * (1 - t);
           window.scrollTo({ top: from + (to - from) * e, behavior: 'instant' });
           if (t < 1) requestAnimationFrame(go); else { run = 0; hush = performance.now() + 800; }
         };
@@ -519,39 +523,42 @@
       glide.id = 0;
       const ours = e => e.target.closest && e.target.closest('#hero, body > header');
       addEventListener('wheel', e => {
-        if (e.ctrlKey || !e.deltaY || !e.cancelable || !ours(e)) return;
+        if (e.ctrlKey || !e.deltaY || !e.cancelable || Math.abs(e.deltaX) > Math.abs(e.deltaY) || !ours(e)) return;
         const now = performance.now(), d = Math.abs(e.deltaY), fresh = now - last > 140 || d > size * 1.6 + 20; last = now; size = d;
-        if (run) return e.preventDefault();
-        if (now < hush && !fresh) return e.preventDefault();
+        if (run || (now < hush && !fresh)) return e.preventDefault();
         hush = 0;
-        const y = window.scrollY, r = rest();
-        if (e.deltaY > 0 ? y < r - 2 : y > 0 && y <= r + 2) { e.preventDefault(); glide(e.deltaY > 0 || !fresh ? r : 0); }
+        const to = next(e.deltaY > 0);
+        if (to !== null) { e.preventDefault(); glide(to); }
       }, { passive: false });
       addEventListener('keydown', e => {
-        if (e.target !== document.body || e.ctrlKey || e.metaKey || e.altKey) return;
-        const down = ['ArrowDown', 'PageDown'].includes(e.key) || (e.key === ' ' && !e.shiftKey), up = ['ArrowUp', 'PageUp'].includes(e.key) || (e.key === ' ' && e.shiftKey), y = window.scrollY, r = rest();
-        if ((down || up) && run) return e.preventDefault();
-        if (down ? y < r - 2 : up && y > 0 && y <= r + 2) { e.preventDefault(); glide(down ? r : 0); }
-      });
-      let sx = 0, sy = 0;
-      $('cover').addEventListener('touchstart', e => { sx = e.touches[0].clientX; sy = e.touches[0].clientY; }, { passive: true });
-      $('cover').addEventListener('touchmove', e => {
-        const up = sy - e.touches[0].clientY;
-        if (e.touches.length > 1 || !e.cancelable) return;
+        const body = e.target === document.body;
+        if (e.ctrlKey || e.metaKey || e.altKey || !(body || $('hero').contains(e.target))) return;
+        const space = body && e.key === ' ', down = ['ArrowDown', 'PageDown'].includes(e.key) || (space && !e.shiftKey), up = ['ArrowUp', 'PageUp'].includes(e.key) || (space && e.shiftKey);
+        if (!down && !up) return;
         if (run) return e.preventDefault();
-        if (up > 0 && up >= Math.abs(sx - e.touches[0].clientX) && window.scrollY < rest() - 2) { e.preventDefault(); if (up > 6) glide(rest()); }
+        const to = next(down);
+        if (to !== null) { e.preventDefault(); glide(to); }
+      });
+      // a swipe moves one step; the finger has to leave the screen before the next one
+      let sx = 0, sy = 0, used = false, held = false, byTouch = false, prev = 0, wait = 0;
+      addEventListener('touchstart', e => { sx = e.touches[0].clientX; sy = e.touches[0].clientY; used = false; held = byTouch = true; if (run && !$('hero').contains(e.target)) run = 0; }, { passive: true });
+      $('hero').addEventListener('touchmove', e => {
+        const dy = sy - e.touches[0].clientY;
+        if (e.touches.length > 1 || !e.cancelable) return;
+        if (run || used) return e.preventDefault();
+        if (!dy || Math.abs(dy) < Math.abs(sx - e.touches[0].clientX)) return;
+        const to = next(dy > 0);
+        if (to !== null) { e.preventDefault(); if (Math.abs(dy) > 6) { used = true; glide(to); } }
       }, { passive: false });
-      // a swipe back that stops half way goes on to the cover, one that stops going down goes on to the card
-      let held = false, byTouch = false, prev = 0, wait = 0;
-      addEventListener('touchstart', e => { held = byTouch = true; if (run && !$('cover').contains(e.target)) run = 0; }, { passive: true });
+      // a fling that comes in from below and stops between two cards goes on to the next one in its direction
       for (const k of ['touchend', 'touchcancel']) addEventListener(k, e => { held = e.touches.length > 0; settle(); }, { passive: true });
       addEventListener('scroll', () => settle(), { passive: true });
       function settle() {
         const y = window.scrollY, back = y < prev; if (y !== prev) { settle.back = back; prev = y; }
         clearTimeout(wait);
-        if (byTouch && !run) wait = setTimeout(() => { const r = rest(), at = window.scrollY; if (!held && !run && at > 2 && at < r - 2) glide(settle.back ? 0 : r); }, 160);
+        if (byTouch && !run) wait = setTimeout(() => { const s = stops(), at = window.scrollY; if (held || run || at > s[5] || s.some(v => Math.abs(v - at) <= 2)) return; const to = next(!settle.back); if (to !== null) glide(to); }, 160);
       }
-      addEventListener('click', () => { run = 0; }, true);   // a pressed link or dot decides where to go
+      addEventListener('click', e => { run = 0; if (e.detail && $('dots').contains(e.target)) document.activeElement.blur(); }, true);   // a pressed link or dot decides where to go, and keeps no frame around it
     })();
 
     const seen = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('on'); seen.unobserve(e.target); } }), { rootMargin: '0px 0px -22% 0px' });
