@@ -48,7 +48,7 @@ const CATALOG = {
     options: { 3000: "3장", 5000: "5장", 9900: "30장" }
   }
 };
-// How many photos each obj-upscale price buys. The same numbers are on pledio_objet.html and pledio_filmmaker.html.
+// How many photos each obj-upscale price buys. The same numbers are on pledio_filmmaker.html.
 const RESTORATION_PHOTOS = { 3000: 3, 5000: 5, 9900: 30 };
 // PREMIUM is paid only after the schedule is agreed, so it cannot be ordered here.
 const PREMIUM_IDS = /^(draft-studio-premium|prem-allinone|col-p\d+)$/;

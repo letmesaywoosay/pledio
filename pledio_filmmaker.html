@@ -2283,7 +2283,7 @@
     function fmBuyRestorations() {
       const price = Number(document.getElementById('upscale-buy-pack').value);
       const [n] = RESTORATION_PACKS.find(p => p[1] === price);
-      pledioAddToBag({ id: 'obj-upscale', type: 'objet', grade: 'all', title: `AI 화질 복원 (${n}장)`, meta: '영상 제작 화면에서 사용 · 원본 복구 지원', price, editUrl: './pledio_objet#upscale' });
+      pledioAddToBag({ id: 'obj-upscale', type: 'objet', grade: 'all', title: `AI 화질 복원 (${n}장)`, meta: '영상 제작 화면에서 사용 · 원본 복구 지원', price, editUrl: './pledio_filmmaker#restore' });
       document.getElementById('upscale-buy-link').classList.remove('hidden');
       document.getElementById('upscale-buy-msg').textContent = `AI 화질 복원 ${n}장을 내 작업실에 담았습니다. 올리신 사진이 사라지지 않도록 이 창은 닫지 마시고, 새 창에서 결제한 뒤 돌아와 주세요.`;
     }
