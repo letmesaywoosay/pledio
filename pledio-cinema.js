@@ -878,7 +878,7 @@
     const r = frame.getBoundingClientRect(), k = film.fieldAt ? film.fieldAt((e.clientX - r.left) / r.width * 1920, (e.clientY - r.top) / r.height * 1080) : e.target.closest?.('text[data-k]')?.dataset.k;
     if (!k) return;
     if ($('f-' + k)) $('f-' + k).focus();
-    else if (['groom', 'bride', 'groom_en', 'bride_en', 'gi', 'bi', 'date', 'time', 'venue', 'hall', 'met'].includes(k)) go(0, 0, '', k);
+    else if (['groom', 'bride', 'groom_en', 'bride_en', 'date', 'time', 'venue', 'hall', 'met'].includes(k)) go(0, 0, '', k);
     else if (k === 'title') go(1, at('title'), '', k);
   });
   // Moving a picture inside its frame by dragging it

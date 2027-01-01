@@ -171,7 +171,6 @@ function describeRoyal(d, text) {
   return [
     ["테마", DRAFT_NAMES.theme.royal], ["제목", text(d.title, 10)],
     ["신랑", [text(d.groom, 12), text(d.groom_en, 24)].filter(Boolean).join(" · ")], ["신부", [text(d.bride, 12), text(d.bride_en, 24)].filter(Boolean).join(" · ")],
-    ["인장 글자", [text(d.gi, 2), text(d.bi, 2)].some(Boolean) ? `${text(d.gi, 2) || "영문 이름"} · ${text(d.bi, 2) || "영문 이름"}` : "영문 이름에서"],
     ["신랑 소개 글", text(d.gl, 22)], ["신부 소개 글", text(d.bl, 22)],
     ["예식", [text(d.date, 10), text(d.time, 12)].filter(Boolean).join(" ")], ["예식장", [text(d.venue, 20), text(d.hall, 20)].filter(Boolean).join(" · ")],
     ["첫 만남 편지", [text(d.f1, 14), text(d.f2, 14)].filter(Boolean).join(" / ")], ...[1, 2, 3, 4].map(j => [`추억 ${j} 자막`, text(d["s" + j], 18)]),

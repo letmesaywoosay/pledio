@@ -84,7 +84,7 @@
     clips.style.cssText = 'position:absolute;left:0;top:0;width:2px;height:2px;overflow:hidden;opacity:0;pointer-events:none';
     frame.append(view, clips);
 
-    const art = {}, NAMES = ['r01', 'r02', 'r02b', 'r03', 'r05', 'r06', 'r07', 'r08', 'r09', 'r10', 'r11', 'r12', 'wax', 'seal', 'logo', 'flakes'];
+    const art = {}, NAMES = ['r01', 'r02', 'r02b', 'r03', 'r05', 'r06', 'r07', 'r08', 'r09', 'r10', 'r11', 'r12', 'wax', 'seal', 'mark', 'logo', 'flakes'];
     let K = .5, now = 0, running = false, version = 0, media = {}, shots = [], v = () => ({ text: '' }), rows = [], look = {}, hits = [], loading = null;
     const holders = {}, layers = new Map(), shades = new Map();
     let buf, tmp, soft, softMask, softTop, golds = null, glow = null, glimmer = null, queued = false;
@@ -111,11 +111,11 @@
         i.src = `${ART}${n}.webp`;
         return i.decode().then(async () => {
           // Kept unpacked, so that no scene stalls when it first appears. A small screen keeps smaller copies.
-          const k = ['logo', 'flakes', 'seal'].includes(n) ? 1 : clamp(frame.clientWidth * (window.devicePixelRatio || 1) * 1.1 / W, 2 / 3, 1);
+          const k = ['logo', 'flakes', 'seal', 'mark'].includes(n) ? 1 : clamp(frame.clientWidth * (window.devicePixelRatio || 1) * 1.1 / W, 2 / 3, 1);
           try { art[n] = await createImageBitmap(i, k < 1 ? { resizeWidth: round(i.naturalWidth * k), resizeHeight: round(i.naturalHeight * k), resizeQuality: 'high' } : undefined); } catch { art[n] = i; }
           layers.delete('logo'); if (!['wax', 'flakes'].includes(n)) again();
         }).catch(() => {});
-      })).then(() => { if (NAMES.some(n => !art[n])) loading = null; letters(); prepare(); render(now); return warm(); });
+      })).then(() => { if (NAMES.some(n => !art[n])) loading = null; prepare(); render(now); return warm(); });
     }
 
     // The first use of each effect makes the graphics card stop for a moment, so each is used once before playing.
@@ -294,53 +294,14 @@
     }
 
     // ---------- The wax seal ----------
-    // The letters are pressed into the wax: light comes from the upper left.
-    function letters() {
-      const old = layers.get('seal');
-      if (old) return old;
-      const N = 560, r = 294 * N / 880, c = canvas(N, N).getContext('2d', { willReadFrequently: true }), g = v('gi'), b = v('bi'), word = [g.text, b.text].filter(Boolean).join('·');
-      c.fillStyle = c.strokeStyle = '#000'; c.textAlign = 'center'; c.textBaseline = 'alphabetic';
-      let s = r * .66; c.font = `${s}px Georgia,'Noto Serif KR',serif`;
-      const w = c.measureText(word).width; if (w > r * 1.32) { s *= r * 1.32 / w; c.font = `${s}px Georgia,'Noto Serif KR',serif`; }
-      if (word) { const q = c.measureText(word); c.fillText(word, N / 2, N / 2 + (q.actualBoundingBoxAscent - q.actualBoundingBoxDescent) / 2); }
-      c.lineWidth = r * .026; c.beginPath(); c.arc(N / 2, N / 2, r * .80 - c.lineWidth / 2, 0, TAU); c.stroke();
-      const d = c.getImageData(0, 0, N, N), m = Float32Array.from({ length: N * N }, (_, i) => d.data[i * 4 + 3] / 255);
-      const blur = (a, n) => { // three box blurs are close to a gaussian
-        let x = a; const y = new Float32Array(N * N);
-        for (let pass = 0; pass < 3; pass++) for (const [step, line] of [[1, N], [N, 1]]) {
-          const o = new Float32Array(N * N);
-          for (let L = 0; L < N; L++) { let sum = 0; const at0 = L * line; for (let i = -n; i < N; i++) { if (i + n < N) sum += x[at0 + (i + n) * step]; if (i - n - 1 >= 0) sum -= x[at0 + (i - n - 1) * step]; if (i >= 0) o[at0 + i * step] = sum / (2 * n + 1); } }
-          x = o;
-        }
-        y.set(x); return y;
-      };
-      const e1 = blur(m, 2), e2 = blur(m, 5), sh = blur(m, 5), off = round(r * .03), P = [.66, .45, .17], GL = [.95, .78, .42];
-      for (let i = 0; i < N * N; i++) {
-        const e = j => e1[j] * .6 + e2[j] * .4, x = i % N, y = floor(i / N);
-        if (x < 9 || y < 9 || x > N - 10 || y > N - 10) { d.data[i * 4 + 3] = 0; continue; }
-        const lit = ((e(i + 1) - e(i - 1)) * .75 + (e(i + N) - e(i - N)) * .66) * .5 * r * .11, pos = clamp(lit, 0, 1), dark = (1 - .75 * pos) * (1 - .33 * sh[i - off - off * N] * (1 - m[i])), A = 1 - dark;
-        for (let k = 0; k < 3; k++) d.data[i * 4 + k] = A > .004 ? clamp((pos * .8 * GL[k] + P[k] * (dark - (1 - A))) / A, 0, 1) * 255 : 0;
-        d.data[i * 4 + 3] = A * 255;
-      }
-      c.putImageData(d, 0, 0);
-      const L = { pic: c.canvas, small: c.canvas }; // small: for the seal on the invitation
-      if (!word) { // like the empty picture places
-        const o = canvas(N, N), h = o.getContext('2d');
-        h.drawImage(c.canvas, 0, 0); h.fillStyle = '#3B2808'; h.textAlign = 'center'; h.font = `700 ${r * .2}px 'Noto Serif KR',serif`;
-        h.fillText('이니셜을', N / 2, N / 2 - r * .07); h.fillText('입력해 주세요', N / 2, N / 2 + r * .22);
-        L.pic = o;
-      }
-      layers.set('seal', L);
-      return L;
-    }
-    // Liquid wax runs out from a to b and hardens; then the letters appear. The box is 880 units wide.
-    function seal(c, t, a, b, pic = 'pic') {
+    // Liquid wax runs out from a to b and hardens; then the crown and laurel appear in it. The box is 880 units wide.
+    function seal(c, t, a, b) {
       const u = (t - a) / (b - a), hard = ease(b - .1, b + 1.2, t), word = ease(b - .1, b + 1.8, t);
       if (u < 0 || !art.wax) return;
       if (hard < 1) { const i = clamp(floor(u * 68), 0, 67); const q = art.wax.width / 9; c.drawImage(art.wax, i % 9 * q, floor(i / 9) * q, q, q, -440, -440, 880, 880); }
       const k = c.globalAlpha;
       if (hard > 0 && art.seal) { c.globalAlpha = k * hard; c.drawImage(art.seal, -440, -440, 880, 880); }
-      if (word > 0) { c.globalAlpha = k * word; c.drawImage(letters()[pic], -440, -440, 880, 880); }
+      if (word > 0 && art.mark) { c.globalAlpha = k * word; c.drawImage(art.mark, -440, -440, 880, 880); }
       c.globalAlpha = k;
     }
 
@@ -374,14 +335,13 @@
         c.save(); mx(c, m); c.translate(940.5, 570); c.scale(.75, .75);
         if (real < 1) seal(c, t, 12.9, 15.7);
         c.restore();
-        if (real > 0) { c.globalAlpha = real; back(c, 'r02', m); c.globalAlpha = 1; c.save(); mx(c, m); c.translate(940.5, 570); c.scale(.75, .75); c.globalAlpha = ease(15.6, 17.5, t) * real; c.drawImage(letters().pic, -440, -440, 880, 880); c.restore(); }
+        if (real > 0) { c.globalAlpha = real; back(c, 'r02', m); c.globalAlpha = 1; c.save(); mx(c, m); c.translate(940.5, 570); c.scale(.75, .75); c.globalAlpha = ease(15.6, 17.5, t) * real; if (art.mark) c.drawImage(art.mark, -440, -440, 880, 880); c.restore(); }
         sun(c, t, .05);
         if (t > 18 && t < 20.5) { // light runs over the gold
           const x = 500 + 520 * (t - 18), g = c.createLinearGradient(x - 150 - 250, 0, x + 150 - 250, 120);
           for (const [o, a] of [[0, 0], [.3, .12], [.5, .36], [.7, .12], [1, 0]]) g.addColorStop(o, `rgba(255,232,178,${a})`);
           c.save(); c.beginPath(); c.arc(941, 570, 222 * m[0], 0, TAU); c.clip(); c.globalCompositeOperation = 'screen'; c.fillStyle = g; c.fillRect(600, 250, 700, 650); c.restore();
         }
-        const r = 150; if (t > 16.5) for (const k of ['gi', 'bi']) hits.push([k, 940 + (k === 'gi' ? -r : 0), 490, 940 + (k === 'gi' ? 0 : r), 650]);
       },
       ...[['groom', 24, 0], ['bride', 32, 1]].map(([id, a, right]) => (c, t, late) => {
         const u = (t - a) / 8, s = right ? -1 : 1, m = cam(1.03 + .035 * u, 960 - 380 * s, 500, s * (-10 + 20 * u)), k = right ? 'b' : 'g';
@@ -453,7 +413,7 @@
         const m = cam(1 + .055 * (t - 108) / 12, 956, 530);
         back(c, 'r10', m); sun(c, t, .07);
         inked(c, 'card1', 1, m, ease(109, 110.6, t)); inked(c, 'card2', 1, m, ease(110.6, 112.4, t));
-        if (t > 113.1) { c.save(); mx(c, m); c.translate(956, 772); c.scale(.30, .30); seal(c, t, 113.1, 115.5, 'small'); c.restore(); }
+        if (t > 113.1) { c.save(); mx(c, m); c.translate(956, 772); c.scale(.30, .30); seal(c, t, 113.1, 115.5); c.restore(); }
       },
       (c, t) => {
         const m = cam(1.02 + .03 * (t - 120) / 12);
@@ -604,7 +564,7 @@
     function setText(next, lines) {
       v = next; rows = lines;
       // Only redraw the words when one of them is different.
-      const all = JSON.stringify([rows, ['groom', 'bride', 'groom_en', 'bride_en', 'gi', 'bi', 'gl', 'bl', 'title', 'f1', 'f2', 's1', 's2', 's3', 's4', 'cq', 'cl', 'date', 'time', 'venue', 'hall', 'closing', 'closing2'].map(k => v(k))]);
+      const all = JSON.stringify([rows, ['groom', 'bride', 'groom_en', 'bride_en', 'gl', 'bl', 'title', 'f1', 'f2', 's1', 's2', 's3', 's4', 'cq', 'cl', 'date', 'time', 'venue', 'hall', 'closing', 'closing2'].map(k => v(k))]);
       if (all !== said) { said = all; fresh(); }
       render(now);
     }

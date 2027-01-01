@@ -92,11 +92,10 @@ function royalJob(d, at) {
   media.seasons = [1, 2, 3, 4].map(j => [at(`season${j}_1`), at(`season${j}_2`)].filter(Boolean));
   media.quiet = ["quiet1", "quiet2"].map(at).filter(Boolean);
   media.wed = ["wed1", "wed2", "wed3"].map(at).filter(Boolean);
-  const letter = (own, name) => text(own, 2) || (text(name, 24).split(" ").pop() || "").slice(0, 1).toUpperCase();
   const [y, m, n] = String(d.date).split("-").map(Number), week = "일월화수목금토"[new Date(Date.UTC(y, m - 1, n)).getUTCDay()];
   return {
     theme: "royal", title: text(d.title, 10), groom: text(d.groom, 12), groom_en: text(d.groom_en, 24), groom_line: text(d.gl, 22), bride: text(d.bride, 12), bride_en: text(d.bride_en, 24), bride_line: text(d.bl, 22),
-    initials: [letter(d.gi, d.groom_en), letter(d.bi, d.bride_en)].filter(Boolean), date: `${y}년 ${m}월 ${n}일 ${week}요일 ${text(d.time, 12)}`.trim(), place: [text(d.venue, 20), text(d.hall, 20)].filter(Boolean).join(" "),
+    date: `${y}년 ${m}월 ${n}일 ${week}요일 ${text(d.time, 12)}`.trim(), place: [text(d.venue, 20), text(d.hall, 20)].filter(Boolean).join(" "),
     first: [text(d.f1, 14), text(d.f2, 14)], seasons: [1, 2, 3, 4].map(j => text(d["s" + j], 18)), quiet: text(d.cq, 24), last: text(d.cl, 24), closing: text(d.closing, 18), closing2: text(d.closing2, 20),
     thanks: (Array.isArray(d.credits) ? d.credits.slice(0, 10) : []).filter(Array.isArray).map(([a, b]) => [String(a ?? "").trim().slice(0, 12), String(b ?? "").trim().slice(0, 24)]).filter(([, b]) => b), media
   };
