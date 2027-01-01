@@ -1,4 +1,5 @@
-// The originals (pictures and clips) of a cinema film, sent from pledio_cinema.html when the customer orders.
+// The originals (pictures and clips) of a cinema or royal film, sent from pledio_cinema.html or pledio_royal.html
+// when the customer orders. A member has one send at a time, whichever film it is for.
 //
 // They are kept in the private R2 bucket bound as PHOTOS, in pieces, because Cloudflare refuses requests over 100 MB:
 //   originals/<id>/<crc32>-<size>/<piece number, 4 digits>
@@ -28,8 +29,12 @@ export const PIECE = 8 * 1024 * 1024;
 const MB = 1e6;
 const MAX_VIDEO = 500 * MB, MAX_PICTURE = 60 * MB, MAX_TOTAL = 3000 * MB;
 const MAX_ALL = 200_000 * MB; // of everyone together, so that misuse cannot run up a large bill
-const SLOTS = ["groom", "bride", "couple", "first1", "first2", ...[1, 2, 3, 4].flatMap(j => [`season${j}_1`, `season${j}_2`]),
-  "quiet", "climax1", "climax2", "climax3", "climax4", "poster"];
+const COMMON = ["groom", "bride", "couple", "first1", "first2", ...[1, 2, 3, 4].flatMap(j => [`season${j}_1`, `season${j}_2`])];
+const THEMES = {
+  cinema: { name: "시네마", slots: [...COMMON, "quiet", "climax1", "climax2", "climax3", "climax4", "poster"] },
+  royal: { name: "로열", slots: [...COMMON, "quiet1", "quiet2", "wed1", "wed2", "wed3"] }
+};
+const SLOTS = [...new Set(Object.values(THEMES).flatMap(t => t.slots))];
 const PICTURES = ["jpg", "png", "webp"], VIDEOS = ["mp4", "mov", "webm"];
 
 const fail = (status, error, extra) => Response.json({ error, ...extra }, { status });
@@ -144,9 +149,11 @@ async function finish(request, env, sess) {
   const d = body?.design;
   if (contact.length < 5 || contact.length > 100) return fail(400, "contact");
   if (body.agree !== true) return fail(400, "agree");
-  if (!d || typeof d !== "object" || d.theme !== "cinema" || !/^\d{4}-\d{2}-\d{2}$/.test(d.date) || Number.isNaN(Date.parse(d.date))) return fail(400, "design");
+  if (!d || typeof d !== "object" || !Object.hasOwn(THEMES, d.theme) || !/^\d{4}-\d{2}-\d{2}$/.test(d.date) || Number.isNaN(Date.parse(d.date))) return fail(400, "design");
   const own = await row(env, sess.sub), pending = JSON.parse(own?.pending_json || "null");
   if (!pending || pending.token !== body.token) return fail(409, "start_again");
+  const theme = THEMES[d.theme];
+  if (pending.files.some(f => !theme.slots.includes(f.slot))) return fail(400, "invalid_files");
   const have = await stored(env.PHOTOS, own.id), wanted = sizes(pending.files);
   for (const [key, size] of wanted) {
     for (let n = 0; n < pieces(size); n++) {
@@ -168,8 +175,8 @@ async function finish(request, env, sess) {
   if (!live) {
     changes.push(env.DB.prepare(`INSERT INTO inquiries (created_at, topic, name, contact, message, user_id)
       SELECT ?1, ?2, ?3, ?4, ?5, ?6 WHERE NOT EXISTS (SELECT 1 FROM inquiries WHERE user_id = ?6 AND topic = ?2 AND created_at > ?7)`)
-      .bind(now, own.sent_at ? "시네마 원본 다시 보냄" : "시네마 영상 주문 요청", names, contact,
-        [`시네마 식전영상 '${text(d.title, 10)}'`, `예식: ${d.date} ${text(d.time, 12)} ${text(d.venue, 20)}`,
+      .bind(now, `${theme.name} ${own.sent_at ? "원본 다시 보냄" : "영상 주문 요청"}`, names, contact,
+        [`${theme.name} 식전영상 '${text(d.title, 10)}'`, `예식: ${d.date} ${text(d.time, 12)} ${text(d.venue, 20)}`,
           `사진과 영상: ${pending.files.length}개, ${Math.max(1, Math.round(bytes / MB))}MB`, "관리자 페이지의 '원본'에서 내려받을 수 있습니다."].join("\n"),
         sess.sub, new Date(Date.now() - 3600000).toISOString()));
   }
@@ -183,7 +190,7 @@ async function finish(request, env, sess) {
 
 const view = r => r?.sent_at ? {
   at: r.sent_at, count: JSON.parse(r.files_json).length, bytes: r.bytes, deleteOn: r.delete_on,
-  confirmed: Boolean(r.confirmed_at), contact: r.contact, designAt: JSON.parse(r.design_json).at || ""
+  confirmed: Boolean(r.confirmed_at), contact: r.contact, designAt: JSON.parse(r.design_json).at || "", theme: JSON.parse(r.design_json).theme
 } : null;
 
 // Files first: once the row is gone, nothing would lead back to them.

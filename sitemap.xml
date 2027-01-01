@@ -25,6 +25,12 @@
     <priority>0.8</priority>
   </url>
   <url>
+    <loc>https://pledio.studio/pledio_royal</loc>
+    <lastmod>2027-01-01</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
     <loc>https://pledio.studio/pledio_objet</loc>
     <lastmod>2026-12-27</lastmod>
     <changefreq>weekly</changefreq>

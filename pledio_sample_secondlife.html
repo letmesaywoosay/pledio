@@ -13,7 +13,7 @@
   <meta property="og:title" content="〈두 번째 삶〉 5장르 스토리형 맞춤 오프닝영상" />
   <meta property="og:description" content="두 분의 연애가 웹툰이나 사극, 로맨스 판타지의 한 장면이 됩니다. 다섯 장르 중 하나를 고르시면 그 세계의 주인공으로 다시 만납니다." />
   <meta property="og:url" content="https://pledio.studio/pledio_sample_secondlife" />
-  <meta property="og:image" content="https://pledio.studio/samples/secondlife/thumb.jpg" />
+  <meta property="og:image" content="https://pledio.studio/samples/secondlife/thumb.jpg?v=3" />
   <meta property="og:image:width" content="1280" />
   <meta property="og:image:height" content="720" />
   <meta name="twitter:card" content="summary_large_image" />
@@ -28,8 +28,12 @@
   <link rel="stylesheet" href="./pledio-theme.css?v=8" />
   <link rel="preload" href="./assets/fonts/SUIT-Variable.woff2" as="font" type="font/woff2" crossorigin />
   <link rel="stylesheet" href="./assets/fonts/suit.css?v=1" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gowun+Batang&display=swap" />
+  <link rel="stylesheet" href="./pledio-look.css?v=1" />
 </head>
-<body class="antialiased m-0 p-0 pb-20 md:pb-0">
+<body class="lk antialiased m-0 p-0 pb-20 md:pb-0">
   <!-- MOBILE FULL-SCREEN MENU -->
   <div id="mobile-drawer" class="fixed inset-0 z-50 bg-white hidden flex-col justify-between p-6 overflow-y-auto">
     <div class="flex items-center justify-between border-b border-neutral-200 pb-5">
@@ -180,7 +184,7 @@
         <a class="film-back" href="./pledio_filmmaker?grade=premium#samples">샘플 전체 보기</a>
         <!-- 유튜브에 올린 뒤 data-youtube 에 영상 ID(예: https://youtu.be/ 뒤의 11자리)를 넣으면 재생됩니다. -->
         <div id="film-player" class="film-screen" data-youtube="" data-title="두 번째 삶">
-          <img src="./samples/secondlife/thumb.jpg" width="1280" height="720" alt="두 번째 삶 포스터" />
+          <img src="./samples/secondlife/thumb.jpg?v=3" width="1280" height="720" alt="두 번째 삶 포스터" />
         </div>
         <p id="film-soon" class="film-soon">영상 준비 중입니다. 아래에서 구성을 먼저 볼 수 있습니다.</p>
         <div class="film-head">
@@ -417,5 +421,5 @@
 
     document.addEventListener('DOMContentLoaded', updateBagBadge);
   </script>  <script src="./samples/film.js?v=1" defer></script>
-  <script src="./pledio-auth.js?v=27" defer></script>
+  <script src="./pledio-auth.js?v=28" defer></script>
 </body></html>

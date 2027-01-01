@@ -15,18 +15,18 @@
   <meta property="og:title" content="무료 셀프 식전영상 제작 스튜디오 — pledio" />
   <meta property="og:description" content="회원가입 없이 사진을 올려 16:9 FHD 식전영상 시안을 무료로 직접 만들어 보고, 예식장 가상 스크린 미리보기까지 확인한 뒤 내 작업실에 저장하세요." />
   <meta property="og:url" content="https://pledio.studio/pledio_filmmaker" />
-  <meta property="og:image" content="https://pledio.studio/samples/credits/thumb.jpg?v=2" />
+  <meta property="og:image" content="https://pledio.studio/samples/credits/thumb.jpg?v=3" />
   <meta property="og:image:width" content="1280" />
   <meta property="og:image:height" content="720" />
   <meta name="twitter:card" content="summary_large_image" />
   <script>
-    // The cinema film has its own making screen. Old links and drafts of that theme go there.
+    // The cinema and royal films have their own making screens. Old links and drafts of those themes go there.
     (function () {
       const q = new URLSearchParams(location.search);
       if (q.get('grade') !== 'signature') return;
       let theme = q.get('theme');
       if (q.get('draft')) try { theme = JSON.parse(localStorage.getItem('pledio_studio_bag_v1')).find(x => x.id === 'draft-studio-signature').design.theme; } catch (e) {}
-      if (theme === 'cinema') location.replace('./pledio_cinema' + (q.get('draft') ? '?draft=1' : ''));
+      if (theme === 'cinema' || theme === 'royal') location.replace('./pledio_' + theme + (q.get('draft') ? '?draft=1' : ''));
     })();
   </script>
   <script src="./assets/vendor/tailwindcss-3.4.17.js"></script>
@@ -56,8 +56,12 @@
   <link rel="stylesheet" href="./pledio-theme.css?v=9" />
   <link rel="preload" href="./assets/fonts/SUIT-Variable.woff2" as="font" type="font/woff2" crossorigin />
   <link rel="stylesheet" href="./assets/fonts/suit.css?v=1" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gowun+Batang&display=swap" />
+  <link rel="stylesheet" href="./pledio-look.css?v=1" />
 </head>
-<body class="antialiased m-0 p-0">
+<body class="lk tool antialiased m-0 p-0">
 
   <!-- MOBILE FULL-SCREEN DRAWER -->
   <div id="mobile-drawer" class="fixed inset-0 z-50 bg-white hidden flex-col justify-between p-6 overflow-y-auto">
@@ -417,7 +421,7 @@
         </div>
         <div class="flex flex-wrap gap-2 text-xs font-bold">
           <a href="./pledio_cinema" class="px-4 py-2 border border-neutral-300 bg-white text-neutral-700 hover:text-neutral-950 rounded-full">시네마 '오늘, 개봉'</a>
-          <button type="button" data-st="royal" onclick="fmSetTheme('royal')" class="st-btn px-4 py-2 border cursor-pointer">로열 무도회</button>
+          <a href="./pledio_royal" class="px-4 py-2 border border-neutral-300 bg-white text-neutral-700 hover:text-neutral-950 rounded-full">로열 '오늘, 초대'</a>
           <button type="button" data-st="runway" onclick="fmSetTheme('runway')" class="st-btn px-4 py-2 border cursor-pointer">런웨이 흑백</button>
         </div>
       </div>
@@ -739,7 +743,7 @@
 
     const fm = {
       grade: 'basic',   // 'basic' | 'signature' | 'premium'
-      theme: 'royal',   // 'royal' | 'runway'. The cinema film has its own page, pledio_cinema.html.
+      theme: 'royal',   // 'royal' (plain look, for BASIC) | 'runway'. The cinema and royal films have their own pages.
       hall: 'plain',
       lut: 'cinema',
       groom: '김도현', bride: '이서윤',
@@ -1082,7 +1086,7 @@
       const initT = params.get('theme');
       const initTpl = params.get('tpl');
       if (initTpl && BASIC_TPL_STYLES[initTpl]) fm.basicTpl = initTpl;
-      if (['royal', 'runway'].includes(initT)) fm.theme = initT;
+      if (initT === 'runway') fm.theme = initT;
       fmRecalcBasicTimeline();
       fmSetBasicTpl(fm.basicTpl, true);
       fmSetBasicRuntime(fm.basicRuntimeMin, true);
@@ -1987,7 +1991,7 @@
         document.getElementById('sig-theme-bar').classList.remove('hidden');
         document.getElementById('lut-lock-note').classList.add('hidden');
         fmSetHall(fm.hall);
-        fmSetTheme(fm.theme);
+        fmSetTheme('runway'); // the only SIGNATURE theme made on this page
         fmSetLut(fm.lut);
         fm.duration = 105000;
         fm.elapsed = 0;
@@ -7377,7 +7381,7 @@
         if ([3, 4, 5].includes(d.runtime)) fmSetBasicRuntime(d.runtime, true);
         if (['fade', 'slide', 'zoom', 'flash'].includes(d.transition)) fmSetTransition(d.transition, true);
       } else {
-        if (['royal', 'runway'].includes(d.theme)) fmSetTheme(d.theme);
+        if (d.theme === 'runway') fmSetTheme(d.theme);
         const hall = STUDIO_HALL_DB.find(h => h.name === d.hallName);
         if (hall) fmApplyHallFromDB(hall.name);
         else if (['plain', 'dark', 'chapel'].includes(d.hall)) fmSetHall(d.hall);
@@ -7414,7 +7418,7 @@
     }
     fmInit();
   </script>
-  <script src="./pledio-auth.js?v=27" defer></script>
+  <script src="./pledio-auth.js?v=28" defer></script>
   <script>
     function pledioBagCount() {
       try { return JSON.parse(localStorage.getItem('pledio_studio_bag_v1') || '[]').filter(x => x.id !== 'draft-royal-1').length; } catch (e) { return 0; }

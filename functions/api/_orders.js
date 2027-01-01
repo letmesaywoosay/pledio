@@ -110,6 +110,7 @@ function describeDraft(d, grade) {
   const text = (v, max = 500) => typeof v === "string" ? v.replace(/\s+/g, " ").trim().slice(0, max) : "";
   const name = (kind, code) => typeof code === "string" && Object.hasOwn(DRAFT_NAMES[kind], code) ? DRAFT_NAMES[kind][code] : "";
   if (grade === "signature" && d.v === 2 && d.theme === "cinema") return describeCinema(d, text);
+  if (grade === "signature" && d.v === 2 && d.theme === "royal") return describeRoyal(d, text);
   const basic = grade === "basic";
   const captions = Array.isArray(d.captions) ? d.captions.slice(0, basic ? 5 : 8) : [];
   const media = Array.isArray(d.media) ? d.media : [];
@@ -137,16 +138,17 @@ const CINEMA_SLOTS = [
   ...[1, 2, 3, 4].flatMap(j => [[`season${j}_1`, `추억 ${j}의 첫째`], [`season${j}_2`, `추억 ${j}의 둘째`]]),
   ["quiet", "조용한 장면"], ["climax1", "하이라이트 1"], ["climax2", "하이라이트 2"], ["climax3", "하이라이트 3"], ["climax4", "하이라이트 4"], ["poster", "포스터"]
 ];
+const draftCredits = (d, text) => (Array.isArray(d.credits) ? d.credits.slice(0, 10) : []).filter(Array.isArray).map(([a, b]) => [text(a, 12), text(b, 24)]).filter(([, b]) => b);
+const draftFile = (d, text) => id => {
+  const name = text(d.names?.[id], 120), p = d.pos?.[id];
+  if (!name) return "";
+  const at = Number.isFinite(p?.start) ? `${p.start.toFixed(1)}초부터` : "";
+  const focus = Array.isArray(p?.focus) && p.focus.length === 2 && p.focus.every(Number.isFinite) ? `위치 ${p.focus.map(v => v.toFixed(3)).join(", ")}` : "";
+  return [name, at, focus].filter(Boolean).join(" / ");
+};
 function describeCinema(d, text) {
   const met = Array.isArray(d.met) && d.met[0] > 0 && d.met[1] > 0 ? `${Math.floor(d.met[0])}월 ${Math.floor(d.met[1])}일` : "";
-  const credits = (Array.isArray(d.credits) ? d.credits.slice(0, 10) : []).filter(Array.isArray).map(([a, b]) => [text(a, 12), text(b, 24)]).filter(([, b]) => b);
-  const file = id => {
-    const name = text(d.names?.[id], 120), p = d.pos?.[id];
-    if (!name) return "";
-    const at = Number.isFinite(p?.start) ? `${p.start.toFixed(1)}초부터` : "";
-    const focus = Array.isArray(p?.focus) && p.focus.length === 2 && p.focus.every(Number.isFinite) ? `위치 ${p.focus.map(v => v.toFixed(3)).join(", ")}` : "";
-    return [name, at, focus].filter(Boolean).join(" / ");
-  };
+  const credits = draftCredits(d, text), file = draftFile(d, text);
   return [
     ["테마", DRAFT_NAMES.theme.cinema], ["제목", text(d.title, 10)], ["관람 안내 40초", typeof d.guide === "boolean" ? (d.guide ? "넣음" : "넣지 않음") : ""],
     ["신랑", [text(d.groom, 12), text(d.groom_en, 24)].filter(Boolean).join(" · ")], ["신부", [text(d.bride, 12), text(d.bride_en, 24)].filter(Boolean).join(" · ")],
@@ -155,6 +157,26 @@ function describeCinema(d, text) {
     ["첫 만남 자막", text(d.cf, 24)], ...[1, 2, 3, 4].map(j => [`추억 ${j} 자막`, text(d["s" + j], 14)]), ["조용한 장면 자막", text(d.cq, 24)], ["마지막 자막", text(d.cl, 24)],
     ...credits.map(([a, b]) => ["엔딩 크레딧", [a, b].filter(Boolean).join(" ")]), ["마무리 글", text(d.closing, 16)],
     ...CINEMA_SLOTS.map(([id, name]) => [`파일 ${name}`, file(id)])
+  ].filter(([, v]) => v).map(([k, v]) => `${k}: ${v}`).join("\n");
+}
+
+// The design that pledio-cinema.js saves with the theme in pledio-royal.js, on pledio_royal.html.
+const ROYAL_SLOTS = [
+  ["groom", "신랑 소개"], ["bride", "신부 소개"], ["couple", "영상 제목"], ["first1", "첫 만남 1"], ["first2", "첫 만남 2"],
+  ...[1, 2, 3, 4].flatMap(j => [[`season${j}_1`, `추억 ${j}의 첫째`], [`season${j}_2`, `추억 ${j}의 둘째`]]),
+  ["quiet1", "약속 1"], ["quiet2", "약속 2"], ["wed1", "웨딩 사진 1"], ["wed2", "웨딩 사진 2"], ["wed3", "웨딩 사진 3"]
+];
+function describeRoyal(d, text) {
+  const file = draftFile(d, text);
+  return [
+    ["테마", DRAFT_NAMES.theme.royal], ["제목", text(d.title, 10)],
+    ["신랑", [text(d.groom, 12), text(d.groom_en, 24)].filter(Boolean).join(" · ")], ["신부", [text(d.bride, 12), text(d.bride_en, 24)].filter(Boolean).join(" · ")],
+    ["신랑 소개 글", text(d.gl, 22)], ["신부 소개 글", text(d.bl, 22)],
+    ["예식", [text(d.date, 10), text(d.time, 12)].filter(Boolean).join(" ")], ["예식장", [text(d.venue, 20), text(d.hall, 20)].filter(Boolean).join(" · ")],
+    ["첫 만남 편지", [text(d.f1, 14), text(d.f2, 14)].filter(Boolean).join(" / ")], ...[1, 2, 3, 4].map(j => [`추억 ${j} 자막`, text(d["s" + j], 18)]),
+    ["약속 자막", text(d.cq, 24)], ["마지막 자막", text(d.cl, 24)],
+    ...draftCredits(d, text).map(([a, b]) => ["감사한 분들", [a, b].filter(Boolean).join(" ")]), ["마지막 글", [text(d.closing, 18), text(d.closing2, 20)].filter(Boolean).join(" / ")],
+    ...ROYAL_SLOTS.map(([id, name]) => [`파일 ${name}`, file(id)])
   ].filter(([, v]) => v).map(([k, v]) => `${k}: ${v}`).join("\n");
 }
 

@@ -15,7 +15,7 @@
   <meta property="og:title" content="고객센터 · 자주 묻는 질문(FAQ) · 1:1 문의 — pledio" />
   <meta property="og:description" content="pledio 식전영상 제작 기간, 모바일 청첩장 옵션 및 기본 포함 기준, 예식장 16:9 FHD 규격 가이드, 수정·환불 안내와 1:1 문의 창구를 확인하세요." />
   <meta property="og:url" content="https://pledio.studio/pledio_support" />
-  <meta property="og:image" content="https://pledio.studio/samples/yunanhido/thumb.jpg?v=2" />
+  <meta property="og:image" content="https://pledio.studio/samples/yunanhido/thumb.jpg?v=3" />
   <meta property="og:image:width" content="1280" />
   <meta property="og:image:height" content="720" />
   <meta name="twitter:card" content="summary_large_image" />
@@ -76,8 +76,12 @@
   <link rel="stylesheet" href="./pledio-theme.css?v=8" />
   <link rel="preload" href="./assets/fonts/SUIT-Variable.woff2" as="font" type="font/woff2" crossorigin />
   <link rel="stylesheet" href="./assets/fonts/suit.css?v=1" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gowun+Batang&display=swap" />
+  <link rel="stylesheet" href="./pledio-look.css?v=1" />
 </head>
-<body class="antialiased m-0 p-0 pb-20 md:pb-0">  <!-- MOBILE FULL-SCREEN MENU -->
+<body class="lk antialiased m-0 p-0 pb-20 md:pb-0">  <!-- MOBILE FULL-SCREEN MENU -->
   <div id="mobile-drawer" class="fixed inset-0 z-50 bg-white hidden flex-col justify-between p-6 overflow-y-auto">
     <div class="flex items-center justify-between border-b border-neutral-200 pb-5">
       <a href="./"><img src="./assets/embed/c9e11b9dd46e.png" width="762" height="300" alt="pledio" class="h-8 w-auto" /></a>
@@ -220,12 +224,11 @@
       </div>
     </div>
   </header>  <!-- SUPPORT CENTER HERO -->
-  <section class="bg-[#F7F5F2] border-b border-neutral-200 py-14 sm:py-18 px-5 sm:px-8">
+  <section class="lk-top">
     <div class="max-w-7xl mx-auto space-y-5">
-      <div class="text-xs font-bold tracking-[0.24em] uppercase text-[#8C6A3A]">CONCIERGE &amp; SUPPORT</div>
       <h1 class="font-serif-lux text-3xl sm:text-4xl font-bold text-neutral-950">고객센터</h1>
       <p class="text-sm text-neutral-700">자주 묻는 질문, 예식장 스크린 가이드, 공지사항과 1:1 문의를 확인하실 수 있습니다.</p>
-      <div class="flex flex-wrap gap-2.5 pt-2">
+      <div class="lk-tabs">
         <a href="#faq" class="px-4 py-2 bg-neutral-950 text-white text-xs font-bold">자주 묻는 질문 (FAQ)</a>
         <a href="#guide" class="px-4 py-2 bg-white border border-neutral-300 text-xs font-bold text-neutral-800 hover:border-neutral-950">예식장 스크린 가이드</a>
         <a href="#notice" class="px-4 py-2 bg-white border border-neutral-300 text-xs font-bold text-neutral-800 hover:border-neutral-950">공지사항</a>
@@ -239,27 +242,23 @@
     <section id="guide" class="bg-[#F7F5F2] border border-neutral-200 p-7 sm:p-10 space-y-6">
       <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 border-b border-neutral-300 pb-5">
         <div class="space-y-1.5">
-          <div class="text-xs font-bold tracking-[0.2em] uppercase text-[#8C6A3A]">WEDDING HALL GUIDE</div>
           <h2 class="font-serif-lux text-2xl sm:text-3xl font-bold">예식장 스크린 &amp; 파일 제출 표준 가이드</h2>
           <p class="text-xs sm:text-sm text-neutral-600">pledio의 모든 영상은 예식장에서 널리 쓰는 16:9 FHD 규격으로 제작됩니다. SIGNATURE 스튜디오에서는 내 예식장을 검색해 상영 화면을 미리 보실 수 있습니다.</p>
         </div>
         <a href="./pledio_filmmaker?grade=signature" class="px-6 py-3 bg-neutral-950 text-white text-xs font-bold hover:bg-[#8C6A3A] transition shrink-0">
-          스튜디오에서 내 예식장 스크린 미리보기 →
+          스튜디오에서 내 예식장 스크린 미리보기
         </a>
       </div>
       <div class="grid grid-cols-1 md:grid-cols-3 gap-5 text-xs sm:text-sm">
         <div class="bg-white border border-neutral-200 p-5 space-y-1.5">
-          <div class="text-[11px] font-bold text-[#8C6A3A]">01 · VIDEO SPEC</div>
           <div class="font-bold text-neutral-950">16:9 FHD MP4 (H.264)</div>
           <p class="text-neutral-600 leading-relaxed">호텔 대형 LED 월·채플 프로젝터 어디서나 깨짐 없이 재생되는 표준 고화질 포맷으로 전달됩니다.</p>
         </div>
         <div class="bg-white border border-neutral-200 p-5 space-y-1.5">
-          <div class="text-[11px] font-bold text-[#8C6A3A]">02 · SOUND LEVEL</div>
           <div class="font-bold text-neutral-950">-14 LUFS 예식장 음향 최적화</div>
           <p class="text-neutral-600 leading-relaxed">대형 스피커에서 소리가 찢어지거나 작게 들리지 않도록 방송 표준 음압으로 정밀 마스터링합니다.</p>
         </div>
         <div class="bg-white border border-neutral-200 p-5 space-y-1.5">
-          <div class="text-[11px] font-bold text-[#8C6A3A]">03 · SUBMISSION</div>
           <div class="font-bold text-neutral-950">예식 3~7일 전 USB · 메일 제출</div>
           <p class="text-neutral-600 leading-relaxed">모바일·PC 다운로드 링크가 기본 제공되며, PREMIUM은 예식장 제출용 라벨링 USB까지 배송됩니다.</p>
         </div>
@@ -269,7 +268,6 @@
     <!-- FAQ ACCORDION -->
     <section id="faq" class="space-y-6">
       <div class="border-b border-neutral-200 pb-4">
-        <div class="text-xs font-bold tracking-[0.2em] uppercase text-[#8C6A3A]">FAQ</div>
         <h2 class="font-serif-lux text-2xl sm:text-3xl font-bold mt-1">자주 묻는 질문</h2>
       </div>
       <div class="divide-y divide-neutral-200 border-y border-neutral-200">
@@ -295,7 +293,6 @@
     <!-- NOTICE -->
     <section id="notice" class="space-y-6">
       <div class="border-b border-neutral-200 pb-4">
-        <div class="text-xs font-bold tracking-[0.2em] uppercase text-[#8C6A3A]">NOTICE</div>
         <h2 class="font-serif-lux text-2xl sm:text-3xl font-bold mt-1">공지사항</h2>
       </div>
       <div class="divide-y divide-neutral-200 border-y border-neutral-200 text-sm">
@@ -323,7 +320,7 @@
         <p class="md:col-span-2 text-xs text-neutral-600">남겨주신 성함·연락처·문의 내용은 답변을 드리는 데에만 사용합니다. <a href="./pledio_legal#privacy" class="underline underline-offset-4">개인정보처리방침</a></p>
         <p id="inquiry-status" role="status" class="md:col-span-2 text-sm font-semibold hidden"></p>
         <div class="md:col-span-2 flex justify-end">
-          <button type="submit" class="px-8 py-3.5 bg-neutral-950 text-white text-xs sm:text-sm font-bold hover:bg-[#8C6A3A] transition cursor-pointer">문의 접수하기 →</button>
+          <button type="submit" class="px-8 py-3.5 bg-neutral-950 text-white text-xs sm:text-sm font-bold hover:bg-[#8C6A3A] transition cursor-pointer">문의 접수하기</button>
         </div>
       </form>
     </section>
@@ -338,7 +335,6 @@
         </svg>
       </div>
       <div class="space-y-2">
-        <div class="text-xs font-bold tracking-[0.2em] uppercase text-[#8C6A3A]">INQUIRY RECEIVED</div>
         <h3 id="inquiry-done-title" class="font-serif-lux text-xl sm:text-2xl font-bold text-neutral-950">문의가 정상 접수되었습니다</h3>
         <p class="text-sm text-neutral-700 leading-relaxed pt-1">
           1:1 문의가 접수되었습니다. 평일 기준 24시간 이내 답변드립니다.
@@ -588,5 +584,5 @@
     }
 
     document.addEventListener('DOMContentLoaded', updateBagBadge);
-  </script>  <script src="./pledio-auth.js?v=27" defer></script>
+  </script>  <script src="./pledio-auth.js?v=28" defer></script>
 </body></html>
