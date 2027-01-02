@@ -319,6 +319,7 @@
       if (upright) { out.push(['poster', upright]); left.splice(left.indexOf(upright), 1); }
     }
     free.filter(id => id !== 'poster').forEach(id => { if (left.length) out.push([id, left.shift()]); });
+    out.sort((a, b) => SLOTS.indexOf(a[0]) - SLOTS.indexOf(b[0]));
     return { out, over: left.length };
   }
   async function take(files) {
