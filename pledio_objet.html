@@ -67,7 +67,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gowun+Batang&display=swap" />
-  <link rel="stylesheet" href="./pledio-look.css?v=3" />
+  <link rel="stylesheet" href="./pledio-look.css?v=4" />
   <style>
     /* The picker: four small arches in one bar that stays under the header */
     #o-box .obj-panel { margin-top:0; }
@@ -336,12 +336,16 @@
           </div>
         </div>
         <div class="lg:col-span-6">
-          <div class="bg-[#F7F5F2] border border-neutral-200 p-8 space-y-5">
-            <div class="aspect-[16/10] overflow-hidden bg-neutral-900">
-              <img src="./assets/embed/9e95bd2cb2cf.jpg" width="720" height="405" alt="실물 식권 티켓" class="w-full h-full object-cover" />
+          <div class="bg-[#F7F5F2] border border-neutral-200 p-6 sm:p-8 space-y-4">
+            <div class="flex items-center gap-4 border-b border-neutral-200 pb-2 text-xs font-bold" role="group" aria-label="식권 디자인 미리보기 선택">
+              <button type="button" data-ticket-theme="royal" onclick="switchTicketPreview('royal')" aria-pressed="true" class="pb-1 border-b-2 border-neutral-950 text-neutral-950 cursor-pointer">로열 무도회</button>
+              <button type="button" data-ticket-theme="cinema" onclick="switchTicketPreview('cinema')" aria-pressed="false" class="pb-1 border-b-2 border-transparent text-neutral-500 hover:text-neutral-950 cursor-pointer">시네마</button>
+            </div>
+            <div class="aspect-[4/3] overflow-hidden bg-neutral-900">
+              <img id="ticket-preview-img" src="./assets/royal/royal-ticket.webp" width="1200" height="930" alt="로열 무도회 300g 실물 식권 티켓 (왕관과 월계관 인장)" class="w-full h-full object-cover" />
             </div>
             <div class="flex items-center justify-between text-xs text-neutral-700 border-t border-neutral-300 pt-4">
-              <span>평량 300g 수입 랑데뷰지 · 150×65mm</span>
+              <span id="ticket-preview-label">로열 무도회 · 300g 수입 랑데뷰지 · 150×65mm</span>
               <span class="font-bold text-neutral-950">예식장 확인 도장란 포함</span>
             </div>
           </div>
@@ -607,6 +611,26 @@
       audio.addEventListener('play', () => { cdPlaying = true; syncCdUi(); });
     });
 
+    const TICKET_PREVIEWS = {
+      royal: { src: './assets/royal/royal-ticket.webp', alt: '로열 무도회 300g 실물 식권 티켓 (왕관과 월계관 인장)', label: '로열 무도회 · 300g 수입 랑데뷰지 · 150×65mm' },
+      cinema: { src: './assets/cinema/cinema-ticket.webp', alt: '시네마 300g 실물 식권 티켓 (필름 릴 디테일)', label: '시네마 · 300g 수입 랑데뷰지 · 150×65mm' }
+    };
+    function switchTicketPreview(key) {
+      const info = TICKET_PREVIEWS[key];
+      if (!info) return;
+      const img = document.getElementById('ticket-preview-img');
+      const lbl = document.getElementById('ticket-preview-label');
+      if (img) { img.src = info.src; img.alt = info.alt; }
+      if (lbl) lbl.textContent = info.label;
+      document.querySelectorAll('[data-ticket-theme]').forEach(btn => {
+        const active = btn.dataset.ticketTheme === key;
+        btn.setAttribute('aria-pressed', active ? 'true' : 'false');
+        btn.classList.toggle('border-neutral-950', active);
+        btn.classList.toggle('text-neutral-950', active);
+        btn.classList.toggle('border-transparent', !active);
+        btn.classList.toggle('text-neutral-500', !active);
+      });
+    }
     function addTicketToBag() {
       const [p, label] = document.getElementById('ticket-qty').value.split('|');
       addToStudioBag({ id:'obj-ticket', type:'objet', grade:'all', title:'300g 실물 식권 (' + label + ')', meta:'테마 디자인 연동 · 예식장 확인 도장란 · 주소지 POD 직배송', price:Number(p), editUrl:'./pledio_objet#ticket' });

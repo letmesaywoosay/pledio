@@ -4,7 +4,7 @@
   const Film = window.PledioRoyalFilm, SLOTS = Film.SLOTS;
 
   window.PledioFilmTheme = {
-    id: 'royal', Film, page: 'pledio_royal', db: 'pledio_royal', lead: 0, ratio: 16 / 9, music: 'sound.m4a?v=1',
+    id: 'royal', Film, page: 'pledio_royal', db: 'pledio_royal', lead: 0, ratio: 16 / 9, music: 'sound.m4a?v=2',
     film: '로열 식전영상', item: 'SIGNATURE 로열 식전영상', short: '로열',
     fields: {
       groom: ['신랑 이름', 12, '김두리'], bride: ['신부 이름', 12, '이하나'], groom_en: ['신랑 영문 이름', 24, 'Kim Duri'], bride_en: ['신부 영문 이름', 24, 'Lee Hana'],
