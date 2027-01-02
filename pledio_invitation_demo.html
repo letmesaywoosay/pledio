@@ -187,7 +187,7 @@
 
     @media (min-width: 481px) {
       /* Same place as .invitation-shell, so the last frame lands on the hero picture. */
-      html { scrollbar-gutter: stable; }
+      html { overflow-y: scroll; scrollbar-gutter: stable; }
       .envelope-overlay { align-items: flex-start; padding: 62px 20px 0; }
       .envelope-stage {
         max-width: var(--preview-width);
@@ -1538,7 +1538,7 @@
             webkit-playsinline
             muted
             preload="auto"
-            poster="./assets/atelier/envelope-poster.webp"
+            poster="./assets/atelier/poster-exact.webp"
           >
             <source src="./assets/atelier/envelope-unboxing-inline.mp4" type="video/mp4" />
           </video>
@@ -1572,7 +1572,7 @@
            ================================================================ -->
       <header class="section-hero" id="hero">
         <div class="hero-artboard">
-          <img src="./assets/atelier/hero-magnolia-arch.webp" alt="화이트 목련 부조와 24K 금박 아치 프레임" class="hero-artboard__img" />
+          <img src="./assets/atelier/hero-magnolia-exact.webp" alt="화이트 목련 부조와 24K 금박 아치 프레임" class="hero-artboard__img" />
           <div class="hero-safe-zone">
             <!-- Bespoke SVG Gold-Foil Rosette Crest -->
             <svg class="monogram-crest" viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
@@ -2241,7 +2241,7 @@
       }
 
       envVideo.addEventListener("timeupdate", () => {
-        if (opened && envVideo.duration && envVideo.currentTime >= envVideo.duration - 0.14) {
+        if (opened && envVideo.duration && envVideo.currentTime >= envVideo.duration - 0.08) {
           completeOpen();
         }
       });

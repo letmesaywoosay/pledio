@@ -251,7 +251,7 @@
     }
     @media (min-width: 481px) {
       /* Same place as .invitation-shell, so the last frame lands on the hero picture. */
-      html { scrollbar-gutter: stable; }
+      html { overflow-y: scroll; scrollbar-gutter: stable; }
       .envelope-overlay { align-items: flex-start; padding: 62px 20px 0; }
       .gatefold-stage {
         max-width: var(--preview-width);
@@ -917,7 +917,7 @@
   <!-- Stage 0: Botanical Ribbon Gatefold Unboxing Video -->
   <section class="envelope-overlay" id="envelopeOverlay" role="button" tabindex="0" aria-label="자수 리본 봉투 열기">
     <div class="gatefold-stage">
-      <video id="envelopeVideo" class="envelope-video" playsinline webkit-playsinline muted preload="auto" poster="./assets/embed/58ef30f3ffa8.webp">
+      <video id="envelopeVideo" class="envelope-video" playsinline webkit-playsinline muted preload="auto" poster="./assets/eleganza/eleganza-poster-exact.webp">
         <source src="./assets/embed/289cf1f4410b.mp4" type="video/mp4" />
       </video>
       <p class="tap-open-cue" data-i18n="tapOpen">TAP TO OPEN · 터치해 열어주세요</p>
@@ -949,7 +949,7 @@
       <!-- HERO: EMBROIDERED OVAL CARTOUCHE & STAGGERED REVEAL -->
       <header class="section-hero" id="hero">
         <div class="hero-artboard">
-          <img src="./assets/embed/6b2cab261b71.webp" width="756" height="1344" alt="엘레간자 자수 오벌 프레임" class="hero-artboard__img" />
+          <img src="./assets/eleganza/eleganza-hero-exact.webp" width="756" height="1344" alt="엘레간자 자수 오벌 프레임" class="hero-artboard__img" />
           <div class="hero-oval-content">
             <h1 class="hero-name stag stag-1" data-i18n="brideName">서연</h1>
             <span class="hero-amp stag stag-2" aria-hidden="true">&amp;</span>
@@ -1452,7 +1452,7 @@
 
       if (envVideo) {
         envVideo.addEventListener("timeupdate", () => {
-          if (opened && envVideo.duration > 0 && envVideo.currentTime >= envVideo.duration - 0.35) {
+          if (opened && envVideo.duration > 0 && envVideo.currentTime >= envVideo.duration - 0.08) {
             completeOpen();
           }
         });

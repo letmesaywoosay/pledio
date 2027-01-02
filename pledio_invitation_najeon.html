@@ -190,7 +190,7 @@
 
     @media (min-width: 481px) {
       /* Same place as .invitation-shell, so the last frame lands on the hero picture. */
-      html { scrollbar-gutter: stable; }
+      html { overflow-y: scroll; scrollbar-gutter: stable; }
       .envelope-overlay { align-items: flex-start; padding: 62px 20px 0; }
       .envelope-stage {
         max-width: var(--preview-width);
@@ -1713,7 +1713,7 @@
             webkit-playsinline
             muted
             preload="auto"
-            poster="./assets/najeon/najeon-03.webp"
+            poster="./assets/najeon/najeon-poster-exact.webp"
           >
             <source src="./assets/najeon/najeon-04.mp4" type="video/mp4" />
           </video>
@@ -1747,7 +1747,7 @@
            ================================================================ -->
       <header class="section-hero" id="hero">
         <div class="hero-artboard">
-          <img src="./assets/najeon/najeon-05.webp" alt="화이트 목련 부조와 24K 금박 아치 프레임" class="hero-artboard__img" />
+          <img src="./assets/najeon/najeon-hero-exact.webp" alt="화이트 목련 부조와 24K 금박 아치 프레임" class="hero-artboard__img" />
           <div class="hero-safe-zone">
             <p class="hero-eyebrow" data-i18n="heroKicker">백년가약 · 혼인청첩</p>
 
@@ -2363,7 +2363,7 @@
       }
 
       envVideo.addEventListener("timeupdate", () => {
-        if (opened && envVideo.duration && envVideo.currentTime >= envVideo.duration - 0.14) {
+        if (opened && envVideo.duration && envVideo.currentTime >= envVideo.duration - 0.08) {
           completeOpen();
         }
       });
