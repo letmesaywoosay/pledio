@@ -613,9 +613,9 @@
     window.__pledioInvPreviewReady = true;
 
     const DEMOS = {
-      doree: { label: "아틀리에 도레", url: "./pledio_invitation_demo" },
-      najeon: { label: "나전 아틀리에", url: "./pledio_invitation_najeon" },
-      eleganza: { label: "아틀리에 엘레간자", url: "./pledio_invitation_eleganza" },
+      doree: { label: "도레", url: "./pledio_invitation_demo" },
+      najeon: { label: "나전", url: "./pledio_invitation_najeon" },
+      eleganza: { label: "엘레간자", url: "./pledio_invitation_eleganza" },
       marble: { label: "메종 마르브르", url: "./pledio_invitation_marble" }
     };
 

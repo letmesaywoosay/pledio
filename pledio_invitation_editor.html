@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>pledio — 내 모바일 청첩장 편집기 (Atelier Dorée)</title>
+  <title>pledio — 내 모바일 청첩장 편집기</title>
   <link rel="icon" type="image/png" href="./favicon.png?v=2" />
   <link rel="apple-touch-icon" href="./favicon.png?v=2" />
   <meta name="robots" content="noindex, nofollow" />
@@ -134,7 +134,7 @@
   <section class="bg-white border-b border-neutral-200 py-5 px-5 sm:px-8">
     <div class="max-w-7xl mx-auto flex flex-col lg:flex-row lg:items-center justify-between gap-4">
       <div>
-        <div class="text-[11px] font-bold tracking-[0.22em] uppercase text-[#8C6A3A]">ATELIER DORÉE · CUSTOM INVITATION STUDIO</div>
+        <div class="text-[11px] font-bold tracking-[0.22em] uppercase text-[#8C6A3A]">PLEDIO · CUSTOM INVITATION STUDIO</div>
         <h1 class="font-serif-lux text-2xl sm:text-3xl font-bold text-neutral-950 mt-0.5">내 모바일 청첩장 편집기</h1>
       </div>
 
@@ -192,18 +192,18 @@
           <div class="text-xs font-bold text-neutral-600">청첩장 디자인 선택 (4종)</div>
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <button type="button" id="tpl-btn-atelier" onclick="selectInvTemplate('atelier')" class="p-3.5 text-left border-2 border-neutral-950 bg-[#FAF8F5] transition cursor-pointer">
-              <div class="text-[11px] font-bold tracking-[0.18em] uppercase text-[#8C6A3A]">01 · ATELIER DORÉE</div>
-              <div class="font-serif-lux text-sm font-bold text-neutral-950 mt-0.5">아틀리에 도레</div>
+              <div class="text-[11px] font-bold tracking-[0.18em] uppercase text-[#8C6A3A]">01 · DORÉE</div>
+              <div class="font-serif-lux text-sm font-bold text-neutral-950 mt-0.5">도레</div>
               <div class="text-[11px] text-neutral-600 mt-0.5">목련 부조 · 24K 금박 실링 왁스</div>
             </button>
             <button type="button" id="tpl-btn-najeon" onclick="selectInvTemplate('najeon')" class="p-3.5 text-left border border-neutral-300 bg-white hover:border-neutral-950 transition cursor-pointer">
-              <div class="text-[11px] font-bold tracking-[0.18em] uppercase text-[#8C6A3A]">02 · NAJEON ATELIER</div>
-              <div class="font-serif-lux text-sm font-bold text-neutral-950 mt-0.5">나전 아틀리에</div>
+              <div class="text-[11px] font-bold tracking-[0.18em] uppercase text-[#8C6A3A]">02 · NAJEON</div>
+              <div class="font-serif-lux text-sm font-bold text-neutral-950 mt-0.5">나전</div>
               <div class="text-[11px] text-neutral-600 mt-0.5">전통 나전칠기 · 자개 인장 오픈</div>
             </button>
             <button type="button" id="tpl-btn-eleganza" onclick="selectInvTemplate('eleganza')" class="p-3.5 text-left border border-neutral-300 bg-white hover:border-neutral-950 transition cursor-pointer">
-              <div class="text-[11px] font-bold tracking-[0.18em] uppercase text-[#8C6A3A]">03 · ATELIER ELEGANZA</div>
-              <div class="font-serif-lux text-sm font-bold text-neutral-950 mt-0.5">아틀리에 엘레간자</div>
+              <div class="text-[11px] font-bold tracking-[0.18em] uppercase text-[#8C6A3A]">03 · ELEGANZA</div>
+              <div class="font-serif-lux text-sm font-bold text-neutral-950 mt-0.5">엘레간자</div>
               <div class="text-[11px] text-neutral-600 mt-0.5">3D 자수 리본 · 보태니컬 가든</div>
             </button>
             <button type="button" id="tpl-btn-marble" onclick="selectInvTemplate('marble')" class="p-3.5 text-left border border-neutral-300 bg-white hover:border-neutral-950 transition cursor-pointer">
@@ -292,7 +292,7 @@
           <h2 class="font-serif-lux text-xl font-bold">사진첩</h2>
           <span id="photo-count" class="text-xs font-bold text-neutral-600" aria-live="polite"></span>
         </div>
-        <p class="text-sm text-neutral-600 leading-relaxed">예식장 안내 아래의 사진첩에 보입니다. 앞에 놓인 사진부터 나오며, 아틀리에 도레와 나전 아틀리에는 앞의 3장을 입체 카드에도 함께 담습니다. 사진을 올리지 않으시면 청첩장에 사진 자리가 보이지 않습니다.</p>
+        <p class="text-sm text-neutral-600 leading-relaxed">예식장 안내 아래의 사진첩에 보입니다. 앞에 놓인 사진부터 나오며, 도레와 나전는 앞의 3장을 입체 카드에도 함께 담습니다. 사진을 올리지 않으시면 청첩장에 사진 자리가 보이지 않습니다.</p>
         <label id="photo-drop" class="flex flex-col items-center justify-center gap-1.5 px-5 py-8 border-2 border-dashed border-neutral-300 bg-[#FAF7F2] text-center cursor-pointer hover:border-neutral-950 focus-within:border-neutral-950 transition">
           <span class="text-sm font-bold text-neutral-950">사진 고르기</span>
           <span class="text-xs text-neutral-600">최대 20장. 여러 장을 한 번에 고르거나 여기로 끌어다 놓으실 수 있습니다.</span>
@@ -776,7 +776,7 @@
 
     async function buyLink() {
       if (!await saveInvitation(false) || linkOpen) return;
-      const names = { atelier: "아틀리에 도레", najeon: "나전 아틀리에", eleganza: "아틀리에 엘레간자", marble: "메종 마르브르" };
+      const names = { atelier: "도레", najeon: "나전", eleganza: "엘레간자", marble: "메종 마르브르" };
       await window.pledioAddToBag({
         id: "obj-invitation", type: "objet", grade: "all", title: "모바일 청첩장 · " + (names[cfg.template] || names.atelier),
         meta: "하객용 링크 열기 · 식전영상과 함께 주문하시면 19,000원", price: 29000, editUrl: "./pledio_invitation_editor"
@@ -910,6 +910,6 @@
       });
     });
   </script>
-  <script src="./pledio-auth.js?v=30" defer></script>
+  <script src="./pledio-auth.js?v=31" defer></script>
 </body>
 </html>
