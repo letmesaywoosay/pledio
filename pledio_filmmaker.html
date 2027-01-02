@@ -5360,6 +5360,42 @@
         fmCtx.restore();
       };
 
+      // Pre-bake petal & leaf sprites with soft drop-shadow once so 60fps playback uses zero per-frame shadowBlur
+      const getSageBakedSprite = (key, img, mode) => {
+        if (!img || !img.naturalWidth) return null;
+        const cache = (window.__pledioSageSpriteCache = window.__pledioSageSpriteCache || {});
+        const ck = `${key}_${mode}`;
+        if (cache[ck]) return cache[ck];
+        const size = 128;
+        const pad = 22;
+        const off = document.createElement('canvas');
+        off.width = size + pad * 2;
+        off.height = size + pad * 2;
+        const octx = off.getContext('2d');
+        if (!octx) return img;
+        if (mode === 'fg') {
+          octx.shadowColor = key === 'leaf' ? 'rgba(120,140,118,0.32)' : 'rgba(225,195,195,0.36)';
+          octx.shadowBlur = 18;
+        } else if (mode === 'dark') {
+          octx.shadowColor = 'rgba(0,0,0,0.36)';
+          octx.shadowBlur = 10;
+          octx.shadowOffsetX = 3;
+          octx.shadowOffsetY = 7;
+        } else if (mode === 'branch') {
+          octx.shadowColor = 'rgba(42,54,44,0.18)';
+          octx.shadowBlur = 8;
+          octx.shadowOffsetY = 4;
+        } else {
+          octx.shadowColor = 'rgba(45,58,47,0.22)';
+          octx.shadowBlur = 10;
+          octx.shadowOffsetX = 3;
+          octx.shadowOffsetY = 7;
+        }
+        octx.drawImage(img, pad, pad, size, size);
+        cache[ck] = off;
+        return off;
+      };
+
       // Real-time progressive botanical line-art branch (eucalyptus / olive vine stroke-dashoffset style)
       const drawSageBranch = (x0, y0, angle, len, progress, flip = 1, color = C_SAGE, flowerCol = C_ROSE, alpha = 0.85) => {
         const p = Math.max(0, Math.min(1, progress));
@@ -5385,7 +5421,7 @@
         fmCtx.stroke();
 
         // Paired 3D macro eucalyptus leaves + shaded buds blooming as stem progresses
-        const leafSprite = basicAssets.sageLeaf;
+        const leafSprite = (basicAssets.sageLeaf && getSageBakedSprite('leaf', basicAssets.sageLeaf, 'branch')) || basicAssets.sageLeaf;
         const leafCount = 7;
         for (let k = 1; k <= leafCount; k++) {
           const u = k / (leafCount + 0.6);
@@ -5398,11 +5434,10 @@
           fmCtx.save();
           fmCtx.translate(sx, sy);
           fmCtx.rotate(side * (0.62 + u * 0.16));
-          if (leafSprite && leafSprite.naturalWidth > 0) {
-            fmCtx.shadowColor = 'rgba(42,54,44,0.18)';
-            fmCtx.shadowBlur = 8;
-            fmCtx.shadowOffsetY = 4;
-            fmCtx.drawImage(leafSprite, 0, -lSize * 0.52, lSize, lSize);
+          if (leafSprite && (leafSprite.width > 0 || leafSprite.naturalWidth > 0)) {
+            const padRatio = leafSprite.tagName === 'CANVAS' ? 0.18 : 0;
+            const dOff = lSize * padRatio;
+            fmCtx.drawImage(leafSprite, -dOff, -lSize * 0.52 - dOff, lSize + dOff * 2, lSize + dOff * 2);
           } else {
             const lw = (14 - u * 4) * lp;
             const lh = (7 - u * 1.5) * lp;
@@ -5447,23 +5482,17 @@
         fmCtx.transform(sx, skew, -skew * 0.6, sy, 0, 0);
         fmCtx.globalAlpha = alpha;
 
-        const sprite = kind === 2
+        const rawSprite = kind === 2
           ? basicAssets.sageLeaf
           : (kind === 1 ? basicAssets.sagePetalDusty : basicAssets.sagePetal);
+        const spriteKey = kind === 2 ? 'leaf' : (kind === 1 ? 'dusty' : 'rose');
+        const spriteMode = isForeground ? 'fg' : (isDark ? 'dark' : 'light');
+        const sprite = getSageBakedSprite(spriteKey, rawSprite, spriteMode) || rawSprite;
 
-        if (sprite && sprite.naturalWidth > 0) {
-          const drawSz = size * (isForeground ? 2.85 : 2.55);
-          if (isForeground) {
-            fmCtx.globalAlpha = alpha * 0.72;
-            fmCtx.shadowColor = kind === 2 ? 'rgba(120,140,118,0.32)' : 'rgba(225,195,195,0.36)';
-            fmCtx.shadowBlur = 18;
-          } else {
-            // Soft floating 3D cast drop shadow so petals hover above paper & photos
-            fmCtx.shadowColor = isDark ? 'rgba(0,0,0,0.36)' : 'rgba(45,58,47,0.22)';
-            fmCtx.shadowBlur = 10;
-            fmCtx.shadowOffsetX = 3;
-            fmCtx.shadowOffsetY = 7;
-          }
+        if (sprite && (sprite.width > 0 || sprite.naturalWidth > 0)) {
+          const baseSz = size * (isForeground ? 2.85 : 2.55);
+          const drawSz = sprite.tagName === 'CANVAS' ? baseSz * (172 / 128) : baseSz;
+          if (isForeground) fmCtx.globalAlpha = alpha * 0.72;
           fmCtx.drawImage(sprite, -drawSz / 2, -drawSz / 2, drawSz, drawSz);
         } else {
           // 3D shaded fallback when sprite is still loading
@@ -5493,16 +5522,18 @@
 
       // 3-Layer Depth-of-Field Particle System (layer: 'bg' | 'mid' | 'fg')
       const drawSageParticles = (layer, densityBoost = 1) => {
-        const windBoost = (sid === 7 || sid === 8) ? 1.45 : (trP < 0.75 ? 1.3 : 1.0);
+        // Strictly monotonic continuous wind phase (never jumps at scene transitions or trP=0.75)
+        const windT = sec + 0.22 * Math.sin(sec * 0.42);
+        const wrap = (v, m) => ((v % m) + m) % m;
         if (layer === 'bg') {
           // Background small translucent petals + golden pollen & sunlit bokeh
           const count = Math.round(22 * densityBoost);
           for (let i = 0; i < count; i++) {
             const h1 = hash(i * 1.13), h2 = hash(i * 2.41), h3 = hash(i * 3.77);
-            const speedX = (22 + h1 * 28) * windBoost;
+            const speedX = 24 + h1 * 30;
             const speedY = 14 + h2 * 18;
-            const px = ((h1 * (cw + 200) + sec * speedX + Math.sin(sec * 0.9 + i) * 32) % (cw + 200)) - 100;
-            const py = ((h2 * (ch + 160) + sec * speedY + Math.cos(sec * 0.7 + i) * 18) % (ch + 160)) - 80;
+            const px = wrap(h1 * (cw + 200) + windT * speedX + Math.sin(sec * 0.9 + i) * 32, cw + 200) - 100;
+            const py = wrap(h2 * (ch + 160) + sec * speedY + Math.cos(sec * 0.7 + i) * 18, ch + 160) - 80;
             drawSinglePetal(px, py, 5 + h3 * 4.5, sec * (0.6 + h1) + i, sec * 0.8 + i, sec * 0.5 + i, i % 3, isDark ? 0.34 : 0.42, false);
           }
           // Golden Pollen & Soft Sunburst Bokeh
@@ -5538,11 +5569,11 @@
           const count = Math.round(24 * densityBoost);
           for (let i = 0; i < count; i++) {
             const h1 = hash(i * 4.17 + 100), h2 = hash(i * 6.23 + 100), h3 = hash(i * 8.41 + 100);
-            const speedX = (46 + h1 * 48) * windBoost;
+            const speedX = 48 + h1 * 50;
             const speedY = 26 + h2 * 30;
             const sway = Math.sin(sec * (1.5 + h3 * 1.1) + i * 1.9) * (36 + h1 * 26);
-            const px = ((h1 * (cw + 240) + sec * speedX + sway) % (cw + 240)) - 120;
-            const py = ((h2 * (ch + 200) + sec * speedY + Math.cos(sec * 1.2 + i) * 16) % (ch + 200)) - 100;
+            const px = wrap(h1 * (cw + 240) + windT * speedX + sway, cw + 240) - 120;
+            const py = wrap(h2 * (ch + 200) + sec * speedY + Math.cos(sec * 1.2 + i) * 16, ch + 200) - 100;
             const kind = i % 5 === 0 ? 2 : (i % 3 === 0 ? 1 : 0);
             drawSinglePetal(px, py, 9 + h3 * 7.5, sec * (1.1 + h2 * 1.2) + i, sec * (1.7 + h1) + i * 0.7, sec * (1.3 + h3) + i * 1.1, kind, isDark ? 0.72 : 0.82, false);
           }
@@ -5551,11 +5582,11 @@
           const count = Math.round(8 * densityBoost);
           for (let i = 0; i < count; i++) {
             const h1 = hash(i * 11.3 + 220), h2 = hash(i * 13.7 + 220), h3 = hash(i * 17.1 + 220);
-            const speedX = (115 + h1 * 90) * windBoost;
+            const speedX = 120 + h1 * 92;
             const speedY = 58 + h2 * 52;
             const sway = Math.sin(sec * 1.8 + i * 2.5) * 48;
-            const px = ((h1 * (cw + 360) + sec * speedX + sway) % (cw + 360)) - 180;
-            const py = ((h2 * (ch + 320) + sec * speedY) % (ch + 320)) - 160;
+            const px = wrap(h1 * (cw + 360) + windT * speedX + sway, cw + 360) - 180;
+            const py = wrap(h2 * (ch + 320) + sec * speedY, ch + 320) - 160;
             const kind = i % 4 === 0 ? 2 : (i % 2 === 0 ? 1 : 0);
             drawSinglePetal(px, py, 24 + h3 * 18, sec * 1.4 + i, sec * 1.1 + i, sec * 0.9 + i, kind, 0.56, true);
           }
