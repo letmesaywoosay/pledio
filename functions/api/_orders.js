@@ -31,7 +31,7 @@ const CATALOG = {
   "col-b11": film(29000, "에디토리얼 매거진 · 샌드"),
   "col-b12": film(29000, "부모님 감사 인사 (식중)"),
   "col-s1": theme("로열 무도회"),
-  "col-s2": theme("시네마 '오늘, 개봉'"),
+  "col-s2": theme("시네마"),
   "col-s3": theme("런웨이 흑백"),
   "col-s4": theme("보딩패스"),
   "col-s5": theme("아너 에디션"),
@@ -91,7 +91,7 @@ export function payConfig(env) {
 // The same discounts as renderBag() in pledio_mypage.html.
 // The names on pledio_filmmaker.html for the codes that fmDraftDesign() there saves.
 const DRAFT_NAMES = {
-  theme: { cinema: "시네마 '오늘, 개봉'", royal: "로열 무도회", runway: "런웨이 흑백" },
+  theme: { cinema: "시네마", royal: "로열 무도회", runway: "런웨이 흑백" },
   tpl: {
     b1: "미니멀 화이트 · 아이보리", b2: "미니멀 화이트 · 웜 베이지", b3: "미니멀 모노 · 느와르",
     b4: "에디토리얼 매거진 · 모노", b5: "보태니컬 가든 · 세이지", b6: "미드나잇 네이비 · 골드"
