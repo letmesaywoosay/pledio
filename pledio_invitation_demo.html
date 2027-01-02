@@ -185,9 +185,9 @@
       transition: max-width 0.35s cubic-bezier(0.22, 1, 0.36, 1);
     }
 
+    /* Same place as .invitation-shell on all widths (including <=480px preview modal). */
+    html { overflow-y: scroll; scrollbar-gutter: stable; }
     @media (min-width: 481px) {
-      /* Same place as .invitation-shell, so the last frame lands on the hero picture. */
-      html { overflow-y: scroll; scrollbar-gutter: stable; }
       .envelope-overlay { align-items: flex-start; padding: 62px 20px 0; }
       .envelope-stage {
         max-width: var(--preview-width);
