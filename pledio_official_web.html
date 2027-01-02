@@ -523,12 +523,20 @@
       }
       glide.id = 0;
       const ours = e => e.target.closest && e.target.closest('#hero, body > header');
+      const inFlow = e => !!(e.target && e.target.closest && e.target.closest('.card, #caps, #dots, #cover'));
+      const gradesTop = () => Math.max(0, Math.round($('grades').offsetTop - document.querySelector('body > header').offsetHeight));
+      const outerSkip = (e, down) => {
+        const s = stops(), y = window.scrollY;
+        if (y < s[1] - 40 || y > end() + 40 || inFlow(e)) return null;
+        return down ? gradesTop() : 0;
+      };
       addEventListener('wheel', e => {
         if (e.ctrlKey || !e.deltaY || !e.cancelable || Math.abs(e.deltaX) > Math.abs(e.deltaY) || !ours(e)) return;
         const now = performance.now(), d = Math.abs(e.deltaY), fresh = now - last > 140 || d > size * 1.6 + 20; last = now; size = d;
         if (run || (now < hush && !fresh)) return e.preventDefault();
         hush = 0;
-        const to = next(e.deltaY > 0);
+        const skip = outerSkip(e, e.deltaY > 0);
+        const to = skip !== null ? skip : next(e.deltaY > 0);
         if (to !== null) { e.preventDefault(); glide(to); }
       }, { passive: false });
       addEventListener('keydown', e => {
@@ -574,7 +582,8 @@
           return;
         }
         if (!e.cancelable || !dy) return;
-        const to = next(dy > 0);
+        const skip = outerSkip(e, dy > 0);
+        const to = skip !== null ? skip : next(dy > 0);
         if (to !== null) { e.preventDefault(); if (Math.abs(dy) > 6) { used = true; glide(to); } }
       }, { passive: false });
       // touchend fallback guarantees horizontal swipes trigger even if browser began handling touchmove
