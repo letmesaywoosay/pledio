@@ -67,7 +67,7 @@
     body > header:not(#_) { border-color:transparent !important; background:none !important; backdrop-filter:none !important; box-shadow:none !important; } body > header, body > header * { transition:color .45s var(--ease) !important; }
     body > header::before { content:''; position:absolute; inset:0; z-index:-1; background:var(--paper) url(./assets/home/paper.webp); box-shadow:0 1px 0 rgba(23,18,12,calc(.16 * var(--logo-in,1))); opacity:var(--bar-in,1); } body > header a[aria-label="pledio 홈"] { opacity:var(--logo-in,1); } body > header a[aria-label="pledio 홈"]:focus-visible { opacity:1; }
     /* Film wall: one film at a time, lit by its own colours */
-    #collection { position:relative; overflow:hidden; background:#211911; color:#F6F0E6; scroll-margin-top:var(--bar); }
+    #collection { position:relative; overflow:hidden; background:#211911; color:#F6F0E6; scroll-margin-top:var(--bar); touch-action:pan-y; }
     .glow { position:absolute; inset:-12%; width:124%; height:124%; opacity:0; filter:blur(36px) brightness(.74) sepia(.28) saturate(1.2); transition:opacity 1.3s ease; } .glow.show { opacity:1; } #collection:not(.near) .glow { display:none; }
     #collection::after { content:''; position:absolute; inset:0; background:rgba(28,18,8,.4); pointer-events:none; }
     .wall { position:relative; z-index:1; display:flex; flex-direction:column; padding-top:48px; padding-bottom:48px; }
@@ -436,9 +436,32 @@
       const g = document.getElementById('col-grid'); let x = null, y = 0, moved = false;
       document.getElementById('run').addEventListener('animationend', () => wallGo(1));
       for (const [a, v] of [['pointerenter', true], ['pointerleave', false], ['focusin', true], ['focusout', false]]) g.addEventListener(a, e => { if (e.pointerType === 'touch') return; wall.over = v; wallClock(); });
-      g.addEventListener('touchstart', e => { x = e.touches[0].clientX; y = e.touches[0].clientY; moved = false; }, { passive: true });
-      g.addEventListener('touchend', e => { if (x === null) return; const dx = e.changedTouches[0].clientX - x, dy = e.changedTouches[0].clientY - y; x = null; if (Math.abs(dx) > 44 && Math.abs(dx) > Math.abs(dy) * 1.4) { moved = true; wallGo(dx < 0 ? 1 : -1); setTimeout(() => moved = false, 350); } }, { passive: true });
-      g.addEventListener('click', e => { if (moved) { e.stopPropagation(); e.preventDefault(); } }, true);
+      const sec = document.getElementById('collection'), GRADE_ORDER = ['basic', 'signature', 'premium'];
+      const swipeStep = dir => {
+        const list = COLLECTIONS[wall.key], next = wall.i + dir;
+        if (next >= 0 && next < list.length) { wallSet(next); return; }
+        const gi = GRADE_ORDER.indexOf(wall.key);
+        if (dir > 0 && gi === 0) { history.replaceState(null, '', '#signature'); showCol('signature'); return; }
+        if (dir < 0 && gi === 1) { history.replaceState(null, '', '#basic'); showCol('basic'); wallSet(COLLECTIONS.basic.length - 1); return; }
+        if (dir > 0 && gi === 1) { location.href = './pledio_premium'; return; }
+        if (dir < 0 && gi === 2) { history.replaceState(null, '', '#signature'); showCol('signature'); wallSet(COLLECTIONS.signature.length - 1); return; }
+        wallGo(dir);
+      };
+      sec.addEventListener('touchstart', e => {
+        if (e.target.closest('#names, .ctl, button')) { x = null; return; }
+        x = e.touches[0].clientX; y = e.touches[0].clientY; moved = false;
+      }, { passive: true });
+      sec.addEventListener('touchend', e => {
+        if (x === null) return;
+        const dx = e.changedTouches[0].clientX - x, dy = e.changedTouches[0].clientY - y;
+        x = null;
+        if (Math.abs(dx) > 36 && Math.abs(dx) > Math.abs(dy) * 1.2) {
+          moved = true;
+          swipeStep(dx < 0 ? 1 : -1);
+          setTimeout(() => moved = false, 350);
+        }
+      }, { passive: true });
+      sec.addEventListener('click', e => { if (moved) { e.stopPropagation(); e.preventDefault(); } }, true);
       g.addEventListener('keydown', e => { if (e.key === 'ArrowRight') wallGo(1); else if (e.key === 'ArrowLeft') wallGo(-1); });
       new IntersectionObserver(es => es[0].target.classList.toggle('near', es[0].isIntersecting), { rootMargin: '40%' }).observe(document.getElementById('collection'));
       new IntersectionObserver(es => { wall.inView = es[0].isIntersecting; wallClock(); }, { threshold: .45 }).observe(document.getElementById('collection'));
