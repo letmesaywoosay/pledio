@@ -16,8 +16,11 @@
     couple: [[536, 234], [1387, 234], [1386, 650], [538, 650]],
     poster: [[1091, 132], [1427, 132], [1427, 652], [1091, 652]]
   };
-  const SEASONS = [1, 2, 3, 4].flatMap(j => [`season${j}_1`, `season${j}_2`]);
-  const SLOTS = ['groom', 'bride', 'couple', 'first1', 'first2', ...SEASONS, 'quiet', 'climax1', 'climax2', 'climax3', 'climax4', 'poster'];
+  const SEASONS = [1, 2, 3, 4].flatMap(j => [1, 2, 3, 4].map(i => `season${j}_${i}`));
+  const FIRST = ['first1', 'first2', 'first3', 'first4'];
+  const QUIET = ['quiet', 'quiet2'];
+  const CLIMAX = Array.from({ length: 10 }, (_, i) => 'climax' + (i + 1));
+  const SLOTS = ['groom', 'bride', 'couple', ...FIRST, ...SEASONS, ...QUIET, ...CLIMAX, 'poster'];
   // Until a customer adds a picture, its place shows a plain picture that says so.
   const SAMPLES = Object.fromEntries(SLOTS.map(id => [id, {
     sample: true, dy: 0, ...(id === 'poster' ? { url: `${ART}empty_poster.webp`, w: 1280, h: 1920 } : { url: `${ART}${{ groom: 'empty_big', bride: 'empty_big', couple: 'empty_title' }[id] || 'empty'}.webp`, w: 1920, h: 1080 })
@@ -56,20 +59,21 @@
       return !mine.length ? ids : ids.filter(id => media[id] || (mine.length < min && id === ids.find(x => !media[x])));
     };
     quad('groom', 20, 28); quad('bride', 28, 36); quad('couple', 36, 44); quad('poster', 96, 108);
-    const first = own(['first1', 'first2'], 1);
-    first.forEach((id, i) => { const s = 8 / first.length; full(id, 48 + s * i, 48 + s * (i + 1), 1.05, 1.11, 960, 520, i ? -14 : 0); });
+    const first = own(FIRST, 1);
+    first.forEach((id, i) => { const s = 8 / first.length; full(id, 48 + s * i, 48 + s * (i + 1), 1.05, 1.11, 960, 520, i % 2 ? -14 : 0); });
     const drift = [18, 0, -24, 14, 0, -16, 12, 0];
     for (let j = 0; j < 4; j++) {
-      const g = own([`season${j + 1}_1`, `season${j + 1}_2`], 1), s = 4 / g.length;
+      const g = own([1, 2, 3, 4].map(n => `season${j + 1}_${n}`), 1), s = 4 / g.length;
       g.forEach((id, i) => {
-        const k = 2 * j + i, z = k % 2 ? [1.095, 1.05] : [1.05, 1.095];
-        full(id, 56 + 4 * j + s * i, 56 + 4 * j + s * (i + 1), z[0], z[1], 960, 470, drift[k]);
+        const k = 4 * j + i, z = k % 2 ? [1.095, 1.05] : [1.05, 1.095];
+        full(id, 56 + 4 * j + s * i, 56 + 4 * j + s * (i + 1), z[0], z[1], 960, 470, drift[k % drift.length]);
       });
     }
-    full('quiet', 76, 80, 1.02, 1.06, 960, 560, 0);
-    const big = own(['climax1', 'climax2', 'climax3', 'climax4'], 2);
-    const cut = { 2: [80, 88, 96], 3: [80, 84, 88, 96], 4: [80, 84, 88, 92, 96] }[big.length];
-    big.forEach((id, i) => full(id, cut[i], cut[i + 1], 1.04, 1.11, 960, 480, i === 2 ? 16 : 0));
+    const quiet = own(QUIET, 1);
+    quiet.forEach((id, i) => { const s = 4 / quiet.length; full(id, 76 + s * i, 76 + s * (i + 1), 1.02, 1.06, 960, 560, 0); });
+    const big = own(CLIMAX, 2);
+    const cut = { 2: [80, 88, 96], 3: [80, 84, 88, 96], 4: [80, 84, 88, 92, 96] }[big.length] || Array.from({ length: big.length + 1 }, (_, i) => 80 + 16 * i / big.length);
+    big.forEach((id, i) => full(id, cut[i], cut[i + 1], 1.04, 1.11, 960, 480, i % 3 === 2 ? 16 : 0));
     return out;
   }
 

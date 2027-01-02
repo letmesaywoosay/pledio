@@ -30,8 +30,9 @@ const MB = 1e6;
 const MAX_VIDEO = 500 * MB, MAX_PICTURE = 60 * MB, MAX_TOTAL = 3000 * MB;
 const MAX_ALL = 200_000 * MB; // of everyone together, so that misuse cannot run up a large bill
 const COMMON = ["groom", "bride", "couple", "first1", "first2", ...[1, 2, 3, 4].flatMap(j => [`season${j}_1`, `season${j}_2`])];
+const CINEMA_EXTRA = ["first3", "first4", ...[1, 2, 3, 4].flatMap(j => [`season${j}_3`, `season${j}_4`]), "quiet2", "climax5", "climax6", "climax7", "climax8", "climax9", "climax10"];
 const THEMES = {
-  cinema: { name: "시네마", slots: [...COMMON, "quiet", "climax1", "climax2", "climax3", "climax4", "poster"] },
+  cinema: { name: "시네마", slots: [...COMMON, ...CINEMA_EXTRA, "quiet", "climax1", "climax2", "climax3", "climax4", "poster"] },
   royal: { name: "로열", slots: [...COMMON, "quiet1", "quiet2", "wed1", "wed2", "wed3"] }
 };
 const SLOTS = [...new Set(Object.values(THEMES).flatMap(t => t.slots))];
