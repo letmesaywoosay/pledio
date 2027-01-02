@@ -1,0 +1,2699 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#FAF9F7" />
+  <title>윤서 &amp; 도현 — Maison Marbre 모바일 청첩장</title>
+  <meta name="description" content="pledio 메종 마르브르(Maison Marbre) 모바일 청첩장 — 칼라카타 대리석 인장 개봉, 금박 시크릿 노트, 계좌와 답장(RSVP)." />
+  <link rel="canonical" href="https://pledio.studio/pledio_invitation_marble" />
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="메종 마르브르(Maison Marbre) 모바일 청첩장 — pledio" />
+  <meta property="og:description" content="pledio 메종 마르브르(Maison Marbre) 모바일 청첩장 — 칼라카타 대리석 인장 개봉, 금박 시크릿 노트, 계좌와 답장(RSVP)." />
+  <meta property="og:url" content="https://pledio.studio/pledio_invitation_marble" />
+  <meta property="og:image" content="https://pledio.studio/assets/marble/share-cover.jpg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;500;600&family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400&display=swap" rel="stylesheet" />
+  <link href="https://hangeul.pstatic.net/hangeul_static/css/maru-buri.css" rel="stylesheet" />
+  <link href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard/dist/web/variable/pretendardvariable-dynamic-subset.css" rel="stylesheet" />
+  <script src="./assets/marble/calacattaCanvas.js?v=1" defer></script>
+  <script src="./assets/marble/marbleData.js?v=1" defer></script>
+  <script src="./pledio-invitation.js?v=3" defer></script>
+  <style>
+    :root {
+      --bg-outer: #EFECE7;
+      --ink: #24211E;
+      --ink-muted: #6E675F;
+      --ink-faint: #9A9288;
+      --gold: #B69564;
+      --gold-champagne: #C5A880;
+      --brass: #967642;
+      --hairline: rgba(180, 160, 130, 0.25);
+      --glass-bg: rgba(255, 255, 255, 0.52);
+      --glass-shadow: 0 20px 40px -15px rgba(40, 35, 30, 0.06);
+      --font-engraved: 'Cinzel', 'Cormorant Garamond', Georgia, serif;
+      --font-display: 'Cormorant Garamond', Georgia, serif;
+      --font-serif: 'MaruBuri', 'Cormorant Garamond', Georgia, serif;
+      --font-sans: 'Pretendard Variable', 'Pretendard', -apple-system, BlinkMacSystemFont, sans-serif;
+      --sat: env(safe-area-inset-top, 0px);
+      --sab: env(safe-area-inset-bottom, 0px);
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html {
+      scroll-behavior: smooth;
+      overflow-y: scroll;
+      scrollbar-gutter: stable;
+      background: var(--bg-outer);
+      color: var(--ink);
+      font-family: var(--font-sans);
+      -webkit-font-smoothing: antialiased;
+    }
+    body {
+      min-height: 100dvh;
+      background: var(--bg-outer);
+      color: var(--ink);
+      overflow-x: hidden;
+    }
+    body.cover-locked {
+      overflow: hidden;
+      height: 100dvh;
+    }
+
+    .artboard-wrap {
+      width: 100%;
+      min-height: 100dvh;
+      display: flex;
+      justify-content: center;
+    }
+    .marble-shell {
+      width: 100%;
+      max-width: 430px;
+      min-height: 100dvh;
+      position: relative;
+      background: #FAF9F7;
+      box-shadow: 0 20px 50px -20px rgba(40, 35, 30, 0.08);
+    }
+
+    /* Scrollable Bookmatched White Calacatta Marble Canvas + Specular Sheen */
+    .calacatta-bg,
+    .calacatta-specular {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      pointer-events: none;
+    }
+    .calacatta-bg {
+      z-index: 0;
+      background-color: #FAF9F7;
+      background-size: 100% auto;
+      background-position: top center;
+      background-repeat: repeat-y;
+    }
+    .calacatta-specular {
+      z-index: 1;
+      background: linear-gradient(
+        128deg,
+        rgba(255, 255, 255, 0.42) 0%,
+        rgba(255, 255, 255, 0.08) 32%,
+        rgba(255, 255, 255, 0.0) 52%,
+        rgba(255, 255, 255, 0.24) 76%,
+        rgba(255, 255, 255, 0.04) 100%
+      );
+    }
+    .marble-shell > *:not(.calacatta-bg):not(.calacatta-specular) {
+      position: relative;
+      z-index: 2;
+    }
+
+    /* Glossy Glassmorphism & Bevel Layer */
+    .glass-stone {
+      background: var(--glass-bg);
+      backdrop-filter: blur(18px) saturate(140%);
+      -webkit-backdrop-filter: blur(18px) saturate(140%);
+      border-top: 1px solid rgba(255, 255, 255, 0.9);
+      border-left: 1px solid rgba(255, 255, 255, 0.9);
+      border-right: 1px solid rgba(197, 168, 128, 0.25);
+      border-bottom: 1px solid rgba(197, 168, 128, 0.25);
+      box-shadow: var(--glass-shadow);
+      border-radius: 4px;
+    }
+
+    /* Ultra-thin Editorial Hairline Divider with Centered 3D Gold Bead */
+    .editorial-rule {
+      position: relative;
+      overflow: visible;
+      border: none;
+      height: 1px;
+      margin: 0 28px;
+      background: linear-gradient(90deg, transparent, var(--hairline) 12%, var(--hairline) 88%, transparent);
+    }
+    .editorial-rule::after {
+      content: "";
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      width: 5px;
+      height: 5px;
+      border-radius: 50%;
+      transform: translate(-50%, -50%);
+      background: radial-gradient(circle at 32% 28%, #F4E7C8 0%, #C5A880 58%, #8F703D 100%);
+      box-shadow: 0 1px 4px rgba(60, 44, 20, 0.24);
+    }
+    .bead-crest {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      margin-bottom: 14px;
+    }
+    .bead-crest span {
+      width: 4px;
+      height: 4px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 32% 28%, #F4E7C8 0%, #C5A880 58%, #8F703D 100%);
+      box-shadow: 0 1px 3px rgba(60, 44, 20, 0.2);
+    }
+    .bead-crest span:nth-child(2) {
+      width: 6px;
+      height: 6px;
+    }
+
+    /* ========================================================================
+       STAGE 0: ENVELOPE OPENING (PRESERVED)
+       ======================================================================== */
+    .intro-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 80;
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+      background: var(--bg-outer);
+      transition: opacity 0.65s ease;
+    }
+    .intro-overlay.is-fading { opacity: 0; }
+    .intro-overlay.is-hidden { display: none; }
+    .intro-stage {
+      position: relative;
+      width: 100%;
+      max-width: 430px;
+      aspect-ratio: 9 / 16;
+      max-height: 100dvh;
+      overflow: hidden;
+      background: #FAF9F7;
+      box-shadow: 0 20px 50px -20px rgba(40, 35, 30, 0.12);
+      cursor: pointer;
+    }
+    .intro-closed-img,
+    .intro-video {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+    .intro-video { z-index: 2; }
+    .intro-closed-img { z-index: 1; }
+    .intro-ui {
+      position: relative;
+      z-index: 4;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-end;
+      padding: calc(36px + var(--sat)) 24px calc(40px + var(--sab));
+      text-align: center;
+      background: linear-gradient(180deg, transparent 62%, rgba(250, 249, 247, 0.88) 100%);
+      transition: opacity 0.35s ease;
+    }
+    .intro-overlay.is-playing .intro-ui { opacity: 0; pointer-events: none; }
+    .intro-actions { display: flex; flex-direction: column; align-items: center; gap: 10px; }
+    .intro-hint { font-size: 10.5px; letter-spacing: 0.14em; color: var(--ink-muted); }
+    .intro-open-btn {
+      padding: 13px 34px;
+      border: none;
+      border-radius: 2px;
+      background: var(--ink);
+      color: #FAF9F7;
+      font-size: 12px;
+      letter-spacing: 0.2em;
+      cursor: pointer;
+      transition: background 0.25s ease;
+    }
+    .intro-open-btn:hover { background: #3D3832; }
+
+    /* ========================================================================
+       HERO: SCULPTED CALACATTA MARBLE RELIEF & GOLD-BEADED OVAL
+       ======================================================================== */
+    .hero-sec {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 9 / 16;
+      overflow: hidden;
+      background: #FAF9F7;
+    }
+    .hero-marble-img {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+    .hero-bottom-fade {
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      height: 76px;
+      z-index: 2;
+      pointer-events: none;
+      background: linear-gradient(180deg, rgba(250, 249, 247, 0) 0%, rgba(250, 249, 247, 0.72) 72%, rgba(250, 249, 247, 0.96) 100%);
+    }
+    .hero-card-overlay {
+      position: absolute;
+      inset: 22% 20% 22% 20%;
+      z-index: 3;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 12px 8px;
+      text-align: center;
+      opacity: 0;
+      transform: translateY(8px);
+      transition: opacity 0.85s ease 0.15s, transform 0.85s ease 0.15s;
+    }
+    body.is-entered .hero-card-overlay {
+      opacity: 1;
+      transform: translateY(0);
+    }
+    .hero-card-kicker {
+      font-family: var(--font-engraved);
+      font-size: 8.5px;
+      letter-spacing: 0.22em;
+      color: var(--brass);
+      line-height: 1.45;
+    }
+    .hero-names-ko {
+      margin-top: 14px;
+      font-family: var(--font-serif);
+      font-size: 27px;
+      font-weight: 400;
+      letter-spacing: 0.16em;
+      color: var(--ink);
+    }
+    .hero-names-en {
+      margin-top: 6px;
+      font-family: var(--font-display);
+      font-size: 11.5px;
+      letter-spacing: 0.22em;
+      color: var(--ink-muted);
+    }
+    .hero-mini-rule {
+      display: block;
+      width: 32px;
+      height: 1px;
+      margin: 16px auto;
+      background: rgba(180, 160, 130, 0.48);
+    }
+    .hero-date {
+      font-family: var(--font-display);
+      font-size: 11.5px;
+      font-variant-numeric: lining-nums tabular-nums;
+      letter-spacing: 0.18em;
+      color: var(--ink);
+    }
+    .hero-venue-sub {
+      margin-top: 5px;
+      font-family: var(--font-engraved);
+      font-size: 8.5px;
+      letter-spacing: 0.2em;
+      color: var(--ink-muted);
+    }
+    .hero-scroll-cue {
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 18px;
+      z-index: 3;
+      text-align: center;
+      font-family: var(--font-engraved);
+      font-size: 9px;
+      letter-spacing: 0.28em;
+      color: var(--ink-faint);
+    }
+
+    /* ========================================================================
+       COMMON EDITORIAL SECTION TYPOGRAPHY & CONTROLS
+       ======================================================================== */
+    .sec { padding: 64px 26px; }
+    .sec-eyebrow {
+      font-family: var(--font-engraved);
+      font-size: 10px;
+      letter-spacing: 0.22em;
+      color: var(--brass);
+      text-align: center;
+    }
+    .sec-title {
+      margin-top: 10px;
+      font-family: var(--font-serif);
+      font-size: 22px;
+      font-weight: 400;
+      letter-spacing: 0.04em;
+      color: var(--ink);
+      text-align: center;
+    }
+    .sec-desc {
+      margin-top: 12px;
+      text-align: center;
+      font-size: 12.5px;
+      line-height: 1.75;
+      color: var(--ink-muted);
+    }
+    .btn-tonal {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 8px 14px;
+      border-radius: 2px;
+      border: 1px solid rgba(180, 160, 130, 0.35);
+      background: rgba(255, 255, 255, 0.65);
+      backdrop-filter: blur(8px);
+      color: var(--ink);
+      font-size: 11px;
+      letter-spacing: 0.06em;
+      cursor: pointer;
+      text-decoration: none;
+      transition: border-color 0.2s ease, background 0.2s ease;
+    }
+    .btn-tonal:hover {
+      border-color: var(--gold-champagne);
+      background: rgba(255, 255, 255, 0.88);
+    }
+    .btn-tonal.is-active {
+      border-color: var(--brass);
+      color: var(--brass);
+      background: rgba(197, 168, 128, 0.14);
+    }
+    .btn-primary {
+      width: 100%;
+      padding: 13px 16px;
+      border: none;
+      border-radius: 2px;
+      background: var(--ink);
+      color: #FAF9F7;
+      font-size: 12px;
+      letter-spacing: 0.18em;
+      cursor: pointer;
+      transition: background 0.2s ease;
+    }
+    .btn-primary:hover { background: #3B3630; }
+
+    /* ========================================================================
+       1. INVITATION & EDITORIAL COUPLE PROFILES (NO OUTER BOX)
+       ======================================================================== */
+    .greeting-copy {
+      margin-top: 26px;
+      text-align: center;
+      font-family: var(--font-serif);
+      font-size: 14px;
+      line-height: 2.15;
+      color: var(--ink-muted);
+    }
+    .greeting-copy p + p { margin-top: 16px; }
+
+    .court-grid {
+      margin-top: 38px;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+    }
+    .court-card {
+      text-align: center;
+      background: transparent;
+      border: none;
+      padding: 0;
+    }
+    .photo-frame {
+      position: relative;
+      aspect-ratio: 4 / 5;
+      overflow: hidden;
+      border-radius: 2px;
+      background: #ECE9E2;
+      box-shadow: 0 18px 34px -16px rgba(40, 35, 30, 0.10);
+      user-select: none;
+      cursor: pointer;
+    }
+    .court-card .photo-frame {
+      border: 1px solid rgba(197, 168, 128, 0.34);
+    }
+    .photo-frame.is-adjusting {
+      cursor: grab;
+      touch-action: none;
+      outline: 1.5px solid var(--gold-champagne);
+    }
+    .photo-frame.is-adjusting:active { cursor: grabbing; }
+    .photo-frame img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+      filter: contrast(0.95) saturate(0.88) brightness(1.01);
+      transition: transform 0.08s linear;
+    }
+    .drag-hint {
+      position: absolute;
+      left: 50%;
+      bottom: 8px;
+      transform: translateX(-50%);
+      padding: 3px 8px;
+      background: rgba(36, 33, 30, 0.84);
+      color: #FAF9F7;
+      font-size: 9.5px;
+      white-space: nowrap;
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity 0.2s ease;
+    }
+    .photo-frame.is-adjusting .drag-hint { opacity: 1; }
+    .photo-actions {
+      margin-top: 10px;
+      display: flex;
+      justify-content: center;
+      gap: 5px;
+      flex-wrap: wrap;
+    }
+    .mini-btn {
+      padding: 4px 9px;
+      border: 1px solid rgba(180, 160, 130, 0.28);
+      border-radius: 2px;
+      background: rgba(255, 255, 255, 0.56);
+      color: var(--ink-muted);
+      font-size: 10px;
+      cursor: pointer;
+    }
+    .mini-btn.is-active {
+      background: var(--ink);
+      color: #FAF9F7;
+      border-color: var(--ink);
+    }
+    .pos-panel {
+      display: none;
+      margin-top: 8px;
+      padding: 10px;
+      border-radius: 3px;
+      background: rgba(255, 255, 255, 0.72);
+      backdrop-filter: blur(12px);
+      border: 1px solid rgba(180, 160, 130, 0.25);
+      text-align: left;
+    }
+    .pos-panel.is-open { display: block; }
+    .pos-row {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 10px;
+      color: var(--ink-muted);
+    }
+    .pos-row + .pos-row { margin-top: 6px; }
+    .pos-row label { width: 28px; }
+    .pos-row input { flex: 1; accent-color: var(--gold); }
+    .pos-foot {
+      margin-top: 8px;
+      display: flex;
+      justify-content: flex-end;
+      gap: 5px;
+    }
+    .pos-foot button {
+      padding: 3px 8px;
+      border: 1px solid rgba(180, 160, 130, 0.3);
+      border-radius: 2px;
+      background: rgba(255, 255, 255, 0.85);
+      font-size: 10px;
+      cursor: pointer;
+    }
+    .court-role {
+      margin-top: 14px;
+      font-family: var(--font-engraved);
+      font-size: 9.5px;
+      letter-spacing: 0.22em;
+      color: var(--brass);
+    }
+    .court-name {
+      margin-top: 5px;
+      font-family: var(--font-serif);
+      font-size: 17px;
+      color: var(--ink);
+    }
+    .court-parents {
+      margin-top: 4px;
+      font-size: 11px;
+      color: var(--ink-muted);
+    }
+    .court-tel {
+      display: inline-block;
+      margin-top: 8px;
+      font-size: 11px;
+      font-variant-numeric: lining-nums tabular-nums;
+      color: var(--ink-faint);
+      text-decoration: none;
+      border-bottom: 1px solid var(--hairline);
+      padding-bottom: 1px;
+    }
+
+    /* ========================================================================
+       2. CEREMONY SUMMARY: GLASS-STONE COUNTDOWN + CALENDAR + SECRET NOTE
+       ======================================================================== */
+    .ceremony-glass {
+      margin-top: 28px;
+      padding: 30px 20px 26px;
+    }
+    .cd-row {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      text-align: center;
+      padding-bottom: 24px;
+      border-bottom: 1px solid var(--hairline);
+    }
+    .cd-box {
+      position: relative;
+      padding: 2px 4px;
+    }
+    .cd-box + .cd-box::before {
+      content: "";
+      position: absolute;
+      left: 0;
+      top: 18%;
+      bottom: 18%;
+      width: 1px;
+      background: var(--hairline);
+    }
+    .cd-num {
+      display: block;
+      font-family: var(--font-display);
+      font-size: 32px;
+      font-weight: 500;
+      line-height: 1;
+      letter-spacing: 0.04em;
+      font-variant-numeric: lining-nums tabular-nums;
+      font-feature-settings: "lnum" 1, "tnum" 1;
+      color: var(--ink);
+    }
+    .cd-lbl {
+      display: block;
+      margin-top: 9px;
+      font-family: var(--font-engraved);
+      font-size: 8.5px;
+      letter-spacing: 0.22em;
+      color: var(--ink-faint);
+    }
+    .cal-head {
+      margin-top: 24px;
+      margin-bottom: 14px;
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+    }
+    .cal-month {
+      font-family: var(--font-display);
+      font-size: 20px;
+      letter-spacing: 0.14em;
+      color: var(--ink);
+    }
+    .cal-date-text {
+      font-size: 11.5px;
+      color: var(--ink-muted);
+    }
+    .cal-grid {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 6px;
+      text-align: center;
+      font-size: 12.5px;
+      font-variant-numeric: lining-nums tabular-nums;
+    }
+    .cal-dow {
+      font-family: var(--font-engraved);
+      font-size: 9px;
+      color: var(--ink-faint);
+      letter-spacing: 0.16em;
+      padding-bottom: 6px;
+    }
+    .cal-day {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 30px;
+      height: 30px;
+      margin: 0 auto;
+      border-radius: 50%;
+      color: var(--ink-muted);
+    }
+    .cal-day.is-sun { color: #B46565; }
+    .cal-day.is-target {
+      background: linear-gradient(135deg, rgba(212, 187, 146, 0.28) 0%, rgba(197, 168, 128, 0.12) 100%);
+      border: 1px solid rgba(197, 168, 128, 0.85);
+      color: #6E542B;
+      font-weight: 500;
+      box-shadow: 0 4px 12px -4px rgba(182, 149, 100, 0.35);
+    }
+
+    /* Secret Note (Glass Layer + Brushed Gold Foil Sheet) */
+    .scratch-section {
+      margin-top: 34px;
+      text-align: center;
+    }
+    .scratch-eyebrow {
+      font-family: var(--font-engraved);
+      font-size: 9.5px;
+      letter-spacing: 0.22em;
+      color: var(--brass);
+    }
+    .scratch-title {
+      margin-top: 6px;
+      font-family: var(--font-serif);
+      font-size: 16px;
+      font-weight: 400;
+      color: var(--ink);
+    }
+    .scratch-card {
+      position: relative;
+      max-width: 326px;
+      height: 152px;
+      margin: 14px auto 0;
+      padding: 10px;
+    }
+    .scratch-inner {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      border-radius: 2px;
+      overflow: hidden;
+      background: rgba(255, 255, 255, 0.45);
+      border: 1px solid rgba(197, 168, 128, 0.25);
+    }
+    .scratch-secret {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 12px 16px;
+      text-align: center;
+    }
+    .scratch-secret-date {
+      font-family: var(--font-display);
+      font-size: 12px;
+      font-variant-numeric: lining-nums tabular-nums;
+      letter-spacing: 0.2em;
+      color: var(--brass);
+    }
+    .scratch-secret-title {
+      margin-top: 6px;
+      font-family: var(--font-serif);
+      font-size: 15px;
+      color: var(--ink);
+    }
+    .scratch-secret-note {
+      margin-top: 6px;
+      font-size: 11px;
+      line-height: 1.55;
+      color: var(--ink-muted);
+    }
+    .scratch-canvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 2;
+      touch-action: none;
+      cursor: grab;
+      transition: opacity 0.55s ease;
+    }
+    .scratch-canvas:active { cursor: grabbing; }
+    .scratch-card.is-scratched .scratch-canvas { opacity: 0; pointer-events: none; }
+    .scratch-hint {
+      position: absolute;
+      inset: 0;
+      z-index: 3;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      pointer-events: none;
+      transition: opacity 0.3s ease;
+    }
+    .scratch-hint span {
+      font-family: var(--font-serif);
+      font-size: 11px;
+      letter-spacing: 0.08em;
+      color: #5C4625;
+      background: rgba(255, 255, 255, 0.84);
+      padding: 5px 12px;
+      border-radius: 999px;
+      border: 1px solid rgba(197, 168, 128, 0.45);
+    }
+    .scratch-card.is-scratching .scratch-hint,
+    .scratch-card.is-scratched .scratch-hint { opacity: 0; }
+    .scratch-reveal-link {
+      margin-top: 10px;
+      background: transparent;
+      border: none;
+      border-bottom: 1px solid var(--hairline);
+      padding: 2px;
+      font-size: 11px;
+      letter-spacing: 0.08em;
+      color: var(--ink-muted);
+      cursor: pointer;
+    }
+
+    /* ========================================================================
+       3. THE DAY: CLEAN EDITORIAL TIMELINE
+       ======================================================================== */
+    .tl-sub {
+      margin-top: 10px;
+      text-align: center;
+      font-size: 12px;
+      color: var(--ink-muted);
+      line-height: 1.65;
+    }
+    .timeline-list {
+      position: relative;
+      margin: 30px auto 0;
+      max-width: 310px;
+      display: flex;
+      flex-direction: column;
+      gap: 24px;
+    }
+    .timeline-list::before {
+      content: "";
+      position: absolute;
+      left: 50%;
+      top: 10px;
+      bottom: 10px;
+      width: 1px;
+      transform: translateX(-50%);
+      background: linear-gradient(180deg, transparent, var(--hairline) 12%, var(--hairline) 88%, transparent);
+    }
+    .tl-item {
+      position: relative;
+      text-align: center;
+      padding: 8px 14px;
+      background: rgba(250, 249, 247, 0.72);
+      backdrop-filter: blur(6px);
+      border-radius: 2px;
+    }
+    .tl-dot {
+      display: block;
+      width: 8px;
+      height: 8px;
+      margin: 0 auto 8px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 32% 28%, #F4E7C8 0%, #C5A880 58%, #8F703D 100%);
+      box-shadow: 0 2px 6px rgba(60, 44, 20, 0.22);
+      border: none;
+    }
+    .tl-time {
+      font-family: var(--font-display);
+      font-size: 11.5px;
+      font-variant-numeric: lining-nums tabular-nums;
+      letter-spacing: 0.22em;
+      color: var(--brass);
+    }
+    .tl-title {
+      margin-top: 4px;
+      font-family: var(--font-display);
+      font-size: 15.5px;
+      letter-spacing: 0.12em;
+      color: var(--ink);
+    }
+    .tl-desc {
+      margin-top: 4px;
+      font-size: 11.5px;
+      color: var(--ink-muted);
+    }
+
+    /* ========================================================================
+       4. GALLERY: GLASS-STAGE EDITORIAL PRINT STACK
+       ======================================================================== */
+    .gal-sub {
+      margin-top: 8px;
+      text-align: center;
+      font-size: 12px;
+      color: var(--ink-muted);
+    }
+    .gal-toolbar {
+      margin-top: 18px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+    .gal-count {
+      font-family: var(--font-display);
+      font-size: 12px;
+      font-variant-numeric: lining-nums tabular-nums;
+      letter-spacing: 0.18em;
+      color: var(--ink-muted);
+    }
+    .gal-upload-btn.is-full { opacity: 0.45; pointer-events: none; }
+    .gal-stage {
+      position: relative;
+      margin-top: 14px;
+      width: 100%;
+      height: 408px;
+      border-radius: 4px;
+      overflow: hidden;
+      background: rgba(255, 255, 255, 0.34);
+      backdrop-filter: blur(12px) saturate(130%);
+      -webkit-backdrop-filter: blur(12px) saturate(130%);
+      border-top: 1px solid rgba(255, 255, 255, 0.9);
+      border-left: 1px solid rgba(255, 255, 255, 0.9);
+      border-right: 1px solid rgba(197, 168, 128, 0.25);
+      border-bottom: 1px solid rgba(197, 168, 128, 0.25);
+      box-shadow: var(--glass-shadow);
+    }
+    .gal-deck {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .stack-card {
+      position: absolute;
+      width: 246px;
+      height: 324px;
+      padding: 10px 10px 28px;
+      background: rgba(255, 255, 255, 0.94);
+      border: 1px solid rgba(180, 160, 130, 0.2);
+      border-radius: 2px;
+      box-shadow: 0 20px 40px -15px rgba(40, 35, 30, 0.12);
+      transition: transform 0.38s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.32s ease;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+    .stack-card.is-top { cursor: grab; touch-action: pan-y; }
+    .stack-card.is-top:active { cursor: grabbing; }
+    .stack-card.is-dragging { transition: none; }
+    .stack-card .photo-frame {
+      width: 100%;
+      height: 100%;
+      aspect-ratio: auto;
+      box-shadow: none;
+      border-radius: 1px;
+    }
+    .stack-card-caption {
+      position: absolute;
+      left: 10px;
+      right: 10px;
+      bottom: 7px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-family: var(--font-display);
+      font-size: 9.5px;
+      font-variant-numeric: lining-nums tabular-nums;
+      letter-spacing: 0.18em;
+      color: var(--ink-faint);
+      pointer-events: none;
+    }
+    .gal-nav {
+      margin-top: 20px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 22px;
+    }
+    .gal-nav.is-locked { opacity: 0.35; pointer-events: none; }
+    .gal-nav-btn {
+      position: relative;
+      width: 42px;
+      height: 42px;
+      border-radius: 50%;
+      border: 1px solid rgba(197, 168, 128, 0.48);
+      background: linear-gradient(145deg, rgba(255, 255, 255, 0.9), rgba(245, 239, 230, 0.65));
+      backdrop-filter: blur(12px) saturate(135%);
+      -webkit-backdrop-filter: blur(12px) saturate(135%);
+      box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.95),
+        inset 0 -1px 0 rgba(197, 168, 128, 0.2),
+        0 6px 16px -6px rgba(36, 30, 22, 0.14);
+      color: var(--ink);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 0;
+      transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1),
+        border-color 0.25s ease,
+        box-shadow 0.25s ease,
+        color 0.25s ease,
+        background 0.25s ease;
+    }
+    .gal-nav-btn::after {
+      content: "";
+      position: absolute;
+      inset: 3px;
+      border-radius: 50%;
+      border: 1px solid rgba(197, 168, 128, 0.22);
+      pointer-events: none;
+      transition: border-color 0.25s ease;
+    }
+    .gal-nav-btn svg {
+      width: 18px;
+      height: 18px;
+      display: block;
+      transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .gal-nav-btn:hover {
+      transform: translateY(-1px);
+      border-color: var(--gold-champagne);
+      background: linear-gradient(145deg, rgba(255, 255, 255, 0.98), rgba(249, 243, 232, 0.85));
+      box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 1),
+        inset 0 -1px 0 rgba(197, 168, 128, 0.3),
+        0 10px 22px -8px rgba(138, 108, 66, 0.28);
+      color: var(--brass);
+    }
+    .gal-nav-btn:hover::after {
+      border-color: rgba(197, 168, 128, 0.45);
+    }
+    #galPrevBtn:hover svg { transform: translateX(-2px); }
+    #galNextBtn:hover svg { transform: translateX(2px); }
+    .gal-nav-btn:active {
+      transform: translateY(0) scale(0.96);
+    }
+    .gal-nav-btn:focus-visible {
+      outline: 2px solid var(--gold-champagne);
+      outline-offset: 3px;
+    }
+    .gal-nav-page {
+      font-family: var(--font-display);
+      font-size: 13px;
+      font-variant-numeric: lining-nums tabular-nums;
+      letter-spacing: 0.24em;
+      color: var(--ink-muted);
+      min-width: 68px;
+      text-align: center;
+    }
+    .gal-edit-drawer {
+      display: none;
+      margin-top: 16px;
+      padding: 14px;
+    }
+    .gal-edit-drawer.is-open { display: block; }
+    .gal-edit-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+    .gal-edit-actions { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; margin-top: 10px; }
+
+    /* ========================================================================
+       5. VENUE & ACCOUNTS (GLASS-STONE)
+       ======================================================================== */
+    .venue-card {
+      margin-top: 24px;
+      padding: 26px 20px;
+      text-align: center;
+    }
+    .map-btn-grid {
+      margin-top: 16px;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+    .transit-list {
+      margin-top: 20px;
+      padding-top: 16px;
+      border-top: 1px solid var(--hairline);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      font-size: 12px;
+      text-align: left;
+    }
+    .transit-k { font-weight: 500; color: var(--ink); }
+    .transit-v { color: var(--ink-muted); line-height: 1.55; margin-top: 2px; }
+
+    .acc-stack {
+      margin-top: 22px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .acc-trigger {
+      width: 100%;
+      padding: 15px 18px;
+      border: none;
+      background: transparent;
+      color: var(--ink);
+      font-size: 13px;
+      font-family: var(--font-sans);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      cursor: pointer;
+    }
+    .acc-panel {
+      padding: 0 18px 14px;
+      border-top: 1px solid var(--hairline);
+    }
+    .acc-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      padding: 11px 0;
+      font-size: 12px;
+      border-bottom: 1px solid rgba(180, 160, 130, 0.14);
+    }
+    .acc-row:last-child { border-bottom: none; }
+    .acc-bank {
+      display: block;
+      margin-top: 2px;
+      font-size: 11px;
+      font-variant-numeric: lining-nums tabular-nums;
+      color: var(--ink-muted);
+    }
+
+    /* ========================================================================
+       6. RSVP (답장) — FROSTED GLASS ENVELOPE & EDITORIAL FORM
+       ======================================================================== */
+    .rsvp-env-wrap {
+      margin-top: 26px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 14px;
+    }
+    .rsvp-env-btn {
+      position: relative;
+      width: 296px;
+      height: 186px;
+      padding: 0;
+      border-radius: 3px;
+      border: 1px solid rgba(190, 178, 160, 0.45);
+      background: linear-gradient(158deg, #FAF8F3 0%, #EFEAE0 100%);
+      box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.92),
+        0 2px 4px rgba(38, 32, 24, 0.08),
+        0 14px 28px -6px rgba(38, 32, 24, 0.14),
+        0 28px 46px -12px rgba(38, 32, 24, 0.09);
+      cursor: pointer;
+      perspective: 800px;
+      overflow: visible;
+      transition: transform 0.25s ease;
+    }
+    .rsvp-env-btn::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      z-index: 4;
+      pointer-events: none;
+      opacity: 0.045;
+      mix-blend-mode: multiply;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='c'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.88' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23c)'/%3E%3C/svg%3E");
+    }
+    .rsvp-env-btn:hover { transform: translateY(-2px); }
+    .rsvp-env-liner {
+      position: absolute;
+      inset: 0;
+      z-index: 1;
+      border-radius: 2px;
+      background: linear-gradient(180deg, #E8DFCE 0%, #F4EFE6 55%);
+      pointer-events: none;
+    }
+    .rsvp-env-side-l,
+    .rsvp-env-side-r {
+      position: absolute;
+      inset: 0;
+      z-index: 2;
+      pointer-events: none;
+    }
+    .rsvp-env-side-l {
+      clip-path: polygon(0 0, 52% 52%, 0 100%);
+      background: linear-gradient(110deg, #F6F2EA 0%, #EAE4D8 100%);
+      filter: drop-shadow(2px 0 3px rgba(42, 35, 26, 0.06));
+    }
+    .rsvp-env-side-r {
+      clip-path: polygon(100% 0, 48% 52%, 100% 100%);
+      background: linear-gradient(250deg, #F3EFE6 0%, #E7E0D3 100%);
+      filter: drop-shadow(-2px 0 3px rgba(42, 35, 26, 0.06));
+    }
+    .rsvp-env-bottom {
+      position: absolute;
+      inset: 0;
+      z-index: 3;
+      clip-path: polygon(0 100%, 42% 45%, 58% 45%, 100% 100%);
+      background: linear-gradient(180deg, #FAF7F1 0%, #EFEAE0 100%);
+      filter: drop-shadow(0 -2px 4px rgba(45, 38, 28, 0.09));
+      pointer-events: none;
+    }
+    .rsvp-env-flap-wrap {
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 112px;
+      z-index: 4;
+      transform-origin: top center;
+      transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+      filter: drop-shadow(0 7px 9px rgba(42, 35, 26, 0.14));
+      pointer-events: none;
+    }
+    .rsvp-env-flap {
+      width: 100%;
+      height: 100%;
+      clip-path: polygon(0 0, 100% 0, 50% 94%);
+      background: linear-gradient(176deg, #FDFBF7 0%, #F3EEE5 68%, #E9E2D6 100%);
+    }
+    .rsvp-env-btn.is-opening .rsvp-env-flap-wrap { transform: rotateX(-165deg); }
+    .rsvp-env-seal {
+      position: absolute;
+      left: 50%;
+      top: 76px;
+      transform: translateX(-50%);
+      z-index: 5;
+      width: 64px;
+      height: 64px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: transparent;
+      box-shadow: none;
+      filter: drop-shadow(0 6px 10px rgba(42, 32, 18, 0.30));
+      transition: opacity 0.28s ease, transform 0.28s ease;
+      pointer-events: none;
+    }
+    .rsvp-env-seal img { width: 100%; height: 100%; object-fit: contain; display: block; pointer-events: none; }
+    .rsvp-env-btn.is-opening .rsvp-env-seal { opacity: 0; transform: translateX(-50%) scale(0.92); }
+    .rsvp-env-prompt {
+      font-family: var(--font-engraved);
+      font-size: 9.5px;
+      letter-spacing: 0.22em;
+      color: var(--ink-muted);
+    }
+    .rsvp-form-wrap { display: none; margin-top: 22px; }
+    .rsvp-form-wrap.is-open { display: block; animation: rsvpFadeIn 0.4s ease; }
+    @keyframes rsvpFadeIn {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .clean-card { padding: 24px 18px; }
+    .rsvp-field { margin-bottom: 16px; }
+    .rsvp-field:last-of-type { margin-bottom: 0; }
+    .rsvp-label {
+      display: block;
+      margin-bottom: 8px;
+      font-size: 11px;
+      letter-spacing: 0.1em;
+      color: var(--ink);
+      font-weight: 500;
+    }
+    .clean-input {
+      width: 100%;
+      padding: 11px 13px;
+      border-radius: 2px;
+      border: 1px solid rgba(180, 160, 130, 0.28);
+      background: rgba(255, 255, 255, 0.72);
+      font-size: 13px;
+      font-family: var(--font-sans);
+      color: var(--ink);
+      outline: none;
+    }
+    .clean-input:focus { border-color: var(--gold-champagne); }
+    .seg-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .seg-btn {
+      padding: 10px 8px;
+      border: 1px solid rgba(180, 160, 130, 0.22);
+      border-radius: 2px;
+      background: rgba(255, 255, 255, 0.52);
+      color: var(--ink-muted);
+      font-size: 12px;
+      font-family: var(--font-sans);
+      cursor: pointer;
+    }
+    .seg-btn.is-active {
+      background: var(--ink);
+      color: #FAF9F7;
+      border-color: var(--ink);
+      font-weight: 500;
+    }
+    .stepper {
+      display: inline-flex;
+      align-items: center;
+      border: 1px solid rgba(180, 160, 130, 0.28);
+      border-radius: 2px;
+      background: rgba(255, 255, 255, 0.72);
+    }
+    .stepper button {
+      width: 36px;
+      height: 36px;
+      border: none;
+      background: transparent;
+      color: var(--ink);
+      font-size: 16px;
+      cursor: pointer;
+    }
+    .stepper span { min-width: 50px; text-align: center; font-size: 13px; }
+    .rsvp-done {
+      display: none;
+      margin-top: 22px;
+      padding: 28px 20px;
+      text-align: center;
+    }
+    .rsvp-done.is-shown { display: block; }
+    .rsvp-done-tag {
+      font-family: var(--font-engraved);
+      font-size: 10px;
+      letter-spacing: 0.24em;
+      color: var(--brass);
+    }
+    .rsvp-done-title {
+      margin-top: 10px;
+      font-family: var(--font-serif);
+      font-size: 18px;
+      font-weight: 400;
+      color: var(--ink);
+    }
+    .rsvp-done-summary {
+      margin-top: 12px;
+      font-size: 12px;
+      line-height: 1.75;
+      color: var(--ink-muted);
+    }
+
+    /* ========================================================================
+       FOOTER & FLOATING BGM
+       ======================================================================== */
+    .marble-footer {
+      padding: 58px 26px calc(68px + var(--sab));
+      text-align: center;
+    }
+    .footer-brand {
+      font-family: var(--font-engraved);
+      font-size: 10.5px;
+      letter-spacing: 0.3em;
+      color: var(--brass);
+    }
+    .footer-thanks {
+      margin-top: 14px;
+      font-family: var(--font-serif);
+      font-size: 16px;
+      line-height: 1.85;
+      color: var(--ink);
+    }
+    .share-grid {
+      margin: 26px auto 0;
+      max-width: 280px;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+    .replay-link {
+      grid-column: 1 / -1;
+      justify-self: center;
+      margin-top: 8px;
+      padding: 4px 2px;
+      border: none;
+      border-bottom: 1px solid var(--hairline);
+      background: transparent;
+      font-size: 11px;
+      letter-spacing: 0.1em;
+      color: var(--ink-muted);
+      cursor: pointer;
+    }
+
+    .bgm-fab {
+      position: fixed;
+      right: max(14px, calc(50% - 201px));
+      bottom: calc(18px + var(--sab));
+      z-index: 70;
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.72);
+      backdrop-filter: blur(14px) saturate(140%);
+      -webkit-backdrop-filter: blur(14px) saturate(140%);
+      border-top: 1px solid rgba(255, 255, 255, 0.95);
+      border-left: 1px solid rgba(255, 255, 255, 0.95);
+      border-right: 1px solid rgba(197, 168, 128, 0.35);
+      border-bottom: 1px solid rgba(197, 168, 128, 0.35);
+      box-shadow: 0 10px 24px -8px rgba(40, 35, 30, 0.15);
+      color: var(--brass);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: transform 0.2s ease;
+    }
+    .bgm-fab:hover { transform: scale(1.05); }
+    .bgm-bars { display: inline-flex; align-items: flex-end; gap: 2.5px; height: 14px; }
+    .bgm-bars span { width: 2px; height: 5px; background: currentColor; border-radius: 1px; }
+    .bgm-bars span:nth-child(2) { height: 10px; }
+    .bgm-bars span:nth-child(3) { height: 7px; }
+    .bgm-fab.is-playing .bgm-bars span { animation: bgmPulse 0.9s ease-in-out infinite alternate; }
+    .bgm-fab.is-playing .bgm-bars span:nth-child(2) { animation-delay: 0.25s; }
+    .bgm-fab.is-playing .bgm-bars span:nth-child(3) { animation-delay: 0.45s; }
+    @keyframes bgmPulse { 0% { height: 4px; } 100% { height: 14px; } }
+
+    /* Lightbox & Toast */
+    .lightbox {
+      position: fixed;
+      inset: 0;
+      z-index: 95;
+      background: rgba(24, 22, 20, 0.92);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+    .lightbox img { max-width: 100%; max-height: 80dvh; border: 6px solid #FAF9F7; border-radius: 2px; }
+    .lightbox-close {
+      position: absolute;
+      top: 18px;
+      right: 20px;
+      background: transparent;
+      border: none;
+      font-size: 28px;
+      color: #FFFFFF;
+      cursor: pointer;
+    }
+    .toast {
+      position: fixed;
+      bottom: calc(24px + var(--sab));
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 100;
+      padding: 10px 18px;
+      border-radius: 2px;
+      background: var(--ink);
+      color: #FAF9F7;
+      font-size: 12px;
+      box-shadow: 0 12px 28px -8px rgba(40, 35, 30, 0.24);
+    }
+    [hidden] { display: none !important; }
+  </style>
+</head>
+<body class="cover-locked">
+
+  <!-- STAGE 0: ENVELOPE OPENING -->
+  <section class="intro-overlay" id="introOverlay">
+    <div class="intro-stage" id="coverTrigger" role="button" tabindex="0" aria-label="초대장 열기">
+      <img id="introClosedImg" src="./assets/marble/envelope-closed.webp" alt="화이트 칼라카타 대리석 오프닝 커버" class="intro-closed-img" />
+      <video id="introVideo" class="intro-video" playsinline webkit-playsinline muted preload="auto" poster="./assets/marble/envelope-closed.webp" hidden>
+        <source id="introVideoSrc" src="" type="video/mp4" />
+      </video>
+      <div class="intro-ui">
+        <div class="intro-actions">
+          <p class="intro-hint">화면을 터치하거나 위로 스크롤하여 열어주세요</p>
+          <button type="button" class="intro-open-btn" id="openCoverBtn">초대장 열기</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- MAIN 9:16 EDITORIAL ARTBOARD -->
+  <div class="artboard-wrap">
+    <main class="marble-shell">
+      <div class="calacatta-bg" id="calacattaBg" aria-hidden="true"></div>
+      <div class="calacatta-specular" aria-hidden="true"></div>
+
+      <!-- HERO -->
+      <header class="hero-sec" id="hero">
+        <img id="heroMarbleImg" src="./assets/marble/hero-mp-marble-opened.webp" alt="화이트 칼라카타 대리석 부조 히어로" class="hero-marble-img" />
+        <div class="hero-bottom-fade" aria-hidden="true"></div>
+        <div class="hero-card-overlay">
+          <p class="hero-card-kicker">TOGETHER WITH<br />THEIR FAMILIES</p>
+          <h1 class="hero-names-ko" id="heroNamesKo">윤서 · 도현</h1>
+          <p class="hero-names-en" id="heroNamesEn">YOONSEO &amp; DOHYUN</p>
+          <span class="hero-mini-rule" aria-hidden="true"></span>
+          <p class="hero-date" id="heroDate">2027. 05. 22 SAT · PM 5:00</p>
+          <p class="hero-venue-sub">MAISON DE LUMIÈRE · SEOUL</p>
+        </div>
+        <p class="hero-scroll-cue">SCROLL ↓</p>
+      </header>
+
+      <hr class="editorial-rule" />
+
+      <!-- 1. INVITATION & COUPLE PROFILES -->
+      <section class="sec" id="invitation">
+        <p class="sec-eyebrow" id="invLabel">INVITATION</p>
+        <h2 class="sec-title" id="invHeadline">변치 않는 결로 새긴 약속</h2>
+        <div class="greeting-copy" id="invCopy"></div>
+        <div class="court-grid" id="courtGrid"></div>
+      </section>
+
+      <hr class="editorial-rule" />
+
+      <!-- 2. CEREMONY SUMMARY & SECRET NOTE -->
+      <section class="sec" id="summary">
+        <p class="sec-eyebrow" id="sumLabel">CEREMONY</p>
+        <h2 class="sec-title" id="sumTitle">예식 안내</h2>
+
+        <div class="glass-stone ceremony-glass">
+          <div class="bead-crest" aria-hidden="true"><span></span><span></span><span></span></div>
+          <div class="cd-row" role="timer" aria-live="off">
+            <div class="cd-box"><span class="cd-num" id="cdDays">00</span><span class="cd-lbl">DAYS</span></div>
+            <div class="cd-box"><span class="cd-num" id="cdHours">00</span><span class="cd-lbl">HOURS</span></div>
+            <div class="cd-box"><span class="cd-num" id="cdMins">00</span><span class="cd-lbl">MINS</span></div>
+            <div class="cd-box"><span class="cd-num" id="cdSecs">00</span><span class="cd-lbl">SECS</span></div>
+          </div>
+
+          <div class="cal-head">
+            <span class="cal-month" id="calMonth">MAY</span>
+            <span class="cal-date-text" id="calDateText">2027년 5월 22일 토요일 · 오후 5시 00분</span>
+          </div>
+          <div class="cal-grid" id="calGrid"></div>
+        </div>
+
+        <div class="scratch-section">
+          <p class="scratch-eyebrow" id="scratchLabel">SECRET NOTE</p>
+          <h3 class="scratch-title" id="scratchTitle">금박을 긁어 확인하세요</h3>
+          <div class="glass-stone scratch-card" id="scratchCard">
+            <div class="scratch-inner">
+              <div class="scratch-secret">
+                <p class="scratch-secret-date" id="scratchSecretDate">2027. 05. 22 · PM 5:00</p>
+                <p class="scratch-secret-title" id="scratchSecretTitle">두 사람의 영원이 시작되는 날</p>
+                <p class="scratch-secret-note" id="scratchSecretNote"></p>
+              </div>
+              <canvas class="scratch-canvas" id="scratchCanvas" aria-label="금박 스크래치 카드 — 문질러서 확인"></canvas>
+              <div class="scratch-hint" aria-hidden="true"><span id="scratchHintText">손끝으로 금박을 문질러 보세요</span></div>
+            </div>
+          </div>
+          <button type="button" class="scratch-reveal-link" id="scratchRevealBtn">바로 확인하기</button>
+        </div>
+      </section>
+
+      <hr class="editorial-rule" />
+
+      <!-- 3. THE DAY TIMELINE -->
+      <section class="sec" id="timeline">
+        <p class="sec-eyebrow" id="tlLabel">THE DAY</p>
+        <h2 class="sec-title" id="tlTitle">예식 순서</h2>
+        <p class="tl-sub" id="tlSub"></p>
+        <div class="timeline-list" id="timelineList"></div>
+      </section>
+
+      <hr class="editorial-rule" />
+
+      <!-- 4. GALLERY -->
+      <section class="sec" id="gallery">
+        <p class="sec-eyebrow" id="galLabel">GALLERY</p>
+        <h2 class="sec-title" id="galTitle">우리의 기록</h2>
+        <p class="gal-sub" id="galSub">사진을 좌우로 넘기거나 탭하여 크게 보세요</p>
+
+        <div class="gal-toolbar">
+          <span class="gal-count" id="galCount">1 / 3</span>
+          <button type="button" class="btn-tonal" id="galEditToggleBtn">사진 편집</button>
+        </div>
+
+        <div class="gal-stage" id="galStage">
+          <div class="gal-deck" id="galDeck"></div>
+        </div>
+
+        <div class="gal-nav" id="galNav">
+          <button type="button" class="gal-nav-btn" id="galPrevBtn" aria-label="이전 사진">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <line x1="19" y1="12" x2="5" y2="12"></line>
+              <polyline points="10.5 6.5 5 12 10.5 17.5"></polyline>
+            </svg>
+          </button>
+          <span class="gal-nav-page" id="galNavPage">01 / 03</span>
+          <button type="button" class="gal-nav-btn" id="galNextBtn" aria-label="다음 사진">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <line x1="5" y1="12" x2="19" y2="12"></line>
+              <polyline points="13.5 6.5 19 12 13.5 17.5"></polyline>
+            </svg>
+          </button>
+        </div>
+
+        <div class="glass-stone gal-edit-drawer" id="galEditDrawer">
+          <div class="gal-edit-row">
+            <span class="gal-count" id="galEditCount">사진 3 / 10</span>
+            <label class="btn-tonal gal-upload-btn" id="galUploadLabel">
+              + 사진 추가 (최대 10장)
+              <input type="file" id="galUploadInput" accept="image/*" multiple hidden />
+            </label>
+          </div>
+          <div class="gal-edit-actions">
+            <button type="button" class="mini-btn" id="galPosToggleBtn">현재 사진 위치 조정</button>
+            <button type="button" class="mini-btn" id="galDelCurBtn">현재 사진 삭제</button>
+          </div>
+          <div class="pos-panel" id="galPosPanel">
+            <div class="pos-row"><label>좌우</label><input type="range" min="0" max="100" value="50" id="galRangeX" /></div>
+            <div class="pos-row"><label>상하</label><input type="range" min="0" max="100" value="25" id="galRangeY" /></div>
+            <div class="pos-row"><label>확대</label><input type="range" min="1" max="2" step="0.05" value="1" id="galRangeScale" /></div>
+            <div class="pos-foot">
+              <button type="button" id="galPosResetBtn">초기화</button>
+              <button type="button" id="galPosDoneBtn">완료</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <hr class="editorial-rule" />
+
+      <!-- 5. LOCATION -->
+      <section class="sec" id="venue">
+        <p class="sec-eyebrow" id="venueLabel">LOCATION</p>
+        <h2 class="sec-title" id="venueName">메종 드 루미에르</h2>
+
+        <div class="glass-stone venue-card">
+          <div class="bead-crest" aria-hidden="true"><span></span><span></span><span></span></div>
+          <p style="font-size:14.5px;font-weight:500;color:var(--ink);" id="venueHall">2층 아뜰리에 마블 홀</p>
+          <p style="margin-top:6px;font-size:12.5px;color:var(--ink-muted);" id="venueAddr">서울특별시 강남구 도산대로 45길 18</p>
+          <div style="margin-top:14px;">
+            <button type="button" class="btn-tonal" id="copyAddrBtn">주소 복사</button>
+          </div>
+          <div class="map-btn-grid">
+            <a href="#" target="_blank" rel="noopener" class="btn-tonal" id="naverMapLink">네이버지도</a>
+            <a href="#" target="_blank" rel="noopener" class="btn-tonal" id="kakaoMapLink">카카오맵</a>
+            <a href="#" target="_blank" rel="noopener" class="btn-tonal" id="tmapLink">티맵</a>
+          </div>
+          <div class="transit-list" id="transitList"></div>
+        </div>
+      </section>
+
+      <hr class="editorial-rule" />
+
+      <!-- 6. ACCOUNTS -->
+      <section class="sec" id="accounts">
+        <p class="sec-eyebrow">GIFT &amp; BLESSING</p>
+        <h2 class="sec-title">마음 전하실 곳</h2>
+        <div class="acc-stack" id="accStack"></div>
+      </section>
+
+      <hr class="editorial-rule" />
+
+      <!-- 7. RSVP (답장) -->
+      <section class="sec" id="rsvp">
+        <h2 class="sec-title" style="margin-top:0;">답장</h2>
+        <p class="sec-eyebrow" style="margin-top:8px;">RSVP</p>
+        <p class="sec-desc">2027년 5월 1일까지 소중한 참석 여부를 알려주시면 정성껏 자리를 준비하겠습니다</p>
+
+        <div class="rsvp-env-wrap" id="rsvpEnvelopeWrap">
+          <button type="button" class="rsvp-env-btn" id="rsvpEnvelopeBtn" aria-label="답장 봉투 열기">
+            <span class="rsvp-env-liner" aria-hidden="true"></span>
+            <span class="rsvp-env-side-l" aria-hidden="true"></span>
+            <span class="rsvp-env-side-r" aria-hidden="true"></span>
+            <span class="rsvp-env-bottom" aria-hidden="true"></span>
+            <span class="rsvp-env-flap-wrap" aria-hidden="true"><span class="rsvp-env-flap" style="display:block;"></span></span>
+            <span class="rsvp-env-seal" aria-hidden="true">
+              <img src="./assets/marble/rsvp-wax-seal.webp" alt="" draggable="false" />
+            </span>
+          </button>
+          <span class="rsvp-env-prompt">탭하여 답장 열기 · TAP TO OPEN</span>
+        </div>
+
+        <div class="rsvp-form-wrap" id="rsvpFormWrap">
+          <form class="glass-stone clean-card" id="rsvpForm">
+            <div class="rsvp-field">
+              <label class="rsvp-label" for="rsvpName">성함</label>
+              <input type="text" id="rsvpName" class="clean-input" maxlength="24" placeholder="참석하시는 분의 성함을 입력해주세요" required />
+            </div>
+
+            <div class="rsvp-field" id="rsvpSideField">
+              <span class="rsvp-label">하객 구분</span>
+              <div class="seg-grid" id="rsvpSideGroup">
+                <button type="button" class="seg-btn is-active" data-side="신랑측">신랑측 하객</button>
+                <button type="button" class="seg-btn" data-side="신부측">신부측 하객</button>
+              </div>
+            </div>
+
+            <div class="rsvp-field">
+              <span class="rsvp-label">참석 여부</span>
+              <div class="seg-grid" id="rsvpAttendGroup">
+                <button type="button" class="seg-btn is-active" data-attend="참석">참석하겠습니다</button>
+                <button type="button" class="seg-btn" data-attend="불참">마음으로 축하합니다</button>
+              </div>
+            </div>
+
+            <div class="rsvp-field" id="rsvpAttendDetails">
+              <div class="rsvp-field" id="rsvpGuestsField">
+                <span class="rsvp-label">참석 인원 (본인 포함)</span>
+                <div class="stepper">
+                  <button type="button" id="rsvpMinusBtn" aria-label="인원 감소">-</button>
+                  <span id="rsvpGuestCount">1명</span>
+                  <button type="button" id="rsvpPlusBtn" aria-label="인원 증가">+</button>
+                </div>
+              </div>
+
+              <div class="rsvp-field" id="rsvpMealField">
+                <span class="rsvp-label">식사 코스 선택</span>
+                <div class="seg-grid" id="rsvpMealGroup">
+                  <button type="button" class="seg-btn is-active" data-meal="이탈리안 양식 코스">이탈리안 양식 코스</button>
+                  <button type="button" class="seg-btn" data-meal="프리미엄 한식 코스">프리미엄 한식 코스</button>
+                  <button type="button" class="seg-btn" data-meal="비건 / 알레르기 맞춤">비건 / 알레르기 맞춤</button>
+                  <button type="button" class="seg-btn" data-meal="식사 안 함">식사 안 함</button>
+                </div>
+              </div>
+
+              <div class="rsvp-field" id="rsvpAllergyField">
+                <label class="rsvp-label" for="rsvpAllergy">알레르기 · 특이사항</label>
+                <input type="text" id="rsvpAllergy" class="clean-input" maxlength="80" placeholder="유아용 의자, 알레르기 등 (선택)" />
+              </div>
+
+              <div class="rsvp-field" id="rsvpShuttleField">
+                <span class="rsvp-label">셔틀 · 대절버스 탑승 여부</span>
+                <div class="seg-grid" id="rsvpShuttleGroup">
+                  <button type="button" class="seg-btn is-active" data-shuttle="탑승 안 함">탑승 안 함</button>
+                  <button type="button" class="seg-btn" data-shuttle="탑승 예정">탑승 예정</button>
+                </div>
+              </div>
+            </div>
+
+            <div class="rsvp-field" id="rsvpMsgField">
+              <label class="rsvp-label" for="rsvpMsg">축하 메시지</label>
+              <textarea id="rsvpMsg" class="clean-input" rows="2" maxlength="160" placeholder="신랑 · 신부에게 전할 따뜻한 메시지를 남겨주세요"></textarea>
+            </div>
+
+            <button type="submit" class="btn-primary" id="rsvpSubmitBtn" style="margin-top:16px;">답장 전달하기</button>
+          </form>
+        </div>
+
+        <div class="glass-stone rsvp-done" id="rsvpDone">
+          <p class="rsvp-done-tag">CONFIRMED</p>
+          <h3 class="rsvp-done-title">정성스러운 답장 감사합니다</h3>
+          <p class="rsvp-done-summary" id="rsvpDoneSummary"></p>
+          <button type="button" class="btn-tonal" id="rsvpEditBtn" style="margin-top:16px;">답장 수정하기</button>
+        </div>
+      </section>
+
+      <hr class="editorial-rule" />
+
+      <!-- FOOTER -->
+      <footer class="marble-footer">
+        <div class="bead-crest" aria-hidden="true"><span></span><span></span><span></span></div>
+        <p class="footer-brand">THANK YOU</p>
+        <p class="footer-thanks">귀한 걸음으로 자리를 빛내주시는<br />모든 분들께 깊이 감사드립니다</p>
+        <div class="share-grid">
+          <button type="button" class="btn-tonal" id="shareKakaoBtn">카카오톡 공유</button>
+          <button type="button" class="btn-tonal" id="copyLinkBtn">링크 복사</button>
+          <button type="button" class="replay-link" id="replayCoverBtn">표지 다시 보기</button>
+        </div>
+      </footer>
+    </main>
+  </div>
+
+  <button type="button" class="bgm-fab" id="bgmToggleBtn" aria-label="배경음악 켜기/끄기" title="배경음악">
+    <span class="bgm-bars" aria-hidden="true"><span></span><span></span><span></span></span>
+  </button>
+
+  <!-- Lightbox & Toast -->
+  <div class="lightbox" id="lightbox" hidden>
+    <button type="button" class="lightbox-close" id="lbCloseBtn" aria-label="닫기">&times;</button>
+    <img src="" alt="" id="lbImg" />
+  </div>
+  <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+
+  <script>
+    document.addEventListener("DOMContentLoaded", () => {
+      if (window.CalacattaMarble) {
+        window.CalacattaMarble.applyTo(document.getElementById("calacattaBg"));
+      }
+
+      const D = window.MARBLE_DATA;
+      const toastEl = document.getElementById("toast");
+      let toastTimer = null;
+      function showToast(msg) {
+        toastEl.textContent = msg;
+        toastEl.hidden = false;
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => { toastEl.hidden = true; }, 2400);
+      }
+      function copyStr(text, msg) {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(text).then(() => showToast(msg)).catch(() => showToast(msg));
+        } else showToast(msg);
+      }
+
+      /* Cover & Hero */
+      const introClosedImg = document.getElementById("introClosedImg");
+      const introVideoEl = document.getElementById("introVideo");
+      const introVideoSrc = document.getElementById("introVideoSrc");
+      introClosedImg.src = D.intro.closedImage;
+      document.getElementById("heroMarbleImg").src = D.intro.openedImage;
+      document.getElementById("openCoverBtn").textContent = D.intro.ctaLabel;
+
+      if (D.intro.introVideo) {
+        introVideoSrc.src = D.intro.introVideo;
+        introVideoEl.poster = D.intro.closedImage;
+        introVideoEl.hidden = false;
+        introVideoEl.load();
+      }
+
+      document.getElementById("heroNamesKo").textContent = `${D.couple.brideKo} · ${D.couple.groomKo}`;
+      document.getElementById("heroNamesEn").textContent = `${D.couple.brideEn} & ${D.couple.groomEn}`;
+      document.getElementById("heroDate").textContent = D.couple.dateText;
+
+      /* Stage 0 Envelope Opening */
+      const introOverlay = document.getElementById("introOverlay");
+      const coverTrigger = document.getElementById("coverTrigger");
+      let opened = false;
+      let fallbackTimer = null;
+
+      function finishOpen() {
+        clearTimeout(fallbackTimer);
+        if (introVideoEl && !introVideoEl.hidden) introVideoEl.pause();
+        introOverlay.classList.add("is-fading");
+        document.body.classList.add("is-entered");
+        setTimeout(() => {
+          introOverlay.classList.add("is-hidden");
+          introOverlay.classList.remove("is-playing", "is-fading");
+          document.body.classList.remove("cover-locked");
+          window.scrollTo(0, 0);
+        }, 560);
+      }
+
+      function revealInvitation() {
+        if (opened) return;
+        opened = true;
+        introOverlay.classList.add("is-playing");
+        if (D.intro.introVideo && introVideoEl && !introVideoEl.hidden) {
+          try { introVideoEl.currentTime = 0; } catch (_) {}
+          const p = introVideoEl.play();
+          if (p && typeof p.catch === "function") p.catch(finishOpen);
+          fallbackTimer = setTimeout(finishOpen, 6200);
+        } else {
+          setTimeout(finishOpen, 260);
+        }
+      }
+
+      if (introVideoEl) {
+        introVideoEl.addEventListener("timeupdate", () => {
+          if (!opened || !introVideoEl.duration) return;
+          if (introVideoEl.currentTime >= introVideoEl.duration - 0.08) finishOpen();
+        });
+        introVideoEl.addEventListener("ended", finishOpen);
+      }
+
+      coverTrigger.addEventListener("click", revealInvitation);
+      coverTrigger.addEventListener("keydown", (e) => {
+        if (e.key === "Enter" || e.key === " ") { e.preventDefault(); revealInvitation(); }
+      });
+      introOverlay.addEventListener("wheel", (e) => { if (e.deltaY > 12) revealInvitation(); }, { passive: true });
+      let touchStartY = 0;
+      introOverlay.addEventListener("touchstart", (e) => {
+        touchStartY = e.touches && e.touches[0] ? e.touches[0].clientY : 0;
+      }, { passive: true });
+      introOverlay.addEventListener("touchend", (e) => {
+        const endY = e.changedTouches && e.changedTouches[0] ? e.changedTouches[0].clientY : 0;
+        if (touchStartY - endY > 28) revealInvitation();
+      }, { passive: true });
+
+      document.getElementById("replayCoverBtn").addEventListener("click", () => {
+        window.scrollTo(0, 0);
+        clearTimeout(fallbackTimer);
+        opened = false;
+        if (introVideoEl && !introVideoEl.hidden) {
+          introVideoEl.pause();
+          try { introVideoEl.currentTime = 0; } catch (_) {}
+        }
+        document.body.classList.add("cover-locked");
+        document.body.classList.remove("is-entered");
+        introOverlay.classList.remove("is-hidden", "is-playing", "is-fading");
+      });
+
+      /* Reusable Photo Position / Drag Helper */
+      function wirePhotoDrag(frameEl, getState, onSync) {
+        let dragging = false, sx = 0, sy = 0, ox = 50, oy = 25;
+        frameEl.addEventListener("pointerdown", (e) => {
+          if (!frameEl.classList.contains("is-adjusting")) return;
+          dragging = true; sx = e.clientX; sy = e.clientY;
+          const s = getState(); ox = s.x; oy = s.y;
+          frameEl.setPointerCapture(e.pointerId);
+        });
+        frameEl.addEventListener("pointermove", (e) => {
+          if (!dragging) return;
+          const rect = frameEl.getBoundingClientRect();
+          const s = getState();
+          s.x = Math.min(100, Math.max(0, Math.round(ox - ((e.clientX - sx) / Math.max(1, rect.width)) * 100)));
+          s.y = Math.min(100, Math.max(0, Math.round(oy - ((e.clientY - sy) / Math.max(1, rect.height)) * 100)));
+          onSync(s);
+        });
+        const end = () => { dragging = false; };
+        frameEl.addEventListener("pointerup", end);
+        frameEl.addEventListener("pointercancel", end);
+      }
+
+      /* Invitation & Couple */
+      document.getElementById("invLabel").textContent = D.invitation.label;
+      document.getElementById("invHeadline").textContent = D.invitation.headline;
+      document.getElementById("invCopy").innerHTML = D.invitation.paragraphs.map((p) => `<p>${p.replace(/\n/g, "<br />")}</p>`).join("");
+
+      const courtState = { groom: { x: 50, y: 20, scale: 1 }, bride: { x: 50, y: 20, scale: 1 } };
+      function applyCourtPos(key) {
+        const s = courtState[key];
+        const img = document.getElementById(`courtImg-${key}`);
+        if (!img || !s) return;
+        img.style.objectPosition = `${s.x}% ${s.y}%`;
+        img.style.transformOrigin = `${s.x}% ${s.y}%`;
+        img.style.transform = `scale(${s.scale})`;
+      }
+      function renderCourt(groomSide, brideSide, readonly) {
+        document.getElementById("courtGrid").innerHTML = [
+          { key: "groom", data: groomSide },
+          { key: "bride", data: brideSide }
+        ].map(({ key, data: c }) => `
+        <div class="court-card">
+          <div class="photo-frame" id="courtFrame-${key}" data-court-key="${key}">
+            <img id="courtImg-${key}" src="${c.photo}" alt="${c.role} ${c.name}" style="object-position:50% 20%;" />
+            <span class="drag-hint">드래그하여 위치 조정</span>
+          </div>
+          <div class="photo-actions">
+            <label class="mini-btn">사진 변경<input type="file" accept="image/*" hidden data-court-upload="${key}" /></label>
+            <button type="button" class="mini-btn" data-court-toggle="${key}">위치 조정</button>
+          </div>
+          <div class="pos-panel" id="courtPanel-${key}">
+            <div class="pos-row"><label>좌우</label><input type="range" min="0" max="100" value="50" data-court-key="${key}" data-axis="x" /></div>
+            <div class="pos-row"><label>상하</label><input type="range" min="0" max="100" value="20" data-court-key="${key}" data-axis="y" /></div>
+            <div class="pos-row"><label>확대</label><input type="range" min="1" max="2" step="0.05" value="1" data-court-key="${key}" data-axis="scale" /></div>
+            <div class="pos-foot">
+              <button type="button" data-court-reset="${key}">초기화</button>
+              <button type="button" data-court-done="${key}">완료</button>
+            </div>
+          </div>
+          <div class="court-role">${c.role}</div>
+          <div class="court-name">${c.name}</div>
+          <div class="court-parents">${c.parents}</div>
+          <a href="tel:${c.phone}" class="court-tel">${c.phone}</a>
+        </div>
+      `).join("");
+
+      ["groom", "bride"].forEach((key) => {
+        const frame = document.getElementById(`courtFrame-${key}`);
+        const panel = document.getElementById(`courtPanel-${key}`);
+        wirePhotoDrag(frame, () => courtState[key], (s) => {
+          panel.querySelector("[data-axis='x']").value = s.x;
+          panel.querySelector("[data-axis='y']").value = s.y;
+          applyCourtPos(key);
+        });
+      });
+      document.querySelectorAll("[data-court-upload]").forEach((inp) => {
+        inp.addEventListener("change", (e) => {
+          const f = e.target.files && e.target.files[0];
+          if (f) document.getElementById(`courtImg-${inp.dataset.courtUpload}`).src = URL.createObjectURL(f);
+        });
+      });
+      document.querySelectorAll("[data-court-toggle]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const key = btn.dataset.courtToggle;
+          const open = document.getElementById(`courtPanel-${key}`).classList.toggle("is-open");
+          document.getElementById(`courtFrame-${key}`).classList.toggle("is-adjusting", open);
+          btn.classList.toggle("is-active", open);
+          btn.textContent = open ? "편집 닫기" : "위치 조정";
+        });
+      });
+      document.querySelectorAll("[data-court-done]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const key = btn.dataset.courtDone;
+          document.getElementById(`courtPanel-${key}`).classList.remove("is-open");
+          document.getElementById(`courtFrame-${key}`).classList.remove("is-adjusting");
+          const t = document.querySelector(`[data-court-toggle="${key}"]`);
+          t.classList.remove("is-active"); t.textContent = "위치 조정";
+        });
+      });
+      document.querySelectorAll("[data-court-reset]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const key = btn.dataset.courtReset;
+          courtState[key] = { x: 50, y: 20, scale: 1 };
+          const p = document.getElementById(`courtPanel-${key}`);
+          p.querySelector("[data-axis='x']").value = 50;
+          p.querySelector("[data-axis='y']").value = 20;
+          p.querySelector("[data-axis='scale']").value = 1;
+          applyCourtPos(key);
+        });
+      });
+      document.querySelectorAll("[data-court-key][data-axis]").forEach((sl) => {
+        sl.addEventListener("input", () => {
+          courtState[sl.dataset.courtKey][sl.dataset.axis] = Number(sl.value);
+          applyCourtPos(sl.dataset.courtKey);
+        });
+      });
+      if (readonly) {
+        document.querySelectorAll(".court-card .photo-actions, .court-card .pos-panel, .court-card .drag-hint").forEach((el) => { el.style.display = "none"; });
+      }
+      }
+      renderCourt(D.invitation.groomSide, D.invitation.brideSide, false);
+
+      /* Summary Countdown & Calendar */
+      const CAL_MONTHS = ["JANUARY","FEBRUARY","MARCH","APRIL","MAY","JUNE","JULY","AUGUST","SEPTEMBER","OCTOBER","NOVEMBER","DECEMBER"];
+      document.getElementById("sumLabel").textContent = D.summary.label;
+      document.getElementById("sumTitle").textContent = D.summary.title;
+      function renderCalendar(year, month, day, dateTimeText) {
+        document.getElementById("calMonth").textContent = CAL_MONTHS[(month - 1 + 12) % 12] || "MAY";
+        document.getElementById("calDateText").textContent = dateTimeText;
+        const firstDow = new Date(year, month - 1, 1).getDay();
+        const daysInMonth = new Date(year, month, 0).getDate();
+        const dows = ["SUN", "MON", "TUE", "WED", "THU", "FRI", "SAT"].map((d) => `<span class="cal-dow">${d}</span>`).join("");
+        const blanks = Array.from({ length: firstDow }, () => "<span></span>").join("");
+        const cells = Array.from({ length: daysInMonth }, (_, i) => {
+          const dayNum = i + 1;
+          const dow = (firstDow + i) % 7;
+          const cls = dayNum === day ? "cal-day is-target" : (dow === 0 ? "cal-day is-sun" : "cal-day");
+          return `<span class="${cls}">${dayNum}</span>`;
+        }).join("");
+        document.getElementById("calGrid").innerHTML = dows + blanks + cells;
+      }
+      renderCalendar(D.summary.year, D.summary.month, D.summary.day, D.summary.dateTimeText);
+
+      let targetTime = new Date(D.couple.isoDate).getTime();
+      function updateCountdown() {
+        const diff = Math.max(0, targetTime - Date.now());
+        document.getElementById("cdDays").textContent = String(Math.floor(diff / 86400000)).padStart(2, "0");
+        document.getElementById("cdHours").textContent = String(Math.floor((diff / 3600000) % 24)).padStart(2, "0");
+        document.getElementById("cdMins").textContent = String(Math.floor((diff / 60000) % 60)).padStart(2, "0");
+        document.getElementById("cdSecs").textContent = String(Math.floor((diff / 1000) % 60)).padStart(2, "0");
+      }
+      updateCountdown();
+      setInterval(updateCountdown, 1000);
+
+      /* Scratch-to-Reveal Gold Foil Surprise */
+      if (D.surprise) {
+        document.getElementById("scratchLabel").textContent = D.surprise.label;
+        document.getElementById("scratchTitle").textContent = D.surprise.title;
+        document.getElementById("scratchHintText").textContent = D.surprise.hint;
+        document.getElementById("scratchSecretDate").textContent = D.surprise.revealedDate;
+        document.getElementById("scratchSecretTitle").textContent = D.surprise.revealedTitle;
+        document.getElementById("scratchSecretNote").textContent = D.surprise.revealedNote;
+      }
+      const scratchCard = document.getElementById("scratchCard");
+      const scratchCanvas = document.getElementById("scratchCanvas");
+      const scratchRevealBtn = document.getElementById("scratchRevealBtn");
+      let isScratchDone = false;
+
+      function paintGoldFoil() {
+        const w = Math.max(260, Math.round(scratchCanvas.clientWidth || 306));
+        const h = Math.max(110, Math.round(scratchCanvas.clientHeight || 132));
+        scratchCanvas.width = w;
+        scratchCanvas.height = h;
+        const ctx = scratchCanvas.getContext("2d", { willReadFrequently: true });
+        if (!ctx) return;
+
+        const g = ctx.createLinearGradient(0, 0, w, h);
+        g.addColorStop(0, "#DFCCA4");
+        g.addColorStop(0.32, "#BFA06D");
+        g.addColorStop(0.55, "#EAD9B6");
+        g.addColorStop(0.82, "#B0905D");
+        g.addColorStop(1, "#D5BE94");
+        ctx.fillStyle = g;
+        ctx.fillRect(0, 0, w, h);
+
+        for (let y = 0; y < h; y += 2) {
+          ctx.fillStyle = y % 4 === 0 ? "rgba(255,255,255,0.09)" : "rgba(60,44,20,0.04)";
+          ctx.fillRect(0, y, w, 1);
+        }
+        for (let i = 0; i < 220; i++) {
+          ctx.fillStyle = i % 3 === 0 ? "rgba(255,252,242,0.45)" : "rgba(122,95,52,0.2)";
+          ctx.beginPath();
+          ctx.arc((i * 73) % w, (i * 41) % h, 0.7 + (i % 3) * 0.35, 0, Math.PI * 2);
+          ctx.fill();
+        }
+      }
+      paintGoldFoil();
+
+      (function wireScratch() {
+        let drawing = false;
+        let last = null;
+        let moves = 0;
+        function pt(e) {
+          const r = scratchCanvas.getBoundingClientRect();
+          return {
+            x: (e.clientX - r.left) * (scratchCanvas.width / Math.max(1, r.width)),
+            y: (e.clientY - r.top) * (scratchCanvas.height / Math.max(1, r.height))
+          };
+        }
+        function scratchAt(x, y) {
+          const ctx = scratchCanvas.getContext("2d", { willReadFrequently: true });
+          if (!ctx) return;
+          ctx.save();
+          ctx.globalCompositeOperation = "destination-out";
+          const gr = ctx.createRadialGradient(x, y, 4, x, y, 22);
+          gr.addColorStop(0, "rgba(0,0,0,1)");
+          gr.addColorStop(1, "rgba(0,0,0,0)");
+          ctx.fillStyle = gr;
+          ctx.beginPath();
+          ctx.arc(x, y, 22, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.restore();
+        }
+        function checkScratch() {
+          if (isScratchDone) return;
+          const ctx = scratchCanvas.getContext("2d", { willReadFrequently: true });
+          if (!ctx) return;
+          const w = scratchCanvas.width;
+          const h = scratchCanvas.height;
+          const d = ctx.getImageData(0, 0, w, h).data;
+          let cleared = 0;
+          let total = 0;
+          for (let y = 0; y < h; y += 6) {
+            for (let x = 0; x < w; x += 6) {
+              total++;
+              if (d[(y * w + x) * 4 + 3] < 80) cleared++;
+            }
+          }
+          if (total > 0 && cleared / total >= 0.4) {
+            isScratchDone = true;
+            scratchCard.classList.add("is-scratched");
+            scratchCard.classList.remove("is-scratching");
+            scratchRevealBtn.style.display = "none";
+          }
+        }
+        scratchCanvas.addEventListener("pointerdown", (e) => {
+          if (isScratchDone) return;
+          e.preventDefault();
+          try { scratchCanvas.setPointerCapture(e.pointerId); } catch (_) {}
+          drawing = true;
+          moves = 0;
+          scratchCard.classList.add("is-scratching");
+          const p = pt(e);
+          last = p;
+          scratchAt(p.x, p.y);
+        });
+        scratchCanvas.addEventListener("pointermove", (e) => {
+          if (!drawing || isScratchDone) return;
+          const p = pt(e);
+          if (last) {
+            const dx = p.x - last.x;
+            const dy = p.y - last.y;
+            const steps = Math.max(1, Math.ceil(Math.hypot(dx, dy) / 6));
+            for (let i = 1; i <= steps; i++) scratchAt(last.x + (dx * i) / steps, last.y + (dy * i) / steps);
+          } else scratchAt(p.x, p.y);
+          last = p;
+          moves++;
+          if (moves % 8 === 0) checkScratch();
+        });
+        const stopScratch = (e) => {
+          if (!drawing) return;
+          drawing = false;
+          last = null;
+          try { scratchCanvas.releasePointerCapture(e.pointerId); } catch (_) {}
+          checkScratch();
+        };
+        scratchCanvas.addEventListener("pointerup", stopScratch);
+        scratchCanvas.addEventListener("pointercancel", stopScratch);
+      })();
+
+      scratchRevealBtn.addEventListener("click", () => {
+        isScratchDone = true;
+        scratchCard.classList.add("is-scratched");
+        scratchCard.classList.remove("is-scratching");
+        scratchRevealBtn.style.display = "none";
+      });
+
+      /* THE DAY Timeline */
+      if (D.timeline) {
+        document.getElementById("tlLabel").textContent = D.timeline.label;
+        document.getElementById("tlTitle").textContent = D.timeline.title;
+        document.getElementById("tlSub").textContent = D.timeline.subtitle;
+        document.getElementById("timelineList").innerHTML = D.timeline.events.map((ev) => `
+          <div class="tl-item">
+            <span class="tl-dot" aria-hidden="true"></span>
+            <p class="tl-time">${ev.time}</p>
+            <h3 class="tl-title">${ev.title}</h3>
+            <p class="tl-desc">${ev.desc}</p>
+          </div>
+        `).join("");
+      }
+
+      /* Gallery (Glass-Stage Stacked Print Deck) */
+      const MAX_GAL = 10;
+      const galPhotos = D.gallery.photos.map((p) => ({ ...p, x: 50, y: 25, scale: 1 }));
+      let currentIdx = 0;
+      let editMode = false;
+      let posAdjusting = false;
+      let isAnimatingFlip = false;
+
+      const galDeck = document.getElementById("galDeck");
+      const galCount = document.getElementById("galCount");
+      const galEditToggleBtn = document.getElementById("galEditToggleBtn");
+      const galNav = document.getElementById("galNav");
+      const galPrevBtn = document.getElementById("galPrevBtn");
+      const galNextBtn = document.getElementById("galNextBtn");
+      const galNavPage = document.getElementById("galNavPage");
+      const galEditDrawer = document.getElementById("galEditDrawer");
+      const galEditCount = document.getElementById("galEditCount");
+      const galUploadLabel = document.getElementById("galUploadLabel");
+      const galUploadInput = document.getElementById("galUploadInput");
+      const galPosToggleBtn = document.getElementById("galPosToggleBtn");
+      const galDelCurBtn = document.getElementById("galDelCurBtn");
+      const galPosPanel = document.getElementById("galPosPanel");
+      const galRangeX = document.getElementById("galRangeX");
+      const galRangeY = document.getElementById("galRangeY");
+      const galRangeScale = document.getElementById("galRangeScale");
+      const galPosResetBtn = document.getElementById("galPosResetBtn");
+      const galPosDoneBtn = document.getElementById("galPosDoneBtn");
+      const lightbox = document.getElementById("lightbox");
+      const lbImg = document.getElementById("lbImg");
+
+      const STACK_SLOTS = [
+        { transform: "translate3d(0px, 0px, 0) rotate(0deg) scale(1)", zIndex: 5, opacity: 1 },
+        { transform: "translate3d(11px, 6px, 0) rotate(3.4deg) scale(0.965)", zIndex: 4, opacity: 0.96 },
+        { transform: "translate3d(-12px, 11px, 0) rotate(-3.6deg) scale(0.93)", zIndex: 3, opacity: 0.92 },
+        { transform: "translate3d(7px, 16px, 0) rotate(1.9deg) scale(0.895)", zIndex: 2, opacity: 0.85 },
+        { transform: "translate3d(0px, 18px, 0) rotate(0deg) scale(0.86)", zIndex: 1, opacity: 0 }
+      ];
+
+      function syncGalleryMeta() {
+        const total = galPhotos.length;
+        const curNum = total ? currentIdx + 1 : 0;
+        galCount.textContent = `${curNum} / ${total}`;
+        galNavPage.textContent = `${String(curNum).padStart(2, "0")} / ${String(total).padStart(2, "0")}`;
+        galEditCount.textContent = `사진 ${total} / ${MAX_GAL}`;
+        galUploadLabel.classList.toggle("is-full", total >= MAX_GAL);
+        galNav.classList.toggle("is-locked", total <= 1);
+      }
+
+      function applyTopPhotoPos() {
+        const p = galPhotos[currentIdx];
+        const img = document.getElementById("galTopImg");
+        if (!p || !img) return;
+        img.style.objectPosition = `${p.x}% ${p.y}%`;
+        img.style.transformOrigin = `${p.x}% ${p.y}%`;
+        img.style.transform = `scale(${p.scale})`;
+      }
+
+      function syncPosSliders() {
+        const p = galPhotos[currentIdx];
+        if (!p) return;
+        galRangeX.value = p.x;
+        galRangeY.value = p.y;
+        galRangeScale.value = p.scale;
+      }
+
+      function renderDeck() {
+        const n = galPhotos.length;
+        if (!n) return;
+        if (currentIdx >= n) currentIdx = 0;
+
+        const ordered = [];
+        for (let pos = n - 1; pos >= 0; pos--) {
+          const idx = (currentIdx + pos) % n;
+          ordered.push({ idx, pos, p: galPhotos[idx] });
+        }
+
+        galDeck.innerHTML = ordered.map(({ idx, pos, p }) => {
+          const slot = STACK_SLOTS[Math.min(pos, STACK_SLOTS.length - 1)];
+          const isTop = pos === 0;
+          return `
+            <article class="stack-card ${isTop ? "is-top" : ""}" data-pos="${pos}" data-idx="${idx}"
+              style="transform:${slot.transform};z-index:${slot.zIndex};opacity:${slot.opacity};">
+              <div class="photo-frame ${isTop && posAdjusting ? "is-adjusting" : ""}" ${isTop ? 'id="galTopFrame"' : ""}>
+                <img ${isTop ? 'id="galTopImg"' : ""} src="${p.image}" alt="${p.alt}"
+                  style="object-position:${p.x}% ${p.y}%;transform-origin:${p.x}% ${p.y}%;transform:scale(${p.scale});" draggable="false" />
+                ${isTop ? '<span class="drag-hint">드래그하여 위치 조정</span>' : ""}
+              </div>
+              <div class="stack-card-caption">
+                <span>NO. ${String(idx + 1).padStart(2, "0")} / ${String(n).padStart(2, "0")}</span>
+                <span>MAISON MARBRE</span>
+              </div>
+            </article>
+          `;
+        }).join("");
+
+        syncGalleryMeta();
+        syncPosSliders();
+
+        const topCard = galDeck.querySelector(".stack-card.is-top");
+        const topFrame = document.getElementById("galTopFrame");
+        if (!topCard || !topFrame) return;
+
+        if (posAdjusting) {
+          wirePhotoDrag(topFrame, () => galPhotos[currentIdx], (s) => {
+            galRangeX.value = s.x;
+            galRangeY.value = s.y;
+            applyTopPhotoPos();
+          });
+        } else {
+          let sx = 0, sy = 0, dx = 0, dy = 0, swiping = false, axisLocked = "";
+          topCard.addEventListener("pointerdown", (e) => {
+            if (isAnimatingFlip) return;
+            sx = e.clientX; sy = e.clientY; dx = 0; dy = 0;
+            swiping = true; axisLocked = "";
+            try { topCard.setPointerCapture(e.pointerId); } catch (_) {}
+          });
+          topCard.addEventListener("pointermove", (e) => {
+            if (!swiping || isAnimatingFlip) return;
+            dx = e.clientX - sx; dy = e.clientY - sy;
+            if (!axisLocked) {
+              if (Math.abs(dx) > 6 && Math.abs(dx) >= Math.abs(dy)) {
+                axisLocked = "x";
+                topCard.classList.add("is-dragging");
+              } else if (Math.abs(dy) > 10 && Math.abs(dy) > Math.abs(dx)) {
+                axisLocked = "y";
+                swiping = false;
+                return;
+              }
+            }
+            if (axisLocked === "x") {
+              e.preventDefault();
+              topCard.style.transform = `translate3d(${dx}px, ${dy * 0.15}px, 0) rotate(${dx * 0.045}deg)`;
+            }
+          });
+          const endSwipe = (e) => {
+            if (!swiping) return;
+            swiping = false;
+            topCard.classList.remove("is-dragging");
+            try { topCard.releasePointerCapture(e.pointerId); } catch (_) {}
+            if (axisLocked === "x" && Math.abs(dx) >= 58 && galPhotos.length > 1) {
+              const dir = dx < 0 ? 1 : -1;
+              isAnimatingFlip = true;
+              topCard.style.transform = `translate3d(${dx < 0 ? -340 : 340}px, 16px, 0) rotate(${dx < 0 ? -14 : 14}deg)`;
+              topCard.style.opacity = "0";
+              setTimeout(() => {
+                currentIdx = (currentIdx + dir + galPhotos.length) % galPhotos.length;
+                isAnimatingFlip = false;
+                renderDeck();
+              }, 220);
+            } else if (!axisLocked && Math.abs(dx) < 8 && Math.abs(dy) < 8) {
+              lbImg.src = galPhotos[currentIdx].image;
+              lightbox.hidden = false;
+            } else {
+              topCard.style.transform = STACK_SLOTS[0].transform;
+            }
+          };
+          topCard.addEventListener("pointerup", endSwipe);
+          topCard.addEventListener("pointercancel", endSwipe);
+        }
+      }
+
+      function stepDeck(dir) {
+        if (isAnimatingFlip || galPhotos.length <= 1) return;
+        const topCard = galDeck.querySelector(".stack-card.is-top");
+        if (!topCard) return;
+        isAnimatingFlip = true;
+        topCard.style.transform = `translate3d(${dir > 0 ? -340 : 340}px, 14px, 0) rotate(${dir > 0 ? -14 : 14}deg)`;
+        topCard.style.opacity = "0";
+        setTimeout(() => {
+          currentIdx = (currentIdx + dir + galPhotos.length) % galPhotos.length;
+          isAnimatingFlip = false;
+          renderDeck();
+        }, 220);
+      }
+
+      renderDeck();
+
+      galPrevBtn.addEventListener("click", () => stepDeck(-1));
+      galNextBtn.addEventListener("click", () => stepDeck(1));
+
+      galEditToggleBtn.addEventListener("click", () => {
+        editMode = !editMode;
+        galEditToggleBtn.classList.toggle("is-active", editMode);
+        galEditDrawer.classList.toggle("is-open", editMode);
+        if (!editMode) {
+          posAdjusting = false;
+          galPosToggleBtn.classList.remove("is-active");
+          galPosToggleBtn.textContent = "현재 사진 위치 조정";
+          galPosPanel.classList.remove("is-open");
+        }
+        renderDeck();
+      });
+
+      galPosToggleBtn.addEventListener("click", () => {
+        posAdjusting = !posAdjusting;
+        galPosToggleBtn.classList.toggle("is-active", posAdjusting);
+        galPosToggleBtn.textContent = posAdjusting ? "편집 닫기" : "현재 사진 위치 조정";
+        galPosPanel.classList.toggle("is-open", posAdjusting);
+        renderDeck();
+      });
+
+      galRangeX.addEventListener("input", () => { galPhotos[currentIdx].x = Number(galRangeX.value); applyTopPhotoPos(); });
+      galRangeY.addEventListener("input", () => { galPhotos[currentIdx].y = Number(galRangeY.value); applyTopPhotoPos(); });
+      galRangeScale.addEventListener("input", () => { galPhotos[currentIdx].scale = Number(galRangeScale.value); applyTopPhotoPos(); });
+
+      galPosResetBtn.addEventListener("click", () => {
+        galPhotos[currentIdx].x = 50; galPhotos[currentIdx].y = 25; galPhotos[currentIdx].scale = 1;
+        syncPosSliders(); applyTopPhotoPos();
+      });
+      galPosDoneBtn.addEventListener("click", () => {
+        posAdjusting = false;
+        galPosToggleBtn.classList.remove("is-active");
+        galPosToggleBtn.textContent = "현재 사진 위치 조정";
+        galPosPanel.classList.remove("is-open");
+        renderDeck();
+      });
+      galDelCurBtn.addEventListener("click", () => {
+        if (galPhotos.length <= 1) { showToast("최소 1장의 사진이 필요합니다."); return; }
+        galPhotos.splice(currentIdx, 1);
+        if (currentIdx >= galPhotos.length) currentIdx = 0;
+        renderDeck();
+        showToast("선택한 사진을 삭제했습니다.");
+      });
+
+      document.getElementById("lbCloseBtn").addEventListener("click", () => { lightbox.hidden = true; });
+      lightbox.addEventListener("click", (e) => { if (e.target === lightbox) lightbox.hidden = true; });
+
+      galUploadInput.addEventListener("change", (e) => {
+        const files = Array.from(e.target.files || []);
+        if (!files.length) return;
+        const rem = MAX_GAL - galPhotos.length;
+        if (rem <= 0) { showToast("사진은 최대 10장까지 추가할 수 있습니다."); galUploadInput.value = ""; return; }
+        const acc = files.slice(0, rem);
+        const firstNewIdx = galPhotos.length;
+        acc.forEach((f, i) => galPhotos.push({ image: URL.createObjectURL(f), alt: `웨딩 화보 ${galPhotos.length + i + 1}`, x: 50, y: 25, scale: 1 }));
+        currentIdx = firstNewIdx;
+        renderDeck();
+        showToast(files.length > rem ? `최대 10장까지 가능하여 ${acc.length}장만 추가되었습니다.` : `사진 ${acc.length}장이 추가되었습니다.`);
+        galUploadInput.value = "";
+      });
+
+      /* Venue */
+      document.getElementById("venueLabel").textContent = D.venue.label;
+      document.getElementById("venueName").textContent = D.venue.venueName;
+      document.getElementById("venueHall").textContent = D.venue.hallName;
+      document.getElementById("venueAddr").textContent = D.venue.address;
+      document.getElementById("naverMapLink").href = D.venue.naverMapUrl;
+      document.getElementById("kakaoMapLink").href = D.venue.kakaoMapUrl;
+      document.getElementById("tmapLink").href = D.venue.tmapUrl;
+      document.getElementById("copyAddrBtn").addEventListener("click", () => copyStr(D.venue.address, "주소가 복사되었습니다."));
+      document.getElementById("transitList").innerHTML = D.venue.transports.map((t) => `<div><div class="transit-k">${t.title}</div><div class="transit-v">${t.detail}</div></div>`).join("");
+
+      /* Accounts */
+      function renderAccounts(groomList, brideList) {
+        const accGroups = [
+          { id: "accGroom", title: D.accounts.groomLabel, list: groomList },
+          { id: "accBride", title: D.accounts.brideLabel, list: brideList }
+        ].filter((g) => Array.isArray(g.list) && g.list.length > 0);
+        const sec = document.getElementById("accounts");
+        if (sec) sec.hidden = accGroups.length === 0;
+        document.getElementById("accStack").innerHTML = accGroups.map((g) => `
+          <div class="glass-stone acc-item">
+            <button type="button" class="acc-trigger" aria-expanded="false" data-acc-target="${g.id}"><span>${g.title}</span><span>+</span></button>
+            <div class="acc-panel" id="${g.id}" hidden>
+              ${g.list.map((a) => `<div class="acc-row"><div><span>${a.owner || a.holder || ""}</span><span class="acc-bank">${a.bank || ""} ${a.number || ""}</span></div><button type="button" class="btn-tonal" data-copy="${a.number || ""}">복사</button></div>`).join("")}
+            </div>
+          </div>
+        `).join("");
+        document.querySelectorAll(".acc-trigger").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            const panel = document.getElementById(btn.dataset.accTarget);
+            const next = !panel.hidden;
+            panel.hidden = next;
+            btn.setAttribute("aria-expanded", String(!next));
+            btn.querySelector("span:last-child").textContent = next ? "+" : "−";
+          });
+        });
+        document.querySelectorAll("[data-copy]").forEach((btn) => {
+          btn.addEventListener("click", () => copyStr(btn.dataset.copy, "계좌번호가 복사되었습니다."));
+        });
+      }
+      renderAccounts(D.accounts.groom, D.accounts.bride);
+
+      /* RSVP */
+      const rsvpEnvelopeWrap = document.getElementById("rsvpEnvelopeWrap");
+      const rsvpEnvelopeBtn = document.getElementById("rsvpEnvelopeBtn");
+      const rsvpFormWrap = document.getElementById("rsvpFormWrap");
+      rsvpEnvelopeBtn.addEventListener("click", () => {
+        if (rsvpEnvelopeBtn.classList.contains("is-opening")) return;
+        rsvpEnvelopeBtn.classList.add("is-opening");
+        setTimeout(() => {
+          rsvpEnvelopeWrap.style.display = "none";
+          rsvpFormWrap.classList.add("is-open");
+        }, 420);
+      });
+
+      const rsvpState = { side: "신랑측", attend: "참석", guests: 1, meal: "이탈리안 양식 코스", shuttle: "탑승 안 함" };
+      const rsvpForm = document.getElementById("rsvpForm");
+      const rsvpDone = document.getElementById("rsvpDone");
+      const rsvpAttendDetails = document.getElementById("rsvpAttendDetails");
+      const rsvpGuestCount = document.getElementById("rsvpGuestCount");
+
+      function bindSeg(id, key, onChange) {
+        const g = document.getElementById(id);
+        g.querySelectorAll(".seg-btn").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            g.querySelectorAll(".seg-btn").forEach((b) => b.classList.remove("is-active"));
+            btn.classList.add("is-active");
+            rsvpState[key] = btn.dataset[key];
+            if (onChange) onChange(rsvpState[key]);
+          });
+        });
+      }
+      bindSeg("rsvpSideGroup", "side");
+      bindSeg("rsvpAttendGroup", "attend", (v) => { rsvpAttendDetails.style.display = v === "참석" ? "block" : "none"; });
+      bindSeg("rsvpMealGroup", "meal");
+      bindSeg("rsvpShuttleGroup", "shuttle");
+
+      const params = new URLSearchParams(window.location.search);
+      const isPreviewMode = params.get("preview") === "1";
+      let activeInvitationId = (params.get("id") || params.get("inv") || "").trim();
+      let maxCompanions = 4;
+
+      document.getElementById("rsvpMinusBtn").addEventListener("click", () => {
+        if (rsvpState.guests > 1) { rsvpState.guests -= 1; rsvpGuestCount.textContent = `${rsvpState.guests}명`; }
+      });
+      document.getElementById("rsvpPlusBtn").addEventListener("click", () => {
+        if (rsvpState.guests < maxCompanions) { rsvpState.guests += 1; rsvpGuestCount.textContent = `${rsvpState.guests}명`; }
+      });
+      rsvpForm.addEventListener("submit", async (e) => {
+        e.preventDefault();
+        const name = document.getElementById("rsvpName").value.trim();
+        if (!name) return;
+        const attending = rsvpState.attend === "참석";
+        const allergy = document.getElementById("rsvpAllergy").value.trim();
+        const wish = document.getElementById("rsvpMsg").value.trim();
+        const mealText = attending && !document.getElementById("rsvpMealField").hidden ? rsvpState.meal : "";
+        const meal = mealText !== "" && !mealText.includes("안 함");
+        const bus = attending && !document.getElementById("rsvpShuttleField").hidden && rsvpState.shuttle === "탑승 예정";
+        const submitBtn = document.getElementById("rsvpSubmitBtn");
+        const isLive = !isPreviewMode && activeInvitationId && activeInvitationId !== "demo";
+
+        if (isLive) {
+          submitBtn.disabled = true;
+          submitBtn.textContent = "전달 중...";
+          try {
+            const res = await fetch("/api/rsvp", {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({
+                invitationId: activeInvitationId,
+                name,
+                side: !document.getElementById("rsvpSideField").hidden && rsvpState.side === "신부측" ? "bride" : "groom",
+                attending,
+                partySize: attending ? rsvpState.guests : 0,
+                meal,
+                bus,
+                message: [meal && `[${mealText}]`, allergy && `[특이사항: ${allergy}]`, wish].filter(Boolean).join(" ")
+              })
+            });
+            if (!res.ok) throw new Error(String(res.status));
+          } catch {
+            showToast("답장 전송에 실패했습니다. 잠시 후 다시 시도해 주세요.");
+            submitBtn.disabled = false;
+            submitBtn.textContent = "답장 전달하기";
+            return;
+          }
+          submitBtn.disabled = false;
+          submitBtn.textContent = "답장 전달하기";
+        }
+
+        const lines = [`${name}님 (${rsvpState.side}) · ${rsvpState.attend}`];
+        if (attending) {
+          lines.push(`인원 ${rsvpState.guests}명 · ${rsvpState.meal}`);
+          lines.push(`셔틀버스: ${rsvpState.shuttle}${allergy ? ` · 특이사항: ${allergy}` : ""}`);
+        }
+        if (!isLive) lines.push("(미리보기/샘플 모드에서는 저장되지 않습니다)");
+        document.getElementById("rsvpDoneSummary").innerHTML = lines.join("<br />");
+        rsvpForm.style.display = "none";
+        rsvpDone.classList.add("is-shown");
+        showToast(isLive ? "답장이 전달되었습니다" : "미리보기 답장 화면입니다");
+      });
+      document.getElementById("rsvpEditBtn").addEventListener("click", () => {
+        rsvpDone.classList.remove("is-shown");
+        rsvpForm.style.display = "block";
+      });
+
+      /* Floating Ambient Web Audio BGM */
+      const bgmBtn = document.getElementById("bgmToggleBtn");
+      let bgmCtx = null;
+      let bgmTimer = null;
+      let bgmPlaying = false;
+      const harpNotes = [261.63, 329.63, 392.0, 493.88, 523.25, 392.0, 329.63, 293.66];
+      let harpStep = 0;
+      function playHarpNote() {
+        if (!bgmCtx || !bgmPlaying) return;
+        const now = bgmCtx.currentTime;
+        const osc = bgmCtx.createOscillator();
+        const gain = bgmCtx.createGain();
+        osc.type = "sine";
+        osc.frequency.value = harpNotes[harpStep % harpNotes.length];
+        harpStep++;
+        gain.gain.setValueAtTime(0.0001, now);
+        gain.gain.exponentialRampToValueAtTime(0.032, now + 0.08);
+        gain.gain.exponentialRampToValueAtTime(0.0001, now + 1.6);
+        osc.connect(gain);
+        gain.connect(bgmCtx.destination);
+        osc.start(now);
+        osc.stop(now + 1.65);
+      }
+      bgmBtn.addEventListener("click", () => {
+        bgmPlaying = !bgmPlaying;
+        bgmBtn.classList.toggle("is-playing", bgmPlaying);
+        if (bgmPlaying) {
+          if (!bgmCtx) bgmCtx = new (window.AudioContext || window.webkitAudioContext)();
+          if (bgmCtx.state === "suspended") bgmCtx.resume();
+          playHarpNote();
+          bgmTimer = setInterval(playHarpNote, 820);
+          showToast("배경음악이 재생됩니다.");
+        } else {
+          clearInterval(bgmTimer);
+          showToast("배경음악이 일시정지되었습니다.");
+        }
+      });
+
+      /* Share */
+      document.getElementById("copyLinkBtn").addEventListener("click", () => copyStr(window.location.href, "청첩장 링크가 복사되었습니다."));
+      document.getElementById("shareKakaoBtn").addEventListener("click", () => {
+        if (navigator.share) navigator.share({ title: document.title, url: window.location.href }).catch(() => {});
+        else copyStr(window.location.href, "공유 링크가 복사되었습니다. 카카오톡에 붙여넣어 주세요.");
+      });
+
+      /* pledio Platform Integration (Editor Preview + Live Guest Link) */
+      function escHtml(s) {
+        return String(s == null ? "" : s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+      }
+      function applyInvitationConfig(cfg) {
+        if (!cfg) return;
+        const b = cfg.basic || {};
+        const v = cfg.venue || {};
+        const r = cfg.rsvp || {};
+        const p = b.parents || {};
+
+        const brideKo = (b.brideKo || D.couple.brideKo).trim();
+        const groomKo = (b.groomKo || D.couple.groomKo).trim();
+        const brideEn = (b.brideEn || D.couple.brideEn).trim().toUpperCase();
+        const groomEn = (b.groomEn || D.couple.groomEn).trim().toUpperCase();
+
+        document.getElementById("heroNamesKo").textContent = `${brideKo} · ${groomKo}`;
+        document.getElementById("heroNamesEn").textContent = `${brideEn} & ${groomEn}`;
+        document.title = `${brideKo} & ${groomKo} — Maison Marbre · pledio`;
+
+        if (b.weddingDate) {
+          const dm = String(b.weddingDate).match(/^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})/);
+          if (dm) {
+            const [, yy, mm, dd, hh, mi] = dm;
+            const y = Number(yy), m = Number(mm), d = Number(dd), h = Number(hh), min = Number(mi);
+            const dtObj = new Date(y, m - 1, d, h, min);
+            const dowsEn = ["SUN","MON","TUE","WED","THU","FRI","SAT"];
+            const dowsKo = ["일","월","화","수","목","금","토"];
+            const ampmEn = h >= 12 ? "PM" : "AM";
+            const h12 = h % 12 || 12;
+            const pad2 = (n) => String(n).padStart(2, "0");
+            const dateText = `${y}. ${pad2(m)}. ${pad2(d)} ${dowsEn[dtObj.getDay()]} · ${ampmEn} ${h12}:${pad2(min)}`;
+            const koDateText = `${y}년 ${m}월 ${d}일 ${dowsKo[dtObj.getDay()]}요일 · ${h >= 12 ? "오후" : "오전"} ${h12}시 ${pad2(min)}분`;
+            document.getElementById("heroDate").textContent = dateText;
+            document.getElementById("scratchSecretDate").textContent = `${y}. ${pad2(m)}. ${pad2(d)} · ${ampmEn} ${h12}:${pad2(min)}`;
+            renderCalendar(y, m, d, koDateText);
+            targetTime = dtObj.getTime();
+            updateCountdown();
+          }
+        }
+
+        if (b.greetingQuote || b.greetingBody) {
+          if (b.greetingQuote) document.getElementById("invHeadline").textContent = b.greetingQuote;
+          if (b.greetingBody) {
+            document.getElementById("invCopy").innerHTML = String(b.greetingBody).split(/\r?\n/).filter(Boolean).map((line) => `<p>${escHtml(line)}</p>`).join("");
+          }
+        }
+
+        const groomParents = [p.groomFather, p.groomMother].filter(Boolean).join(" · ");
+        const brideParents = [p.brideFather, p.brideMother].filter(Boolean).join(" · ");
+        const groomRoleStr = groomParents ? `${groomParents}의 ${p.groomRole || "아들"}` : D.invitation.groomSide.parents;
+        const brideRoleStr = brideParents ? `${brideParents}의 ${p.brideRole || "딸"}` : D.invitation.brideSide.parents;
+        const readonlyPhotos = isPreviewMode || (activeInvitationId && activeInvitationId !== "demo");
+        renderCourt(
+          { ...D.invitation.groomSide, name: groomKo, parents: groomRoleStr, phone: p.groomFatherPhone || D.invitation.groomSide.phone },
+          { ...D.invitation.brideSide, name: brideKo, parents: brideRoleStr, phone: p.brideFatherPhone || D.invitation.brideSide.phone },
+          readonlyPhotos
+        );
+
+        if (v.nameKo || v.nameEn) document.getElementById("venueName").textContent = v.nameKo || v.nameEn;
+        if (v.hallName) document.getElementById("venueHall").textContent = v.hallName;
+        if (v.address) document.getElementById("venueAddr").textContent = v.address;
+        if (v.naverMapUrl) document.getElementById("naverMapLink").href = v.naverMapUrl;
+        if (v.kakaoMapUrl) document.getElementById("kakaoMapLink").href = v.kakaoMapUrl;
+
+        const transports = [];
+        if (v.subwayInfo) transports.push({ title: "SUBWAY", detail: v.subwayInfo });
+        if (v.parkingInfo) transports.push({ title: "PARKING", detail: v.parkingInfo });
+        if (transports.length) {
+          document.getElementById("transitList").innerHTML = transports.map((t) => `<div><div class="transit-k">${escHtml(t.title)}</div><div class="transit-v">${escHtml(t.detail)}</div></div>`).join("");
+        }
+
+        if (Array.isArray(v.timeline) && v.timeline.length) {
+          const rows = v.timeline.filter((ev) => ev && (ev.time || ev.title));
+          if (rows.length) {
+            document.getElementById("timelineList").innerHTML = rows.map((ev) => `
+              <div class="tl-item">
+                <span class="tl-dot" aria-hidden="true"></span>
+                <p class="tl-time">${escHtml(ev.time || "")}</p>
+                <h3 class="tl-title">${escHtml(ev.title || "")}</h3>
+                <p class="tl-desc">${escHtml(ev.desc || "")}</p>
+              </div>
+            `).join("");
+          }
+        }
+
+        const accs = b.accounts || {};
+        if (Array.isArray(accs.groom) || Array.isArray(accs.bride)) {
+          renderAccounts(accs.groom || [], accs.bride || []);
+        }
+
+        const ownPhotos = (cfg.gallery && Array.isArray(cfg.gallery.photos)) ? cfg.gallery.photos.filter((x) => x && x.url) : [];
+        if (ownPhotos.length) {
+          galPhotos.splice(0, galPhotos.length, ...ownPhotos.map((ph, idx) => ({
+            image: ph.url,
+            alt: `웨딩 화보 ${idx + 1}`,
+            x: 50,
+            y: 25,
+            scale: 1
+          })));
+          currentIdx = 0;
+          renderDeck();
+        }
+        if (readonlyPhotos) {
+          const editBtn = document.getElementById("galEditToggleBtn");
+          const editDrawer = document.getElementById("galEditDrawer");
+          if (editBtn) editBtn.style.display = "none";
+          if (editDrawer) editDrawer.style.display = "none";
+        }
+
+        const rsvpSec = document.getElementById("rsvp");
+        if (rsvpSec) rsvpSec.hidden = r.enabled === false;
+        document.getElementById("rsvpSideField").hidden = r.showSide === false;
+        document.getElementById("rsvpGuestsField").hidden = r.allowCompanions === false;
+        maxCompanions = Math.max(1, Math.min(10, Number(r.maxCompanions) || 4));
+        if (rsvpState.guests > maxCompanions) {
+          rsvpState.guests = maxCompanions;
+          rsvpGuestCount.textContent = `${rsvpState.guests}명`;
+        }
+        document.getElementById("rsvpMealField").hidden = r.showMeal === false;
+        if (Array.isArray(r.mealOptions) && r.mealOptions.length) {
+          const mealGroup = document.getElementById("rsvpMealGroup");
+          mealGroup.innerHTML = r.mealOptions.map((opt, idx) => `<button type="button" class="seg-btn${idx === 0 ? " is-active" : ""}" data-meal="${escHtml(opt)}">${escHtml(opt)}</button>`).join("");
+          rsvpState.meal = r.mealOptions[0];
+          bindSeg("rsvpMealGroup", "meal");
+        }
+        document.getElementById("rsvpAllergyField").hidden = r.showAllergy !== true;
+        document.getElementById("rsvpShuttleField").hidden = r.showShuttle !== true;
+        document.getElementById("rsvpMsgField").hidden = r.showMessage === false;
+      }
+
+      if (isPreviewMode) {
+        document.body.classList.remove("cover-locked");
+        introOverlay.classList.add("is-hidden");
+        document.body.classList.add("is-entered");
+        window.addEventListener("message", (ev) => {
+          if (ev.origin !== window.location.origin) return;
+          if (ev.data && ev.data.type === "pledio_invitation_preview" && ev.data.config) {
+            applyInvitationConfig(ev.data.config);
+          } else if (ev.data && ev.data.type === "pledio_invitation_action") {
+            if (ev.data.action === "replay") document.getElementById("replayCoverBtn").click();
+            if (ev.data.action === "scrollRsvp") {
+              const el = document.getElementById("rsvp");
+              if (el) el.scrollIntoView({ behavior: "smooth" });
+            }
+            if (ev.data.action === "scrollAlbum") {
+              const el = document.getElementById("gallery");
+              if (el) el.scrollIntoView({ behavior: "smooth", block: "center" });
+            }
+          }
+        });
+        if (window.parent && window.parent !== window) {
+          window.parent.postMessage({ type: "pledio_invitation_ready" }, window.location.origin);
+        }
+      } else if (activeInvitationId && activeInvitationId !== "demo" && window.pledioInvitation && window.pledioInvitation.load) {
+        window.pledioInvitation.load(activeInvitationId, (data) => {
+          if (data.invitationId) activeInvitationId = data.invitationId;
+          applyInvitationConfig(data.config);
+        });
+      }
+    });
+  </script>
+</body>
+</html>

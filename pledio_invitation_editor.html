@@ -189,8 +189,8 @@
       <!-- TAB 1: BASIC & COUPLE -->
       <div id="et-basic" class="ed-panel bg-white border border-neutral-200 p-6 sm:p-7 space-y-6">
         <div class="space-y-2.5">
-          <div class="text-xs font-bold text-neutral-600">청첩장 디자인 선택 (3종)</div>
-          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+          <div class="text-xs font-bold text-neutral-600">청첩장 디자인 선택 (4종)</div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <button type="button" id="tpl-btn-atelier" onclick="selectInvTemplate('atelier')" class="p-3.5 text-left border-2 border-neutral-950 bg-[#FAF8F5] transition cursor-pointer">
               <div class="text-[11px] font-bold tracking-[0.18em] uppercase text-[#8C6A3A]">01 · ATELIER DORÉE</div>
               <div class="font-serif-lux text-sm font-bold text-neutral-950 mt-0.5">아틀리에 도레</div>
@@ -205,6 +205,11 @@
               <div class="text-[11px] font-bold tracking-[0.18em] uppercase text-[#8C6A3A]">03 · ATELIER ELEGANZA</div>
               <div class="font-serif-lux text-sm font-bold text-neutral-950 mt-0.5">아틀리에 엘레간자</div>
               <div class="text-[11px] text-neutral-600 mt-0.5">3D 자수 리본 · 보태니컬 가든</div>
+            </button>
+            <button type="button" id="tpl-btn-marble" onclick="selectInvTemplate('marble')" class="p-3.5 text-left border border-neutral-300 bg-white hover:border-neutral-950 transition cursor-pointer">
+              <div class="text-[11px] font-bold tracking-[0.18em] uppercase text-[#8C6A3A]">04 · MAISON MARBRE</div>
+              <div class="font-serif-lux text-sm font-bold text-neutral-950 mt-0.5">메종 마르브르</div>
+              <div class="text-[11px] text-neutral-600 mt-0.5">칼라카타 대리석 · 금박 인장 오픈</div>
             </button>
           </div>
         </div>
@@ -714,19 +719,25 @@
     }
 
     function selectInvTemplate(t) {
-      cfg.template = (t === "najeon" || t === "eleganza") ? t : "atelier";
+      cfg.template = ["najeon", "eleganza", "marble"].includes(t) ? t : "atelier";
       const activeCls = "p-3.5 text-left border-2 border-neutral-950 bg-[#FAF8F5] transition cursor-pointer";
       const idleCls = "p-3.5 text-left border border-neutral-300 bg-white hover:border-neutral-950 transition cursor-pointer";
       const ba = document.getElementById("tpl-btn-atelier");
       const bn = document.getElementById("tpl-btn-najeon");
       const be = document.getElementById("tpl-btn-eleganza");
+      const bm = document.getElementById("tpl-btn-marble");
       if (ba) ba.className = cfg.template === "atelier" ? activeCls : idleCls;
       if (bn) bn.className = cfg.template === "najeon" ? activeCls : idleCls;
       if (be) be.className = cfg.template === "eleganza" ? activeCls : idleCls;
+      if (bm) bm.className = cfg.template === "marble" ? activeCls : idleCls;
       const iframe = document.getElementById("preview-iframe");
-      const targetSrc = cfg.template === "najeon"
-        ? "./pledio_invitation_najeon?preview=1"
-        : (cfg.template === "eleganza" ? "./pledio_invitation_eleganza?preview=1" : "./pledio_invitation_demo?preview=1");
+      const srcMap = {
+        atelier: "./pledio_invitation_demo?preview=1",
+        najeon: "./pledio_invitation_najeon?preview=1",
+        eleganza: "./pledio_invitation_eleganza?preview=1",
+        marble: "./pledio_invitation_marble?preview=1"
+      };
+      const targetSrc = srcMap[cfg.template] || srcMap.atelier;
       if (iframe && !iframe.getAttribute("src").includes(targetSrc.replace("./", ""))) {
         iframe.src = targetSrc;
       } else {
@@ -765,7 +776,7 @@
 
     async function buyLink() {
       if (!await saveInvitation(false) || linkOpen) return;
-      const names = { atelier: "아틀리에 도레", najeon: "나전 아틀리에", eleganza: "아틀리에 엘레간자" };
+      const names = { atelier: "아틀리에 도레", najeon: "나전 아틀리에", eleganza: "아틀리에 엘레간자", marble: "메종 마르브르" };
       await window.pledioAddToBag({
         id: "obj-invitation", type: "objet", grade: "all", title: "모바일 청첩장 · " + (names[cfg.template] || names.atelier),
         meta: "하객용 링크 열기 · 식전영상과 함께 주문하시면 19,000원", price: 29000, editUrl: "./pledio_invitation_editor"
@@ -889,16 +900,16 @@
         if (el) el.textContent = String(items.length);
       } catch {}
       const urlTpl = new URLSearchParams(window.location.search).get("template");
-      if (urlTpl && ["atelier", "najeon", "eleganza"].includes(urlTpl)) {
+      if (urlTpl && ["atelier", "najeon", "eleganza", "marble"].includes(urlTpl)) {
         selectInvTemplate(urlTpl);
       }
       loadMyInvitation().then(() => {
-        if (urlTpl && ["atelier", "najeon", "eleganza"].includes(urlTpl)) {
+        if (urlTpl && ["atelier", "najeon", "eleganza", "marble"].includes(urlTpl)) {
           selectInvTemplate(urlTpl);
         }
       });
     });
   </script>
-  <script src="./pledio-auth.js?v=29" defer></script>
+  <script src="./pledio-auth.js?v=30" defer></script>
 </body>
 </html>

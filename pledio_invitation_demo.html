@@ -2826,7 +2826,7 @@
         }
       } else if (activeInvitationId && activeInvitationId !== "demo") {
         pledioInvitation.load(activeInvitationId, (data) => {
-          const other = { najeon: "najeon", eleganza: "eleganza" }[data.config.template];
+          const other = { najeon: "najeon", eleganza: "eleganza", marble: "marble" }[data.config.template];
           if (other) {
             window.location.replace(`./pledio_invitation_${other}?id=${encodeURIComponent(data.invitationId || activeInvitationId)}`);
             return false;

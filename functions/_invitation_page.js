@@ -5,7 +5,8 @@ import { findInvitation } from "./api/[[route]].js";
 const PAGES = {
   atelier: { path: "/pledio_invitation_demo", image: "/assets/atelier/share-cover.jpg" },
   najeon: { path: "/pledio_invitation_najeon", image: "/assets/najeon/share-cover.jpg" },
-  eleganza: { path: "/pledio_invitation_eleganza", image: "/assets/eleganza/share-cover.jpg" }
+  eleganza: { path: "/pledio_invitation_eleganza", image: "/assets/eleganza/share-cover.jpg" },
+  marble: { path: "/pledio_invitation_marble", image: "/assets/marble/share-cover.jpg" }
 };
 
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
