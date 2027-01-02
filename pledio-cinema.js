@@ -25,8 +25,8 @@
     preset: ['title', 'closing'],
     names: ['groom', 'bride'], place: ['time', 'venue'], required: ['title', 'gl', 'bl', 'closing'],
     captions: {
-      cf: ['first1', 'first2'], cq: ['quiet'], cl: ['climax1', 'climax2', 'climax3', 'climax4'],
-      ...Object.fromEntries([1, 2, 3, 4].map(j => ['s' + j, [`season${j}_1`, `season${j}_2`]]))
+      cf: ['first1', 'first2', 'first3', 'first4'], cq: ['quiet', 'quiet2'], cl: Array.from({ length: 10 }, (_, i) => 'climax' + (i + 1)),
+      ...Object.fromEntries([1, 2, 3, 4].map(j => ['s' + j, [1, 2, 3, 4].map(n => `season${j}_${n}`)]))
     },
     credits: [['제작', ''], ['', ''], ['우정 출연', ''], ['특별 출연', '오늘 와 주신 모든 분']],
     scenes: [
@@ -34,10 +34,10 @@
       { id: 'groom', name: '신랑 소개', a: 20, b: 28, still: 26, slots: ['groom'], fields: ['gl'], lead: '신랑 혼자 나온 사진이 잘 어울립니다.' },
       { id: 'bride', name: '신부 소개', a: 28, b: 36, still: 34, slots: ['bride'], fields: ['bl'], lead: '신부 혼자 나온 사진이 잘 어울립니다.' },
       { id: 'title', name: '영화 제목', a: 36, b: 48, still: 42.4, slots: ['couple'], fields: ['title'], lead: '두 분의 영화 제목입니다. 원하는 제목으로 바꿀 수 있습니다.' },
-      { id: 'first', name: '첫 만남', a: 48, b: 56, slots: ['first1', 'first2'], min: 1, fields: ['cf'], lead: '처음 만난 곳이나 그날을 떠올리게 하는 장면을 넣어 주십시오.' },
-      { id: 'seasons', name: '연애', a: 56, b: 72, slots: window.PledioCinemaFilm.SLOTS.slice(5, 13), groups: [1, 2, 3, 4], lead: '네 가지 추억을 고르고, 추억마다 짧은 자막을 하나씩 적어 주십시오.' },
-      { id: 'quiet', name: '조용한 장면', a: 72, b: 80, slots: ['quiet'], fields: ['cq'], lead: '음악이 잠시 잦아드는 순간입니다. 잔잔한 사진 한 장이면 충분합니다.' },
-      { id: 'climax', name: '하이라이트', a: 80, b: 96, slots: ['climax1', 'climax2', 'climax3', 'climax4'], min: 2, fields: ['cl'], lead: '프러포즈와 웨딩 촬영처럼 가장 보여 주고 싶은 장면을 넣어 주십시오.' },
+      { id: 'first', name: '첫 만남', a: 48, b: 56, slots: ['first1', 'first2', 'first3', 'first4'], min: 1, fields: ['cf'], lead: '처음 만난 곳이나 그날을 떠올리게 하는 장면을 최대 4컷까지 넣어 주십시오.' },
+      { id: 'seasons', name: '연애', a: 56, b: 72, slots: [1, 2, 3, 4].flatMap(j => [1, 2, 3, 4].map(n => `season${j}_${n}`)), groups: [1, 2, 3, 4], lead: '네 가지 추억마다 1~4컷(최대 16컷)과 짧은 자막을 적어 주십시오.' },
+      { id: 'quiet', name: '조용한 장면', a: 72, b: 80, slots: ['quiet', 'quiet2'], min: 1, fields: ['cq'], lead: '음악이 잠시 잦아드는 순간입니다. 잔잔한 사진을 1~2컷 넣어 주십시오.' },
+      { id: 'climax', name: '하이라이트', a: 80, b: 96, slots: Array.from({ length: 10 }, (_, i) => 'climax' + (i + 1)), min: 2, fields: ['cl'], lead: '프러포즈와 웨딩 촬영처럼 가장 보여 주고 싶은 장면을 최대 10컷까지 넣어 주십시오.' },
       { id: 'poster', name: '포스터', a: 96, b: 108, still: 104, slots: ['poster'], lead: '예식 날짜와 함께 걸리는 포스터입니다. 세로 사진이 잘 어울립니다.' },
       { id: 'guide', name: '예식 안내', a: 108, b: 116, still: 113, art: 'p11', lead: '기본 정보에 적은 시간과 장소가 그대로 나옵니다.' },
       { id: 'credits', name: '엔딩 크레딧', a: 116, b: 144, still: 123.4, art: 'p12', lead: '고마운 분들의 이름이 영화처럼 올라갑니다.' },
@@ -45,7 +45,7 @@
       { id: 'intro', name: '관람 안내', a: -40, b: 0, still: -40, art: 'guide' }
     ],
     // The scenes that must be filled come first; the rest follow. Then the files go in film order.
-    order: ['groom', 'bride', 'couple', 'first1', 'season1_1', 'season2_1', 'season3_1', 'season4_1', 'quiet', 'climax1', 'climax2', 'poster', 'first2', 'season1_2', 'season2_2', 'season3_2', 'season4_2', 'climax3', 'climax4'],
+    order: ['groom', 'bride', 'couple', 'first1', 'season1_1', 'season2_1', 'season3_1', 'season4_1', 'quiet', 'climax1', 'climax2', 'poster', 'first2', 'season1_2', 'season2_2', 'season3_2', 'season4_2', 'climax3', 'climax4', 'first3', 'first4', 'season1_3', 'season2_3', 'season3_3', 'season4_3', 'season1_4', 'season2_4', 'season3_4', 'season4_4', 'quiet2', 'climax5', 'climax6', 'climax7', 'climax8', 'climax9', 'climax10'],
     // The caption is on the first picture of 첫 만남 and on the last one of 하이라이트.
     stillAt: { cf: 49.5, cl: 94 },
     basics: { time: 9, hall: 9, groom_en: 1, bride_en: 2 },
@@ -64,7 +64,7 @@
   const END = at('end') < 0 ? at('credits') : at('end'); // where the closing line is written
   const sceneAt = t => t < 0 ? INTRO : SCENES.findIndex(s => t < s.b && s.a >= 0);
   const sceneOf = slot => SCENES.findIndex(s => s.slots?.includes(slot));
-  const slotName = slot => { const s = SCENES[sceneOf(slot)], i = s.slots.indexOf(slot); return s.groups ? `추억 ${(i >> 1) + 1}의 ${i % 2 ? '둘째' : '첫째'}` : s.slots.length > 1 ? `${s.name} ${i + 1}` : s.name; };
+  const slotName = slot => { const s = SCENES[sceneOf(slot)], i = s.slots.indexOf(slot); if (s.groups) { const per = s.slots.length / s.groups.length, g = Math.floor(i / per) + 1, k = i % per; return per === 2 ? `추억 ${g}의 ${k ? '둘째' : '첫째'}` : `추억 ${g}의 ${k + 1}번`; } return s.slots.length > 1 ? `${s.name} ${i + 1}` : s.name; };
 
   const blank = () => ({ ...Object.fromEntries(T.preset.map(k => [k, FIELDS[k][2]])), date: '', met: [0, 0], credits: T.credits.map(x => [...x]), pos: {}, names: {}, guide: Boolean(T.guide), at: '' });
   let D = blank();
@@ -463,13 +463,15 @@
       <div class="c-two">${field('venue') + field('hall')}</div>` + (T.basicFields?.(field) || '') + (!T.met ? '' : `<div class="c-field"><span class="c-label" id="met-label">처음 만난 날</span><div class="c-two" role="group" aria-labelledby="met-label"><select id="f-met" data-m="0" aria-label="월">${options(12, '월', D.met[0])}</select><select data-m="1" aria-label="일">${options(31, '일', D.met[1])}</select></div><p class="c-hint" id="seat">${seat()}</p></div>`);
     if (step === 2) return summary();
     if (cur === INTRO) return introPanel();
-    let h = cur === 1 && SLOTS.some(id => !media[id]) ? `<button type="button" class="c-bulk" data-do="bulk">사진과 영상 한꺼번에 올리기<small>고르신 순서대로 빈 장면에 나눠 넣습니다. 자리는 나중에 바꿀 수 있습니다.</small></button>` : '';
+    let h = cur === 1 && SLOTS.some(id => !media[id]) ? `<button type="button" class="c-bulk" data-do="bulk">사진과 영상 한꺼번에 올리기<small>고르신 순서대로 빈 장면에 나눠 넣습니다 (최대 ${SLOTS.length}컷). 자리는 나중에 바꿀 수 있습니다.</small></button>` : '';
     h += `<h2>${s.name}</h2><p class="c-lead">${s.lead || ''}</p>`;
     if (s.groups) return h + s.groups.map(j => {
-      const ids = CAPTION_SLOTS['s' + j], on = ids.find(id => id === slot && media[id]);
-      return `<div class="c-group"><div class="c-label">추억 ${j}<i>4초</i></div><div class="c-pair">${ids.map((id, i) => media[id]
+      const allIds = CAPTION_SLOTS['s' + j], have = allIds.filter(id => media[id]), empty = allIds.filter(id => !media[id]);
+      const ids = allIds.length <= 2 ? allIds : [...have, ...empty.slice(0, Math.max(2 - have.length, 1))];
+      const on = allIds.find(id => id === slot && media[id]);
+      return `<div class="c-group"><div class="c-label">추억 ${j}<i>4초 · ${have.length}/${allIds.length}컷</i></div><div class="c-pair">${ids.map((id, i) => media[id]
         ? `<button type="button" data-do="see" data-id="${id}" class="${slot === id ? 'on' : ''}" aria-label="${esc(slotName(id))} 보기" style="background-image:url(${media[id].view})"></button>`
-        : `<button type="button" data-do="pick" data-id="${id}" class="add">${D.names[id] ? '다시 올리기' : ids.some(x => media[x]) ? '하나 더 넣기' : i ? '사진·영상 (선택)' : '사진·영상 올리기'}</button>`).join('')}</div>${on ? `<div style="margin-bottom:12px">${acts(on)}</div>${tools(on)}` : ''}${field('s' + j)}</div>`;
+        : `<button type="button" data-do="pick" data-id="${id}" class="add">${D.names[id] ? '다시 올리기' : have.length ? '하나 더 넣기' : i ? '사진·영상 (선택)' : '사진·영상 올리기'}</button>`).join('')}</div>${on ? `<div style="margin-bottom:12px">${acts(on)}</div>${tools(on)}` : ''}${field('s' + j)}</div>`;
     }).join('');
     if (s.slots) {
       const have = s.slots.filter(id => media[id]), list = s.slots.length === 1 ? s.slots : [...have, ...s.slots.filter(id => !media[id]).slice(0, Math.max(1, s.min - have.length))];

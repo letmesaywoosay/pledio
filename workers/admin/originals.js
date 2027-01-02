@@ -64,10 +64,12 @@ export function filmJob(d, files) {
   };
   if (d.theme === "royal") return royalJob(d, at);
   const media = {};
-  for (const k of ["groom", "bride", "couple", "quiet", "poster"]) media[k] = at(k);
-  media.first = ["first1", "first2"].map(at).filter(Boolean);
-  media.seasons = [1, 2, 3, 4].map(j => [at(`season${j}_1`), at(`season${j}_2`)].filter(Boolean));
-  media.climax = [1, 2, 3, 4].map(j => at(`climax${j}`)).filter(Boolean);
+  for (const k of ["groom", "bride", "couple", "poster"]) media[k] = at(k);
+  const quietList = ["quiet", "quiet2"].map(at).filter(Boolean);
+  media.quiet = quietList.length > 1 ? quietList : (quietList[0] || null);
+  media.first = [1, 2, 3, 4].map(j => at(`first${j}`)).filter(Boolean);
+  media.seasons = [1, 2, 3, 4].map(j => [1, 2, 3, 4].map(n => at(`season${j}_${n}`)).filter(Boolean));
+  media.climax = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map(j => at(`climax${j}`)).filter(Boolean);
   const credits = [["주연", `${text(d.groom, 12)}  ${text(d.bride, 12)}`]];
   for (const line of Array.isArray(d.credits) ? d.credits.slice(0, 10) : []) {
     // Two spaces between names are kept, as on the making screen.
