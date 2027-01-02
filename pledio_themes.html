@@ -83,11 +83,11 @@
     .h-theme b { display:block; font-family:var(--serif); font-weight:400; font-size:28px; line-height:1.4; letter-spacing:-.02em; } .h-theme i { font-style:normal; font-family:'SUIT Variable',sans-serif; font-size:14px; letter-spacing:0; color:#E3CFA9; margin-left:12px; }
     .h-theme p { margin-top:4px; font-size:16px; line-height:1.65; color:rgba(246,240,230,.84); word-break:keep-all; }
     .h-theme.main:hover img { filter:brightness(1.06); } .h-theme.next:hover img { filter:brightness(1.18); }
-    .wall-f { display:grid; grid-template-columns:auto 1fr; gap:16px 40px; align-items:center; }
+    .wall-f { display:grid; grid-template-columns:auto minmax(0,1fr); gap:16px 24px; align-items:center; min-height:44px; }
     .ctl { display:flex; align-items:center; gap:4px; } .ctl button { width:44px; height:44px; display:grid; place-items:center; border-radius:50% !important; cursor:pointer; } .ctl button:hover { background:rgba(246,240,230,.14); }
     .ctl output { min-width:64px; text-align:center; font-size:15px; font-variant-numeric:tabular-nums; }
     .run { width:120px; height:1px; background:rgba(246,240,230,.3); overflow:hidden; margin-left:12px; } .run i { display:block; height:100%; background:#F6F0E6; transform:scaleX(0); transform-origin:0 50%; } .run.go i { animation:run 6s linear forwards; } .run.hold i { animation-play-state:paused; } @keyframes run { to { transform:scaleX(1); } }
-    .names { text-align:right; text-wrap:balance; } .names button { min-height:40px; margin-left:24px; font-size:14px; color:rgba(246,240,230,.72); border-radius:0 !important; cursor:pointer; white-space:nowrap; } .names button:hover, .names button[aria-current=true] { color:#fff; } .names button[aria-current=true] { text-decoration:underline; text-underline-offset:6px; text-decoration-thickness:1px; }
+    .names { display:flex; flex-wrap:nowrap; justify-content:flex-end; align-items:center; gap:16px; min-height:40px; overflow-x:auto; scrollbar-width:none; } .names::-webkit-scrollbar { display:none; } .names button { flex:0 0 auto; min-height:40px; margin-left:0; font-size:13.5px; color:rgba(246,240,230,.72); border-radius:0 !important; cursor:pointer; white-space:nowrap; } .names button:hover, .names button[aria-current=true] { color:#fff; } .names button[aria-current=true] { text-decoration:underline; text-underline-offset:6px; text-decoration-thickness:1px; }
 
     footer { position:relative; background:var(--paper) url(./assets/home/paper.webp) !important; }
     #mbar { transition:transform .5s var(--ease); }
